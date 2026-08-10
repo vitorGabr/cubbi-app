@@ -24,6 +24,8 @@ export type AppIconName =
   | 'drop'
   | 'edit'
   | 'email'
+  | 'eye'
+  | 'eye-off'
   | 'folder'
   | 'glasses'
   | 'home'
@@ -242,6 +244,37 @@ const icons: Record<AppIconName, IconRenderer> = {
         strokeLinejoin="round"
         strokeWidth={w}
       />
+    </>
+  ),
+  eye: (c, w) => (
+    <>
+      <Path
+        d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
+      <Circle cx="12" cy="12" r="3.2" stroke={c} strokeWidth={w} />
+    </>
+  ),
+  'eye-off': (c, w) => (
+    <>
+      <Path
+        d="M9.9 6c.7-.2 1.4-.3 2.1-.3 6 0 9.5 6.3 9.5 6.3s-1 1.8-2.8 3.4M6.4 8.1C3.9 9.8 2.5 12 2.5 12S6 18.3 12 18.3c1.6 0 3-.4 4.2-1"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
+      <Path
+        d="M9.8 9.8a3.2 3.2 0 004.5 4.5"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
+      <Line stroke={c} strokeLinecap="round" strokeWidth={w} x1="4" x2="20" y1="4" y2="20" />
     </>
   ),
   folder: (c, w) => (

@@ -67,22 +67,20 @@ export function SignUpForm() {
         </form.AppField>
         <form.AppField name="password">
           {(field) => (
-            <field.TextField
+            <field.PasswordField
               autoComplete="new-password"
               label="Senha"
               placeholder="Pelo menos 8 caracteres"
-              secureTextEntry
             />
           )}
         </form.AppField>
         <form.AppField name="confirmPassword">
           {(field) => (
-            <field.TextField
+            <field.PasswordField
               autoComplete="new-password"
               label="Confirme a senha"
               placeholder="Digite a senha novamente"
               returnKeyType="done"
-              secureTextEntry
               onSubmitEditing={() => void form.handleSubmit()}
             />
           )}

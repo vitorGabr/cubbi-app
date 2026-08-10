@@ -83,12 +83,11 @@ export function SignInForm() {
 
         <form.AppField name="password">
           {(field) => (
-            <field.TextField
+            <field.PasswordField
               autoComplete="current-password"
               label="Senha"
               placeholder="Sua senha"
               returnKeyType="done"
-              secureTextEntry
               onSubmitEditing={() => void form.handleSubmit()}
             />
           )}

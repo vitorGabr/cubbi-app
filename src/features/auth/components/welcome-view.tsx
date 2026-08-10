@@ -49,12 +49,7 @@ export function WelcomeView() {
         </Text>
       </View>
 
-      <View className="items-center gap-6 px-8 pb-8">
-        <View className="flex-row gap-2">
-          <View className="h-2 w-5 rounded-full bg-white" />
-          <View className="h-2 w-2 rounded-full bg-white/45" />
-          <View className="h-2 w-2 rounded-full bg-white/45" />
-        </View>
+      <View className="items-center px-8 pb-8">
         <Button
           className="w-full"
           label="Começar"
