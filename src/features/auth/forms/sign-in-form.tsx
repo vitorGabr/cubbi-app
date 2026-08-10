@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signInSchema } from '@/features/auth/schemas/auth.schema';
-import { signInWithEmail, signInWithGoogle } from '@/features/auth/services/auth.service';
+import { signInWithEmail, signInWithGoogle } from '@/features/auth/services/apis';
 import { SocialButton } from '@/features/auth/components/social-button';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { BrandLogo } from '@/shared/components/ui/brand-logo';

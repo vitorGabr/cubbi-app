@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signUpSchema } from '@/features/auth/schemas/auth.schema';
-import { signUpWithEmail } from '@/features/auth/services/auth.service';
+import { signUpWithEmail } from '@/features/auth/services/apis';
 import { FormError, useAppForm } from '@/shared/components/form';
 
 export function SignUpForm() {

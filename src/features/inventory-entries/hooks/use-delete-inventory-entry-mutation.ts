@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { inventoryEntryKeys } from '@/features/inventory-entries/hooks/inventory-entry.keys';
-import { deleteInventoryEntry } from '@/features/inventory-entries/services/inventory-entry.service';
+import { deleteInventoryEntry } from '@/features/inventory-entries/services/apis';
 
 export function useDeleteInventoryEntryMutation(
   inventoryId: string,

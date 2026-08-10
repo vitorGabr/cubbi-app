@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { inventoryKeys } from '@/features/inventories/hooks/inventory.keys';
-import { deleteInventory } from '@/features/inventories/services/inventory.service';
+import { deleteInventory } from '@/features/inventories/services/apis';
 
 export function useDeleteInventoryMutation() {
   const queryClient = useQueryClient();

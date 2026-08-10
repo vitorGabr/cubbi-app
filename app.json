@@ -47,6 +47,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8bbad51b-65e6-4f3f-9212-019d0e81a167"
+      }
+    },
+    "owner": "vitor-org"
   }
 }

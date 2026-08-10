@@ -7,7 +7,7 @@ import {
   getInventoryEntry,
   getInventoryEntryPath,
   searchInventoryEntries,
-} from '@/features/inventory-entries/services/inventory-entry.service';
+} from '@/features/inventory-entries/services/apis';
 
 export function inventoryEntriesQueryOptions(inventoryId: string, parentId: string | null) {
   return queryOptions({

@@ -77,15 +77,18 @@ export function getApiErrorMessage(error: unknown): string {
   const normalized = normalizeApiError(error);
 
   const messages: Partial<Record<ClientErrorCode, string>> = {
+    'avatar-upload-incomplete': 'A foto do perfil não terminou de enviar. Tente novamente.',
     'entry-cannot-have-children': 'O destino escolhido não pode guardar outros itens.',
     'entry-cycle-detected': 'Não é possível mover uma pasta para dentro dela mesma.',
     'entry-has-children': 'Remova ou mova os itens guardados aqui antes de excluir.',
     'entry-image-upload-incomplete': 'A foto não terminou de enviar. Tente novamente.',
     forbidden: 'Você não tem permissão para realizar esta ação.',
+    'invalid-avatar': 'Escolha uma imagem JPEG, PNG ou WebP de até 2 MB.',
     'invalid-entry-image': 'Escolha uma imagem AVIF, JPEG, PNG ou WebP de até 10 MB.',
     'inventory-not-empty': 'Esvazie este inventário antes de excluí-lo.',
     'network-error': normalized.message,
     unauthorized: 'Sua sessão expirou. Entre novamente.',
+    'user-not-found': 'Não encontramos esta conta.',
     'validation-error': 'Revise os dados informados e tente novamente.',
   };
 

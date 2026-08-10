@@ -3,19 +3,24 @@ import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
-import { signOut } from '@/features/auth/services/auth.service';
+import { signOut } from '@/features/auth/services/apis';
 import { useInventoriesQuery } from '@/features/inventories/hooks/use-inventories-query';
+import { ProfileAvatar } from '@/features/users/components/profile-avatar';
+import { useMeQuery } from '@/features/users/hooks/use-me-query';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Screen } from '@/shared/components/ui/screen';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export function ProfileView() {
   const { session, refreshSession } = useAuthSession();
   const queryClient = useQueryClient();
   const inventoriesQuery = useInventoriesQuery();
-  const name = session?.user.name || 'Usuário';
-  const initial = name.trim().charAt(0).toUpperCase() || '?';
+  // `GET /me` é a fonte do avatar; a sessão do better-auth cobre o intervalo
+  // até a primeira resposta chegar.
+  const meQuery = useMeQuery();
+  const name = meQuery.data?.name || session?.user.name || 'Usuário';
+  const email = meQuery.data?.email ?? session?.user.email;
   const inventoryCount = inventoriesQuery.data?.length ?? 0;
 
   function confirmSignOut(): void {
@@ -45,21 +50,10 @@ export function ProfileView() {
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
       <ScrollView contentContainerClassName="grow gap-5 px-6 pb-8 pt-7">
         <View className="items-center gap-3">
-          <View>
-            <View
-              className="h-24 w-24 items-center justify-center rounded-full border-[3px] border-white bg-brand-soft"
-              style={{ boxShadow: shadows.float }}>
-              <Text className="font-jakarta-extrabold text-[34px] text-brand-strong">
-                {initial}
-              </Text>
-            </View>
-            <View className="absolute -bottom-0.5 -right-0.5 h-8 w-8 items-center justify-center rounded-full border-[3px] border-canvas bg-brand">
-              <AppIcon color={colors.surface} name="edit" size={14} strokeWidth={2.2} />
-            </View>
-          </View>
+          <ProfileAvatar imageUrl={meQuery.data?.image ?? null} name={name} />
           <View className="items-center">
             <Text className="font-jakarta-extrabold text-[22px] text-ink">{name}</Text>
-            <Text className="mt-0.5 font-jakarta text-sm text-muted">{session?.user.email}</Text>
+            <Text className="mt-0.5 font-jakarta text-sm text-muted">{email}</Text>
           </View>
         </View>
 

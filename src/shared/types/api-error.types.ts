@@ -1,4 +1,5 @@
 export const apiErrorCodes = [
+  'avatar-upload-incomplete',
   'bad-request',
   'conflict',
   'entry-cannot-have-children',
@@ -8,6 +9,7 @@ export const apiErrorCodes = [
   'entry-image-upload-incomplete',
   'forbidden',
   'internal-server-error',
+  'invalid-avatar',
   'invalid-entry-image',
   'invalid-parent',
   'inventory-entry-not-found',
@@ -16,6 +18,7 @@ export const apiErrorCodes = [
   'not-found',
   'request-error',
   'unauthorized',
+  'user-not-found',
   'validation-error',
 ] as const;
 

@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { inventoryKeys } from '@/features/inventories/hooks/inventory.keys';
-import { getInventories, getInventory } from '@/features/inventories/services/inventory.service';
+import { getInventories, getInventory } from '@/features/inventories/services/apis';
 
 export function inventoriesQueryOptions() {
   return queryOptions({

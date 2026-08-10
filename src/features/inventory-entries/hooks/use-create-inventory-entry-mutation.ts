@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { inventoryEntryKeys } from '@/features/inventory-entries/hooks/inventory-entry.keys';
-import { createInventoryEntry } from '@/features/inventory-entries/services/inventory-entry.service';
+import { createInventoryEntry } from '@/features/inventory-entries/services/apis';
 import type { CreateInventoryEntryInput } from '@/features/inventory-entries/types/inventory-entry.types';
 
 export function useCreateInventoryEntryMutation(inventoryId: string) {

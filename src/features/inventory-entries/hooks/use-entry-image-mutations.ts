@@ -1,10 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { inventoryEntryKeys } from '@/features/inventory-entries/hooks/inventory-entry.keys';
-import {
-  deleteEntryImage,
-  uploadEntryImage,
-} from '@/features/inventory-entries/services/inventory-entry.service';
+import { deleteEntryImage, uploadEntryImage } from '@/features/inventory-entries/services/apis';
 import type { LocalEntryImage } from '@/features/inventory-entries/types/inventory-entry.types';
 
 export function useUploadEntryImageMutation(inventoryId: string) {
