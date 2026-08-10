@@ -262,7 +262,7 @@ export function InventoryEntryDetailsView({
                   <View>
                     <Text className="font-jakarta-extrabold text-xl text-ink">Guardado aqui</Text>
                     <Text className="mt-0.5 font-jakarta text-[13px] text-muted">
-                      {children.length === 1 ? '1 item' : `${children.length} itens`}
+                      {entry.childrenCount === 1 ? '1 item' : `${entry.childrenCount} itens`}
                     </Text>
                   </View>
                   <Pressable

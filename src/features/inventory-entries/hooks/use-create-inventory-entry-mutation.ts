@@ -16,7 +16,7 @@ export function useCreateInventoryEntryMutation(inventoryId: string) {
           queryKey: inventoryEntryKeys.children(inventoryId, entry.parentId),
         }),
         queryClient.invalidateQueries({
-          queryKey: inventoryEntryKeys.tree(inventoryId),
+          queryKey: inventoryEntryKeys.searches(inventoryId),
         }),
       ]);
     },

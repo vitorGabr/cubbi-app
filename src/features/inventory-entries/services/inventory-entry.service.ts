@@ -3,14 +3,15 @@ import { fetch } from 'expo/fetch';
 
 import { resolveEntryImageMimeType } from '@/features/inventory-entries/services/entry-image-file';
 import { optimizeEntryImage } from '@/features/inventory-entries/services/entry-image-optimizer';
-import { collectInventoryTreeEntries } from '@/features/inventory-entries/services/inventory-entry-tree';
 import type {
   CreateInventoryEntryInput,
   EntryImage,
   EntryImageMimeType,
   EntryImageUpload,
   InventoryEntry,
+  InventoryEntryListItem,
   InventoryEntryPathItem,
+  InventoryEntrySearchResult,
   LocalEntryImage,
   UpdateInventoryEntryInput,
 } from '@/features/inventory-entries/types/inventory-entry.types';
@@ -20,15 +21,30 @@ import { ApiRequestError } from '@/shared/services/api-error';
 export async function getInventoryEntries(
   inventoryId: string,
   parentId: string | null,
-): Promise<InventoryEntry[]> {
-  const response = await apiClient.get<InventoryEntry[]>(`/inventories/${inventoryId}/entries`, {
-    params: parentId ? { 'parent-id': parentId } : undefined,
-  });
+  options: { recursive?: boolean } = {},
+): Promise<InventoryEntryListItem[]> {
+  const response = await apiClient.get<InventoryEntryListItem[]>(
+    `/inventories/${inventoryId}/entries`,
+    {
+      params: {
+        ...(parentId ? { 'parent-id': parentId } : {}),
+        ...(options.recursive ? { recursive: true } : {}),
+      },
+    },
+  );
   return response.data;
 }
 
-export async function getInventoryTreeEntries(inventoryId: string): Promise<InventoryEntry[]> {
-  return collectInventoryTreeEntries((parentId) => getInventoryEntries(inventoryId, parentId));
+export async function searchInventoryEntries(
+  inventoryId: string,
+  query: string,
+  options: { limit?: number; offset?: number } = {},
+): Promise<InventoryEntrySearchResult> {
+  const response = await apiClient.get<InventoryEntrySearchResult>(
+    `/inventories/${inventoryId}/entries/search`,
+    { params: { q: query, ...options } },
+  );
+  return response.data;
 }
 
 export async function getInventoryEntry(

@@ -1,7 +1,8 @@
 # Contrato de API esperado pelo app "Onde Tá?"
 
-Documento gerado a partir do código do app (Expo SDK 57 + Axios + TanStack Query).
-Descreve **tudo o que o front chama hoje**. Serve de especificação para a API.
+Documento gerado a partir do código do app (Expo SDK 57 + Axios + TanStack Query) e
+conferido contra `docs/swagger.json` (Onde Tá API 0.0.1, OpenAPI 3.1.1).
+Descreve **tudo o que o front chama hoje**.
 
 Base URL: `EXPO_PUBLIC_API_URL` (ex.: `http://192.168.0.10:3000`), sem prefixo de versão.
 
@@ -100,7 +101,7 @@ Validação aplicada no cliente (espelhe no servidor): `name` 1–100 chars (tri
 
 ## 4. Entries (itens, locais e pastas)
 
-Modelo `InventoryEntry`:
+Modelo `InventoryEntry` (detalhe) e `InventoryEntryListItem` (listagem/busca):
 
 ```ts
 {
@@ -111,28 +112,32 @@ Modelo `InventoryEntry`:
   title: string;
   description: string | null;
   isContainer: boolean;
-  metadata: Record<string, unknown>; // sempre presente, pode ser {}
-  thumbnailUrl: string | null; // ver observação abaixo
+  metadata: { icon?: string } & Record<string, unknown>;
+  childrenCount: number;
   createdAt: string;
   updatedAt: string;
+  thumbnailUrl: string | null; // SOMENTE nas listagens e na busca
 }
 ```
 
-| Método | Rota                                              | Body / Query                                                                                                        | Resposta                          |
-| ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| GET    | `/inventories/:inventoryId/entries`               | query `parent-id` (**kebab-case**); **ausente = filhos da raiz**                                                    | `InventoryEntry[]`                |
-| GET    | `/inventories/:inventoryId/entries/:entryId`      | —                                                                                                                   | `InventoryEntry`                  |
-| POST   | `/inventories/:inventoryId/entries`               | `{ parentId?: string \| null; kind; title; description?: string \| null; isContainer: boolean; metadata?: object }` | entry criada                      |
-| PATCH  | `/inventories/:inventoryId/entries/:entryId`      | `Partial<{ kind, title, description, isContainer, metadata }>`                                                      | entry atualizada                  |
-| DELETE | `/inventories/:inventoryId/entries/:entryId`      | —                                                                                                                   | corpo ignorado                    |
-| POST   | `/inventories/:inventoryId/entries/:entryId/move` | `{ parentId: string \| null }` (`null` = mover para a raiz)                                                         | entry atualizada                  |
-| GET    | `/inventories/:inventoryId/entries/:entryId/path` | —                                                                                                                   | `{ id: string; title: string }[]` |
+| Método | Rota                                              | Body / Query                                                                                                        | Resposta                                                             |
+| ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| GET    | `/inventories/:inventoryId/entries`               | query `parent-id` (**kebab-case**), **ausente = filhos da raiz**; `recursive` (boolean)                             | `InventoryEntryListItem[]`                                           |
+| GET    | `/inventories/:inventoryId/entries/search`        | query `q` (1–200, obrigatório), `limit` (1–100, default 50), `offset` (default 0)                                   | `{ data: InventoryEntryListItem[]; meta: { total; limit; offset } }` |
+| GET    | `/inventories/:inventoryId/entries/:entryId`      | —                                                                                                                   | `InventoryEntry`                                                     |
+| POST   | `/inventories/:inventoryId/entries`               | `{ parentId?: string \| null; kind; title; description?: string \| null; isContainer: boolean; metadata?: object }` | entry criada                                                         |
+| PATCH  | `/inventories/:inventoryId/entries/:entryId`      | `Partial<{ kind, title, description, isContainer, metadata }>`                                                      | entry atualizada                                                     |
+| DELETE | `/inventories/:inventoryId/entries/:entryId`      | —                                                                                                                   | corpo ignorado                                                       |
+| POST   | `/inventories/:inventoryId/entries/:entryId/move` | `{ parentId: string \| null }` (`null` = mover para a raiz)                                                         | entry atualizada                                                     |
+| GET    | `/inventories/:inventoryId/entries/:entryId/path` | —                                                                                                                   | `{ id: string; title: string }[]`                                    |
 
 Detalhes importantes:
 
 - **`parent-id` ausente ≠ "todas as entries"**: significa raiz (`parentId IS NULL`). O app depende disso para montar a home e a navegação por cômodos.
 - **`/path`** retorna os ancestrais em ordem **da raiz até a entry** (o app usa como breadcrumb e descarta o último elemento quando `includeCurrent={false}`).
-- **`thumbnailUrl`** vem embutido na entry justamente para a listagem não fazer N+1 em imagens. Se for URL assinada, precisa de validade compatível com o cache do app (listagens ficam em cache enquanto a tela estiver montada).
+- **`thumbnailUrl`** existe só em `InventoryEntryListItem` (listagem e busca) — evita N+1 em imagens. No detalhe, as fotos vêm de `GET /entries/:id/images`. Se for URL assinada, precisa de validade compatível com o cache do app.
+- **`childrenCount`** é a contagem de filhos diretos; o app usa direto no rótulo "N itens" do detalhe, sem contar o array carregado.
+- **`metadata.icon`** é lido pela grade de cômodos quando bate com um ícone conhecido do app (`isAppIconName`); senão o ícone é adivinhado pelo título. Nada no app **escreve** esse campo ainda.
 - Validação do cliente: `title` 1–200 chars; `description` até 2000 chars (vazio → `null`); `kind` no enum; `isContainer` boolean.
 - Regra de UI: ao escolher `kind` diferente de `item`, o app força `isContainer: true`. O servidor deve aceitar `item` com `isContainer: true` (item que guarda outros) e não inferir sozinho.
 
@@ -182,14 +187,20 @@ Comportamento do app no upload:
 
 ---
 
-## 6. Lacunas e decisões pendentes (o que provavelmente falta na API)
+## 6. Estado das lacunas anteriores
 
-Ordenado por impacto:
+Resolvido na API e já consumido pelo app:
 
-1. **Busca no servidor — não existe.** A tela de busca (`inventory-search-view.tsx`) baixa a **árvore inteira do inventário** varrendo `GET /entries?parent-id=…` nível por nível (`inventory-entry-tree.ts`) e filtra por `title`/`description` em memória, no cliente. Isso é O(nº de containers) requests por busca. **Sugestão:** `GET /inventories/:id/entries/search?q=termo` retornando `InventoryEntry[]` (busca em `title` + `description`, case/acento-insensível em pt-BR). Alternativa mais barata de implementar: `GET /inventories/:id/entries?recursive=true` devolvendo a árvore achatada em uma chamada.
-2. **Paginação — não existe em lugar nenhum.** Todas as listagens (`/inventories`, `/entries`, `/images`) são consumidas como array puro. Se a API já pagina (`{ data, meta }`), o app quebra. Decidir: ou mantém array puro, ou paginamos e eu ajusto o front.
-3. **Contagem de filhos.** A tela de detalhe mostra "N itens" contando o array de filhos já carregado. Um campo `childrenCount` na entry evitaria carregar filhos só para exibir o número.
-4. **`metadata`.** O tipo existe e é enviado/recebido, mas **o app nunca lê nem escreve nada nele**. Se a API não tiver esse campo, ele pode simplesmente ser omitido — ou definimos um uso (ex.: ícone do cômodo, que hoje é adivinhado por regex sobre o título em `room-icon.ts`).
-5. **Ordenação das listagens.** Não há parâmetro de ordenação; o app exibe na ordem recebida. Definir a ordem padrão no servidor (sugestão: `updatedAt DESC` para itens, `name ASC` para inventários) — a home mostra "atualizado há X" em cada card.
-6. **Semântica do DELETE.** O app ignora o corpo, mas espera que a exclusão **falhe** com `inventory-not-empty` / `entry-has-children` em vez de cascatear. Confirmar se a API faz cascade (o que tornaria as mensagens da UI mentira).
-7. **Limpeza de uploads órfãos** (item 5 acima) e **política de expiração** de `url`/`thumbnailUrl` compatível com cache de 10 min.
+- ✅ **Busca no servidor** — `GET /entries/search?q=&limit=&offset=`. A varredura da árvore no cliente foi removida (`inventory-entry-tree.ts` deletado).
+- ✅ **`recursive=true`** em `GET /entries` (disponível no client, sem uso na UI hoje).
+- ✅ **`childrenCount`** em toda entry.
+- ✅ **`metadata.icon`** com contrato definido.
+
+Ainda em aberto:
+
+1. **Paginação só existe na busca.** `/inventories`, `/entries` e `/images` continuam array puro. Enquanto os inventários e os filhos de um local couberem numa tela, tudo bem; se isso mudar, é um contrato novo.
+2. **Ordenação não é especificada** em nenhuma listagem — o app exibe na ordem recebida e mostra "atualizado há X" nos cards. Sugestão de padrão no servidor: `updatedAt DESC` para entries, `name ASC` para inventários.
+3. **Nenhuma tela escreve `metadata.icon`** — falta um seletor de ícone no formulário para o campo deixar de ser só leitura.
+4. **Semântica do DELETE**: o app conta com falha (`inventory-not-empty` / `entry-has-children`, ambos mapeados para 409 no swagger) em vez de cascade. Confirmado no swagger pelos códigos 409, mas vale garantir que o comportamento é esse mesmo.
+5. **Limpeza de uploads órfãos** (o app não chama `complete` quando o PUT falha) e **expiração** de `url`/`thumbnailUrl` compatível com o cache de 10 min do app.
+6. **`limit` da busca**: o app usa o default (50) e exibe `meta.total` junto de quantos vieram. Não há paginação incremental na tela ainda.

@@ -1,4 +1,5 @@
-import type { AppIconName } from '@/shared/components/ui/app-icon';
+import type { InventoryEntryMetadata } from '@/features/inventory-entries/types/inventory-entry.types';
+import { isAppIconName, type AppIconName } from '@/shared/components/ui/app-icon';
 
 const roomIconsByKeyword: [RegExp, AppIconName][] = [
   [/quarto|dormit|cama|suite|suíte/i, 'bed'],
@@ -10,8 +11,15 @@ const roomIconsByKeyword: [RegExp, AppIconName][] = [
   [/casa|apartamento|ap\b/i, 'home'],
 ];
 
-/** Escolhe o ícone do cômodo pelo nome, como na grade de cômodos dos mockups. */
-export function roomIconFor(title: string): AppIconName {
+/**
+ * Usa `metadata.icon` quando a API define um ícone conhecido; senão adivinha
+ * pelo nome, como na grade de cômodos dos mockups.
+ */
+export function roomIconFor(title: string, metadata?: InventoryEntryMetadata): AppIconName {
+  if (isAppIconName(metadata?.icon)) {
+    return metadata.icon;
+  }
+
   return roomIconsByKeyword.find(([pattern]) => pattern.test(title))?.[1] ?? 'location';
 }
 

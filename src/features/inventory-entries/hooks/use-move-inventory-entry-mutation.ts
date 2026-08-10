@@ -26,7 +26,7 @@ export function useMoveInventoryEntryMutation(
           queryKey: inventoryEntryKeys.paths(inventoryId),
         }),
         queryClient.invalidateQueries({
-          queryKey: inventoryEntryKeys.tree(inventoryId),
+          queryKey: inventoryEntryKeys.searches(inventoryId),
         }),
       ]);
     },

@@ -2,6 +2,11 @@ export const inventoryEntryKinds = ['item', 'location', 'folder'] as const;
 
 export type InventoryEntryKind = (typeof inventoryEntryKinds)[number];
 
+/** `icon` é o único campo com contrato; o restante é livre (`additionalProperties`). */
+export type InventoryEntryMetadata = {
+  icon?: string;
+} & Record<string, unknown>;
+
 export type InventoryEntry = {
   id: string;
   inventoryId: string;
@@ -10,11 +15,28 @@ export type InventoryEntry = {
   title: string;
   description: string | null;
   isContainer: boolean;
-  metadata: Record<string, unknown>;
-  /** Miniatura da primeira imagem, enviada junto da entry para evitar N+1 na listagem. */
-  thumbnailUrl: string | null;
+  metadata: InventoryEntryMetadata;
+  /** Quantidade de filhos diretos, calculada pela API. */
+  childrenCount: number;
   createdAt: string;
   updatedAt: string;
+};
+
+/**
+ * Item de listagem/busca. A API só devolve `thumbnailUrl` nas listas — no
+ * detalhe as fotos vêm de `GET /entries/:id/images`.
+ */
+export type InventoryEntryListItem = InventoryEntry & {
+  thumbnailUrl: string | null;
+};
+
+export type InventoryEntrySearchResult = {
+  data: InventoryEntryListItem[];
+  meta: {
+    total: number;
+    limit: number;
+    offset: number;
+  };
 };
 
 export type CreateInventoryEntryInput = {
@@ -23,7 +45,7 @@ export type CreateInventoryEntryInput = {
   title: string;
   description?: string | null;
   isContainer: boolean;
-  metadata?: Record<string, unknown>;
+  metadata?: InventoryEntryMetadata;
 };
 
 export type UpdateInventoryEntryInput = Partial<

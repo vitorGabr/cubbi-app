@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 
 import { InventoryEntryCard } from '@/features/inventory-entries/components/inventory-entry-card';
-import { useInventoryTreeEntriesQuery } from '@/features/inventory-entries/hooks/use-inventory-entries-query';
+import { useInventoryEntrySearchQuery } from '@/features/inventory-entries/hooks/use-inventory-entries-query';
 import { useInventoryQuery } from '@/features/inventories/hooks/use-inventory-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
@@ -12,30 +12,25 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { Screen } from '@/shared/components/ui/screen';
 import { colors } from '@/shared/design/theme';
+import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 
 const maxRecentSearches = 6;
+/** Limite de `q` no servidor. */
+const maxSearchLength = 200;
 
 export function InventorySearchView({ inventoryId }: { inventoryId: string }) {
   const [search, setSearch] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const normalizedSearch = search.trim().toLocaleLowerCase('pt-BR');
+  const term = search.trim().slice(0, maxSearchLength);
+  const debouncedTerm = useDebouncedValue(term);
   const inventoryQuery = useInventoryQuery(inventoryId);
-  const entriesQuery = useInventoryTreeEntriesQuery(inventoryId, normalizedSearch.length > 0);
-  const results = useMemo(() => {
-    if (!normalizedSearch) {
-      return [];
-    }
-
-    return (entriesQuery.data ?? []).filter((entry) =>
-      `${entry.title} ${entry.description ?? ''}`
-        .toLocaleLowerCase('pt-BR')
-        .includes(normalizedSearch),
-    );
-  }, [entriesQuery.data, normalizedSearch]);
+  const entriesQuery = useInventoryEntrySearchQuery(inventoryId, debouncedTerm);
+  const results = term.length > 0 ? (entriesQuery.data?.data ?? []) : [];
+  const total = entriesQuery.data?.meta.total ?? 0;
+  // Enquanto o debounce não dispara, os resultados na tela são do termo anterior.
+  const isSearching = term.length > 0 && (term !== debouncedTerm || entriesQuery.isFetching);
 
   function rememberSearch(): void {
-    const term = search.trim();
-
     if (!term) {
       return;
     }
@@ -91,7 +86,7 @@ export function InventorySearchView({ inventoryId }: { inventoryId: string }) {
         renderItem={({ item }) => (
           <InventoryEntryCard
             entry={item}
-            highlight={search.trim()}
+            highlight={term}
             onPress={() => {
               rememberSearch();
               router.push(`/inventories/${inventoryId}/entries/${item.id}`);
@@ -128,34 +123,35 @@ export function InventorySearchView({ inventoryId }: { inventoryId: string }) {
               </Pressable>
             </View>
 
-            {normalizedSearch.length > 0 && !entriesQuery.isLoading && !entriesQuery.isError && (
+            {term.length > 0 && !isSearching && !entriesQuery.isError && (
               <Text className="font-jakarta text-[13px] text-muted">
-                <Text className="font-jakarta-bold text-ink">{results.length}</Text>{' '}
-                {results.length === 1 ? 'resultado' : 'resultados'} para “{search.trim()}”
+                <Text className="font-jakarta-bold text-ink">{total}</Text>{' '}
+                {total === 1 ? 'resultado' : 'resultados'} para “{term}”
+                {total > results.length ? ` · exibindo ${results.length}` : ''}
               </Text>
             )}
           </View>
         }
         ListFooterComponent={
-          recentSearches.length > 0 && normalizedSearch.length === 0 ? (
+          recentSearches.length > 0 && term.length === 0 ? (
             <View className="items-center gap-2.5 px-10 py-7">
               <Text className="font-jakarta text-[13px] text-subtle">Buscas recentes</Text>
               <View className="flex-row flex-wrap justify-center gap-2">
-                {recentSearches.map((term) => (
-                  <Chip key={term} label={term} onPress={() => setSearch(term)} />
+                {recentSearches.map((recent) => (
+                  <Chip key={recent} label={recent} onPress={() => setSearch(recent)} />
                 ))}
               </View>
             </View>
           ) : null
         }
         ListEmptyComponent={
-          normalizedSearch.length === 0 ? (
+          term.length === 0 ? (
             <EmptyState
               description="Digite o nome ou a descrição do item que você quer encontrar."
               icon="search"
               title={`Buscar em ${inventoryQuery.data.name}`}
             />
-          ) : entriesQuery.isLoading ? (
+          ) : isSearching ? (
             <LoadingState label="Procurando em todos os locais..." />
           ) : entriesQuery.isError ? (
             <ErrorState error={entriesQuery.error} onRetry={() => void entriesQuery.refetch()} />

@@ -6,7 +6,7 @@ import {
   getInventoryEntries,
   getInventoryEntry,
   getInventoryEntryPath,
-  getInventoryTreeEntries,
+  searchInventoryEntries,
 } from '@/features/inventory-entries/services/inventory-entry.service';
 
 export function inventoryEntriesQueryOptions(inventoryId: string, parentId: string | null) {
@@ -17,12 +17,14 @@ export function inventoryEntriesQueryOptions(inventoryId: string, parentId: stri
   });
 }
 
-export function inventoryTreeEntriesQueryOptions(inventoryId: string, enabled = true) {
+export function inventoryEntrySearchQueryOptions(inventoryId: string, query: string) {
   return queryOptions({
-    queryKey: inventoryEntryKeys.tree(inventoryId),
-    queryFn: () => getInventoryTreeEntries(inventoryId),
-    enabled: enabled && inventoryId.length > 0,
-    staleTime: 2 * 60_000,
+    queryKey: inventoryEntryKeys.search(inventoryId, query),
+    queryFn: () => searchInventoryEntries(inventoryId, query),
+    // `q` tem mínimo de 1 caractere no servidor; abaixo disso nem chamamos.
+    enabled: inventoryId.length > 0 && query.length > 0,
+    staleTime: 60_000,
+    placeholderData: (previous) => previous,
   });
 }
 

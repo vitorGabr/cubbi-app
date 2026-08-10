@@ -79,7 +79,11 @@ export function RoomsView() {
                 'h-12 w-12 items-center justify-center rounded-icon bg-brand-soft',
                 roomTiltFor(index),
               )}>
-              <AppIcon color={colors.brandStrong} name={roomIconFor(item.title)} size={24} />
+              <AppIcon
+                color={colors.brandStrong}
+                name={roomIconFor(item.title, item.metadata)}
+                size={24}
+              />
             </View>
             <View>
               <Text className="font-jakarta-bold text-[17px] text-ink" numberOfLines={1}>

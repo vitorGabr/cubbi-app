@@ -4,14 +4,14 @@ import {
   inventoryEntryKindIcons,
   inventoryEntryKindLabels,
 } from '@/features/inventory-entries/components/inventory-entry-kind';
-import type { InventoryEntry } from '@/features/inventory-entries/types/inventory-entry.types';
+import type { InventoryEntryListItem } from '@/features/inventory-entries/types/inventory-entry.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { colors } from '@/shared/design/theme';
 import { formatRelativeDate } from '@/shared/lib/date';
 
 type InventoryEntryCardProps = {
-  entry: InventoryEntry;
+  entry: InventoryEntryListItem;
   /** Trecho da busca a ser realçado no título. */
   highlight?: string;
   /** Sobrescreve a miniatura da entry; por padrão usa `entry.thumbnailUrl`. */

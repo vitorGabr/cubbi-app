@@ -19,7 +19,7 @@ export function useDeleteInventoryEntryMutation(
           queryKey: inventoryEntryKeys.children(inventoryId, parentId),
         }),
         queryClient.invalidateQueries({
-          queryKey: inventoryEntryKeys.tree(inventoryId),
+          queryKey: inventoryEntryKeys.searches(inventoryId),
         }),
       ]);
     },

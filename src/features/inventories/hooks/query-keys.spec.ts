@@ -20,6 +20,18 @@ describe('query keys', () => {
     ]);
   });
 
+  it('agrupa buscas por termo sob um prefixo invalidável de uma vez', () => {
+    expect(inventoryEntryKeys.search('inventory-1', 'óculos')).toEqual([
+      'inventory-entries',
+      'inventory-1',
+      'search',
+      'óculos',
+    ]);
+    expect(inventoryEntryKeys.search('inventory-1', 'chave').slice(0, -1)).toEqual([
+      ...inventoryEntryKeys.searches('inventory-1'),
+    ]);
+  });
+
   it('permite invalidar todos os caminhos afetados por mover ou renomear um container', () => {
     expect(inventoryEntryKeys.path('inventory-a', 'entry-a')).toEqual([
       'inventory-entries',

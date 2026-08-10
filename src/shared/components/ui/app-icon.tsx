@@ -414,6 +414,11 @@ const icons: Record<AppIconName, IconRenderer> = {
   ),
 };
 
+/** Valida um nome vindo de fora do app (ex.: `metadata.icon` da API). */
+export function isAppIconName(value: unknown): value is AppIconName {
+  return typeof value === 'string' && value in icons;
+}
+
 export function AppIcon({ name, color = colors.ink, size = 22, strokeWidth = 2 }: AppIconProps) {
   return (
     <Svg fill="none" height={size} viewBox="0 0 24 24" width={size}>
