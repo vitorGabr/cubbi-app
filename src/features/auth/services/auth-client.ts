@@ -1,0 +1,21 @@
+import { expoClient } from '@better-auth/expo/client';
+import { createAuthClient } from 'better-auth/react';
+import * as SecureStore from 'expo-secure-store';
+
+import { env } from '@/config/env';
+import { registerApiCookieProvider } from '@/shared/services/api-auth-cookie';
+
+export const authClient = createAuthClient({
+  baseURL: env.apiUrl,
+  plugins: [
+    expoClient({
+      scheme: 'ondetaapp',
+      storagePrefix: 'onde-ta',
+      storage: SecureStore,
+    }),
+  ],
+});
+
+registerApiCookieProvider(() => authClient.getCookie());
+
+export type AuthSession = typeof authClient.$Infer.Session;

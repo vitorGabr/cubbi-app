@@ -1,56 +1,58 @@
-# Welcome to your Expo app 👋
+# Onde Tá?
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo universal para registrar onde objetos foram guardados e encontrá-los por inventário, cômodo, pasta ou busca. A interface segue o protótipo mobile fornecido e funciona em Android, iOS e web com Expo Router.
 
-## Get started
+## Requisitos
 
-1. Install dependencies
+- Bun
+- Expo SDK 57
+- API do Onde Tá acessível pelo dispositivo ou emulador
 
-   ```bash
-   npm install
-   ```
+## Configuração
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Instale as dependências:
 
 ```bash
-npm run reset-project
+bun install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Copie `.env.example` para `.env.local` e informe uma URL absoluta alcançável pelo dispositivo:
 
-### Other setup steps
+```dotenv
+EXPO_PUBLIC_API_URL=http://192.168.0.10:3000
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Para autenticação nativa, a API Better Auth também precisa usar o plugin de servidor `@better-auth/expo` e confiar no esquema `ondetaapp://` (e nos endereços `exp://` durante o desenvolvimento).
 
-## Learn more
+## Desenvolvimento
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+bun run start
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Também estão disponíveis `bun run android`, `bun run ios` e `bun run web`.
 
-## Join the community
+Os ícones de aplicativo e splash podem ser regenerados de forma determinística no Windows com:
 
-Join our community of developers creating universal apps.
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/generate-app-assets.ps1 -OutputDirectory assets/images
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Qualidade
+
+```bash
+bun run verify
+```
+
+O comando executa ESLint, verificação de tipos, testes unitários e Expo Doctor.
+
+## Estrutura
+
+- `src/app`: rotas públicas e protegidas do Expo Router.
+- `src/features/auth`: sessão, cadastro, login por e-mail e Google e perfil.
+- `src/features/inventories`: CRUD de inventários.
+- `src/features/inventory-entries`: itens, locais, hierarquia, busca, movimentação e fotos.
+- `src/shared`: cliente HTTP, cache, feedback e componentes reutilizáveis.
+- `src/config`: validação centralizada de ambiente.
+
+Dados remotos são gerenciados pelo TanStack Query, formulários pelo TanStack Form com Zod, requisições pelo Axios e cookies nativos pelo Better Auth com Secure Store.
