@@ -25,7 +25,11 @@ export function SocialButton({ label, provider, pending, disabled, onPress }: So
       disabled={isDisabled}
       onPress={onPress}>
       <View className="absolute left-4">
-        {pending ? <ActivityIndicator color={colors.ink} /> : provider === 'google' && <GoogleGlyph />}
+        {pending ? (
+          <ActivityIndicator color={colors.ink} />
+        ) : (
+          provider === 'google' && <GoogleGlyph />
+        )}
       </View>
       <Text className="font-jakarta-bold text-[15px] text-ink">{label}</Text>
     </Pressable>

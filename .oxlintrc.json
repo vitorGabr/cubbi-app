@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "import", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "builtin": true,
+    "browser": true,
+    "node": true
+  },
+  "ignorePatterns": [
+    ".expo",
+    ".expo-export-check",
+    "dist",
+    "node_modules",
+    "src/uniwind-types.d.ts"
+  ],
+  "rules": {
+    "react/exhaustive-deps": "error",
+    "react/rules-of-hooks": "error",
+
+    "react/react-in-jsx-scope": "off",
+    "react/no-unstable-nested-components": ["warn", { "allowAsProps": true }],
+    "react/style-prop-object": "off",
+
+    "import/no-unassigned-import": "off",
+
+    "promise/always-return": "off",
+    "promise/no-promise-in-callback": "off"
+  }
+}

@@ -33,7 +33,10 @@ type InventoryEntryDetailsViewProps = {
   entryId: string;
 };
 
-export function InventoryEntryDetailsView({ inventoryId, entryId }: InventoryEntryDetailsViewProps) {
+export function InventoryEntryDetailsView({
+  inventoryId,
+  entryId,
+}: InventoryEntryDetailsViewProps) {
   const insets = useSafeAreaInsets();
   const inventoryQuery = useInventoryQuery(inventoryId);
   const entryQuery = useInventoryEntryQuery(inventoryId, entryId);
@@ -159,7 +162,9 @@ export function InventoryEntryDetailsView({ inventoryId, entryId }: InventoryEnt
                       size={32}
                     />
                   </View>
-                  <Text className="font-jakarta text-[13px] text-muted">Nenhuma foto registrada</Text>
+                  <Text className="font-jakarta text-[13px] text-muted">
+                    Nenhuma foto registrada
+                  </Text>
                 </View>
               )}
 

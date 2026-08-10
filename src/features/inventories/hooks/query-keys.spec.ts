@@ -11,11 +11,7 @@ describe('query keys', () => {
   });
 
   it('mantém detalhes sob o escopo correto do inventário', () => {
-    expect(inventoryKeys.detail('inventory-1')).toEqual([
-      'inventories',
-      'detail',
-      'inventory-1',
-    ]);
+    expect(inventoryKeys.detail('inventory-1')).toEqual(['inventories', 'detail', 'inventory-1']);
     expect(inventoryEntryKeys.detail('inventory-1', 'entry-1')).toEqual([
       'inventory-entries',
       'inventory-1',

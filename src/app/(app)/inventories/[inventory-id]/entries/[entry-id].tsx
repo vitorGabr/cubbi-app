@@ -5,9 +5,6 @@ import { InventoryEntryDetailsView } from '@/features/inventory-entries/componen
 export default function InventoryEntryDetailsScreen() {
   const params = useLocalSearchParams<{ 'inventory-id': string; 'entry-id': string }>();
   return (
-    <InventoryEntryDetailsView
-      inventoryId={params['inventory-id']}
-      entryId={params['entry-id']}
-    />
+    <InventoryEntryDetailsView inventoryId={params['inventory-id']} entryId={params['entry-id']} />
   );
 }

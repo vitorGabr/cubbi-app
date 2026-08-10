@@ -9,7 +9,11 @@ type BrandLogoProps = {
 };
 
 /** Lupa com alfinete de mapa — glifo da marca, exatamente como nos mockups. */
-export function BrandLogo({ color = colors.brand, dotColor = colors.surface, size = 56 }: BrandLogoProps) {
+export function BrandLogo({
+  color = colors.brand,
+  dotColor = colors.surface,
+  size = 56,
+}: BrandLogoProps) {
   return (
     <Svg fill="none" height={size} viewBox="0 0 56 56" width={size}>
       <Circle cx="24" cy="24" r="15" stroke={color} strokeWidth="5" />
@@ -24,7 +28,13 @@ export function BrandLogo({ color = colors.brand, dotColor = colors.surface, siz
 }
 
 /** Rabisco decorativo sob a marca (tela de boas-vindas). */
-export function BrandSquiggle({ color = 'rgba(255,255,255,0.7)', width = 120 }: { color?: string; width?: number }) {
+export function BrandSquiggle({
+  color = 'rgba(255,255,255,0.7)',
+  width = 120,
+}: {
+  color?: string;
+  width?: number;
+}) {
   return (
     <Svg fill="none" height={(width / 120) * 10} viewBox="0 0 120 10" width={width}>
       <Path

@@ -34,7 +34,9 @@ export function EditInventoryEntryView({ inventoryId, entryId }: EditInventoryEn
 
   return (
     <Screen contentClassName="px-0">
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View className="px-6">
           <ScreenHeader title="Editar item" />
         </View>

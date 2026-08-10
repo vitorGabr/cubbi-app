@@ -81,11 +81,11 @@ export function getApiErrorMessage(error: unknown): string {
     'entry-cycle-detected': 'Não é possível mover uma pasta para dentro dela mesma.',
     'entry-has-children': 'Remova ou mova os itens guardados aqui antes de excluir.',
     'entry-image-upload-incomplete': 'A foto não terminou de enviar. Tente novamente.',
-    'forbidden': 'Você não tem permissão para realizar esta ação.',
+    forbidden: 'Você não tem permissão para realizar esta ação.',
     'invalid-entry-image': 'Escolha uma imagem AVIF, JPEG, PNG ou WebP de até 10 MB.',
     'inventory-not-empty': 'Esvazie este inventário antes de excluí-lo.',
     'network-error': normalized.message,
-    'unauthorized': 'Sua sessão expirou. Entre novamente.',
+    unauthorized: 'Sua sessão expirou. Entre novamente.',
     'validation-error': 'Revise os dados informados e tente novamente.',
   };
 

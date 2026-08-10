@@ -1,8 +1,6 @@
 import type { InventoryEntry } from '@/features/inventory-entries/types/inventory-entry.types';
 
-type ReadInventoryEntryChildren = (
-  parentId: string | null,
-) => Promise<readonly InventoryEntry[]>;
+type ReadInventoryEntryChildren = (parentId: string | null) => Promise<readonly InventoryEntry[]>;
 
 export async function collectInventoryTreeEntries(
   readChildren: ReadInventoryEntryChildren,

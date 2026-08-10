@@ -97,7 +97,10 @@ export function InventoryDetailsView({ inventoryId }: { inventoryId: string }) {
                 onChangeText={setSearch}
               />
               {search.length > 0 && (
-                <Pressable accessibilityLabel="Limpar busca" hitSlop={8} onPress={() => setSearch('')}>
+                <Pressable
+                  accessibilityLabel="Limpar busca"
+                  hitSlop={8}
+                  onPress={() => setSearch('')}>
                   <AppIcon color={colors.muted} name="close" size={16} />
                 </Pressable>
               )}

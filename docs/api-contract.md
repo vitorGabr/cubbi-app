@@ -17,18 +17,18 @@ Base URL: `EXPO_PUBLIC_API_URL` (ex.: `http://192.168.0.10:3000`), sem prefixo d
 
 ### Endpoints Better Auth usados (padrão da lib, listados para conferência)
 
-| Método | Rota | Usado em |
-| --- | --- | --- |
-| POST | `/sign-in/email` | login por e-mail |
-| POST | `/sign-up/email` | cadastro (`name`, `email`, `password`) |
-| POST | `/sign-in/social` | Google (`provider: "google"`, `callbackURL: "/"`) |
-| POST | `/sign-out` | sair |
-| GET | `/get-session` | sessão atual (polling/revalidação) |
-| POST | `/get-session` | refresh quando a resposta traz `needsRefresh: true` |
+| Método | Rota              | Usado em                                            |
+| ------ | ----------------- | --------------------------------------------------- |
+| POST   | `/sign-in/email`  | login por e-mail                                    |
+| POST   | `/sign-up/email`  | cadastro (`name`, `email`, `password`)              |
+| POST   | `/sign-in/social` | Google (`provider: "google"`, `callbackURL: "/"`)   |
+| POST   | `/sign-out`       | sair                                                |
+| GET    | `/get-session`    | sessão atual (polling/revalidação)                  |
+| POST   | `/get-session`    | refresh quando a resposta traz `needsRefresh: true` |
 
 A sessão precisa expor pelo menos `user.id`, `user.name`, `user.email` — o app usa `session.user.name` (saudação, inicial do avatar) e `session.user.email` (perfil).
 
-Mensagens de erro do Better Auth que o app traduz por *substring* (mantenha o texto em inglês):
+Mensagens de erro do Better Auth que o app traduz por _substring_ (mantenha o texto em inglês):
 `"invalid email or password"` e `"already exists"`.
 
 ---
@@ -44,7 +44,7 @@ O app só reconhece erros neste formato exato:
   "message": "Mensagem legível",
   "path": "/inventories/abc/entries/def",
   "timestamp": "2026-08-10T12:00:00.000Z",
-  "details": [{ "field": "title", "message": "Obrigatório" }]  // opcional
+  "details": [{ "field": "title", "message": "Obrigatório" }], // opcional
 }
 ```
 
@@ -56,17 +56,17 @@ Regras: `statusCode` number, `code` string dentro da lista abaixo, `message`/`pa
 
 Códigos com mensagem própria na UI (ou seja, **precisam ser emitidos corretamente**):
 
-| code | Quando a API deve emitir |
-| --- | --- |
-| `inventory-not-empty` | DELETE de inventário que ainda tem entries |
-| `entry-has-children` | DELETE de entry que ainda guarda outras |
-| `entry-cannot-have-children` | move para um destino com `isContainer: false` |
-| `entry-cycle-detected` | move de uma entry para dentro dela mesma/descendente |
-| `invalid-entry-image` | mimeType fora da lista ou tamanho fora do limite |
+| code                            | Quando a API deve emitir                               |
+| ------------------------------- | ------------------------------------------------------ |
+| `inventory-not-empty`           | DELETE de inventário que ainda tem entries             |
+| `entry-has-children`            | DELETE de entry que ainda guarda outras                |
+| `entry-cannot-have-children`    | move para um destino com `isContainer: false`          |
+| `entry-cycle-detected`          | move de uma entry para dentro dela mesma/descendente   |
+| `invalid-entry-image`           | mimeType fora da lista ou tamanho fora do limite       |
 | `entry-image-upload-incomplete` | `complete` chamado sem o objeto ter chegado no storage |
-| `forbidden` | recurso de outro usuário |
-| `unauthorized` | 401 — o app mostra "sua sessão expirou" |
-| `validation-error` | payload inválido |
+| `forbidden`                     | recurso de outro usuário                               |
+| `unauthorized`                  | 401 — o app mostra "sua sessão expirou"                |
+| `validation-error`              | payload inválido                                       |
 
 ---
 
@@ -75,17 +75,24 @@ Códigos com mensagem própria na UI (ou seja, **precisam ser emitidos corretame
 Modelo `Inventory`:
 
 ```ts
-{ id: string; name: string; description: string | null; createdAt: string; updatedAt: string }
+{
+  id: string;
+  name: string;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
 ```
+
 `createdAt`/`updatedAt` em ISO 8601 (o app faz `new Date(valor)`).
 
-| Método | Rota | Body | Resposta |
-| --- | --- | --- | --- |
-| GET | `/inventories` | — | `Inventory[]` (array puro, **sem envelope/paginação**) |
-| GET | `/inventories/:inventoryId` | — | `Inventory` |
-| POST | `/inventories` | `{ name: string; description?: string \| null }` | `Inventory` criado |
-| PATCH | `/inventories/:inventoryId` | `{ name?: string; description?: string \| null }` | `Inventory` atualizado |
-| DELETE | `/inventories/:inventoryId` | — | corpo ignorado (204 serve) |
+| Método | Rota                        | Body                                              | Resposta                                               |
+| ------ | --------------------------- | ------------------------------------------------- | ------------------------------------------------------ |
+| GET    | `/inventories`              | —                                                 | `Inventory[]` (array puro, **sem envelope/paginação**) |
+| GET    | `/inventories/:inventoryId` | —                                                 | `Inventory`                                            |
+| POST   | `/inventories`              | `{ name: string; description?: string \| null }`  | `Inventory` criado                                     |
+| PATCH  | `/inventories/:inventoryId` | `{ name?: string; description?: string \| null }` | `Inventory` atualizado                                 |
+| DELETE | `/inventories/:inventoryId` | —                                                 | corpo ignorado (204 serve)                             |
 
 Validação aplicada no cliente (espelhe no servidor): `name` 1–100 chars (trim); `description` até 500 chars, string vazia é enviada como `null`.
 
@@ -104,22 +111,22 @@ Modelo `InventoryEntry`:
   title: string;
   description: string | null;
   isContainer: boolean;
-  metadata: Record<string, unknown>;   // sempre presente, pode ser {}
-  thumbnailUrl: string | null;         // ver observação abaixo
+  metadata: Record<string, unknown>; // sempre presente, pode ser {}
+  thumbnailUrl: string | null; // ver observação abaixo
   createdAt: string;
   updatedAt: string;
 }
 ```
 
-| Método | Rota | Body / Query | Resposta |
-| --- | --- | --- | --- |
-| GET | `/inventories/:inventoryId/entries` | query `parent-id` (**kebab-case**); **ausente = filhos da raiz** | `InventoryEntry[]` |
-| GET | `/inventories/:inventoryId/entries/:entryId` | — | `InventoryEntry` |
-| POST | `/inventories/:inventoryId/entries` | `{ parentId?: string \| null; kind; title; description?: string \| null; isContainer: boolean; metadata?: object }` | entry criada |
-| PATCH | `/inventories/:inventoryId/entries/:entryId` | `Partial<{ kind, title, description, isContainer, metadata }>` | entry atualizada |
-| DELETE | `/inventories/:inventoryId/entries/:entryId` | — | corpo ignorado |
-| POST | `/inventories/:inventoryId/entries/:entryId/move` | `{ parentId: string \| null }` (`null` = mover para a raiz) | entry atualizada |
-| GET | `/inventories/:inventoryId/entries/:entryId/path` | — | `{ id: string; title: string }[]` |
+| Método | Rota                                              | Body / Query                                                                                                        | Resposta                          |
+| ------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| GET    | `/inventories/:inventoryId/entries`               | query `parent-id` (**kebab-case**); **ausente = filhos da raiz**                                                    | `InventoryEntry[]`                |
+| GET    | `/inventories/:inventoryId/entries/:entryId`      | —                                                                                                                   | `InventoryEntry`                  |
+| POST   | `/inventories/:inventoryId/entries`               | `{ parentId?: string \| null; kind; title; description?: string \| null; isContainer: boolean; metadata?: object }` | entry criada                      |
+| PATCH  | `/inventories/:inventoryId/entries/:entryId`      | `Partial<{ kind, title, description, isContainer, metadata }>`                                                      | entry atualizada                  |
+| DELETE | `/inventories/:inventoryId/entries/:entryId`      | —                                                                                                                   | corpo ignorado                    |
+| POST   | `/inventories/:inventoryId/entries/:entryId/move` | `{ parentId: string \| null }` (`null` = mover para a raiz)                                                         | entry atualizada                  |
+| GET    | `/inventories/:inventoryId/entries/:entryId/path` | —                                                                                                                   | `{ id: string; title: string }[]` |
 
 Detalhes importantes:
 
@@ -137,11 +144,15 @@ Modelos:
 
 ```ts
 type EntryImage = {
-  id: string; entryId: string;
+  id: string;
+  entryId: string;
   mimeType: 'image/avif' | 'image/jpeg' | 'image/png' | 'image/webp';
-  sizeBytes: number; position: number;
-  url: string; urlExpiresAt: string; createdAt: string;
-}
+  sizeBytes: number;
+  position: number;
+  url: string;
+  urlExpiresAt: string;
+  createdAt: string;
+};
 
 type EntryImageUpload = {
   imageId: string;
@@ -149,18 +160,19 @@ type EntryImageUpload = {
   method: 'PUT';
   headers: { 'Content-Type': EntryImageMimeType };
   expiresAt: string;
-}
+};
 ```
 
-| # | Método | Rota | Body | Resposta |
-| --- | --- | --- | --- | --- |
-| — | GET | `/inventories/:inventoryId/entries/:entryId/images` | — | `EntryImage[]` |
-| 1 | POST | `/inventories/:inventoryId/entries/:entryId/images/uploads` | `{ mimeType, sizeBytes }` | `EntryImageUpload` |
-| 2 | PUT | `uploadUrl` (storage, fora da API) | binário | 2xx |
-| 3 | POST | `/inventories/:inventoryId/entries/:entryId/images/:imageId/complete` | `{ position: number }` | `EntryImage` |
-| — | DELETE | `/inventories/:inventoryId/entries/:entryId/images/:imageId` | — | corpo ignorado |
+| #   | Método | Rota                                                                  | Body                      | Resposta           |
+| --- | ------ | --------------------------------------------------------------------- | ------------------------- | ------------------ |
+| —   | GET    | `/inventories/:inventoryId/entries/:entryId/images`                   | —                         | `EntryImage[]`     |
+| 1   | POST   | `/inventories/:inventoryId/entries/:entryId/images/uploads`           | `{ mimeType, sizeBytes }` | `EntryImageUpload` |
+| 2   | PUT    | `uploadUrl` (storage, fora da API)                                    | binário                   | 2xx                |
+| 3   | POST   | `/inventories/:inventoryId/entries/:entryId/images/:imageId/complete` | `{ position: number }`    | `EntryImage`       |
+| —   | DELETE | `/inventories/:inventoryId/entries/:entryId/images/:imageId`          | —                         | corpo ignorado     |
 
 Comportamento do app no upload:
+
 - A imagem é **sempre reprocessada para JPEG** antes de subir (`expo-image-manipulator`: lado maior ≤ 1600px, qualidade 0.7). Portanto o passo 1 manda `mimeType: "image/jpeg"` na prática, mesmo que o usuário escolha PNG/HEIC.
 - Limite de tamanho validado no cliente: **> 0 e ≤ 10 MB**. O servidor deve rejeitar acima disso com `invalid-entry-image`.
 - O PUT usa exatamente os `headers` devolvidos no passo 1 — se o storage exigir mais headers assinados (ex.: `x-amz-*`), eles precisam vir nesse objeto.

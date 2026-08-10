@@ -28,11 +28,7 @@ export function useAuthSession(): AuthSessionState {
     setHasResolved(true);
   }
 
-  const status: AuthStatus = !hasResolved
-    ? 'loading'
-    : data
-      ? 'authenticated'
-      : 'unauthenticated';
+  const status: AuthStatus = !hasResolved ? 'loading' : data ? 'authenticated' : 'unauthenticated';
 
   const refreshSession = useCallback(async () => {
     await refetch();

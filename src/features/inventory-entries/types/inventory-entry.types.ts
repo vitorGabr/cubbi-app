@@ -35,12 +35,7 @@ export type InventoryEntryPathItem = {
   title: string;
 };
 
-export const entryImageMimeTypes = [
-  'image/avif',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-] as const;
+export const entryImageMimeTypes = ['image/avif', 'image/jpeg', 'image/png', 'image/webp'] as const;
 
 export type EntryImageMimeType = (typeof entryImageMimeTypes)[number];
 

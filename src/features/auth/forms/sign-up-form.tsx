@@ -36,7 +36,9 @@ export function SignUpForm() {
   return (
     <View className="gap-5">
       <View className="gap-1.5">
-        <Text className="font-jakarta-extrabold text-[22px] leading-7 text-ink">Crie sua conta</Text>
+        <Text className="font-jakarta-extrabold text-[22px] leading-7 text-ink">
+          Crie sua conta
+        </Text>
         <Text className="font-jakarta text-xs leading-[18px] text-muted">
           Comece a organizar sua casa e encontre qualquer item em segundos.
         </Text>

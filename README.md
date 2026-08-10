@@ -44,7 +44,16 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/generate-app-ass
 bun run verify
 ```
 
-O comando executa ESLint, verificação de tipos, testes unitários e Expo Doctor.
+O comando executa Oxlint, checagem de formatação (Oxfmt), verificação de tipos, testes unitários e Expo Doctor.
+
+Para corrigir automaticamente:
+
+```bash
+bun run lint:fix   # oxlint --fix
+bun run format     # oxfmt
+```
+
+O lint é configurado em `.oxlintrc.json` e a formatação em `.oxfmtrc.json`.
 
 ## Estrutura
 

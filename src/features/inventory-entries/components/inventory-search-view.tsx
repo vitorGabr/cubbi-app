@@ -41,10 +41,12 @@ export function InventorySearchView({ inventoryId }: { inventoryId: string }) {
     }
 
     setRecentSearches((previous) =>
-      [term, ...previous.filter((item) => item.toLocaleLowerCase('pt-BR') !== term.toLocaleLowerCase('pt-BR'))].slice(
-        0,
-        maxRecentSearches,
-      ),
+      [
+        term,
+        ...previous.filter(
+          (item) => item.toLocaleLowerCase('pt-BR') !== term.toLocaleLowerCase('pt-BR'),
+        ),
+      ].slice(0, maxRecentSearches),
     );
   }
 
@@ -113,7 +115,10 @@ export function InventorySearchView({ inventoryId }: { inventoryId: string }) {
                   onSubmitEditing={rememberSearch}
                 />
                 {search.length > 0 && (
-                  <Pressable accessibilityLabel="Limpar busca" hitSlop={8} onPress={() => setSearch('')}>
+                  <Pressable
+                    accessibilityLabel="Limpar busca"
+                    hitSlop={8}
+                    onPress={() => setSearch('')}>
                     <AppIcon color={colors.muted} name="close" size={16} />
                   </Pressable>
                 )}

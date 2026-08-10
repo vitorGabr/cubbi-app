@@ -19,7 +19,12 @@ type InventoryEntryCardProps = {
   onPress: () => void;
 };
 
-export function InventoryEntryCard({ entry, highlight, imageUrl, onPress }: InventoryEntryCardProps) {
+export function InventoryEntryCard({
+  entry,
+  highlight,
+  imageUrl,
+  onPress,
+}: InventoryEntryCardProps) {
   const thumbnailUrl = imageUrl ?? entry.thumbnailUrl;
 
   return (
@@ -40,7 +45,11 @@ export function InventoryEntryCard({ entry, highlight, imageUrl, onPress }: Inve
             transition={180}
           />
         ) : (
-          <AppIcon color={colors.brandStrong} name={inventoryEntryKindIcons[entry.kind]} size={26} />
+          <AppIcon
+            color={colors.brandStrong}
+            name={inventoryEntryKindIcons[entry.kind]}
+            size={26}
+          />
         )}
       </View>
 

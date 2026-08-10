@@ -49,7 +49,9 @@ export function ProfileView() {
             <View
               className="h-24 w-24 items-center justify-center rounded-full border-[3px] border-white bg-brand-soft"
               style={{ boxShadow: shadows.float }}>
-              <Text className="font-jakarta-extrabold text-[34px] text-brand-strong">{initial}</Text>
+              <Text className="font-jakarta-extrabold text-[34px] text-brand-strong">
+                {initial}
+              </Text>
             </View>
             <View className="absolute -bottom-0.5 -right-0.5 h-8 w-8 items-center justify-center rounded-full border-[3px] border-canvas bg-brand">
               <AppIcon color={colors.surface} name="edit" size={14} strokeWidth={2.2} />
@@ -62,7 +64,10 @@ export function ProfileView() {
         </View>
 
         <View className="flex-row gap-3">
-          <StatCard label={inventoryCount === 1 ? 'inventário' : 'inventários'} value={inventoryCount} />
+          <StatCard
+            label={inventoryCount === 1 ? 'inventário' : 'inventários'}
+            value={inventoryCount}
+          />
           <StatCard label="sessão" value="Ativa" />
           <StatCard label="conexão" value="Segura" />
         </View>
@@ -88,9 +93,7 @@ export function ProfileView() {
             icon="share"
             subtitle="convide quem mora com você"
             title="Compartilhar casa"
-            onPress={() =>
-              Alert.alert('Compartilhar casa', 'O compartilhamento está a caminho.')
-            }
+            onPress={() => Alert.alert('Compartilhar casa', 'O compartilhamento está a caminho.')}
           />
         </View>
 

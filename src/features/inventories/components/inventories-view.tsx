@@ -26,7 +26,10 @@ export function InventoriesView() {
     return (
       <Screen>
         <ScreenHeader title="Meus inventários" />
-        <ErrorState error={inventoriesQuery.error} onRetry={() => void inventoriesQuery.refetch()} />
+        <ErrorState
+          error={inventoriesQuery.error}
+          onRetry={() => void inventoriesQuery.refetch()}
+        />
       </Screen>
     );
   }
@@ -45,10 +48,7 @@ export function InventoriesView() {
         refreshing={inventoriesQuery.isRefetching}
         onRefresh={() => void inventoriesQuery.refetch()}
         renderItem={({ item }) => (
-          <InventoryCard
-            inventory={item}
-            onPress={() => router.push(`/inventories/${item.id}`)}
-          />
+          <InventoryCard inventory={item} onPress={() => router.push(`/inventories/${item.id}`)} />
         )}
         ListHeaderComponent={
           <View className="gap-4 pb-3 pt-2">
@@ -56,7 +56,11 @@ export function InventoriesView() {
               Cada inventário pode representar uma casa, apartamento ou espaço que você organiza.
             </Text>
             {inventories.length > 0 && (
-              <Button icon="add" label="Novo inventário" onPress={() => router.push('/inventories/create')} />
+              <Button
+                icon="add"
+                label="Novo inventário"
+                onPress={() => router.push('/inventories/create')}
+              />
             )}
           </View>
         }

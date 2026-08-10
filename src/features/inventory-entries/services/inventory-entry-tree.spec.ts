@@ -3,11 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { collectInventoryTreeEntries } from './inventory-entry-tree';
 import type { InventoryEntry } from '../types/inventory-entry.types';
 
-function entry(
-  id: string,
-  parentId: string | null,
-  isContainer: boolean,
-): InventoryEntry {
+function entry(id: string, parentId: string | null, isContainer: boolean): InventoryEntry {
   return {
     id,
     inventoryId: 'inventory-a',

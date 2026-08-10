@@ -8,9 +8,7 @@ export async function optimizeEntryImage(uri: string): Promise<string> {
   const largestSide = Math.max(source.width, source.height);
 
   const rendered =
-    largestSide > maxImageDimension
-      ? await resizeToMaxDimension(source, largestSide)
-      : source;
+    largestSide > maxImageDimension ? await resizeToMaxDimension(source, largestSide) : source;
 
   const result = await rendered.saveAsync({
     format: SaveFormat.JPEG,

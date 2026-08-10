@@ -55,7 +55,10 @@ export function ItemsHomeView() {
   if (inventoriesQuery.isError) {
     return (
       <Screen edges={['top', 'left', 'right', 'bottom']}>
-        <ErrorState error={inventoriesQuery.error} onRetry={() => void inventoriesQuery.refetch()} />
+        <ErrorState
+          error={inventoriesQuery.error}
+          onRetry={() => void inventoriesQuery.refetch()}
+        />
       </Screen>
     );
   }

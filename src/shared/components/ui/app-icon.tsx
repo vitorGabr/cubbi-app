@@ -53,12 +53,34 @@ type IconRenderer = (stroke: ColorValue, width: number) => React.ReactNode;
 const icons: Record<AppIconName, IconRenderer> = {
   add: (c, w) => (
     <>
-      <Line stroke={c} strokeLinecap="round" strokeWidth={w + 0.6} x1="12" x2="12" y1="4.5" y2="19.5" />
-      <Line stroke={c} strokeLinecap="round" strokeWidth={w + 0.6} x1="4.5" x2="19.5" y1="12" y2="12" />
+      <Line
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w + 0.6}
+        x1="12"
+        x2="12"
+        y1="4.5"
+        y2="19.5"
+      />
+      <Line
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w + 0.6}
+        x1="4.5"
+        x2="19.5"
+        y1="12"
+        y2="12"
+      />
     </>
   ),
   back: (c, w) => (
-    <Path d="M15 4.5L7.5 12l7.5 7.5" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+    <Path
+      d="M15 4.5L7.5 12l7.5 7.5"
+      stroke={c}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={w}
+    />
   ),
   bag: (c, w) => (
     <>
@@ -68,9 +90,20 @@ const icons: Record<AppIconName, IconRenderer> = {
   ),
   bed: (c, w) => (
     <>
-      <Path d="M3 17v-4a2 2 0 012-2h14a2 2 0 012 2v4" stroke={c} strokeLinecap="round" strokeWidth={w} />
+      <Path
+        d="M3 17v-4a2 2 0 012-2h14a2 2 0 012 2v4"
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w}
+      />
       <Path d="M3 17v2M21 17v2M3 17h18" stroke={c} strokeLinecap="round" strokeWidth={w} />
-      <Path d="M6 11V7h12v4" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+      <Path
+        d="M6 11V7h12v4"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
     </>
   ),
   bell: (c, w) => (
@@ -87,7 +120,13 @@ const icons: Record<AppIconName, IconRenderer> = {
   camera: (c, w) => (
     <>
       <Rect height="14" rx="3" stroke={c} strokeWidth={w} width="20" x="2" y="7" />
-      <Path d="M8 7l2-3h4l2 3" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+      <Path
+        d="M8 7l2-3h4l2 3"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
       <Circle cx="12" cy="14" r="4" stroke={c} strokeWidth={w} />
     </>
   ),
@@ -100,27 +139,67 @@ const icons: Record<AppIconName, IconRenderer> = {
     </>
   ),
   check: (c, w) => (
-    <Path d="M5 12.5l4.5 4.5L19 7" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+    <Path
+      d="M5 12.5l4.5 4.5L19 7"
+      stroke={c}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={w}
+    />
   ),
   'chevron-right': (c, w) => (
-    <Path d="M9 4.5l7.5 7.5L9 19.5" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+    <Path
+      d="M9 4.5l7.5 7.5L9 19.5"
+      stroke={c}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={w}
+    />
   ),
   clock: (c, w) => (
     <>
       <Circle cx="12" cy="12" r="8" stroke={c} strokeWidth={w} />
-      <Path d="M12 7v5l3.5 2.5" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+      <Path
+        d="M12 7v5l3.5 2.5"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
     </>
   ),
   close: (c, w) => (
     <>
-      <Line stroke={c} strokeLinecap="round" strokeWidth={w} x1="5.5" x2="18.5" y1="5.5" y2="18.5" />
-      <Line stroke={c} strokeLinecap="round" strokeWidth={w} x1="18.5" x2="5.5" y1="5.5" y2="18.5" />
+      <Line
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w}
+        x1="5.5"
+        x2="18.5"
+        y1="5.5"
+        y2="18.5"
+      />
+      <Line
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w}
+        x1="18.5"
+        x2="5.5"
+        y1="5.5"
+        y2="18.5"
+      />
     </>
   ),
   delete: (c, w) => (
     <>
       <Path d="M4 6.5h16" stroke={c} strokeLinecap="round" strokeWidth={w} />
-      <Path d="M9.5 6.5V4.5h5v2" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+      <Path
+        d="M9.5 6.5V4.5h5v2"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
       <Path
         d="M6.5 6.5l.9 12a2 2 0 002 1.9h5.2a2 2 0 002-1.9l.9-12"
         stroke={c}
@@ -138,7 +217,12 @@ const icons: Record<AppIconName, IconRenderer> = {
     </>
   ),
   drop: (c, w) => (
-    <Path d="M12 4s6 6.8 6 11a6 6 0 01-12 0c0-4.2 6-11 6-11z" stroke={c} strokeLinejoin="round" strokeWidth={w} />
+    <Path
+      d="M12 4s6 6.8 6 11a6 6 0 01-12 0c0-4.2 6-11 6-11z"
+      stroke={c}
+      strokeLinejoin="round"
+      strokeWidth={w}
+    />
   ),
   edit: (c, w) => (
     <Path
@@ -151,7 +235,13 @@ const icons: Record<AppIconName, IconRenderer> = {
   email: (c, w) => (
     <>
       <Rect height="14" rx="2.5" stroke={c} strokeWidth={w} width="19" x="2.5" y="5" />
-      <Path d="M3.5 7l8.5 6 8.5-6" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+      <Path
+        d="M3.5 7l8.5 6 8.5-6"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
     </>
   ),
   folder: (c, w) => (
@@ -166,19 +256,35 @@ const icons: Record<AppIconName, IconRenderer> = {
     <>
       <Circle cx="7" cy="14" r="3.5" stroke={c} strokeWidth={w} />
       <Circle cx="17" cy="14" r="3.5" stroke={c} strokeWidth={w} />
-      <Path d="M10.5 14h3M3.5 14l1-4h2M20.5 14l-1-4h-2" stroke={c} strokeLinecap="round" strokeWidth={w} />
+      <Path
+        d="M10.5 14h3M3.5 14l1-4h2M20.5 14l-1-4h-2"
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w}
+      />
     </>
   ),
   home: (c, w) => (
     <>
-      <Path d="M4 9l8-5 8 5v9a2 2 0 01-2 2H6a2 2 0 01-2-2V9z" stroke={c} strokeLinejoin="round" strokeWidth={w} />
+      <Path
+        d="M4 9l8-5 8 5v9a2 2 0 01-2 2H6a2 2 0 01-2-2V9z"
+        stroke={c}
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
       <Path d="M9 20v-6h6v6" stroke={c} strokeLinejoin="round" strokeWidth={w} />
     </>
   ),
   inventory: (c, w) => (
     <>
       <Rect height="12" rx="2.2" stroke={c} strokeWidth={w} width="17" x="3.5" y="9" />
-      <Path d="M3.5 9L12 3.5 20.5 9" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+      <Path
+        d="M3.5 9L12 3.5 20.5 9"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
     </>
   ),
   item: (c, w) => (
@@ -211,8 +317,19 @@ const icons: Record<AppIconName, IconRenderer> = {
   ),
   logout: (c, w) => (
     <>
-      <Path d="M14 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4" stroke={c} strokeLinecap="round" strokeWidth={w} />
-      <Path d="M10 8l-4 4 4 4M6 12h9" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+      <Path
+        d="M14 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4"
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w}
+      />
+      <Path
+        d="M10 8l-4 4 4 4M6 12h9"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
     </>
   ),
   more: (c) => (
@@ -230,7 +347,13 @@ const icons: Record<AppIconName, IconRenderer> = {
         strokeLinejoin="round"
         strokeWidth={w}
       />
-      <Path d="M9 14h6m-2.4-2.4L15 14l-2.4 2.4" stroke={c} strokeLinecap="round" strokeLinejoin="round" strokeWidth={w} />
+      <Path
+        d="M9 14h6m-2.4-2.4L15 14l-2.4 2.4"
+        stroke={c}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={w}
+      />
     </>
   ),
   pan: (c, w) => (
@@ -242,13 +365,26 @@ const icons: Record<AppIconName, IconRenderer> = {
   person: (c, w) => (
     <>
       <Circle cx="12" cy="7.6" r="3.8" stroke={c} strokeWidth={w} />
-      <Path d="M5 20.5c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke={c} strokeLinecap="round" strokeWidth={w} />
+      <Path
+        d="M5 20.5c0-3.9 3.1-7 7-7s7 3.1 7 7"
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w}
+      />
     </>
   ),
   search: (c, w) => (
     <>
       <Circle cx="10.6" cy="10.6" r="7.1" stroke={c} strokeWidth={w} />
-      <Line stroke={c} strokeLinecap="round" strokeWidth={w} x1="15.9" x2="20.5" y1="15.9" y2="20.5" />
+      <Line
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w}
+        x1="15.9"
+        x2="20.5"
+        y1="15.9"
+        y2="20.5"
+      />
     </>
   ),
   settings: (c, w) => (
@@ -266,7 +402,12 @@ const icons: Record<AppIconName, IconRenderer> = {
   ),
   sofa: (c, w) => (
     <>
-      <Path d="M5 12V9a3 3 0 013-3h8a3 3 0 013 3v3" stroke={c} strokeLinecap="round" strokeWidth={w} />
+      <Path
+        d="M5 12V9a3 3 0 013-3h8a3 3 0 013 3v3"
+        stroke={c}
+        strokeLinecap="round"
+        strokeWidth={w}
+      />
       <Rect height="6" rx="2" stroke={c} strokeWidth={w} width="19" x="2.5" y="12" />
       <Path d="M5 18v2M19 18v2" stroke={c} strokeLinecap="round" strokeWidth={w} />
     </>

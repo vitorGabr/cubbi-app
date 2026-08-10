@@ -18,7 +18,13 @@ describe('normalizeApiError', () => {
       headers: {},
       config: { headers: new AxiosHeaders() },
     };
-    const error = new AxiosError('Request failed', 'ERR_BAD_RESPONSE', undefined, undefined, response);
+    const error = new AxiosError(
+      'Request failed',
+      'ERR_BAD_RESPONSE',
+      undefined,
+      undefined,
+      response,
+    );
 
     const normalized = normalizeApiError(error);
 

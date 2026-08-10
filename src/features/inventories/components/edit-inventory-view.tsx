@@ -44,7 +44,9 @@ export function EditInventoryView({ inventoryId }: { inventoryId: string }) {
             void deleteMutation
               .mutateAsync(inventoryId)
               .then(() => router.replace('/inventories'))
-              .catch((error: unknown) => Alert.alert('Não foi possível excluir', getApiErrorMessage(error)));
+              .catch((error: unknown) =>
+                Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
+              );
           },
         },
       ],
@@ -53,7 +55,9 @@ export function EditInventoryView({ inventoryId }: { inventoryId: string }) {
 
   return (
     <Screen contentClassName="px-0">
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View className="px-6">
           <ScreenHeader title="Editar inventário" />
         </View>

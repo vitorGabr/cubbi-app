@@ -57,7 +57,9 @@ export function TextField({
         {...props}
       />
       {error ? (
-        <Text accessibilityLiveRegion="polite" className="font-jakarta-medium text-[13px] text-danger">
+        <Text
+          accessibilityLiveRegion="polite"
+          className="font-jakarta-medium text-[13px] text-danger">
           {error}
         </Text>
       ) : hint ? (

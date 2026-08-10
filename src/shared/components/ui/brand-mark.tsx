@@ -58,7 +58,9 @@ export function BrandMark({ compact = false, inverted = false, squiggle = false 
             </Text>
           </View>
         </View>
-        {squiggle && <BrandSquiggle color={inverted ? 'rgba(255,255,255,0.7)' : colors.brandBorder} />}
+        {squiggle && (
+          <BrandSquiggle color={inverted ? 'rgba(255,255,255,0.7)' : colors.brandBorder} />
+        )}
       </View>
     </View>
   );

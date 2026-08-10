@@ -31,7 +31,9 @@ export function useDeleteEntryImageMutation(inventoryId: string, entryId: string
     mutationFn: (imageId: string) => deleteEntryImage(inventoryId, entryId, imageId),
     onSuccess: () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: inventoryEntryKeys.images(inventoryId, entryId) }),
+        queryClient.invalidateQueries({
+          queryKey: inventoryEntryKeys.images(inventoryId, entryId),
+        }),
         queryClient.invalidateQueries({ queryKey: inventoryEntryKeys.inventory(inventoryId) }),
       ]),
   });

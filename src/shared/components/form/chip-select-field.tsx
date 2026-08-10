@@ -65,7 +65,9 @@ export function ChipSelectField<TValue extends string>({
         })}
       </View>
       {error && (
-        <Text accessibilityLiveRegion="polite" className="font-jakarta-medium text-[13px] text-danger">
+        <Text
+          accessibilityLiveRegion="polite"
+          className="font-jakarta-medium text-[13px] text-danger">
           {error}
         </Text>
       )}

@@ -13,7 +13,9 @@ type CreateInventoryEntryViewProps = {
 export function CreateInventoryEntryView({ inventoryId, parentId }: CreateInventoryEntryViewProps) {
   return (
     <Screen contentClassName="px-0">
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View className="px-6">
           <ScreenHeader title="Adicionar item" />
         </View>

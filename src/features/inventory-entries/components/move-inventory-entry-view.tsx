@@ -31,11 +31,7 @@ export function MoveInventoryEntryView({ inventoryId, entryId }: MoveInventoryEn
   const destinationsQuery = useInventoryEntriesQuery(inventoryId, browseParentId);
   const browsePathQuery = useInventoryEntryPathQuery(inventoryId, browseParentId ?? '');
   const currentParentId = entryQuery.data?.parentId ?? null;
-  const moveMutation = useMoveInventoryEntryMutation(
-    inventoryId,
-    entryId,
-    currentParentId,
-  );
+  const moveMutation = useMoveInventoryEntryMutation(inventoryId, entryId, currentParentId);
 
   if (
     entryQuery.isLoading ||
@@ -51,10 +47,7 @@ export function MoveInventoryEntryView({ inventoryId, entryId }: MoveInventoryEn
   }
 
   const error =
-    entryQuery.error ??
-    inventoryQuery.error ??
-    destinationsQuery.error ??
-    browsePathQuery.error;
+    entryQuery.error ?? inventoryQuery.error ?? destinationsQuery.error ?? browsePathQuery.error;
 
   if (error || !entryQuery.data || !inventoryQuery.data) {
     return (
@@ -79,7 +72,7 @@ export function MoveInventoryEntryView({ inventoryId, entryId }: MoveInventoryEn
   );
   const browsePath = browsePathQuery.data ?? [];
   const destinationName = browseParentId
-    ? browsePath.at(-1)?.title ?? 'Local selecionado'
+    ? (browsePath.at(-1)?.title ?? 'Local selecionado')
     : inventoryQuery.data.name;
 
   function goUp(): void {
@@ -88,7 +81,9 @@ export function MoveInventoryEntryView({ inventoryId, entryId }: MoveInventoryEn
       return;
     }
 
-    setBrowseParentId(browsePath.length > 1 ? browsePath[browsePath.length - 2]?.id ?? null : null);
+    setBrowseParentId(
+      browsePath.length > 1 ? (browsePath[browsePath.length - 2]?.id ?? null) : null,
+    );
   }
 
   async function moveHere(): Promise<void> {
@@ -122,14 +117,18 @@ export function MoveInventoryEntryView({ inventoryId, entryId }: MoveInventoryEn
                     size={24}
                   />
                 </View>
-                <Text className="min-w-0 flex-1 font-jakarta-bold text-[17px] text-ink" numberOfLines={1}>
+                <Text
+                  className="min-w-0 flex-1 font-jakarta-bold text-[17px] text-ink"
+                  numberOfLines={1}>
                   {destinationName}
                 </Text>
               </View>
               <Button
                 className="mt-4"
                 disabled={browseParentId === currentParentId}
-                label={browseParentId === currentParentId ? 'Este já é o local atual' : 'Mover para aqui'}
+                label={
+                  browseParentId === currentParentId ? 'Este já é o local atual' : 'Mover para aqui'
+                }
                 pending={moveMutation.isPending}
                 size="md"
                 onPress={() => void moveHere()}

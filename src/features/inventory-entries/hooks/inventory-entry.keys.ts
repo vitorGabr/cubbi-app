@@ -3,14 +3,12 @@ export const inventoryEntryKeys = {
   inventory: (inventoryId: string) => [...inventoryEntryKeys.all, inventoryId] as const,
   children: (inventoryId: string, parentId: string | null) =>
     [...inventoryEntryKeys.inventory(inventoryId), 'children', parentId ?? 'root'] as const,
-  tree: (inventoryId: string) =>
-    [...inventoryEntryKeys.inventory(inventoryId), 'tree'] as const,
+  tree: (inventoryId: string) => [...inventoryEntryKeys.inventory(inventoryId), 'tree'] as const,
   details: (inventoryId: string) =>
     [...inventoryEntryKeys.inventory(inventoryId), 'detail'] as const,
   detail: (inventoryId: string, entryId: string) =>
     [...inventoryEntryKeys.details(inventoryId), entryId] as const,
-  paths: (inventoryId: string) =>
-    [...inventoryEntryKeys.inventory(inventoryId), 'path'] as const,
+  paths: (inventoryId: string) => [...inventoryEntryKeys.inventory(inventoryId), 'path'] as const,
   path: (inventoryId: string, entryId: string) =>
     [...inventoryEntryKeys.paths(inventoryId), entryId] as const,
   images: (inventoryId: string, entryId: string) =>

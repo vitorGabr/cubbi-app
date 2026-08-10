@@ -150,7 +150,5 @@ export async function deleteEntryImage(
   entryId: string,
   imageId: string,
 ): Promise<void> {
-  await apiClient.delete(
-    `/inventories/${inventoryId}/entries/${entryId}/images/${imageId}`,
-  );
+  await apiClient.delete(`/inventories/${inventoryId}/entries/${entryId}/images/${imageId}`);
 }

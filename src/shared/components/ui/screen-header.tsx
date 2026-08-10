@@ -61,7 +61,9 @@ export function ScreenHeader({
           {title}
         </Text>
         {subtitle && (
-          <Text className={classNames('mt-0.5 font-jakarta text-[13px] text-muted')} numberOfLines={1}>
+          <Text
+            className={classNames('mt-0.5 font-jakarta text-[13px] text-muted')}
+            numberOfLines={1}>
             {subtitle}
           </Text>
         )}
