@@ -8,9 +8,9 @@ describe('normalizeApiError', () => {
     const response: AxiosResponse = {
       data: {
         statusCode: 409,
-        code: 'inventory-not-empty',
-        message: 'Inventory must be empty before deletion',
-        path: '/inventories/example',
+        code: 'parent-archived',
+        message: 'The selected parent is in the trash',
+        path: '/nodes/example/move',
         timestamp: '2026-08-09T12:00:00.000Z',
       },
       status: 409,
@@ -29,8 +29,8 @@ describe('normalizeApiError', () => {
     const normalized = normalizeApiError(error);
 
     expect(normalized.statusCode).toBe(409);
-    expect(normalized.code).toBe('inventory-not-empty');
-    expect(normalized.message).toBe('Inventory must be empty before deletion');
+    expect(normalized.code).toBe('parent-archived');
+    expect(normalized.message).toBe('The selected parent is in the trash');
   });
 
   it('normaliza falhas sem resposta como erro de conexão', () => {

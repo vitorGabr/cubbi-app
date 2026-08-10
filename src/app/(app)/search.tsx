@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { InventorySearchView } from '@/features/inventory-entries/components/inventory-search-view';
+import { NodeSearchView } from '@/features/nodes/components/node-search-view';
 
-export default function InventorySearchScreen() {
+export default function NodeSearchScreen() {
   const params = useLocalSearchParams<{ 'inventory-id'?: string }>();
-  return <InventorySearchView inventoryId={params['inventory-id'] ?? ''} />;
+  return <NodeSearchView inventoryId={params['inventory-id'] ?? ''} />;
 }

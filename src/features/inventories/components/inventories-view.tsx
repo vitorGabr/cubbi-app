@@ -66,7 +66,7 @@ export function InventoriesView() {
         }
         ListEmptyComponent={
           <EmptyState
-            description="Crie seu primeiro inventário para começar a registrar itens e cômodos."
+            description="Crie seu primeiro inventário para começar a registrar itens e pastas."
             actionLabel="Criar inventário"
             onAction={() => router.push('/inventories/create')}
             title="Sua casa começa aqui"

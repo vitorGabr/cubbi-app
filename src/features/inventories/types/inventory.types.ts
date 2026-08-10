@@ -1,17 +1,11 @@
-export type Inventory = {
-  id: string;
-  name: string;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
+import type { NodeMetadata } from '@/features/nodes/types/node.types';
 
+/**
+ * Um inventário é um node sem pai. Ler, editar e excluir usam os endpoints de
+ * node (`/nodes/:nodeId`); só criar e listar têm rota própria.
+ */
 export type CreateInventoryInput = {
-  name: string;
+  title: string;
   description?: string | null;
-};
-
-export type UpdateInventoryInput = {
-  name?: string;
-  description?: string | null;
+  metadata?: NodeMetadata;
 };

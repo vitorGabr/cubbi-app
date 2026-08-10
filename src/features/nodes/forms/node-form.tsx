@@ -1,0 +1,109 @@
+import { useState } from 'react';
+import { Alert, Text, View } from 'react-native';
+
+import { NodeImagePicker } from '@/features/nodes/components/node-image-picker';
+import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
+import { useUploadNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
+import { useUpdateNodeMutation } from '@/features/nodes/hooks/use-update-node-mutation';
+import { nodeFormSchema } from '@/features/nodes/schemas/node.schema';
+import type { LocalNodeImage, Node } from '@/features/nodes/types/node.types';
+import { FormError, useAppForm } from '@/shared/components/form';
+import { Divider } from '@/shared/components/ui/divider';
+import { getApiErrorMessage } from '@/shared/services/api-error';
+
+type NodeFormProps = {
+  /** Onde o node será criado. Ignorado na edição, que nunca troca de pai. */
+  parentId: string;
+  node?: Node;
+  onSuccess: (node: Node) => void;
+};
+
+export function NodeForm({ parentId, node, onSuccess }: NodeFormProps) {
+  const [image, setImage] = useState<LocalNodeImage>();
+  const [serverError, setServerError] = useState<string>();
+  const createMutation = useCreateNodeMutation();
+  const updateMutation = useUpdateNodeMutation(node?.id ?? '');
+  const uploadMutation = useUploadNodeImageMutation();
+  const form = useAppForm({
+    defaultValues: {
+      title: node?.title ?? '',
+      description: node?.description ?? '',
+    },
+    validators: {
+      onSubmit: nodeFormSchema,
+    },
+    onSubmit: async ({ value }) => {
+      setServerError(undefined);
+
+      try {
+        const input = {
+          title: value.title.trim(),
+          description: value.description.trim() || null,
+        };
+        const savedNode = node
+          ? await updateMutation.mutateAsync(input)
+          : await createMutation.mutateAsync({ ...input, parentId });
+
+        if (image) {
+          try {
+            await uploadMutation.mutateAsync({
+              nodeId: savedNode.id,
+              parentId: savedNode.parentId,
+              image,
+            });
+          } catch (error) {
+            Alert.alert('Item salvo sem a foto', getApiErrorMessage(error));
+          }
+        }
+
+        onSuccess(savedNode);
+      } catch (error) {
+        setServerError(getApiErrorMessage(error));
+      }
+    },
+  });
+
+  return (
+    <View className="gap-5">
+      <form.AppField name="title">
+        {(field) => (
+          <field.TextField
+            autoFocus={!node}
+            label="Nome do item"
+            maxLength={200}
+            placeholder="Ex.: Óculos de sol"
+          />
+        )}
+      </form.AppField>
+
+      <View className="gap-2">
+        <Text className="font-jakarta-bold text-[13px] text-label">Onde guardou?</Text>
+        <NodeImagePicker value={image} onChange={setImage} />
+        <Divider className="px-1 py-0.5" label="ou descreva" />
+        <form.AppField name="description">
+          {(field) => (
+            <field.TextField
+              label="Descrição do local"
+              maxLength={2000}
+              multiline
+              placeholder="Ex.: no bolso da mochila cinza…"
+            />
+          )}
+        </form.AppField>
+      </View>
+
+      <Text className="font-jakarta text-xs leading-5 text-subtle">
+        Qualquer item pode guardar outros dentro dele — basta abrir este e adicionar mais coisas.
+      </Text>
+
+      <FormError message={serverError} />
+
+      <form.AppForm>
+        <form.SubmitButton
+          label={node ? 'Salvar alterações' : 'Salvar item'}
+          pending={uploadMutation.isPending}
+        />
+      </form.AppForm>
+    </View>
+  );
+}

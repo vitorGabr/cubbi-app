@@ -3,16 +3,16 @@ import { describe, expect, it } from 'bun:test';
 import { inventoryFormSchema } from '@/features/inventories/schemas/inventory.schema';
 
 describe('inventoryFormSchema', () => {
-  it('remove espaços do nome e aceita descrição vazia', () => {
-    const result = inventoryFormSchema.parse({ name: '  Minha casa  ', description: '' });
+  it('remove espaços do título e aceita descrição vazia', () => {
+    const result = inventoryFormSchema.parse({ title: '  Minha casa  ', description: '' });
 
-    expect(result).toEqual({ name: 'Minha casa', description: '' });
+    expect(result).toEqual({ title: 'Minha casa', description: '' });
   });
 
-  it('rejeita nome vazio e descrição acima do limite da API', () => {
-    expect(inventoryFormSchema.safeParse({ name: ' ', description: '' }).success).toBeFalse();
+  it('rejeita título vazio e descrição acima do limite da API', () => {
+    expect(inventoryFormSchema.safeParse({ title: ' ', description: '' }).success).toBeFalse();
     expect(
-      inventoryFormSchema.safeParse({ name: 'Casa', description: 'a'.repeat(501) }).success,
+      inventoryFormSchema.safeParse({ title: 'Casa', description: 'a'.repeat(2001) }).success,
     ).toBeFalse();
   });
 });

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { inventoryKeys } from '@/features/inventories/hooks/inventory.keys';
 import { createInventory } from '@/features/inventories/services/apis';
+import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 
 export function useCreateInventoryMutation() {
   const queryClient = useQueryClient();
@@ -9,8 +9,8 @@ export function useCreateInventoryMutation() {
   return useMutation({
     mutationFn: createInventory,
     onSuccess: (inventory) => {
-      queryClient.setQueryData(inventoryKeys.detail(inventory.id), inventory);
-      return queryClient.invalidateQueries({ queryKey: inventoryKeys.lists() });
+      queryClient.setQueryData(nodeKeys.detail(inventory.id), inventory);
+      return queryClient.invalidateQueries({ queryKey: nodeKeys.roots() });
     },
   });
 }

@@ -7,7 +7,7 @@ import { colors, fonts } from '@/shared/design/theme';
 
 const tabIcons: Record<string, AppIconName> = {
   index: 'inventory',
-  rooms: 'category',
+  places: 'folder',
   settings: 'person',
 };
 
@@ -54,7 +54,7 @@ export default function TabsLayout() {
         ),
       })}>
       <Tabs.Screen name="index" options={{ title: 'Itens' }} />
-      <Tabs.Screen name="rooms" options={{ title: 'Cômodos' }} />
+      <Tabs.Screen name="places" options={{ title: 'Locais' }} />
       <Tabs.Screen name="settings" options={{ title: 'Perfil' }} />
     </Tabs>
   );

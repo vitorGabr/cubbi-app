@@ -75,6 +75,13 @@ export function ProfileView() {
           />
           <RowDivider />
           <ProfileRow
+            icon="delete"
+            subtitle="restaure o que você excluiu"
+            title="Lixeira"
+            onPress={() => router.push('/trash')}
+          />
+          <RowDivider />
+          <ProfileRow
             icon="bell"
             subtitle="confirmar itens antigos a cada 30 dias"
             title="Lembretes"

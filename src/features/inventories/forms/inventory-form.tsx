@@ -2,24 +2,26 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useCreateInventoryMutation } from '@/features/inventories/hooks/use-create-inventory-mutation';
-import { useUpdateInventoryMutation } from '@/features/inventories/hooks/use-update-inventory-mutation';
 import { inventoryFormSchema } from '@/features/inventories/schemas/inventory.schema';
-import type { Inventory } from '@/features/inventories/types/inventory.types';
+import { useUpdateNodeMutation } from '@/features/nodes/hooks/use-update-node-mutation';
+import type { Node } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type InventoryFormProps = {
-  inventory?: Inventory;
-  onSuccess: (inventory: Inventory) => void;
+  /** Node raiz sendo editado; ausente ao criar um inventário. */
+  inventory?: Node;
+  onSuccess: (inventory: Node) => void;
 };
 
 export function InventoryForm({ inventory, onSuccess }: InventoryFormProps) {
   const createMutation = useCreateInventoryMutation();
-  const updateMutation = useUpdateInventoryMutation(inventory?.id ?? '');
+  // Editar um inventário é editar o node raiz — não há mais `PATCH /inventories/:id`.
+  const updateMutation = useUpdateNodeMutation(inventory?.id ?? '');
   const [serverError, setServerError] = useState<string>();
   const form = useAppForm({
     defaultValues: {
-      name: inventory?.name ?? '',
+      title: inventory?.title ?? '',
       description: inventory?.description ?? '',
     },
     validators: {
@@ -30,7 +32,7 @@ export function InventoryForm({ inventory, onSuccess }: InventoryFormProps) {
 
       try {
         const input = {
-          name: value.name.trim(),
+          title: value.title.trim(),
           description: value.description.trim() || null,
         };
         const savedInventory = inventory
@@ -45,12 +47,12 @@ export function InventoryForm({ inventory, onSuccess }: InventoryFormProps) {
 
   return (
     <View className="gap-5">
-      <form.AppField name="name">
+      <form.AppField name="title">
         {(field) => (
           <field.TextField
             autoFocus
             label="Nome do inventário"
-            maxLength={100}
+            maxLength={200}
             placeholder="Ex.: Minha casa"
             returnKeyType="next"
           />
@@ -61,7 +63,7 @@ export function InventoryForm({ inventory, onSuccess }: InventoryFormProps) {
         {(field) => (
           <field.TextField
             label="Descrição (opcional)"
-            maxLength={500}
+            maxLength={2000}
             multiline
             placeholder="Ex.: Apartamento principal"
           />

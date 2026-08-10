@@ -1,19 +1,12 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { inventoryKeys } from '@/features/inventories/hooks/inventory.keys';
-import { getInventories, getInventory } from '@/features/inventories/services/apis';
+import { getInventories } from '@/features/inventories/services/apis';
+import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 
+/** Inventários são nodes raiz, então a lista mora no mesmo cache dos nodes. */
 export function inventoriesQueryOptions() {
   return queryOptions({
-    queryKey: inventoryKeys.list(),
+    queryKey: nodeKeys.roots(),
     queryFn: getInventories,
-  });
-}
-
-export function inventoryQueryOptions(inventoryId: string) {
-  return queryOptions({
-    queryKey: inventoryKeys.detail(inventoryId),
-    queryFn: () => getInventory(inventoryId),
-    enabled: inventoryId.length > 0,
   });
 }

@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
 import { InventoryForm } from '@/features/inventories/forms/inventory-form';
-import { useDeleteInventoryMutation } from '@/features/inventories/hooks/use-delete-inventory-mutation';
-import { useInventoryQuery } from '@/features/inventories/hooks/use-inventory-query';
+import { useNodeQuery } from '@/features/nodes/hooks/use-node-query';
+import { useTrashNodeMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { Button } from '@/shared/components/ui/button';
@@ -12,8 +12,9 @@ import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export function EditInventoryView({ inventoryId }: { inventoryId: string }) {
-  const inventoryQuery = useInventoryQuery(inventoryId);
-  const deleteMutation = useDeleteInventoryMutation();
+  const inventoryQuery = useNodeQuery(inventoryId);
+  // Inventário é node raiz: excluir usa `DELETE /nodes/:nodeId` (lixeira).
+  const trashMutation = useTrashNodeMutation(inventoryId, null);
 
   if (inventoryQuery.isLoading) {
     return (
@@ -31,18 +32,18 @@ export function EditInventoryView({ inventoryId }: { inventoryId: string }) {
     );
   }
 
-  function confirmDelete(): void {
+  function confirmTrash(): void {
     Alert.alert(
-      'Excluir inventário?',
-      'Esta ação só será concluída se o inventário estiver vazio.',
+      'Mover inventário para a lixeira?',
+      'Tudo o que está guardado dentro vai junto. Você pode restaurar depois.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
-          text: 'Excluir',
+          text: 'Mover',
           style: 'destructive',
           onPress: () => {
-            void deleteMutation
-              .mutateAsync(inventoryId)
+            void trashMutation
+              .mutateAsync()
               .then(() => router.replace('/inventories'))
               .catch((error: unknown) =>
                 Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
@@ -68,9 +69,9 @@ export function EditInventoryView({ inventoryId }: { inventoryId: string }) {
           <Button
             icon="delete"
             label="Excluir inventário"
-            pending={deleteMutation.isPending}
+            pending={trashMutation.isPending}
             variant="danger"
-            onPress={confirmDelete}
+            onPress={confirmTrash}
           />
         </ScrollView>
       </KeyboardAvoidingView>

@@ -1,5 +1,5 @@
-import { ItemsHomeView } from '@/features/inventory-entries/components/items-home-view';
+import { NodesHomeView } from '@/features/nodes/components/nodes-home-view';
 
 export default function ItemsScreen() {
-  return <ItemsHomeView />;
+  return <NodesHomeView />;
 }
