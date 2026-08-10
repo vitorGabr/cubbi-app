@@ -3,7 +3,7 @@ import { Text, TextInput, type TextInputProps, View } from 'react-native';
 
 import { useFieldContext } from '@/shared/components/form/form-context';
 import { colors } from '@/shared/design/theme';
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 import { firstFormError } from '@/shared/lib/form-errors';
 
 type TextFieldProps = Omit<TextInputProps, 'value' | 'onChangeText'> & {
@@ -26,12 +26,12 @@ export function TextField({
   const error = firstFormError(field.state.meta.errors);
 
   return (
-    <View className={classNames('gap-2', containerClassName)}>
+    <View className={cn('gap-2', containerClassName)}>
       <Text className="font-jakarta-bold text-[13px] text-label">{label}</Text>
       <TextInput
         accessibilityLabel={label}
         accessibilityState={{ disabled: props.editable === false }}
-        className={classNames(
+        className={cn(
           'w-full rounded-input bg-white px-4 font-jakarta text-base text-ink',
           multiline ? 'min-h-16 py-3.5' : 'h-[52px] py-3',
           error

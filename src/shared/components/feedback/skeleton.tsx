@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Animated } from 'react-native';
 import { withUniwind } from 'uniwind';
 
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 
 const AnimatedView = withUniwind(Animated.View);
 
@@ -58,7 +58,7 @@ export function Skeleton({ className }: SkeletonProps) {
     <AnimatedView
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className={classNames('bg-surface-muted', className)}
+      className={cn('bg-surface-muted', className)}
       style={{ opacity }}
     />
   );

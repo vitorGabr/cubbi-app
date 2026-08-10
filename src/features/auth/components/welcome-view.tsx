@@ -7,7 +7,7 @@ import { withUniwind } from 'uniwind';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { BrandMark } from '@/shared/components/ui/brand-mark';
 import { Button } from '@/shared/components/ui/button';
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 
 const StyledSafeAreaView = withUniwind(SafeAreaView);
 
@@ -34,7 +34,7 @@ export function WelcomeView() {
         {floatingIcons.map(({ icon, className, size }) => (
           <View
             key={icon}
-            className={classNames(
+            className={cn(
               'absolute items-center justify-center rounded-full bg-white/[0.18]',
               className,
             )}>

@@ -1,6 +1,6 @@
 import { Pressable, type PressableProps, Text } from 'react-native';
 
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 
 type ChipProps = Omit<PressableProps, 'children'> & {
   label: string;
@@ -22,7 +22,7 @@ export function Chip({
   return (
     <Pressable
       accessibilityState={{ selected }}
-      className={classNames(
+      className={cn(
         'rounded-full border active:opacity-70',
         size === 'sm' ? 'px-3.5 py-2' : 'px-4 py-2.5',
         selected
@@ -34,10 +34,7 @@ export function Chip({
       )}
       {...props}>
       <Text
-        className={classNames(
-          'font-jakarta-semibold text-[13px]',
-          selected ? 'text-white' : 'text-label',
-        )}>
+        className={cn('font-jakarta-semibold text-[13px]', selected ? 'text-white' : 'text-label')}>
         {label}
       </Text>
     </Pressable>

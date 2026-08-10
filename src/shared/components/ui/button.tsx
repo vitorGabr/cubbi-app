@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, type PressableProps, Text, View } from 'r
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { colors, shadows } from '@/shared/design/theme';
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'inverse';
 type ButtonSize = 'md' | 'lg';
@@ -67,7 +67,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: pending }}
       disabled={isDisabled}
-      className={classNames(
+      className={cn(
         'flex-row items-center justify-center gap-2 border active:opacity-80',
         sizeClasses[size],
         containerClasses[variant],
@@ -81,12 +81,7 @@ export function Button({
       ) : (
         <View className="flex-row items-center gap-2.5">
           {icon && <AppIcon color={iconColors[variant]} name={icon} size={20} />}
-          <Text
-            className={classNames(
-              'font-jakarta-bold',
-              sizeLabelClasses[size],
-              labelClasses[variant],
-            )}>
+          <Text className={cn('font-jakarta-bold', sizeLabelClasses[size], labelClasses[variant])}>
             {label}
           </Text>
         </View>

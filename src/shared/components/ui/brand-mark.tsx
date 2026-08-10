@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { BrandLogo, BrandSquiggle } from '@/shared/components/ui/brand-logo';
 import { colors, shadows } from '@/shared/design/theme';
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 
 type BrandMarkProps = {
   /** Só o glifo, sem o logotipo escrito. */
@@ -17,7 +17,7 @@ export function BrandMark({ compact = false, inverted = false, squiggle = false 
   if (compact) {
     return (
       <View
-        className={classNames(
+        className={cn(
           'h-13 w-13 -rotate-6 items-center justify-center rounded-sheet',
           inverted ? 'bg-white' : 'bg-brand-soft',
         )}>
@@ -37,20 +37,20 @@ export function BrandMark({ compact = false, inverted = false, squiggle = false 
       <View className="items-center gap-3.5">
         <View className="flex-row items-center gap-3">
           <Text
-            className={classNames(
+            className={cn(
               'font-jakarta-extrabold text-[46px] leading-[52px] -tracking-[1px]',
               inverted ? 'text-white' : 'text-ink',
             )}>
             Onde
           </Text>
           <View
-            className={classNames(
+            className={cn(
               '-rotate-3 rounded-[18px] px-4 pb-1.5',
               inverted ? 'bg-white' : 'bg-brand',
             )}
             style={{ boxShadow: shadows.float }}>
             <Text
-              className={classNames(
+              className={cn(
                 'font-jakarta-extrabold text-[44px] leading-[54px] -tracking-[1px]',
                 inverted ? 'text-brand' : 'text-white',
               )}>

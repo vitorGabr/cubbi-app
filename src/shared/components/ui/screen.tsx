@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 import { withUniwind } from 'uniwind';
 
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 
 const StyledSafeAreaView = withUniwind(SafeAreaView);
 
@@ -20,8 +20,8 @@ export function Screen({
   edges = ['top', 'left', 'right'],
 }: ScreenProps) {
   return (
-    <StyledSafeAreaView className={classNames('flex-1 bg-canvas', className)} edges={edges}>
-      <View className={classNames('mx-auto w-full max-w-2xl flex-1 px-6', contentClassName)}>
+    <StyledSafeAreaView className={cn('flex-1 bg-canvas', className)} edges={edges}>
+      <View className={cn('mx-auto w-full max-w-2xl flex-1 px-6', contentClassName)}>
         {children}
       </View>
     </StyledSafeAreaView>

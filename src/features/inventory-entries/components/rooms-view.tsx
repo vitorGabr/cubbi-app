@@ -12,7 +12,7 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { Screen } from '@/shared/components/ui/screen';
 import { colors } from '@/shared/design/theme';
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 
 export function RoomsView() {
   const inventoriesQuery = useInventoriesQuery();
@@ -75,7 +75,7 @@ export function RoomsView() {
             className="min-h-36 flex-1 gap-3.5 rounded-tile border border-line-soft bg-white px-4.5 py-5 active:opacity-75"
             onPress={() => router.push(`/inventories/${inventory.id}/entries/${item.id}`)}>
             <View
-              className={classNames(
+              className={cn(
                 'h-12 w-12 items-center justify-center rounded-icon bg-brand-soft',
                 roomTiltFor(index),
               )}>

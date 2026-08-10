@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useFieldContext } from '@/shared/components/form/form-context';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 import { firstFormError } from '@/shared/lib/form-errors';
 
 export type ChipSelectOption<TValue extends string> = {
@@ -38,7 +38,7 @@ export function ChipSelectField<TValue extends string>({
               key={option.value}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
-              className={classNames(
+              className={cn(
                 'flex-row items-center gap-2 rounded-full border px-4 py-2.5 active:opacity-75',
                 selected ? 'border-brand bg-brand' : 'border-line bg-white',
               )}
@@ -54,7 +54,7 @@ export function ChipSelectField<TValue extends string>({
                 />
               )}
               <Text
-                className={classNames(
+                className={cn(
                   'font-jakarta-semibold text-[13px]',
                   selected ? 'text-white' : 'text-label',
                 )}>

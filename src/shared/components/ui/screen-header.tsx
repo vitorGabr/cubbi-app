@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
-import { classNames } from '@/shared/lib/class-names';
+import { cn } from '@/shared/lib/cn';
 
 type ScreenHeaderProps = {
   title: string;
@@ -61,9 +61,7 @@ export function ScreenHeader({
           {title}
         </Text>
         {subtitle && (
-          <Text
-            className={classNames('mt-0.5 font-jakarta text-[13px] text-muted')}
-            numberOfLines={1}>
+          <Text className={cn('mt-0.5 font-jakarta text-[13px] text-muted')} numberOfLines={1}>
             {subtitle}
           </Text>
         )}
