@@ -14,16 +14,21 @@ type NodeCardProps = {
   /** Sobrescreve a miniatura do node; por padrão usa `node.thumbnailUrl`. */
   imageUrl?: string | null;
   onPress: () => void;
+  /** Toque longo abre o menu de ações; sem ele o card só responde ao toque. */
+  onLongPress?: () => void;
 };
 
-export function NodeCard({ node, highlight, imageUrl, onPress }: NodeCardProps) {
+export function NodeCard({ node, highlight, imageUrl, onPress, onLongPress }: NodeCardProps) {
   const thumbnailUrl = imageUrl ?? node.thumbnailUrl;
 
   return (
     <Pressable
+      accessibilityHint={onLongPress ? 'Segure para ver mais opções' : undefined}
       accessibilityLabel={`Abrir ${node.title}`}
       accessibilityRole="button"
       className="flex-row items-center gap-3.5 rounded-card border border-line-soft bg-white p-3 active:opacity-75"
+      delayLongPress={300}
+      onLongPress={onLongPress}
       onPress={onPress}>
       <View className="h-15 w-15 items-center justify-center overflow-hidden rounded-icon bg-brand-soft">
         {thumbnailUrl ? (

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 
+import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodeCard } from '@/features/nodes/components/node-card';
 import { useNodeQuery, useNodeSearchQuery } from '@/features/nodes/hooks/use-node-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
@@ -24,6 +25,7 @@ export function NodeSearchView({ inventoryId }: { inventoryId: string }) {
   const debouncedTerm = useDebouncedValue(term);
   const inventoryQuery = useNodeQuery(inventoryId);
   const searchQuery = useNodeSearchQuery(inventoryId, debouncedTerm);
+  const { openNodeActions, nodeActionsSheet } = useNodeActions();
   const results = term.length > 0 ? (searchQuery.data?.data ?? []) : [];
   const total = searchQuery.data?.meta.total ?? 0;
   // Enquanto o debounce não dispara, os resultados na tela são do termo anterior.
@@ -88,6 +90,7 @@ export function NodeSearchView({ inventoryId }: { inventoryId: string }) {
           <NodeCard
             node={item}
             highlight={term}
+            onLongPress={() => openNodeActions(item)}
             onPress={() => {
               rememberSearch();
               router.push(`/nodes/${item.id}`);
@@ -165,6 +168,8 @@ export function NodeSearchView({ inventoryId }: { inventoryId: string }) {
           )
         }
       />
+
+      {nodeActionsSheet}
     </Screen>
   );
 }

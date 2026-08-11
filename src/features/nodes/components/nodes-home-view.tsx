@@ -4,6 +4,7 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { useInventoriesQuery } from '@/features/inventories/hooks/use-inventories-query';
+import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodeCard } from '@/features/nodes/components/node-card';
 import { NodesHomeSkeleton } from '@/features/nodes/components/nodes-home-skeleton';
 import { useNodeChildrenQuery } from '@/features/nodes/hooks/use-node-query';
@@ -32,6 +33,7 @@ export function NodesHomeView() {
     : null;
   const displayedQuery = useNodeChildrenQuery(activeParentId ?? inventoryId);
   const displayedNodes = displayedQuery.data ?? [];
+  const { openNodeActions, nodeActionsSheet } = useNodeActions();
   const firstName = session?.user.name?.split(' ')[0] || 'você';
   const initial = session?.user.name?.trim().charAt(0).toUpperCase() || '?';
 
@@ -104,7 +106,11 @@ export function NodesHomeView() {
         keyExtractor={(node) => node.id}
         refreshing={displayedQuery.isRefetching}
         renderItem={({ item }) => (
-          <NodeCard node={item} onPress={() => router.push(`/nodes/${item.id}`)} />
+          <NodeCard
+            node={item}
+            onLongPress={() => openNodeActions(item)}
+            onPress={() => router.push(`/nodes/${item.id}`)}
+          />
         )}
         onRefresh={() => void Promise.all([topLevelQuery.refetch(), displayedQuery.refetch()])}
         ListHeaderComponent={
@@ -189,6 +195,8 @@ export function NodesHomeView() {
           <AppIcon color={colors.surface} name="add" size={24} strokeWidth={2.4} />
         </Pressable>
       )}
+
+      {nodeActionsSheet}
     </Screen>
   );
 }

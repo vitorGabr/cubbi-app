@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 
+import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodeCard } from '@/features/nodes/components/node-card';
 import { useNodeChildrenQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
@@ -17,6 +18,7 @@ export function InventoryDetailsView({ inventoryId }: { inventoryId: string }) {
   const inventoryQuery = useNodeQuery(inventoryId);
   const childrenQuery = useNodeChildrenQuery(inventoryId);
   const [search, setSearch] = useState('');
+  const { openNodeActions, nodeActionsSheet } = useNodeActions();
   const nodes = useMemo(() => childrenQuery.data ?? [], [childrenQuery.data]);
   const filteredNodes = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR');
@@ -66,7 +68,11 @@ export function InventoryDetailsView({ inventoryId }: { inventoryId: string }) {
         refreshing={inventoryQuery.isRefetching || childrenQuery.isRefetching}
         onRefresh={() => void Promise.all([inventoryQuery.refetch(), childrenQuery.refetch()])}
         renderItem={({ item }) => (
-          <NodeCard node={item} onPress={() => router.push(`/nodes/${item.id}`)} />
+          <NodeCard
+            node={item}
+            onLongPress={() => openNodeActions(item)}
+            onPress={() => router.push(`/nodes/${item.id}`)}
+          />
         )}
         ListHeaderComponent={
           <View className="gap-4 pb-2">
@@ -146,6 +152,8 @@ export function InventoryDetailsView({ inventoryId }: { inventoryId: string }) {
           <AppIcon color={colors.surface} name="add" size={24} strokeWidth={2.4} />
         </Pressable>
       )}
+
+      {nodeActionsSheet}
     </Screen>
   );
 }

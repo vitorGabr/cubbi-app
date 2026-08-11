@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { useInventoriesQuery } from '@/features/inventories/hooks/use-inventories-query';
+import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { nodeContentsLabel, nodeIconFor, nodeTiltFor } from '@/features/nodes/components/node-icon';
 import { useNodeChildrenQuery } from '@/features/nodes/hooks/use-node-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
@@ -25,6 +26,7 @@ export function PlacesView() {
   const inventory =
     inventories.find((candidate) => candidate.id === selectedInventoryId) ?? inventories[0];
   const placesQuery = useNodeChildrenQuery(inventory?.id ?? '');
+  const { openNodeActions, nodeActionsSheet } = useNodeActions();
 
   if (inventoriesQuery.isLoading || (inventory && placesQuery.isLoading)) {
     return (
@@ -78,9 +80,12 @@ export function PlacesView() {
         refreshing={placesQuery.isRefetching}
         renderItem={({ item, index }) => (
           <Pressable
+            accessibilityHint="Segure para ver mais opções"
             accessibilityLabel={`Abrir ${item.title}`}
             accessibilityRole="button"
             className="min-h-36 flex-1 gap-3.5 rounded-tile border border-line-soft bg-white px-4.5 py-5 active:opacity-75"
+            delayLongPress={300}
+            onLongPress={() => openNodeActions(item)}
             onPress={() => router.push(`/nodes/${item.id}`)}>
             <View
               className={cn(
@@ -159,6 +164,8 @@ export function PlacesView() {
           />
         }
       />
+
+      {nodeActionsSheet}
     </Screen>
   );
 }

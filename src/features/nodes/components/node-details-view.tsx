@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodeBreadcrumb } from '@/features/nodes/components/node-breadcrumb';
 import { NodeCard } from '@/features/nodes/components/node-card';
 import { NodeDetailsSkeleton } from '@/features/nodes/components/node-details-skeleton';
@@ -33,6 +34,7 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
   const parentId = nodeQuery.data?.parentId ?? null;
   const trashMutation = useTrashNodeMutation(nodeId, parentId);
   const deleteImageMutation = useDeleteNodeImageMutation(nodeId, parentId);
+  const { openNodeActions, nodeActionsSheet } = useNodeActions();
 
   if (nodeQuery.isLoading) {
     return (
@@ -122,7 +124,11 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
         }
         renderItem={({ item }) => (
           <View className="px-7">
-            <NodeCard node={item} onPress={() => router.push(`/nodes/${item.id}`)} />
+            <NodeCard
+              node={item}
+              onLongPress={() => openNodeActions(item)}
+              onPress={() => router.push(`/nodes/${item.id}`)}
+            />
           </View>
         )}
         onRefresh={() =>
@@ -267,6 +273,8 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
           />
         }
       />
+
+      {nodeActionsSheet}
     </Screen>
   );
 }
