@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { authClient, type AuthSession } from '@/features/auth/services/auth-client';
 
@@ -30,9 +30,9 @@ export function useAuthSession(): AuthSessionState {
 
   const status: AuthStatus = !hasResolved ? 'loading' : data ? 'authenticated' : 'unauthenticated';
 
-  const refreshSession = useCallback(async () => {
+  const refreshSession = async () => {
     await refetch();
-  }, [refetch]);
+  };
 
   return { session: data ?? null, status, refreshSession };
 }

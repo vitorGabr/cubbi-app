@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 
 import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
@@ -19,18 +19,13 @@ export function InventoryDetailsView({ inventoryId }: { inventoryId: string }) {
   const childrenQuery = useNodeChildrenQuery(inventoryId);
   const [search, setSearch] = useState('');
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
-  const nodes = useMemo(() => childrenQuery.data ?? [], [childrenQuery.data]);
-  const filteredNodes = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase('pt-BR');
-
-    if (!term) {
-      return nodes;
-    }
-
-    return nodes.filter((node) =>
-      [node.title, node.description ?? ''].join(' ').toLocaleLowerCase('pt-BR').includes(term),
-    );
-  }, [nodes, search]);
+  const nodes = childrenQuery.data ?? [];
+  const term = search.trim().toLocaleLowerCase('pt-BR');
+  const filteredNodes = term
+    ? nodes.filter((node) =>
+        [node.title, node.description ?? ''].join(' ').toLocaleLowerCase('pt-BR').includes(term),
+      )
+    : nodes;
 
   if (inventoryQuery.isLoading || childrenQuery.isLoading) {
     return (
