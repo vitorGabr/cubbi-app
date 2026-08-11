@@ -13,6 +13,7 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { Screen } from '@/shared/components/ui/screen';
 import { colors } from '@/shared/design/theme';
+import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 
 /**
@@ -27,6 +28,7 @@ export function PlacesView() {
     inventories.find((candidate) => candidate.id === selectedInventoryId) ?? inventories[0];
   const placesQuery = useNodeChildrenQuery(inventory?.id ?? '');
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
+  const pullToRefresh = usePullToRefresh(() => placesQuery.refetch());
 
   if (inventoriesQuery.isLoading || (inventory && placesQuery.isLoading)) {
     return (
@@ -77,43 +79,47 @@ export function PlacesView() {
         data={places}
         keyExtractor={(place) => place.id}
         numColumns={2}
-        refreshing={placesQuery.isRefetching}
+        refreshing={pullToRefresh.refreshing}
         renderItem={({ item, index }) => (
           <Pressable
             accessibilityHint="Segure para ver mais opções"
             accessibilityLabel={`Abrir ${item.title}`}
             accessibilityRole="button"
-            className="min-h-36 flex-1 gap-3.5 rounded-tile border border-line-soft bg-white px-4.5 py-5 active:opacity-75"
+            className="min-h-36 flex-1 gap-3.5 rounded-xl border border-border-soft bg-white px-4.5 py-5 active:opacity-75"
             delayLongPress={300}
             onLongPress={() => openNodeActions(item)}
             onPress={() => router.push(`/nodes/${item.id}`)}>
             <View
               className={cn(
-                'h-12 w-12 items-center justify-center rounded-icon bg-brand-soft',
+                'h-12 w-12 items-center justify-center rounded-sm bg-accent',
                 nodeTiltFor(index),
               )}>
               <AppIcon
-                color={colors.brandStrong}
-                name={nodeIconFor(item.title, item.metadata, item.childrenCount)}
+                color={colors.accentForeground}
+                name={nodeIconFor(item.childrenCount)}
                 size={24}
               />
             </View>
             <View>
-              <Text className="font-jakarta-bold text-[17px] text-ink" numberOfLines={1}>
+              <Text className="font-sans-bold text-[17px] text-foreground" numberOfLines={1}>
                 {item.title}
               </Text>
-              <Text className="mt-0.5 font-jakarta text-[13px] text-muted" numberOfLines={1}>
+              <Text
+                className="mt-0.5 font-sans text-[13px] text-muted-foreground-2"
+                numberOfLines={1}>
                 {item.description || nodeContentsLabel(item.childrenCount)}
               </Text>
             </View>
           </Pressable>
         )}
-        onRefresh={() => void placesQuery.refetch()}
+        onRefresh={pullToRefresh.onRefresh}
         ListHeaderComponent={
           <View className="gap-4 pb-2 pt-4">
             <View>
-              <Text className="font-jakarta-extrabold text-[26px] leading-9 text-ink">Locais</Text>
-              <Text className="mt-1 font-jakarta text-sm text-muted">
+              <Text className="font-sans-extrabold text-[26px] leading-9 text-foreground">
+                Locais
+              </Text>
+              <Text className="mt-1 font-sans text-sm text-muted-foreground-2">
                 {places.length === 1 ? '1 local' : `${places.length} locais`} guardando{' '}
                 {storedCount === 1 ? '1 item' : `${storedCount} itens`}
               </Text>
@@ -142,14 +148,16 @@ export function PlacesView() {
           places.length > 0 ? (
             <Pressable
               accessibilityRole="button"
-              className="min-h-36 w-[48%] gap-3.5 rounded-tile border-[1.5px] border-dashed border-line-strong bg-white px-4.5 py-5 active:opacity-75"
+              className="min-h-36 w-[48%] gap-3.5 rounded-xl border-[1.5px] border-dashed border-border-strong bg-white px-4.5 py-5 active:opacity-75"
               onPress={openCreatePlace}>
-              <View className="h-12 w-12 items-center justify-center rounded-icon bg-surface-muted">
-                <AppIcon color={colors.subtle} name="add" size={18} strokeWidth={2.5} />
+              <View className="h-12 w-12 items-center justify-center rounded-sm bg-muted">
+                <AppIcon color={colors.mutedForeground3} name="add" size={18} strokeWidth={2.5} />
               </View>
               <View>
-                <Text className="font-jakarta-bold text-[17px] text-label">Novo local</Text>
-                <Text className="mt-0.5 font-jakarta text-[13px] text-subtle">adicionar</Text>
+                <Text className="font-sans-bold text-[17px] text-muted-foreground">Novo local</Text>
+                <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground-3">
+                  adicionar
+                </Text>
               </View>
             </Pressable>
           ) : null

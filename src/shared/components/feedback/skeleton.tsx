@@ -58,7 +58,7 @@ export function Skeleton({ className }: SkeletonProps) {
     <AnimatedView
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className={cn('bg-surface-muted', className)}
+      className={cn('bg-muted', className)}
       style={{ opacity }}
     />
   );

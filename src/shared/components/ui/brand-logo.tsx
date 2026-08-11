@@ -10,8 +10,8 @@ type BrandLogoProps = {
 
 /** Lupa com alfinete de mapa — glifo da marca, exatamente como nos mockups. */
 export function BrandLogo({
-  color = colors.brand,
-  dotColor = colors.surface,
+  color = colors.primary,
+  dotColor = colors.primaryForeground,
   size = 56,
 }: BrandLogoProps) {
   return (

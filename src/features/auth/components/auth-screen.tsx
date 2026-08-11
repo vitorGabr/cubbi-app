@@ -24,10 +24,14 @@ export function AuthScreen({ title, children }: AuthScreenProps) {
             contentContainerClassName="grow px-6 pb-4 pt-7">
             {children}
           </ScrollView>
-          <Text className="px-8 pb-6 pt-2 text-center font-jakarta text-xs leading-[19px] text-subtle">
+          <Text className="px-8 pb-6 pt-2 text-center font-sans text-xs leading-[19px] text-muted-foreground-3">
             Ao continuar, você concorda com os{' '}
-            <Text className="font-jakarta-bold text-label underline">Termos de Uso</Text> e a{' '}
-            <Text className="font-jakarta-bold text-label underline">Política de Privacidade</Text>.
+            <Text className="font-sans-bold text-muted-foreground underline">Termos de Uso</Text> e
+            a{' '}
+            <Text className="font-sans-bold text-muted-foreground underline">
+              Política de Privacidade
+            </Text>
+            .
           </Text>
         </View>
       </KeyboardAvoidingView>

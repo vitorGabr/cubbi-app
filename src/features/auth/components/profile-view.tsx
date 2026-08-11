@@ -52,8 +52,8 @@ export function ProfileView() {
         <View className="items-center gap-3">
           <ProfileAvatar imageUrl={meQuery.data?.image ?? null} name={name} />
           <View className="items-center">
-            <Text className="font-jakarta-extrabold text-[22px] text-ink">{name}</Text>
-            <Text className="mt-0.5 font-jakarta text-sm text-muted">{email}</Text>
+            <Text className="font-sans-extrabold text-[22px] text-foreground">{name}</Text>
+            <Text className="mt-0.5 font-sans text-sm text-muted-foreground-2">{email}</Text>
           </View>
         </View>
 
@@ -66,7 +66,7 @@ export function ProfileView() {
           <StatCard label="conexão" value="Segura" />
         </View>
 
-        <View className="overflow-hidden rounded-tile border border-line-soft bg-white">
+        <View className="overflow-hidden rounded-xl border border-border-soft bg-white">
           <ProfileRow
             icon="home"
             subtitle="Casas e espaços organizados"
@@ -98,7 +98,7 @@ export function ProfileView() {
           />
         </View>
 
-        <View className="overflow-hidden rounded-tile border border-line-soft bg-white">
+        <View className="overflow-hidden rounded-xl border border-border-soft bg-white">
           <ProfileRow
             icon="settings"
             neutral
@@ -120,15 +120,15 @@ export function ProfileView() {
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <View className="flex-1 items-center gap-0.5 rounded-card border border-line-soft bg-white py-4">
-      <Text className="font-jakarta-extrabold text-[22px] text-brand">{value}</Text>
-      <Text className="font-jakarta-semibold text-xs text-muted">{label}</Text>
+    <View className="flex-1 items-center gap-0.5 rounded-lg border border-border-soft bg-white py-4">
+      <Text className="font-sans-extrabold text-[22px] text-primary">{value}</Text>
+      <Text className="font-sans-semibold text-xs text-muted-foreground-2">{label}</Text>
     </View>
   );
 }
 
 function RowDivider() {
-  return <View className="mx-4 h-px bg-line-soft" />;
+  return <View className="mx-4 h-px bg-border-soft" />;
 }
 
 type ProfileRowProps = {
@@ -141,30 +141,34 @@ type ProfileRowProps = {
 };
 
 function ProfileRow({ icon, title, subtitle, danger, neutral, onPress }: ProfileRowProps) {
-  const iconColor = danger ? colors.danger : neutral ? colors.label : colors.brandStrong;
-  const tileClass = danger ? 'bg-danger-soft' : neutral ? 'bg-surface-muted' : 'bg-brand-soft';
+  const iconColor = danger
+    ? colors.destructive
+    : neutral
+      ? colors.mutedForeground
+      : colors.accentForeground;
+  const tileClass = danger ? 'bg-destructive-muted' : neutral ? 'bg-muted' : 'bg-accent';
 
   return (
     <Pressable
       accessibilityRole="button"
-      className="flex-row items-center gap-3.5 p-4 active:bg-canvas"
+      className="flex-row items-center gap-3.5 p-4 active:bg-background"
       onPress={onPress}>
-      <View className={`h-10 w-10 items-center justify-center rounded-icon ${tileClass}`}>
+      <View className={`h-10 w-10 items-center justify-center rounded-sm ${tileClass}`}>
         <AppIcon color={iconColor} name={icon} size={20} />
       </View>
       <View className="min-w-0 flex-1">
         <Text
-          className={`font-jakarta-bold text-[15px] ${danger ? 'text-danger' : 'text-ink'}`}
+          className={`font-sans-bold text-[15px] ${danger ? 'text-destructive' : 'text-foreground'}`}
           numberOfLines={1}>
           {title}
         </Text>
         {subtitle && (
-          <Text className="mt-0.5 font-jakarta text-xs text-subtle" numberOfLines={1}>
+          <Text className="mt-0.5 font-sans text-xs text-muted-foreground-3" numberOfLines={1}>
             {subtitle}
           </Text>
         )}
       </View>
-      {!danger && <AppIcon color={colors.lineStrong} name="chevron-right" size={16} />}
+      {!danger && <AppIcon color={colors.borderStrong} name="chevron-right" size={16} />}
     </Pressable>
   );
 }

@@ -11,9 +11,7 @@ const tabIcons: Record<string, AppIconName> = {
   settings: 'person',
 };
 
-/** Altura da barra sem contar a área reservada ao home indicator / barra de gestos. */
 const tabBarContentHeight = 64;
-/** Respiro usado só em aparelhos sem home indicator, onde o inset é zero. */
 const minTabBarPaddingBottom = 12;
 
 export default function TabsLayout() {
@@ -24,18 +22,16 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: colors.subtle,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.mutedForeground3,
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          // A altura fixa anulava o inset que a tab bar aplica sozinha, deixando
-          // os labels colados no home indicator do iPhone.
           height: tabBarContentHeight + paddingBottom,
           paddingTop: 10,
           paddingBottom,
           borderTopWidth: 1,
-          borderTopColor: colors.lineSoft,
-          backgroundColor: colors.surface,
+          borderTopColor: colors.borderSoft,
+          backgroundColor: colors.card,
           elevation: 0,
         },
         tabBarItemStyle: { gap: 4 },

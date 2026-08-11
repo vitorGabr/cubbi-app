@@ -12,7 +12,7 @@ export function FormError({ message }: FormErrorProps) {
   return (
     <Text
       accessibilityLiveRegion="polite"
-      className="rounded-input bg-danger-soft px-4 py-3 font-jakarta-medium text-[13px] text-danger">
+      className="rounded-md bg-destructive-muted px-4 py-3 font-sans-medium text-[13px] text-destructive">
       {message}
     </Text>
   );

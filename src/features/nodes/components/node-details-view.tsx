@@ -22,6 +22,7 @@ import { AppImage } from '@/shared/components/ui/app-image';
 import { Button } from '@/shared/components/ui/button';
 import { Screen } from '@/shared/components/ui/screen';
 import { colors, shadows } from '@/shared/design/theme';
+import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { formatDate, formatRelativeDate } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
@@ -35,6 +36,14 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
   const trashMutation = useTrashNodeMutation(nodeId, parentId);
   const deleteImageMutation = useDeleteNodeImageMutation(nodeId, parentId);
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
+  const pullToRefresh = usePullToRefresh(() =>
+    Promise.all([
+      nodeQuery.refetch(),
+      pathQuery.refetch(),
+      imagesQuery.refetch(),
+      childrenQuery.refetch(),
+    ]),
+  );
 
   if (nodeQuery.isLoading) {
     return (
@@ -119,9 +128,7 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
         contentContainerClassName="grow gap-3 pb-10"
         data={children}
         keyExtractor={(child) => child.id}
-        refreshing={
-          nodeQuery.isRefetching || childrenQuery.isRefetching || imagesQuery.isRefetching
-        }
+        refreshing={pullToRefresh.refreshing}
         renderItem={({ item }) => (
           <View className="px-7">
             <NodeCard
@@ -131,17 +138,10 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
             />
           </View>
         )}
-        onRefresh={() =>
-          void Promise.all([
-            nodeQuery.refetch(),
-            pathQuery.refetch(),
-            imagesQuery.refetch(),
-            childrenQuery.refetch(),
-          ])
-        }
+        onRefresh={pullToRefresh.onRefresh}
         ListHeaderComponent={
           <View className="gap-4">
-            <View className="h-[340px] w-full items-center justify-center bg-brand-soft">
+            <View className="h-[340px] w-full items-center justify-center bg-accent">
               {heroImage ? (
                 <AppImage
                   accessibilityLabel={`Foto de ${node.title}`}
@@ -154,14 +154,14 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
                 />
               ) : (
                 <View className="items-center gap-3">
-                  <View className="h-16 w-16 -rotate-6 items-center justify-center rounded-tile bg-white">
+                  <View className="h-16 w-16 -rotate-6 items-center justify-center rounded-xl bg-white">
                     <AppIcon
-                      color={colors.brandStrong}
-                      name={nodeIconFor(node.title, node.metadata, node.childrenCount)}
+                      color={colors.accentForeground}
+                      name={nodeIconFor(node.childrenCount)}
                       size={32}
                     />
                   </View>
-                  <Text className="font-jakarta text-[13px] text-muted">
+                  <Text className="font-sans text-[13px] text-muted-foreground-2">
                     Nenhuma foto registrada
                   </Text>
                 </View>
@@ -173,7 +173,7 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
                 className="absolute left-6 h-10 w-10 items-center justify-center rounded-full bg-white active:opacity-70"
                 style={{ top: insets.top + 12, boxShadow: shadows.card }}
                 onPress={() => router.back()}>
-                <AppIcon color={colors.ink} name="back" size={16} />
+                <AppIcon color={colors.foreground} name="back" size={16} />
               </Pressable>
 
               {heroImage && (
@@ -186,8 +186,8 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
                   disabled={deleteImageMutation.isPending}
                   style={{ top: insets.top + 12, boxShadow: shadows.card }}
                   onPress={() => confirmDeleteImage(heroImage.id)}>
-                  <AppIcon color={colors.danger} name="delete" size={16} />
-                  <Text className="font-jakarta-bold text-xs text-danger">Excluir foto</Text>
+                  <AppIcon color={colors.destructive} name="delete" size={16} />
+                  <Text className="font-sans-bold text-xs text-destructive">Excluir foto</Text>
                 </Pressable>
               )}
             </View>
@@ -196,26 +196,28 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
               <NodeBreadcrumb includeCurrent={false} path={path} />
 
               <View className="gap-2.5">
-                <Text className="font-jakarta text-xs text-subtle">
+                <Text className="font-sans text-xs text-muted-foreground-3">
                   registrado em {formatDate(node.createdAt)}
                 </Text>
-                <Text className="font-jakarta-extrabold text-[28px] leading-9 text-ink">
+                <Text className="font-sans-extrabold text-[28px] leading-9 text-foreground">
                   {node.title}
                 </Text>
               </View>
 
               <View className="gap-1.5">
-                <Text className="font-jakarta-bold text-[13px] text-label">Descrição do local</Text>
-                <Text className="font-jakarta text-[15px] leading-6 text-ink-soft">
+                <Text className="font-sans-bold text-[13px] text-muted-foreground">
+                  Descrição do local
+                </Text>
+                <Text className="font-sans text-[15px] leading-6 text-foreground-muted">
                   {node.description || 'Nenhuma descrição foi adicionada.'}
                 </Text>
               </View>
 
-              <View className="flex-row items-center gap-3 rounded-input bg-canvas px-4 py-3.5">
-                <AppIcon color={colors.brand} name="clock" size={18} />
-                <Text className="min-w-0 flex-1 font-jakarta text-[13px] text-label">
+              <View className="flex-row items-center gap-3 rounded-md bg-background px-4 py-3.5">
+                <AppIcon color={colors.primary} name="clock" size={18} />
+                <Text className="min-w-0 flex-1 font-sans text-[13px] text-muted-foreground">
                   Última confirmação:{' '}
-                  <Text className="font-jakarta-bold text-ink">
+                  <Text className="font-sans-bold text-foreground">
                     {formatRelativeDate(node.updatedAt)}
                   </Text>
                 </Text>
@@ -246,18 +248,23 @@ export function NodeDetailsView({ nodeId }: { nodeId: string }) {
 
               <View className="flex-row items-center justify-between pt-1">
                 <View>
-                  <Text className="font-jakarta-extrabold text-xl text-ink">Guardado aqui</Text>
-                  <Text className="mt-0.5 font-jakarta text-[13px] text-muted">
+                  <Text className="font-sans-extrabold text-xl text-foreground">Guardado aqui</Text>
+                  <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground-2">
                     {node.childrenCount === 1 ? '1 item' : `${node.childrenCount} itens`}
                   </Text>
                 </View>
                 <Pressable
                   accessibilityLabel="Adicionar item aqui"
                   accessibilityRole="button"
-                  className="h-12 w-12 items-center justify-center rounded-full bg-brand active:opacity-75"
-                  style={{ boxShadow: shadows.brand }}
+                  className="h-12 w-12 items-center justify-center rounded-full bg-primary active:opacity-75"
+                  style={{ boxShadow: shadows.primary }}
                   onPress={openCreateChild}>
-                  <AppIcon color={colors.surface} name="add" size={22} strokeWidth={2.4} />
+                  <AppIcon
+                    color={colors.primaryForeground}
+                    name="add"
+                    size={22}
+                    strokeWidth={2.4}
+                  />
                 </Pressable>
               </View>
             </View>

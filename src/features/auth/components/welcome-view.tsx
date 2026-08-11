@@ -27,7 +27,7 @@ const floatingIcons: FloatingIcon[] = [
 
 export function WelcomeView() {
   return (
-    <StyledSafeAreaView className="flex-1 bg-brand" edges={['top', 'bottom', 'left', 'right']}>
+    <StyledSafeAreaView className="flex-1 bg-primary" edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style="light" />
 
       <View className="flex-1 items-center justify-center gap-8 px-10">
@@ -44,7 +44,7 @@ export function WelcomeView() {
 
         <BrandMark inverted squiggle />
 
-        <Text className="max-w-[270px] text-center font-jakarta text-[17px] leading-[26px] text-white/90">
+        <Text className="max-w-[270px] text-center font-sans text-[17px] leading-[26px] text-white/90">
           Nunca mais esqueça onde guardou. Registre por foto ou texto e encontre em segundos.
         </Text>
       </View>

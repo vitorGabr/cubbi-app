@@ -15,7 +15,6 @@ export type ChipSelectOption<TValue extends string> = {
 type ChipSelectFieldProps<TValue extends string> = {
   label: string;
   options: readonly ChipSelectOption<TValue>[];
-  /** Executado depois de atualizar o campo, para efeitos colaterais no formulário. */
   onSelect?: (value: TValue) => void;
 };
 
@@ -29,7 +28,7 @@ export function ChipSelectField<TValue extends string>({
 
   return (
     <View className="gap-2">
-      <Text className="font-jakarta-bold text-[13px] text-label">{label}</Text>
+      <Text className="font-sans-bold text-[13px] text-muted-foreground">{label}</Text>
       <View className="flex-row flex-wrap gap-2">
         {options.map((option) => {
           const selected = field.state.value === option.value;
@@ -40,7 +39,7 @@ export function ChipSelectField<TValue extends string>({
               accessibilityState={{ checked: selected }}
               className={cn(
                 'flex-row items-center gap-2 rounded-full border px-4 py-2.5 active:opacity-75',
-                selected ? 'border-brand bg-brand' : 'border-line bg-white',
+                selected ? 'border-primary bg-primary' : 'border-border bg-white',
               )}
               onPress={() => {
                 field.handleChange(option.value);
@@ -48,15 +47,15 @@ export function ChipSelectField<TValue extends string>({
               }}>
               {option.icon && (
                 <AppIcon
-                  color={selected ? colors.surface : colors.label}
+                  color={selected ? colors.primaryForeground : colors.mutedForeground}
                   name={option.icon}
                   size={16}
                 />
               )}
               <Text
                 className={cn(
-                  'font-jakarta-semibold text-[13px]',
-                  selected ? 'text-white' : 'text-label',
+                  'font-sans-semibold text-[13px]',
+                  selected ? 'text-white' : 'text-muted-foreground',
                 )}>
                 {option.label}
               </Text>
@@ -67,7 +66,7 @@ export function ChipSelectField<TValue extends string>({
       {error && (
         <Text
           accessibilityLiveRegion="polite"
-          className="font-jakarta-medium text-[13px] text-danger">
+          className="font-sans-medium text-[13px] text-destructive">
           {error}
         </Text>
       )}

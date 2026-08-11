@@ -97,18 +97,20 @@ export function MoveNodeView({ nodeId }: { nodeId: string }) {
         ListHeaderComponent={
           <View className="gap-4 pb-2">
             <ScreenHeader title="Mover para..." onBack={goUp} />
-            <View className="rounded-tile border border-line-soft bg-white p-5">
-              <Text className="font-jakarta-bold text-[13px] text-label">Destino atual</Text>
+            <View className="rounded-xl border border-border-soft bg-white p-5">
+              <Text className="font-sans-bold text-[13px] text-muted-foreground">
+                Destino atual
+              </Text>
               <View className="mt-3 flex-row items-center gap-3.5">
-                <View className="h-12 w-12 -rotate-4 items-center justify-center rounded-icon bg-brand-soft">
+                <View className="h-12 w-12 -rotate-4 items-center justify-center rounded-sm bg-accent">
                   <AppIcon
-                    color={colors.brandStrong}
+                    color={colors.accentForeground}
                     name={browseNodeId ? 'folder' : 'home'}
                     size={24}
                   />
                 </View>
                 <Text
-                  className="min-w-0 flex-1 font-jakarta-bold text-[17px] text-ink"
+                  className="min-w-0 flex-1 font-sans-bold text-[17px] text-foreground"
                   numberOfLines={1}>
                   {destinationTitle}
                 </Text>
@@ -122,15 +124,17 @@ export function MoveNodeView({ nodeId }: { nodeId: string }) {
                 onPress={() => void moveHere()}
               />
             </View>
-            <Text className="font-jakarta-bold text-[13px] text-label">Abrir outro local</Text>
+            <Text className="font-sans-bold text-[13px] text-muted-foreground">
+              Abrir outro local
+            </Text>
           </View>
         }
         ListEmptyComponent={
           <View className="items-center gap-3 py-10">
-            <View className="h-14 w-14 -rotate-4 items-center justify-center rounded-icon bg-surface-muted">
-              <AppIcon color={colors.subtle} name="folder" size={26} />
+            <View className="h-14 w-14 -rotate-4 items-center justify-center rounded-sm bg-muted">
+              <AppIcon color={colors.mutedForeground3} name="folder" size={26} />
             </View>
-            <Text className="text-center font-jakarta text-[13px] text-muted">
+            <Text className="text-center font-sans text-[13px] text-muted-foreground-2">
               Não há outros itens dentro deste local.
             </Text>
           </View>

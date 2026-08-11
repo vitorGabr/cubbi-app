@@ -1,33 +1,16 @@
-import type { NodeMetadata } from '@/features/nodes/types/node.types';
-import { isAppIconName, type AppIconName } from '@/shared/components/ui/app-icon';
-
-const iconsByKeyword: [RegExp, AppIconName][] = [
-  [/quarto|dormit|cama|suite|suíte/i, 'bed'],
-  [/cozinha|copa|despensa/i, 'pan'],
-  [/sala|estar|living|tv/i, 'sofa'],
-  [/banheiro|lavabo|banho/i, 'drop'],
-  [/escrit|office|estudo|home ?office/i, 'desk'],
-  [/garagem|dep[oó]sito|s[oó]t[ãa]o|closet|arm[aá]rio/i, 'inventory'],
-  [/casa|apartamento|ap\b/i, 'home'],
-];
+import type { AppIconName } from '@/shared/components/ui/app-icon';
 
 /**
- * Como não existe mais `kind`, o ícone sai de `metadata.icon` quando a API
- * define um valor conhecido; senão é adivinhado pelo título (quarto, cozinha…)
- * e, no fim, cai em pasta ou item conforme o node guarde algo ou não.
+ * Ícone de apoio exibido só quando o node não tem foto. Como não existe mais
+ * `kind`, "pasta" e "item" são leitura direta de `childrenCount`: o ícone
+ * responde uma pergunta só — esse node guarda alguma coisa?
+ *
+ * De propósito ignora `metadata.icon` e não tenta adivinhar pelo título: o
+ * palpite por palavra-chave dava ícones bonitos mas mentia sobre o conteúdo
+ * (uma "Cozinha" cheia aparecia como panela, não como pasta).
  */
-export function nodeIconFor(
-  title: string,
-  metadata?: NodeMetadata,
-  childrenCount = 0,
-): AppIconName {
-  if (isAppIconName(metadata?.icon)) {
-    return metadata.icon;
-  }
-
-  const guessed = iconsByKeyword.find(([pattern]) => pattern.test(title))?.[1];
-
-  return guessed ?? (childrenCount > 0 ? 'folder' : 'item');
+export function nodeIconFor(childrenCount: number): AppIconName {
+  return childrenCount > 0 ? 'folder' : 'item';
 }
 
 /** Inclinação alternada dos ladrilhos de ícone (−4°, 3°, −3°, 4°). */

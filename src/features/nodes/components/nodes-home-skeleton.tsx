@@ -17,7 +17,7 @@ export function NodesHomeSkeleton() {
         <Skeleton className="h-11 w-11 rounded-full" />
       </View>
 
-      <Skeleton className="h-[51px] rounded-input" />
+      <Skeleton className="h-[51px] rounded-md" />
 
       <View className="flex-row gap-2">
         <Skeleton className="h-9 w-20 rounded-full" />

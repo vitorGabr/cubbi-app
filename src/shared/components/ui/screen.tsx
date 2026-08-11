@@ -20,7 +20,7 @@ export function Screen({
   edges = ['top', 'left', 'right'],
 }: ScreenProps) {
   return (
-    <StyledSafeAreaView className={cn('flex-1 bg-canvas', className)} edges={edges}>
+    <StyledSafeAreaView className={cn('flex-1 bg-background', className)} edges={edges}>
       <View className={cn('mx-auto w-full max-w-2xl flex-1 px-6', contentClassName)}>
         {children}
       </View>

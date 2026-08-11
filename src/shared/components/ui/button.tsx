@@ -17,32 +17,32 @@ type ButtonProps = Omit<PressableProps, 'children'> & {
 };
 
 const containerClasses: Record<ButtonVariant, string> = {
-  primary: 'border-brand bg-brand',
-  secondary: 'border-[1.5px] border-ink bg-white',
-  danger: 'border-[1.5px] border-danger-border bg-white',
+  primary: 'border-primary bg-primary',
+  secondary: 'border-[1.5px] border-foreground bg-white',
+  danger: 'border-[1.5px] border-destructive-border bg-white',
   ghost: 'border-transparent bg-transparent',
   inverse: 'border-white bg-white',
 };
 
 const labelClasses: Record<ButtonVariant, string> = {
   primary: 'text-white',
-  secondary: 'text-ink',
-  danger: 'text-danger',
-  ghost: 'text-brand-strong',
-  inverse: 'text-brand',
+  secondary: 'text-foreground',
+  danger: 'text-destructive',
+  ghost: 'text-accent-foreground',
+  inverse: 'text-primary',
 };
 
 const iconColors: Record<ButtonVariant, string> = {
-  primary: colors.surface,
-  secondary: colors.ink,
-  danger: colors.danger,
-  ghost: colors.brandStrong,
-  inverse: colors.brand,
+  primary: colors.primaryForeground,
+  secondary: colors.foreground,
+  danger: colors.destructive,
+  ghost: colors.accentForeground,
+  inverse: colors.primary,
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  md: 'min-h-[50px] rounded-input px-4',
-  lg: 'min-h-[56px] rounded-button px-5',
+  md: 'min-h-[50px] rounded-md px-4',
+  lg: 'min-h-[56px] rounded-lg px-5',
 };
 
 const sizeLabelClasses: Record<ButtonSize, string> = {
@@ -74,14 +74,14 @@ export function Button({
         isDisabled && 'opacity-50',
         className,
       )}
-      style={variant === 'primary' && !isDisabled ? { boxShadow: shadows.brand } : undefined}
+      style={variant === 'primary' && !isDisabled ? { boxShadow: shadows.primary } : undefined}
       {...props}>
       {pending ? (
         <ActivityIndicator color={iconColors[variant]} />
       ) : (
         <View className="flex-row items-center gap-2.5">
           {icon && <AppIcon color={iconColors[variant]} name={icon} size={20} />}
-          <Text className={cn('font-jakarta-bold', sizeLabelClasses[size], labelClasses[variant])}>
+          <Text className={cn('font-sans-bold', sizeLabelClasses[size], labelClasses[variant])}>
             {label}
           </Text>
         </View>

@@ -27,17 +27,17 @@ export function ScreenHeader({
 
   if (variant === 'modal') {
     return (
-      <View className="min-h-14 flex-row items-center border-b border-line-soft px-6 py-4">
+      <View className="min-h-14 flex-row items-center border-b border-border-soft px-6 py-4">
         <Pressable
           accessibilityLabel="Fechar"
           accessibilityRole="button"
-          className="h-9 w-9 items-center justify-center rounded-full bg-surface-muted active:opacity-70"
+          className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-70"
           hitSlop={8}
           onPress={goBack}>
-          <AppIcon color={colors.label} name={icon} size={16} />
+          <AppIcon color={colors.mutedForeground} name={icon} size={16} />
         </Pressable>
         <Text
-          className="mx-2 min-w-0 flex-1 text-center font-jakarta-extrabold text-[17px] text-ink"
+          className="mx-2 min-w-0 flex-1 text-center font-sans-extrabold text-[17px] text-foreground"
           numberOfLines={1}>
           {title}
         </Text>
@@ -51,17 +51,19 @@ export function ScreenHeader({
       <Pressable
         accessibilityLabel="Voltar"
         accessibilityRole="button"
-        className="h-10 w-10 items-center justify-center rounded-full border border-line bg-white active:opacity-70"
+        className="h-10 w-10 items-center justify-center rounded-full border border-border bg-white active:opacity-70"
         hitSlop={8}
         onPress={goBack}>
-        <AppIcon color={colors.label} name={icon} size={18} />
+        <AppIcon color={colors.mutedForeground} name={icon} size={18} />
       </Pressable>
       <View className="min-w-0 flex-1">
-        <Text className="font-jakarta-extrabold text-xl text-ink" numberOfLines={1}>
+        <Text className="font-sans-extrabold text-xl text-foreground" numberOfLines={1}>
           {title}
         </Text>
         {subtitle && (
-          <Text className={cn('mt-0.5 font-jakarta text-[13px] text-muted')} numberOfLines={1}>
+          <Text
+            className={cn('mt-0.5 font-sans text-[13px] text-muted-foreground-2')}
+            numberOfLines={1}>
             {subtitle}
           </Text>
         )}

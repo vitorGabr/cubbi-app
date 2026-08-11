@@ -11,7 +11,7 @@ import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { Screen } from '@/shared/components/ui/screen';
-import { colors } from '@/shared/design/theme';
+import { centeredTextStyle, colors } from '@/shared/design/theme';
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 
 const maxRecentSearches = 6;
@@ -100,14 +100,15 @@ export function NodeSearchView({ inventoryId }: { inventoryId: string }) {
         ListHeaderComponent={
           <View className="gap-4 pb-1.5 pt-5">
             <View className="flex-row items-center gap-3">
-              <View className="min-w-0 flex-1 flex-row items-center gap-2.5 rounded-input border-[1.5px] border-brand bg-white px-4 py-3.5">
-                <AppIcon color={colors.brand} name="search" size={18} />
+              <View className="min-w-0 flex-1 flex-row items-center gap-2.5 rounded-md border-[1.5px] border-primary bg-white px-4 py-3.5">
+                <AppIcon color={colors.primary} name="search" size={18} />
                 <TextInput
                   autoFocus
                   accessibilityLabel={`Buscar em ${inventoryTitle}`}
-                  className="min-w-0 flex-1 p-0 font-jakarta-semibold text-base text-ink"
+                  className="min-w-0 flex-1 p-0 font-sans-semibold text-base text-foreground"
                   placeholder="Buscar item ou local…"
-                  placeholderTextColor={colors.subtle}
+                  placeholderTextColor={colors.mutedForeground3}
+                  style={centeredTextStyle}
                   returnKeyType="search"
                   value={search}
                   onChangeText={setSearch}
@@ -118,18 +119,18 @@ export function NodeSearchView({ inventoryId }: { inventoryId: string }) {
                     accessibilityLabel="Limpar busca"
                     hitSlop={8}
                     onPress={() => setSearch('')}>
-                    <AppIcon color={colors.muted} name="close" size={16} />
+                    <AppIcon color={colors.mutedForeground2} name="close" size={16} />
                   </Pressable>
                 )}
               </View>
               <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()}>
-                <Text className="font-jakarta-semibold text-[15px] text-brand">Cancelar</Text>
+                <Text className="font-sans-semibold text-[15px] text-primary">Cancelar</Text>
               </Pressable>
             </View>
 
             {term.length > 0 && !isSearching && !searchQuery.isError && (
-              <Text className="font-jakarta text-[13px] text-muted">
-                <Text className="font-jakarta-bold text-ink">{total}</Text>{' '}
+              <Text className="font-sans text-[13px] text-muted-foreground-2">
+                <Text className="font-sans-bold text-foreground">{total}</Text>{' '}
                 {total === 1 ? 'resultado' : 'resultados'} para “{term}”
                 {total > results.length ? ` · exibindo ${results.length}` : ''}
               </Text>
@@ -139,7 +140,7 @@ export function NodeSearchView({ inventoryId }: { inventoryId: string }) {
         ListFooterComponent={
           recentSearches.length > 0 && term.length === 0 ? (
             <View className="items-center gap-2.5 px-10 py-7">
-              <Text className="font-jakarta text-[13px] text-subtle">Buscas recentes</Text>
+              <Text className="font-sans text-[13px] text-muted-foreground-3">Buscas recentes</Text>
               <View className="flex-row flex-wrap justify-center gap-2">
                 {recentSearches.map((recent) => (
                   <Chip key={recent} label={recent} onPress={() => setSearch(recent)} />

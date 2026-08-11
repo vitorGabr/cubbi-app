@@ -14,9 +14,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { AppProviders } from '@/shared/components/app-providers';
 import { BrandMark } from '@/shared/components/ui/brand-mark';
+import { colors } from '@/shared/design/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -54,7 +56,11 @@ function AppNavigator() {
   return (
     <>
       <StatusBar style={isBooting ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F7F9F8' } }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}>
         <Stack.Protected guard={status === 'unauthenticated'}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
@@ -63,10 +69,12 @@ function AppNavigator() {
         </Stack.Protected>
       </Stack>
       {isBooting ? (
-        <View className="absolute inset-0 items-center justify-center bg-brand">
+        <View className="absolute inset-0 items-center justify-center bg-primary">
           <BrandMark inverted squiggle />
         </View>
-      ) : null}
+      ) : (
+        <AppUpdateGate />
+      )}
     </>
   );
 }

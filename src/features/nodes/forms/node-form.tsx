@@ -77,7 +77,7 @@ export function NodeForm({ parentId, node, onSuccess }: NodeFormProps) {
       </form.AppField>
 
       <View className="gap-2">
-        <Text className="font-jakarta-bold text-[13px] text-label">Onde guardou?</Text>
+        <Text className="font-sans-bold text-[13px] text-muted-foreground">Onde guardou?</Text>
         <NodeImagePicker value={image} onChange={setImage} />
         <Divider className="px-1 py-0.5" label="ou descreva" />
         <form.AppField name="description">
@@ -92,7 +92,7 @@ export function NodeForm({ parentId, node, onSuccess }: NodeFormProps) {
         </form.AppField>
       </View>
 
-      <Text className="font-jakarta text-xs leading-5 text-subtle">
+      <Text className="font-sans text-xs leading-5 text-muted-foreground-3">
         Qualquer item pode guardar outros dentro dele — basta abrir este e adicionar mais coisas.
       </Text>
 

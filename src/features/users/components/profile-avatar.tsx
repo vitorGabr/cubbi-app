@@ -94,7 +94,7 @@ export function ProfileAvatar({ name, imageUrl }: ProfileAvatarProps) {
       disabled={isBusy}
       onPress={chooseSource}>
       <View
-        className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-brand-soft"
+        className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-accent"
         style={{ boxShadow: shadows.float }}>
         {imageUrl ? (
           <AppImage
@@ -105,18 +105,18 @@ export function ProfileAvatar({ name, imageUrl }: ProfileAvatarProps) {
             transition={180}
           />
         ) : (
-          <Text className="font-jakarta-extrabold text-[34px] text-brand-strong">{initial}</Text>
+          <Text className="font-sans-extrabold text-[34px] text-accent-foreground">{initial}</Text>
         )}
         {isBusy && (
           <View
             className="absolute inset-0 items-center justify-center"
             style={{ backgroundColor: 'rgba(30, 37, 35, 0.4)' }}>
-            <ActivityIndicator color={colors.surface} />
+            <ActivityIndicator color={colors.card} />
           </View>
         )}
       </View>
-      <View className="absolute -bottom-0.5 -right-0.5 h-8 w-8 items-center justify-center rounded-full border-[3px] border-canvas bg-brand">
-        <AppIcon color={colors.surface} name="edit" size={14} strokeWidth={2.2} />
+      <View className="absolute -bottom-0.5 -right-0.5 h-8 w-8 items-center justify-center rounded-full border-[3px] border-background bg-primary">
+        <AppIcon color={colors.primaryForeground} name="edit" size={14} strokeWidth={2.2} />
       </View>
     </Pressable>
   );

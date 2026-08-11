@@ -5,8 +5,8 @@ import { Skeleton } from '@/shared/components/feedback/skeleton';
 /** Espelha a geometria de `NodeCard` (miniatura + 3 linhas + chevron). */
 export function NodeCardSkeleton({ titleWidth = 'w-2/3' }: { titleWidth?: string }) {
   return (
-    <View className="flex-row items-center gap-3.5 rounded-card border border-line-soft bg-white p-3">
-      <Skeleton className="h-15 w-15 rounded-icon" />
+    <View className="flex-row items-center gap-3.5 rounded-lg border border-border-soft bg-white p-3">
+      <Skeleton className="h-15 w-15 rounded-sm" />
       <View className="min-w-0 flex-1 gap-2">
         <Skeleton className={`h-4 rounded-full ${titleWidth}`} />
         <Skeleton className="h-3.5 w-11/12 rounded-full" />

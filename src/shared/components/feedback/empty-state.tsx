@@ -21,12 +21,12 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <View className="flex-1 items-center justify-center gap-5 px-6 py-12">
-      <View className="h-16 w-16 -rotate-4 items-center justify-center rounded-tile bg-brand-soft">
-        <AppIcon color={colors.brandStrong} name={icon} size={30} />
+      <View className="h-16 w-16 -rotate-4 items-center justify-center rounded-xl bg-accent">
+        <AppIcon color={colors.accentForeground} name={icon} size={30} />
       </View>
       <View className="gap-1.5">
-        <Text className="text-center font-jakarta-extrabold text-lg text-ink">{title}</Text>
-        <Text className="max-w-xs text-center font-jakarta text-[13px] leading-5 text-muted">
+        <Text className="text-center font-sans-extrabold text-lg text-foreground">{title}</Text>
+        <Text className="max-w-xs text-center font-sans text-[13px] leading-5 text-muted-foreground-2">
           {description}
         </Text>
       </View>

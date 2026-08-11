@@ -15,12 +15,14 @@ import { AppImage } from '@/shared/components/ui/app-image';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { colors } from '@/shared/design/theme';
+import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 import { formatRelativeDate } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export function TrashView() {
   const trashQuery = useTrashNodesQuery();
+  const pullToRefresh = usePullToRefresh(() => trashQuery.refetch());
   const restoreMutation = useRestoreNodeMutation();
   const purgeMutation = usePurgeNodeMutation();
 
@@ -86,8 +88,8 @@ export function TrashView() {
         data={nodes}
         keyExtractor={(node) => node.id}
         contentContainerClassName="grow gap-3 px-6 pb-8"
-        refreshing={trashQuery.isRefetching}
-        onRefresh={() => void trashQuery.refetch()}
+        refreshing={pullToRefresh.refreshing}
+        onRefresh={pullToRefresh.onRefresh}
         renderItem={({ item }) => {
           const isRestoring = restoringId === item.id;
           const isPurging = purgingId === item.id;
@@ -95,11 +97,11 @@ export function TrashView() {
           return (
             <View
               className={cn(
-                'gap-3 rounded-card border border-line-soft bg-white p-3',
+                'gap-3 rounded-lg border border-border-soft bg-white p-3',
                 (isRestoring || isPurging) && 'opacity-60',
               )}>
               <View className="flex-row items-center gap-3.5">
-                <View className="h-15 w-15 items-center justify-center overflow-hidden rounded-icon bg-surface-muted">
+                <View className="h-15 w-15 items-center justify-center overflow-hidden rounded-sm bg-muted">
                   {item.thumbnailUrl ? (
                     <AppImage
                       accessibilityLabel={`Foto de ${item.title}`}
@@ -112,22 +114,22 @@ export function TrashView() {
                     />
                   ) : (
                     <AppIcon
-                      color={colors.subtle}
-                      name={nodeIconFor(item.title, item.metadata, item.childrenCount)}
+                      color={colors.mutedForeground3}
+                      name={nodeIconFor(item.childrenCount)}
                       size={26}
                     />
                   )}
                 </View>
                 <View className="min-w-0 flex-1 gap-[3px]">
-                  <Text className="font-jakarta-bold text-base text-ink" numberOfLines={1}>
+                  <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
                     {item.title}
                   </Text>
-                  <Text className="font-jakarta text-[13px] text-muted" numberOfLines={1}>
+                  <Text className="font-sans text-[13px] text-muted-foreground-2" numberOfLines={1}>
                     {item.childrenCount > 0
                       ? `com ${item.childrenCount === 1 ? '1 item' : `${item.childrenCount} itens`} dentro`
                       : 'sem itens dentro'}
                   </Text>
-                  <Text className="font-jakarta text-xs text-subtle">
+                  <Text className="font-sans text-xs text-muted-foreground-3">
                     excluído {item.archivedAt ? formatRelativeDate(item.archivedAt) : ''}
                   </Text>
                 </View>
@@ -137,15 +139,15 @@ export function TrashView() {
                   accessibilityLabel={`Restaurar ${item.title}`}
                   accessibilityRole="button"
                   accessibilityState={{ busy: isRestoring, disabled: isBusy }}
-                  className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-icon bg-brand-soft active:opacity-70"
+                  className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-sm bg-accent active:opacity-70"
                   disabled={isBusy}
                   onPress={() => restore(item)}>
                   {isRestoring ? (
-                    <ActivityIndicator color={colors.brandStrong} size="small" />
+                    <ActivityIndicator color={colors.accentForeground} size="small" />
                   ) : (
-                    <AppIcon color={colors.brandStrong} name="restore" size={16} />
+                    <AppIcon color={colors.accentForeground} name="restore" size={16} />
                   )}
-                  <Text className="font-jakarta-bold text-[15px] text-brand-strong">
+                  <Text className="font-sans-bold text-[15px] text-accent-foreground">
                     {isRestoring ? 'Restaurando...' : 'Restaurar'}
                   </Text>
                 </Pressable>
@@ -153,13 +155,13 @@ export function TrashView() {
                   accessibilityLabel={`Excluir ${item.title} de vez`}
                   accessibilityRole="button"
                   accessibilityState={{ busy: isPurging, disabled: isBusy }}
-                  className="h-11 w-11 items-center justify-center rounded-icon bg-danger-soft active:opacity-70"
+                  className="h-11 w-11 items-center justify-center rounded-sm bg-destructive-muted active:opacity-70"
                   disabled={isBusy}
                   onPress={() => confirmPurge(item)}>
                   {isPurging ? (
-                    <ActivityIndicator color={colors.danger} size="small" />
+                    <ActivityIndicator color={colors.destructive} size="small" />
                   ) : (
-                    <AppIcon color={colors.danger} name="delete" size={20} />
+                    <AppIcon color={colors.destructive} name="delete" size={20} />
                   )}
                 </Pressable>
               </View>
@@ -168,7 +170,7 @@ export function TrashView() {
         }}
         ListHeaderComponent={
           nodes.length > 0 ? (
-            <Text className="pb-1 pt-2 font-jakarta text-[13px] leading-5 text-muted">
+            <Text className="pb-1 pt-2 font-sans text-[13px] leading-5 text-muted-foreground-2">
               Itens excluídos ficam aqui com todo o conteúdo que tinham dentro. Restaure para
               devolvê-los ao lugar de origem.
             </Text>

@@ -15,20 +15,20 @@ export function InventoryCard({ inventory, onPress }: InventoryCardProps) {
     <Pressable
       accessibilityLabel={`Abrir inventário ${inventory.title}`}
       accessibilityRole="button"
-      className="flex-row items-center gap-3.5 rounded-tile border border-line-soft bg-white p-4 active:opacity-75"
+      className="flex-row items-center gap-3.5 rounded-xl border border-border-soft bg-white p-4 active:opacity-75"
       onPress={onPress}>
-      <View className="h-12 w-12 -rotate-4 items-center justify-center rounded-icon bg-brand-soft">
-        <AppIcon color={colors.brandStrong} name="home" size={24} />
+      <View className="h-12 w-12 -rotate-4 items-center justify-center rounded-sm bg-accent">
+        <AppIcon color={colors.accentForeground} name="home" size={24} />
       </View>
       <View className="min-w-0 flex-1">
-        <Text className="font-jakarta-bold text-[17px] text-ink" numberOfLines={1}>
+        <Text className="font-sans-bold text-[17px] text-foreground" numberOfLines={1}>
           {inventory.title}
         </Text>
-        <Text className="mt-0.5 font-jakarta text-[13px] text-muted" numberOfLines={2}>
+        <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground-2" numberOfLines={2}>
           {inventory.description || nodeContentsLabel(inventory.childrenCount)}
         </Text>
       </View>
-      <AppIcon color={colors.lineStrong} name="chevron-right" size={16} />
+      <AppIcon color={colors.borderStrong} name="chevron-right" size={16} />
     </Pressable>
   );
 }

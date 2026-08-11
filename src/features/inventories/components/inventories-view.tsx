@@ -8,10 +8,12 @@ import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { Button } from '@/shared/components/ui/button';
 import { Screen } from '@/shared/components/ui/screen';
+import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 
 export function InventoriesView() {
   const inventoriesQuery = useInventoriesQuery();
+  const pullToRefresh = usePullToRefresh(() => inventoriesQuery.refetch());
 
   if (inventoriesQuery.isLoading) {
     return (
@@ -45,14 +47,14 @@ export function InventoriesView() {
         data={inventories}
         keyExtractor={(inventory) => inventory.id}
         contentContainerClassName="grow gap-3 px-6 pb-8"
-        refreshing={inventoriesQuery.isRefetching}
-        onRefresh={() => void inventoriesQuery.refetch()}
+        refreshing={pullToRefresh.refreshing}
+        onRefresh={pullToRefresh.onRefresh}
         renderItem={({ item }) => (
           <InventoryCard inventory={item} onPress={() => router.push(`/inventories/${item.id}`)} />
         )}
         ListHeaderComponent={
           <View className="gap-4 pb-3 pt-2">
-            <Text className="font-jakarta text-[13px] leading-5 text-muted">
+            <Text className="font-sans text-[13px] leading-5 text-muted-foreground-2">
               Cada inventário pode representar uma casa, apartamento ou espaço que você organiza.
             </Text>
             {inventories.length > 0 && (

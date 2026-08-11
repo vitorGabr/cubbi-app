@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { resolveNodeImageMimeType } from './node-image-file';
+import { resolveNodeImageMimeType } from '@/features/nodes/services/node-image-file';
 
 describe('resolveNodeImageMimeType', () => {
   it('preserva MIME types aceitos pela API', () => {

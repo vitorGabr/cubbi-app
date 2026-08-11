@@ -26,15 +26,18 @@ export function Chip({
         'rounded-full border active:opacity-70',
         size === 'sm' ? 'px-3.5 py-2' : 'px-4 py-2.5',
         selected
-          ? 'border-brand bg-brand'
+          ? 'border-primary bg-primary'
           : dashed
-            ? 'border-dashed border-line-strong bg-white'
-            : 'border-line bg-white',
+            ? 'border-dashed border-border-strong bg-white'
+            : 'border-border bg-white',
         className,
       )}
       {...props}>
       <Text
-        className={cn('font-jakarta-semibold text-[13px]', selected ? 'text-white' : 'text-label')}>
+        className={cn(
+          'font-sans-semibold text-[13px]',
+          selected ? 'text-white' : 'text-muted-foreground',
+        )}>
         {label}
       </Text>
     </Pressable>

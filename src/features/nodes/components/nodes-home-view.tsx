@@ -15,6 +15,7 @@ import { BrandLogo } from '@/shared/components/ui/brand-logo';
 import { Chip } from '@/shared/components/ui/chip';
 import { Screen } from '@/shared/components/ui/screen';
 import { colors, shadows } from '@/shared/design/theme';
+import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
 export function NodesHomeView() {
   const { session } = useAuthSession();
@@ -34,6 +35,9 @@ export function NodesHomeView() {
   const displayedQuery = useNodeChildrenQuery(activeParentId ?? inventoryId);
   const displayedNodes = displayedQuery.data ?? [];
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
+  const pullToRefresh = usePullToRefresh(() =>
+    Promise.all([topLevelQuery.refetch(), displayedQuery.refetch()]),
+  );
   const firstName = session?.user.name?.split(' ')[0] || 'você';
   const initial = session?.user.name?.trim().charAt(0).toUpperCase() || '?';
 
@@ -104,7 +108,7 @@ export function NodesHomeView() {
         contentContainerClassName="grow gap-3 px-6 pb-28"
         data={displayedNodes}
         keyExtractor={(node) => node.id}
-        refreshing={displayedQuery.isRefetching}
+        refreshing={pullToRefresh.refreshing}
         renderItem={({ item }) => (
           <NodeCard
             node={item}
@@ -112,7 +116,7 @@ export function NodesHomeView() {
             onPress={() => router.push(`/nodes/${item.id}`)}
           />
         )}
-        onRefresh={() => void Promise.all([topLevelQuery.refetch(), displayedQuery.refetch()])}
+        onRefresh={pullToRefresh.onRefresh}
         ListHeaderComponent={
           <View className="gap-4.5 pb-1.5">
             <HomeGreeting firstName={firstName} initial={initial} />
@@ -142,15 +146,15 @@ export function NodesHomeView() {
             <Pressable
               accessibilityLabel="Buscar item ou local"
               accessibilityRole="button"
-              className="flex-row items-center gap-2.5 rounded-input border border-line bg-white px-4 py-3.5 active:opacity-75"
+              className="flex-row items-center gap-2.5 rounded-md border border-border bg-white px-4 py-3.5 active:opacity-75"
               onPress={() =>
                 router.push({
                   pathname: '/search',
                   params: { 'inventory-id': inventoryId },
                 })
               }>
-              <AppIcon color={colors.subtle} name="search" size={18} />
-              <Text className="min-w-0 flex-1 font-jakarta text-[15px] text-subtle">
+              <AppIcon color={colors.mutedForeground3} name="search" size={18} />
+              <Text className="min-w-0 flex-1 font-sans text-[15px] text-muted-foreground-3">
                 Buscar item ou local…
               </Text>
             </Pressable>
@@ -189,10 +193,10 @@ export function NodesHomeView() {
         <Pressable
           accessibilityLabel="Adicionar item"
           accessibilityRole="button"
-          className="absolute bottom-6 right-6 h-15 w-15 items-center justify-center rounded-full bg-brand active:opacity-80"
-          style={{ boxShadow: shadows.brand }}
+          className="absolute bottom-6 right-6 h-15 w-15 items-center justify-center rounded-full bg-primary active:opacity-80"
+          style={{ boxShadow: shadows.primary }}
           onPress={openCreateNode}>
-          <AppIcon color={colors.surface} name="add" size={24} strokeWidth={2.4} />
+          <AppIcon color={colors.primaryForeground} name="add" size={24} strokeWidth={2.4} />
         </Pressable>
       )}
 
@@ -205,9 +209,11 @@ function HomeGreeting({ firstName, initial }: { firstName: string; initial: stri
   return (
     <View className="flex-row items-center justify-between pt-1.5">
       <View className="min-w-0 flex-1">
-        <Text className="font-jakarta text-sm text-muted">Olá, {firstName} 👋</Text>
+        <Text className="font-sans text-sm text-muted-foreground-2">Olá, {firstName} 👋</Text>
         <View className="flex-row items-center gap-2">
-          <Text className="font-jakarta-extrabold text-[26px] leading-9 text-ink">Meus Itens</Text>
+          <Text className="font-sans-extrabold text-[26px] leading-9 text-foreground">
+            Meus Itens
+          </Text>
           <View className="-rotate-6">
             <BrandLogo size={20} />
           </View>
@@ -216,9 +222,9 @@ function HomeGreeting({ firstName, initial }: { firstName: string; initial: stri
       <Pressable
         accessibilityLabel="Abrir perfil"
         accessibilityRole="button"
-        className="h-11 w-11 items-center justify-center rounded-full bg-brand-soft active:opacity-70"
+        className="h-11 w-11 items-center justify-center rounded-full bg-accent active:opacity-70"
         onPress={() => router.push('/settings')}>
-        <Text className="font-jakarta-bold text-base text-brand">{initial}</Text>
+        <Text className="font-sans-bold text-base text-primary">{initial}</Text>
       </Pressable>
     </View>
   );

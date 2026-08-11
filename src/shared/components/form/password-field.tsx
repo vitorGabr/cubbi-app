@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, type TextInputProps, View } from 'react-nat
 
 import { useFieldContext } from '@/shared/components/form/form-context';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { colors } from '@/shared/design/theme';
+import { centeredTextStyle, colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 import { firstFormError } from '@/shared/lib/form-errors';
 
@@ -32,7 +32,7 @@ export function PasswordField({
 
   return (
     <View className={cn('gap-2', containerClassName)}>
-      <Text className="font-jakarta-bold text-[13px] text-label">{label}</Text>
+      <Text className="font-sans-bold text-[13px] text-muted-foreground">{label}</Text>
       <View className="justify-center">
         <TextInput
           accessibilityLabel={label}
@@ -40,15 +40,16 @@ export function PasswordField({
           autoCapitalize="none"
           autoCorrect={false}
           className={cn(
-            'h-[52px] w-full rounded-input bg-white py-3 pl-4 pr-12 font-jakarta text-base text-ink',
+            'h-13 w-full rounded-md bg-white pl-4 pr-12 font-sans text-base leading-0 text-foreground',
             error
-              ? 'border-[1.5px] border-danger'
+              ? 'border-[1.5px] border-destructive'
               : focused
-                ? 'border-[1.5px] border-brand'
-                : 'border border-line',
+                ? 'border-[1.5px] border-primary'
+                : 'border border-border',
           )}
-          placeholderTextColor={colors.subtle}
+          placeholderTextColor={colors.mutedForeground3}
           secureTextEntry={!visible}
+          style={centeredTextStyle}
           textAlignVertical="center"
           value={field.state.value}
           onBlur={(event) => {
@@ -71,17 +72,17 @@ export function PasswordField({
           disabled={disabled}
           hitSlop={8}
           onPress={() => setVisible((current) => !current)}>
-          <AppIcon color={colors.muted} name={visible ? 'eye-off' : 'eye'} size={20} />
+          <AppIcon color={colors.mutedForeground2} name={visible ? 'eye-off' : 'eye'} size={20} />
         </Pressable>
       </View>
       {error ? (
         <Text
           accessibilityLiveRegion="polite"
-          className="font-jakarta-medium text-[13px] text-danger">
+          className="font-sans-medium text-[13px] text-destructive">
           {error}
         </Text>
       ) : hint ? (
-        <Text className="font-jakarta text-xs leading-[18px] text-muted">{hint}</Text>
+        <Text className="font-sans text-xs leading-4.5 text-muted-foreground-2">{hint}</Text>
       ) : null}
     </View>
   );

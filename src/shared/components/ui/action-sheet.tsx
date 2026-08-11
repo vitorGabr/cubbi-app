@@ -70,15 +70,17 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
               { translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) },
             ],
           }}>
-          <View className="mb-3 h-1 w-10 self-center rounded-full bg-line" />
+          <View className="mb-3 h-1 w-10 self-center rounded-full bg-border" />
 
           {title && (
             <View className="pb-2.5">
-              <Text className="font-jakarta-extrabold text-[17px] text-ink" numberOfLines={1}>
+              <Text className="font-sans-extrabold text-[17px] text-foreground" numberOfLines={1}>
                 {title}
               </Text>
               {subtitle && (
-                <Text className="mt-0.5 font-jakarta text-[13px] text-muted" numberOfLines={1}>
+                <Text
+                  className="mt-0.5 font-sans text-[13px] text-muted-foreground-2"
+                  numberOfLines={1}>
                   {subtitle}
                 </Text>
               )}
@@ -91,8 +93,8 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
               accessibilityRole="button"
               accessibilityState={{ busy: item.pending, disabled: item.disabled }}
               className={cn(
-                'min-h-14 flex-row items-center gap-3.5 rounded-input px-2 active:bg-surface-muted',
-                item.destructive && 'mt-1 border-t border-line-soft',
+                'min-h-14 flex-row items-center gap-3.5 rounded-md px-2 active:bg-muted',
+                item.destructive && 'mt-1 border-t border-border-soft',
                 item.disabled && 'opacity-50',
               )}
               disabled={item.disabled || item.pending}
@@ -100,17 +102,17 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
               onPress={item.onPress}>
               <View
                 className={cn(
-                  'h-10 w-10 items-center justify-center rounded-icon',
-                  item.destructive ? 'bg-danger-soft' : 'bg-brand-soft',
+                  'h-10 w-10 items-center justify-center rounded-sm',
+                  item.destructive ? 'bg-destructive-muted' : 'bg-accent',
                 )}>
                 {item.pending ? (
                   <ActivityIndicator
-                    color={item.destructive ? colors.danger : colors.brandStrong}
+                    color={item.destructive ? colors.destructive : colors.accentForeground}
                     size="small"
                   />
                 ) : (
                   <AppIcon
-                    color={item.destructive ? colors.danger : colors.brandStrong}
+                    color={item.destructive ? colors.destructive : colors.accentForeground}
                     name={item.icon}
                     size={20}
                   />
@@ -119,13 +121,15 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
               <View className="min-w-0 flex-1">
                 <Text
                   className={cn(
-                    'font-jakarta-bold text-[15px]',
-                    item.destructive ? 'text-danger' : 'text-ink',
+                    'font-sans-bold text-[15px]',
+                    item.destructive ? 'text-destructive' : 'text-foreground',
                   )}>
                   {item.label}
                 </Text>
                 {item.description && (
-                  <Text className="mt-0.5 font-jakarta text-xs text-muted" numberOfLines={1}>
+                  <Text
+                    className="mt-0.5 font-sans text-xs text-muted-foreground-2"
+                    numberOfLines={1}>
                     {item.description}
                   </Text>
                 )}

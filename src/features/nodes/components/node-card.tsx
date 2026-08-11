@@ -26,11 +26,11 @@ export function NodeCard({ node, highlight, imageUrl, onPress, onLongPress }: No
       accessibilityHint={onLongPress ? 'Segure para ver mais opções' : undefined}
       accessibilityLabel={`Abrir ${node.title}`}
       accessibilityRole="button"
-      className="flex-row items-center gap-3.5 rounded-card border border-line-soft bg-white p-3 active:opacity-75"
+      className="flex-row items-center gap-3.5 rounded-lg border border-border-soft bg-white p-3 active:opacity-75"
       delayLongPress={300}
       onLongPress={onLongPress}
       onPress={onPress}>
-      <View className="h-15 w-15 items-center justify-center overflow-hidden rounded-icon bg-brand-soft">
+      <View className="h-15 w-15 items-center justify-center overflow-hidden rounded-sm bg-accent">
         {thumbnailUrl ? (
           <AppImage
             accessibilityLabel={`Foto de ${node.title}`}
@@ -43,26 +43,26 @@ export function NodeCard({ node, highlight, imageUrl, onPress, onLongPress }: No
           />
         ) : (
           <AppIcon
-            color={colors.brandStrong}
-            name={nodeIconFor(node.title, node.metadata, node.childrenCount)}
+            color={colors.accentForeground}
+            name={nodeIconFor(node.childrenCount)}
             size={26}
           />
         )}
       </View>
 
       <View className="min-w-0 flex-1 gap-[3px]">
-        <Text className="font-jakarta-bold text-base text-ink" numberOfLines={1}>
+        <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
           <HighlightedTitle highlight={highlight} title={node.title} />
         </Text>
-        <Text className="font-jakarta text-[13px] text-muted" numberOfLines={1}>
+        <Text className="font-sans text-[13px] text-muted-foreground-2" numberOfLines={1}>
           {node.description || nodeContentsLabel(node.childrenCount)}
         </Text>
-        <Text className="font-jakarta text-xs text-subtle">
+        <Text className="font-sans text-xs text-muted-foreground-3">
           {formatRelativeDate(node.updatedAt)}
         </Text>
       </View>
 
-      <AppIcon color={colors.lineStrong} name="chevron-right" size={16} />
+      <AppIcon color={colors.borderStrong} name="chevron-right" size={16} />
     </Pressable>
   );
 }
@@ -83,7 +83,7 @@ function HighlightedTitle({ title, highlight }: { title: string; highlight?: str
   return (
     <>
       {title.slice(0, index)}
-      <Text className="bg-brand-soft">{title.slice(index, index + query.length)}</Text>
+      <Text className="bg-accent">{title.slice(index, index + query.length)}</Text>
       {title.slice(index + query.length)}
     </>
   );

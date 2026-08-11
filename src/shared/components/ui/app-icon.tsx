@@ -40,10 +40,7 @@ import {
 
 import { colors } from '@/shared/design/theme';
 
-/**
- * Os ícones vêm do lucide; os nomes abaixo são os apelidos usados no app
- * (também aceitos em `metadata.icon` vindo da API).
- */
+/** Os ícones vêm do lucide; os nomes abaixo são os apelidos usados no app. */
 export type AppIconName =
   | 'add'
   | 'back'
@@ -126,12 +123,12 @@ const icons: Record<AppIconName, LucideIcon> = {
   sofa: Sofa,
 };
 
-/** Valida um nome vindo de fora do app (ex.: `metadata.icon` da API). */
-export function isAppIconName(value: unknown): value is AppIconName {
-  return typeof value === 'string' && value in icons;
-}
-
-export function AppIcon({ name, color = colors.ink, size = 22, strokeWidth = 2 }: AppIconProps) {
+export function AppIcon({
+  name,
+  color = colors.foreground,
+  size = 22,
+  strokeWidth = 2,
+}: AppIconProps) {
   const Icon = icons[name];
 
   return <Icon color={color as string} size={size} strokeWidth={strokeWidth} />;

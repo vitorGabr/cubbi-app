@@ -58,12 +58,12 @@ export function SignInForm() {
         <View className="-rotate-6">
           <BrandLogo size={30} />
         </View>
-        <Text className="min-w-0 flex-1 font-jakarta-extrabold text-[22px] leading-7 text-ink">
+        <Text className="min-w-0 flex-1 font-sans-extrabold text-[22px] leading-7 text-foreground">
           Boas-vindas ao Onde Tá?
         </Text>
       </View>
 
-      <Text className="-mt-2 font-jakarta text-xs leading-[18px] text-muted">
+      <Text className="-mt-2 font-sans text-xs leading-[18px] text-muted-foreground-2">
         Entre com seu e-mail para acessar tudo o que você guardou.
       </Text>
 
@@ -111,9 +111,11 @@ export function SignInForm() {
       />
 
       <View className="flex-row flex-wrap items-center justify-center gap-1 pt-1">
-        <Text className="font-jakarta text-[13px] text-muted">Ainda não tem uma conta?</Text>
+        <Text className="font-sans text-[13px] text-muted-foreground-2">
+          Ainda não tem uma conta?
+        </Text>
         <Pressable accessibilityRole="link" onPress={() => router.push('/sign-up')}>
-          <Text className="font-jakarta-bold text-[13px] text-brand-strong">Cadastre-se</Text>
+          <Text className="font-sans-bold text-[13px] text-accent-foreground">Cadastre-se</Text>
         </Pressable>
       </View>
     </View>

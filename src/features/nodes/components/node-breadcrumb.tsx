@@ -27,20 +27,22 @@ export function NodeBreadcrumb({ path = [], includeCurrent = true }: NodeBreadcr
       showsHorizontalScrollIndicator={false}>
       <Pressable
         accessibilityRole="link"
-        className="rounded-full bg-brand-soft px-3 py-1.5 active:opacity-70"
+        className="rounded-full bg-accent px-3 py-1.5 active:opacity-70"
         onPress={() => router.push(`/inventories/${inventory.id}`)}>
-        <Text className="max-w-36 font-jakarta-bold text-xs text-brand-strong" numberOfLines={1}>
+        <Text className="max-w-36 font-sans-bold text-xs text-accent-foreground" numberOfLines={1}>
           {inventory.title}
         </Text>
       </Pressable>
       {ancestors.map((item) => (
         <View className="flex-row items-center gap-2" key={item.id}>
-          <AppIcon color={colors.lineStrong} name="chevron-right" size={12} />
+          <AppIcon color={colors.borderStrong} name="chevron-right" size={12} />
           <Pressable
             accessibilityRole="link"
-            className="rounded-full border border-line bg-white px-3 py-1.5 active:opacity-70"
+            className="rounded-full border border-border bg-white px-3 py-1.5 active:opacity-70"
             onPress={() => router.push(`/nodes/${item.id}`)}>
-            <Text className="max-w-36 font-jakarta-semibold text-xs text-label" numberOfLines={1}>
+            <Text
+              className="max-w-36 font-sans-semibold text-xs text-muted-foreground"
+              numberOfLines={1}>
               {item.title}
             </Text>
           </Pressable>

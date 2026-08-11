@@ -54,7 +54,7 @@ export function NodeImagePicker({ value, onChange }: NodeImagePickerProps) {
 
   if (value) {
     return (
-      <View className="overflow-hidden rounded-tile border border-line bg-white">
+      <View className="overflow-hidden rounded-xl border border-border bg-white">
         <AppImage
           accessibilityLabel="Prévia da foto selecionada"
           cachePolicy="memory-disk"
@@ -66,16 +66,16 @@ export function NodeImagePicker({ value, onChange }: NodeImagePickerProps) {
         <View className="flex-row gap-2 p-3">
           <Pressable
             accessibilityRole="button"
-            className="min-h-11 flex-1 items-center justify-center rounded-icon bg-brand-soft active:opacity-70"
+            className="min-h-11 flex-1 items-center justify-center rounded-sm bg-accent active:opacity-70"
             onPress={chooseSource}>
-            <Text className="font-jakarta-bold text-[15px] text-brand-strong">Trocar foto</Text>
+            <Text className="font-sans-bold text-[15px] text-accent-foreground">Trocar foto</Text>
           </Pressable>
           <Pressable
             accessibilityLabel="Remover foto selecionada"
             accessibilityRole="button"
-            className="h-11 w-11 items-center justify-center rounded-icon bg-danger-soft active:opacity-70"
+            className="h-11 w-11 items-center justify-center rounded-sm bg-destructive-muted active:opacity-70"
             onPress={() => onChange(undefined)}>
-            <AppIcon color={colors.danger} name="delete" size={20} />
+            <AppIcon color={colors.destructive} name="delete" size={20} />
           </Pressable>
         </View>
       </View>
@@ -85,13 +85,13 @@ export function NodeImagePicker({ value, onChange }: NodeImagePickerProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      className="items-center gap-2.5 rounded-tile border-2 border-dashed border-brand-border bg-brand-soft px-5 py-7 active:opacity-75"
+      className="items-center gap-2.5 rounded-xl border-2 border-dashed border-accent-border bg-accent px-5 py-7 active:opacity-75"
       onPress={chooseSource}>
       <View className="h-13 w-13 items-center justify-center rounded-full bg-white">
-        <AppIcon color={colors.brand} name="camera" size={24} />
+        <AppIcon color={colors.primary} name="camera" size={24} />
       </View>
-      <Text className="font-jakarta-bold text-[15px] text-brand-strong">Tirar foto do local</Text>
-      <Text className="text-center font-jakarta text-xs text-muted">
+      <Text className="font-sans-bold text-[15px] text-accent-foreground">Tirar foto do local</Text>
+      <Text className="text-center font-sans text-xs text-muted-foreground-2">
         A foto ajuda a lembrar exatamente onde está
       </Text>
     </Pressable>

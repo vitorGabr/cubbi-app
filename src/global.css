@@ -1,56 +1,65 @@
 @import 'tailwindcss';
 @import 'uniwind';
 
-/*
- * Design tokens — "Onde Tá" mockups (Claude Design project 12f70c2d).
- * Palette: verde-água (primária).
- */
 @theme {
+  /* Superfície base */
+  --color-background: #f7f9f8;
+  --color-foreground: #1e2523;
+  /* Texto de corpo longo — um passo mais leve que foreground, não é um cinza "mudo" */
+  --color-foreground-muted: #3c4643;
+
+  /* Cartões e sheets ficam acima do background, por isso branco puro */
+  --color-card: #ffffff;
+  --color-card-foreground: #1e2523;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #1e2523;
+
   /* Marca */
-  --color-brand: #12a594;
-  --color-brand-strong: #0b7a6e;
-  --color-brand-soft: #dcf2ee;
-  --color-brand-border: #8cd3c9;
+  --color-primary: #12a594;
+  --color-primary-foreground: #ffffff;
 
-  /* Superfícies */
-  --color-canvas: #f7f9f8;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1f4f3;
+  /* Cinza neutro de fundo (chips, skeletons, estados :active) */
+  --color-secondary: #f1f4f3;
+  --color-secondary-foreground: #1e2523;
+  --color-muted: #f1f4f3;
 
-  /* Texto */
-  --color-ink: #1e2523;
-  --color-ink-soft: #3c4643;
-  --color-label: #5a6663;
-  --color-muted: #6b7572;
-  --color-subtle: #9aa6a2;
+  /* Três degraus de texto secundário — do rótulo forte ao placeholder apagado */
+  --color-muted-foreground: #5a6663;
+  --color-muted-foreground-2: #6b7572;
+  --color-muted-foreground-3: #9aa6a2;
+
+  /* Realce da marca: fundo lavado + texto/borda escuros o bastante para contraste */
+  --color-accent: #dcf2ee;
+  --color-accent-foreground: #0b7a6e;
+  --color-accent-border: #8cd3c9;
+
+  /* Destrutivo. `destructive` é usado como TEXTO sobre branco na maioria dos casos;
+     `destructive-foreground` só vale sobre `bg-destructive`. */
+  --color-destructive: #c4474a;
+  --color-destructive-foreground: #ffffff;
+  --color-destructive-muted: #fbeded;
+  --color-destructive-border: #f1c3c3;
 
   /* Linhas */
-  --color-line: #e3e8e6;
-  --color-line-soft: #edf1ef;
-  --color-line-strong: #c2cbc7;
+  --color-border: #e3e8e6;
+  --color-border-soft: #edf1ef;
+  --color-border-strong: #c2cbc7;
+  --color-input: #e3e8e6;
+  --color-ring: #12a594;
 
-  /* Destrutivo */
-  --color-danger: #c4474a;
-  --color-danger-soft: #fbeded;
-  --color-danger-border: #f1c3c3;
+  /* Tipografia — Plus Jakarta Sans (uma família por peso, exigência do RN).
+     Trocar de fonte = mexer só nestas cinco linhas. */
+  --font-sans: 'PlusJakartaSans_400Regular';
+  --font-sans-medium: 'PlusJakartaSans_500Medium';
+  --font-sans-semibold: 'PlusJakartaSans_600SemiBold';
+  --font-sans-bold: 'PlusJakartaSans_700Bold';
+  --font-sans-extrabold: 'PlusJakartaSans_800ExtraBold';
 
-  /* Tipografia — Plus Jakarta Sans (uma família por peso, exigência do RN) */
-  --font-jakarta: 'PlusJakartaSans_400Regular';
-  --font-jakarta-medium: 'PlusJakartaSans_500Medium';
-  --font-jakarta-semibold: 'PlusJakartaSans_600SemiBold';
-  --font-jakarta-bold: 'PlusJakartaSans_700Bold';
-  --font-jakarta-extrabold: 'PlusJakartaSans_800ExtraBold';
-
-  /* Raios */
-  --radius-input: 16px;
-  --radius-button: 18px;
-  --radius-card: 18px;
-  --radius-tile: 20px;
-  --radius-icon: 14px;
-  --radius-sheet: 24px;
-
-  /* Sombras */
-  --shadow-brand: 0 8px 20px rgba(18, 165, 148, 0.35);
-  --shadow-card: 0 4px 12px rgba(20, 30, 28, 0.06);
-  --shadow-float: 0 6px 18px rgba(20, 30, 28, 0.1);
+  /* Raios — escala shadcn com valores fixos (os px do mockup não caem numa
+     progressão calc() regular, então cada degrau é explícito). */
+  --radius-sm: 14px;
+  --radius-md: 16px;
+  --radius-lg: 18px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
 }

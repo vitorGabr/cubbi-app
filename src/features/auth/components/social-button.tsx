@@ -19,19 +19,19 @@ export function SocialButton({ label, provider, pending, disabled, onPress }: So
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ busy: pending, disabled: isDisabled }}
-      className={`min-h-[50px] flex-row items-center justify-center rounded-input border-[1.5px] border-ink bg-white px-4 active:opacity-80 ${
+      className={`min-h-[50px] flex-row items-center justify-center rounded-md border-[1.5px] border-foreground bg-white px-4 active:opacity-80 ${
         isDisabled ? 'opacity-50' : ''
       }`}
       disabled={isDisabled}
       onPress={onPress}>
       <View className="absolute left-4">
         {pending ? (
-          <ActivityIndicator color={colors.ink} />
+          <ActivityIndicator color={colors.foreground} />
         ) : (
           provider === 'google' && <GoogleGlyph />
         )}
       </View>
-      <Text className="font-jakarta-bold text-[15px] text-ink">{label}</Text>
+      <Text className="font-sans-bold text-[15px] text-foreground">{label}</Text>
     </Pressable>
   );
 }

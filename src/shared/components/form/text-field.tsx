@@ -19,6 +19,7 @@ export function TextField({
   containerClassName,
   onBlur,
   onFocus,
+  style,
   ...props
 }: TextFieldProps) {
   const field = useFieldContext<string>();
@@ -27,43 +28,33 @@ export function TextField({
 
   return (
     <View className={cn('gap-2', containerClassName)}>
-      <Text className="font-jakarta-bold text-[13px] text-label">{label}</Text>
+      <Text className="font-sans-bold text-[13px] text-muted-foreground">{label}</Text>
       <TextInput
         accessibilityLabel={label}
         accessibilityState={{ disabled: props.editable === false }}
         className={cn(
-          'w-full rounded-input bg-white px-4 font-jakarta text-base text-ink',
-          multiline ? 'min-h-16 py-3.5' : 'h-[52px] py-3',
+          'w-full rounded-md bg-white px-4 font-sans text-base leading-0 text-foreground',
+          multiline ? 'min-h-16 py-3.5' : 'h-13',
           error
-            ? 'border-[1.5px] border-danger'
+            ? 'border-[1.5px] border-destructive'
             : focused
-              ? 'border-[1.5px] border-brand'
-              : 'border border-line',
+              ? 'border-[1.5px] border-primary'
+              : 'border border-border',
         )}
         multiline={multiline}
-        placeholderTextColor={colors.subtle}
-        textAlignVertical={multiline ? 'top' : 'center'}
+        placeholderTextColor={colors.mutedForeground3}
         value={field.state.value}
-        onBlur={(event) => {
-          setFocused(false);
-          field.handleBlur();
-          onBlur?.(event);
-        }}
-        onChangeText={field.handleChange}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
+        onChangeText={field.setValue}
         {...props}
       />
       {error ? (
         <Text
           accessibilityLiveRegion="polite"
-          className="font-jakarta-medium text-[13px] text-danger">
+          className="font-sans-medium text-[13px] text-destructive">
           {error}
         </Text>
       ) : hint ? (
-        <Text className="font-jakarta text-xs leading-[18px] text-muted">{hint}</Text>
+        <Text className="font-sans text-xs leading-4.5 text-muted-foreground-2">{hint}</Text>
       ) : null}
     </View>
   );

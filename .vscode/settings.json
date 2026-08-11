@@ -6,5 +6,8 @@
     "source.organizeImports": "explicit",
     "source.sortMembers": "explicit"
   },
-  "oxc.fmt.experimental.enable": true
+  "oxc.fmt.experimental.enable": true,
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  }
 }
