@@ -11,7 +11,7 @@ import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
-import { centeredTextStyle, colors, shadows } from '@/shared/design/theme';
+import { colors, shadows } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
 export function InventoryDetailsView({ inventoryId }: { inventoryId: string }) {
@@ -106,7 +106,6 @@ export function InventoryDetailsView({ inventoryId }: { inventoryId: string }) {
                 className="min-w-0 flex-1 p-0 font-sans text-[15px] text-foreground"
                 placeholder="Filtrar este nível…"
                 placeholderTextColor={colors.mutedForeground3}
-                style={centeredTextStyle}
                 value={search}
                 onChangeText={setSearch}
               />

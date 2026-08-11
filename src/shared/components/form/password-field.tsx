@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, type TextInputProps, View } from 'react-nat
 
 import { useFieldContext } from '@/shared/components/form/form-context';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { centeredTextStyle, colors } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 import { firstFormError } from '@/shared/lib/form-errors';
 
@@ -49,7 +49,6 @@ export function PasswordField({
           )}
           placeholderTextColor={colors.mutedForeground3}
           secureTextEntry={!visible}
-          style={centeredTextStyle}
           textAlignVertical="center"
           value={field.state.value}
           onBlur={(event) => {

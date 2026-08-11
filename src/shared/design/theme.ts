@@ -49,15 +49,6 @@ export const fonts = {
 } as const;
 
 /**
- * O Android reserva, acima e abaixo do texto, um bloco extra vindo das métricas
- * recomendadas da fonte. Esse bloco é assimétrico (sobra mais em cima), então
- * centralizar verticalmente deixa o glifo visivelmente baixo — bem aparente na
- * Plus Jakarta Sans, que tem métricas generosas. Desligar devolve o centro real.
- * Não existe utilitário Tailwind para isso e o iOS ignora a propriedade.
- */
-export const centeredTextStyle = { includeFontPadding: false } as const;
-
-/**
  * Só existem em JS: `boxShadow` inline. Não há utilitário `shadow-*`
  * correspondente no tema porque o RN não renderiza box-shadow via className.
  */

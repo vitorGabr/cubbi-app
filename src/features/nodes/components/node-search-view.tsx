@@ -11,11 +11,10 @@ import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { Screen } from '@/shared/components/ui/screen';
-import { centeredTextStyle, colors } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 
 const maxRecentSearches = 6;
-/** Limite de `q` no servidor. */
 const maxSearchLength = 200;
 
 export function NodeSearchView({ inventoryId }: { inventoryId: string }) {
@@ -108,7 +107,6 @@ export function NodeSearchView({ inventoryId }: { inventoryId: string }) {
                   className="min-w-0 flex-1 p-0 font-sans-semibold text-base text-foreground"
                   placeholder="Buscar item ou local…"
                   placeholderTextColor={colors.mutedForeground3}
-                  style={centeredTextStyle}
                   returnKeyType="search"
                   value={search}
                   onChangeText={setSearch}
