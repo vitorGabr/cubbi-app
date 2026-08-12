@@ -19,7 +19,9 @@ export function ProfileView() {
   // `GET /me` é a fonte do avatar; a sessão do better-auth cobre o intervalo
   // até a primeira resposta chegar.
   const meQuery = useMeQuery();
-  const name = meQuery.data?.name || session?.user.name || 'Usuário';
+  // O Better Auth atualiza o nome na sessão; `/me` continua sendo a fonte da
+  // imagem assinada e pode permanecer em cache depois da edição.
+  const name = session?.user.name || meQuery.data?.name || 'Usuário';
   const email = meQuery.data?.email ?? session?.user.email;
   const inventoryCount = inventoriesQuery.data?.length ?? 0;
 
@@ -64,6 +66,22 @@ export function ProfileView() {
           />
           <StatCard label="sessão" value="Ativa" />
           <StatCard label="conexão" value="Segura" />
+        </View>
+
+        <View className="overflow-hidden rounded-xl border border-border-soft bg-white">
+          <ProfileRow
+            icon="edit"
+            subtitle="altere o nome exibido no aplicativo"
+            title="Editar perfil"
+            onPress={() => router.push('/profile/edit')}
+          />
+          <RowDivider />
+          <ProfileRow
+            icon="lock"
+            subtitle="atualize sua senha de acesso"
+            title="Trocar senha"
+            onPress={() => router.push('/profile/change-password')}
+          />
         </View>
 
         <View className="overflow-hidden rounded-xl border border-border-soft bg-white">

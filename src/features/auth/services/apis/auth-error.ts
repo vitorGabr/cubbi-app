@@ -5,7 +5,23 @@ export class AuthRequestError extends Error {
   }
 }
 
-export function authErrorMessage(message: string | undefined): string {
+export function authErrorMessage(message: string | undefined, code?: string): string {
+  if (code === 'INVALID_PASSWORD') {
+    return 'A senha atual está incorreta.';
+  }
+
+  if (code === 'CREDENTIAL_ACCOUNT_NOT_FOUND') {
+    return 'Esta conta não possui senha. Entre usando o provedor conectado.';
+  }
+
+  if (code === 'PASSWORD_TOO_SHORT') {
+    return 'A nova senha deve ter pelo menos 8 caracteres.';
+  }
+
+  if (code === 'PASSWORD_TOO_LONG') {
+    return 'A nova senha excede o tamanho máximo permitido.';
+  }
+
   if (!message) {
     return 'Não foi possível autenticar. Tente novamente.';
   }
