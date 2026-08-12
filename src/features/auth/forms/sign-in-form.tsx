@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { SocialButton } from '@/features/auth/components/social-button';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signInSchema } from '@/features/auth/schemas/auth.schema';
 import { signInWithEmail, signInWithGoogle } from '@/features/auth/services/apis';
-import { SocialButton } from '@/features/auth/components/social-button';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { BrandLogo } from '@/shared/components/ui/brand-logo';
 import { Divider } from '@/shared/components/ui/divider';
@@ -40,7 +40,13 @@ export function SignInForm() {
     setIsGooglePending(true);
 
     try {
-      await signInWithGoogle();
+      const signedIn = await signInWithGoogle();
+
+      if (!signedIn) {
+        setServerError('Não foi possível entrar com Google. Tente novamente.');
+        return;
+      }
+
       await refreshSession();
       router.replace('/');
     } catch (error) {
@@ -63,7 +69,7 @@ export function SignInForm() {
         </Text>
       </View>
 
-      <Text className="-mt-2 font-sans text-xs leading-[18px] text-muted-foreground-2">
+      <Text className="-mt-2 font-sans text-xs leading-4.5 text-muted-foreground-2">
         Entre com seu e-mail para acessar tudo o que você guardou.
       </Text>
 
