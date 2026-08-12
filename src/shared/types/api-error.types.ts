@@ -1,10 +1,8 @@
 export const apiErrorCodes = [
-  'avatar-upload-incomplete',
   'bad-request',
   'conflict',
   'forbidden',
   'internal-server-error',
-  'invalid-avatar',
   'invalid-node-image',
   'invalid-parent',
   'node-cycle-detected',

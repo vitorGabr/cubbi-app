@@ -77,9 +77,7 @@ export function getApiErrorMessage(error: unknown): string {
   const normalized = normalizeApiError(error);
 
   const messages: Partial<Record<ClientErrorCode, string>> = {
-    'avatar-upload-incomplete': 'A foto do perfil não terminou de enviar. Tente novamente.',
     forbidden: 'Você não tem permissão para realizar esta ação.',
-    'invalid-avatar': 'Escolha uma imagem JPEG, PNG ou WebP de até 2 MB.',
     'invalid-node-image': 'Escolha uma imagem AVIF, JPEG, PNG ou WebP de até 10 MB.',
     'invalid-parent': 'O destino escolhido não pode receber este item.',
     'network-error': normalized.message,
