@@ -33,7 +33,7 @@ export function TextField({
         accessibilityLabel={label}
         accessibilityState={{ disabled: props.editable === false }}
         className={cn(
-          'w-full rounded-md bg-white px-4 font-sans text-base leading-0 text-foreground',
+          'w-full rounded-md bg-white px-4 font-sans text-base text-black',
           multiline ? 'min-h-16 py-3.5' : 'h-13',
           error
             ? 'border-[1.5px] border-destructive'
@@ -43,7 +43,7 @@ export function TextField({
         )}
         multiline={multiline}
         placeholderTextColor={colors.mutedForeground3}
-        style={style}
+        style={[style]}
         value={field.state.value}
         onChangeText={field.setValue}
         onBlur={(event) => {

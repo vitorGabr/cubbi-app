@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { nodeFormSchema } from '@/features/nodes/schemas/node.schema';
+import {
+  nodeCreateFormSchema,
+  nodeFormSchema,
+  nodeLocationStepSchema,
+  nodeNameStepSchema,
+} from '@/features/nodes/schemas/node.schema';
 
 describe('nodeFormSchema', () => {
   it('remove espaços do título e aceita descrição vazia', () => {
@@ -15,5 +20,35 @@ describe('nodeFormSchema', () => {
     expect(
       nodeFormSchema.safeParse({ title: 'Relógio', description: 'a'.repeat(2001) }).success,
     ).toBeFalse();
+  });
+});
+
+describe('etapas do cadastro de item', () => {
+  it('valida o nome antes de liberar a etapa da foto', () => {
+    expect(nodeNameStepSchema.safeParse({ title: '  ' }).success).toBeFalse();
+    expect(nodeNameStepSchema.parse({ title: '  Passaporte  ' })).toEqual({
+      title: 'Passaporte',
+    });
+  });
+
+  it('aceita local sem descrição, mas exige um espaço de destino', () => {
+    expect(nodeLocationStepSchema.safeParse({ description: '', parentId: '' }).success).toBeFalse();
+    expect(
+      nodeLocationStepSchema.parse({ description: '  Atrás das toalhas  ', parentId: 'space-1' }),
+    ).toEqual({ description: 'Atrás das toalhas', parentId: 'space-1' });
+  });
+
+  it('mantém as três etapas sob um único contrato de formulário', () => {
+    expect(
+      nodeCreateFormSchema.parse({
+        identification: { title: 'Chave reserva' },
+        photo: { image: null },
+        location: { description: '', parentId: 'room-1' },
+      }),
+    ).toEqual({
+      identification: { title: 'Chave reserva' },
+      photo: { image: null },
+      location: { description: '', parentId: 'room-1' },
+    });
   });
 });

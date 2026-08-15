@@ -7,7 +7,7 @@ import { registerApiCookieProvider } from '@/shared/services/api-auth-cookie';
 
 export const authClient = createAuthClient({
   baseURL: env.apiUrl,
-  basePath: '/auth',
+  basePath: '/api/auth',
   plugins: [
     expoClient({
       scheme: 'ondetaapp',

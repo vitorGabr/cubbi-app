@@ -38,7 +38,7 @@ export function NodeSearchInput({
             <TextInput
               autoFocus
               accessibilityLabel={accessibilityLabel}
-              className="min-w-0 flex-1 p-0 font-sans-semibold text-base leading-0 text-foreground"
+              className="min-w-0 flex-1 p-0 font-sans-semibold text-base text-foreground"
               maxLength={maxSearchLength}
               placeholder="Buscar item ou local…"
               placeholderTextColor={colors.mutedForeground3}

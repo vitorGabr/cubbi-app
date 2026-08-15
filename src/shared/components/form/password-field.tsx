@@ -22,6 +22,7 @@ export function PasswordField({
   containerClassName,
   onBlur,
   onFocus,
+  style,
   ...props
 }: PasswordFieldProps) {
   const field = useFieldContext<string>();
@@ -49,6 +50,7 @@ export function PasswordField({
           )}
           placeholderTextColor={colors.mutedForeground3}
           secureTextEntry={!visible}
+          style={[{ color: colors.foreground }, style]}
           textAlignVertical="center"
           value={field.state.value}
           onBlur={(event) => {

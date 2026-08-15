@@ -21,6 +21,7 @@ import {
   LogOut,
   Mail,
   MapPin,
+  Images,
   Package,
   Pencil,
   Plus,
@@ -62,6 +63,7 @@ export type AppIconName =
   | 'eye-off'
   | 'folder'
   | 'glasses'
+  | 'gallery'
   | 'home'
   | 'inventory'
   | 'item'
@@ -106,6 +108,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   'eye-off': EyeOff,
   folder: Folder,
   glasses: Glasses,
+  gallery: Images,
   home: House,
   inventory: Package,
   item: Tag,
