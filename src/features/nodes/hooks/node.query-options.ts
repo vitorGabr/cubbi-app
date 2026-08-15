@@ -46,11 +46,10 @@ export function nodeImagesQueryOptions(nodeId: string) {
 export function nodeSearchQueryOptions(inventoryId: string, query: string) {
   return queryOptions({
     queryKey: nodeKeys.search(inventoryId, query),
-    queryFn: () => searchNodes(inventoryId, query),
+    queryFn: ({ signal }) => searchNodes(inventoryId, query, { signal }),
     // `q` tem mínimo de 1 caractere no servidor; abaixo disso nem chamamos.
     enabled: inventoryId.length > 0 && query.length > 0,
     staleTime: 60_000,
-    placeholderData: (previous) => previous,
   });
 }
 

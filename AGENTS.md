@@ -17,10 +17,10 @@ Fatias verticais por feature. Nada de camadas globais por tipo de arquivo.
 
 ```
 src/
-  app/            rotas Expo Router — SÓ isso, nunca lógica
+  app/            páginas completas do Expo Router (params, hooks e composição visual)
   config/         env.ts (validação Zod do ambiente, falha no boot)
   features/<x>/
-    components/   telas e blocos visuais da feature
+    components/   blocos visuais reutilizáveis da feature — nunca arquivos `*-view.tsx`
     forms/        formulários TanStack Form + schema Zod
     hooks/        <x>.keys.ts, <x>.query-options.ts, use-*-mutation.ts
     schemas/      schemas Zod de formulário
@@ -31,15 +31,9 @@ src/
 
 ### Regras de fronteira
 
-- **`src/app` é só roteamento.** Um arquivo de rota lê params e renderiza uma `*-view` da feature.
-  Se uma rota passar de ~10 linhas, a lógica está no lugar errado.
-
-  ```tsx
-  export default function NodeDetailsScreen() {
-    const params = useLocalSearchParams<{ 'node-id': string }>();
-    return <NodeDetailsView nodeId={params['node-id']} />;
-  }
-  ```
+- **`src/app` contém a implementação completa das páginas.** A rota lê params, consome hooks e
+  compõe os componentes reutilizáveis das features diretamente. Não crie `*-view.tsx` que apenas
+  esconda a página atrás de um import.
 
 - **Features não importam features.** Se `nodes` e `inventories` precisam da mesma coisa, ela sobe
   para `shared/`. Exceção viva hoje: rotas compõem features livremente.
@@ -59,8 +53,8 @@ src/
    vazios. Componentes chamam `useQuery(xQueryOptions(id))`, não montam options inline.
 5. `hooks/use-*-mutation.ts` — `useMutation` com `onSuccess` que faz `setQueryData` do resultado e
    invalida exatamente o que mudou. Comente _por que_ cada invalidação existe.
-6. `components/*-view.tsx` — consome os hooks; erro de API vira mensagem via
-   `getApiErrorMessage(error)`.
+6. `app/<rota>.tsx` — consome os hooks e compõe a página; erro de API vira mensagem via
+   `getApiErrorMessage(error)`. Blocos reutilizáveis continuam em `features/<x>/components/`.
 
 Erros HTTP são normalizados no interceptor do `apiClient` (`normalizeApiError`); componentes nunca
 inspecionam `error.response` na mão.

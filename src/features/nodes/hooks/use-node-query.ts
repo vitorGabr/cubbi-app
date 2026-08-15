@@ -5,7 +5,6 @@ import {
   nodeImagesQueryOptions,
   nodePathQueryOptions,
   nodeQueryOptions,
-  nodeSearchQueryOptions,
   trashNodesQueryOptions,
 } from '@/features/nodes/hooks/node.query-options';
 
@@ -23,10 +22,6 @@ export function useNodePathQuery(nodeId: string) {
 
 export function useNodeImagesQuery(nodeId: string) {
   return useQuery(nodeImagesQueryOptions(nodeId));
-}
-
-export function useNodeSearchQuery(inventoryId: string, query: string) {
-  return useQuery(nodeSearchQueryOptions(inventoryId, query));
 }
 
 export function useTrashNodesQuery() {

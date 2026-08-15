@@ -1,5 +1,10 @@
-import { SignUpView } from '@/features/auth/components/sign-up-view';
+import { AuthScreen } from '@/features/auth/components/auth-screen';
+import { SignUpForm } from '@/features/auth/forms/sign-up-form';
 
 export default function SignUpScreen() {
-  return <SignUpView />;
+  return (
+    <AuthScreen title="Criar conta">
+      <SignUpForm />
+    </AuthScreen>
+  );
 }

@@ -5,7 +5,7 @@ import { Skeleton } from '@/shared/components/feedback/skeleton';
 
 const cardWidths = ['w-2/3', 'w-1/2', 'w-3/4', 'w-2/5', 'w-3/5'];
 
-/** Espelha o cabeçalho + a lista de `NodesHomeView` enquanto as queries carregam. */
+/** Espelha o cabeçalho + a lista da página inicial enquanto as queries carregam. */
 export function NodesHomeSkeleton() {
   return (
     <View accessible accessibilityLabel="Carregando seus itens" className="gap-4.5 px-6">

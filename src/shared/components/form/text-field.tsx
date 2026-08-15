@@ -43,8 +43,18 @@ export function TextField({
         )}
         multiline={multiline}
         placeholderTextColor={colors.mutedForeground3}
+        style={style}
         value={field.state.value}
         onChangeText={field.setValue}
+        onBlur={(event) => {
+          field.handleBlur();
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
         {...props}
       />
       {error ? (

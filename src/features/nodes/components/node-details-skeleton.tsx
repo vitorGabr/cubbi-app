@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Skeleton } from '@/shared/components/feedback/skeleton';
 
-/** Espelha o hero + o bloco de informações de `NodeDetailsView`. */
+/** Espelha o hero + o bloco de informações da página de detalhes. */
 export function NodeDetailsSkeleton() {
   const insets = useSafeAreaInsets();
 
