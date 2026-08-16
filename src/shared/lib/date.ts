@@ -23,6 +23,22 @@ export function formatDate(value: string): string {
   return Number.isNaN(date.getTime()) ? '' : dateFormatter.format(date);
 }
 
+/** Formato curto usado nos cartões compactos dos mockups: "12 jul 2026". */
+export function formatCompactDate(value: string): string {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  const parts = dateFormatter.formatToParts(date);
+  const day = parts.find((part) => part.type === 'day')?.value ?? '';
+  const month = parts.find((part) => part.type === 'month')?.value.replace('.', '') ?? '';
+  const year = parts.find((part) => part.type === 'year')?.value ?? '';
+
+  return `${day} ${month} ${year}`.trim();
+}
+
 /** "há 2 dias", "há 1 semana" — como nos mockups das listas de itens. */
 export function formatRelativeDate(value: string, now: Date = new Date()): string {
   const date = new Date(value);

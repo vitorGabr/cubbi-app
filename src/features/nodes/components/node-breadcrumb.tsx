@@ -4,20 +4,61 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { NodePathItem } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
+import { cn } from '@/shared/lib/cn';
 
 type NodeBreadcrumbProps = {
-  /** Caminho completo devolvido por `GET /nodes/:id/path` (raiz → node atual). */
   path?: NodePathItem[];
   includeCurrent?: boolean;
+  variant?: 'chips' | 'plain';
+  highlightLast?: boolean;
 };
 
-/** O primeiro item do caminho é sempre o inventário; os demais são nodes. */
-export function NodeBreadcrumb({ path = [], includeCurrent = true }: NodeBreadcrumbProps) {
+export function NodeBreadcrumb({
+  path = [],
+  includeCurrent = true,
+  variant = 'chips',
+  highlightLast = false,
+}: NodeBreadcrumbProps) {
   const visiblePath = includeCurrent ? path : path.slice(0, -1);
   const [inventory, ...ancestors] = visiblePath;
 
   if (!inventory) {
     return null;
+  }
+
+  if (variant === 'plain') {
+    return (
+      <ScrollView
+        horizontal
+        contentContainerClassName="items-center gap-1.5"
+        showsHorizontalScrollIndicator={false}>
+        {visiblePath.map((item, index) => {
+          const isInventory = index === 0;
+          const isLast = index === visiblePath.length - 1;
+
+          return (
+            <View className="flex-row items-center gap-1.5" key={item.id}>
+              {index > 0 && <AppIcon color={colors.borderStrong} name="chevron-right" size={12} />}
+              <Pressable
+                accessibilityRole="link"
+                className="active:opacity-60"
+                onPress={() =>
+                  router.push(isInventory ? `/inventories/${item.id}` : `/nodes/${item.id}`)
+                }>
+                <Text
+                  className={cn(
+                    'max-w-40 font-sans-bold text-[13px] text-muted-foreground-3',
+                    highlightLast && isLast && 'text-accent-foreground',
+                  )}
+                  numberOfLines={2}>
+                  {item.title}
+                </Text>
+              </Pressable>
+            </View>
+          );
+        })}
+      </ScrollView>
+    );
   }
 
   return (

@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import { Alert, FlatList, Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodeBreadcrumb } from '@/features/nodes/components/node-breadcrumb';
-import { NodeCard } from '@/features/nodes/components/node-card';
+import { NodeDetailChildCard } from '@/features/nodes/components/node-detail-child-card';
+import { NodeDetailHero } from '@/features/nodes/components/node-detail-hero';
 import { NodeDetailsSkeleton } from '@/features/nodes/components/node-details-skeleton';
-import { nodeIconFor } from '@/features/nodes/components/node-icon';
 import { useDeleteNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
 import {
   useNodeChildrenQuery,
@@ -17,19 +18,18 @@ import {
 import { useTrashNodeMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
+import { ActionSheet, type ActionSheetItem } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { AppImage } from '@/shared/components/ui/app-image';
-import { Button } from '@/shared/components/ui/button';
 import { Screen } from '@/shared/components/ui/screen';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
-import { formatDate, formatRelativeDate } from '@/shared/lib/date';
+import { formatCompactDate, formatRelativeDate } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export default function NodeDetailsScreen() {
   const params = useLocalSearchParams<{ 'node-id': string }>();
   const nodeId = params['node-id'];
-  const insets = useSafeAreaInsets();
+  const [actionsVisible, setActionsVisible] = useState(false);
   const nodeQuery = useNodeQuery(nodeId);
   const pathQuery = useNodePathQuery(nodeId);
   const imagesQuery = useNodeImagesQuery(nodeId);
@@ -68,8 +68,7 @@ export default function NodeDetailsScreen() {
   const images = imagesQuery.data ?? [];
   const heroImage = images[0];
   const children = childrenQuery.data ?? [];
-  // O primeiro item do caminho é o inventário; se ele for o pai, voltar é ir
-  // para a tela do inventário em vez da tela de outro node.
+  const isFolder = node.childrenCount > 0;
   const parentIsInventory = parentId !== null && path[0]?.id === parentId;
 
   function openCreateChild(): void {
@@ -77,6 +76,7 @@ export default function NodeDetailsScreen() {
   }
 
   function confirmTrash(): void {
+    setActionsVisible(false);
     Alert.alert(
       'Mover para a lixeira?',
       'Tudo o que estiver guardado dentro vai junto. Você pode restaurar depois.',
@@ -108,6 +108,7 @@ export default function NodeDetailsScreen() {
   }
 
   function confirmDeleteImage(imageId: string): void {
+    setActionsVisible(false);
     Alert.alert('Excluir foto?', 'A foto será removida permanentemente.', [
       { text: 'Cancelar', style: 'cancel' },
       {
@@ -124,16 +125,51 @@ export default function NodeDetailsScreen() {
     ]);
   }
 
+  const menuItems: ActionSheetItem[] = [
+    {
+      key: 'move',
+      label: 'Mover para outro local',
+      icon: 'move',
+      onPress: () => {
+        setActionsVisible(false);
+        router.push(`/nodes/${nodeId}/move`);
+      },
+    },
+    ...(heroImage
+      ? [
+        {
+          key: 'delete-image',
+          label: 'Excluir foto',
+          icon: 'gallery' as const,
+          pending: deleteImageMutation.isPending,
+          onPress: () => confirmDeleteImage(heroImage.id),
+        },
+      ]
+      : []),
+    {
+      key: 'trash',
+      label: 'Excluir item',
+      description: 'Vai para a lixeira',
+      icon: 'delete',
+      destructive: true,
+      pending: trashMutation.isPending,
+      onPress: confirmTrash,
+    },
+  ];
+
   return (
     <Screen className="bg-white" contentClassName="px-0" edges={['left', 'right']}>
+      <StatusBar style="dark" />
+
       <FlatList
-        contentContainerClassName="grow gap-3 pb-10"
-        data={children}
+        className="bg-white"
+        contentContainerClassName="grow bg-white pb-10"
+        data={isFolder ? children : []}
         keyExtractor={(child) => child.id}
         refreshing={pullToRefresh.refreshing}
         renderItem={({ item }) => (
-          <View className="px-7">
-            <NodeCard
+          <View className="bg-white px-6 pb-2.5">
+            <NodeDetailChildCard
               node={item}
               onLongPress={() => openNodeActions(item)}
               onPress={() => router.push(`/nodes/${item.id}`)}
@@ -142,148 +178,185 @@ export default function NodeDetailsScreen() {
         )}
         onRefresh={pullToRefresh.onRefresh}
         ListHeaderComponent={
-          <View className="gap-4">
-            <View className="h-[340px] w-full items-center justify-center bg-accent">
-              {heroImage ? (
-                <AppImage
-                  accessibilityLabel={`Foto de ${node.title}`}
-                  cachePolicy="memory-disk"
-                  className="h-full w-full"
-                  contentFit="cover"
-                  recyclingKey={heroImage.id}
-                  source={heroImage.url}
-                  transition={200}
-                />
-              ) : (
-                <View className="items-center gap-3">
-                  <View className="h-16 w-16 -rotate-6 items-center justify-center rounded-xl bg-white">
-                    <AppIcon
-                      color={colors.accentForeground}
-                      name={nodeIconFor(node.childrenCount)}
-                      size={32}
-                    />
-                  </View>
-                  <Text className="font-sans text-[13px] text-muted-foreground-2">
-                    Nenhuma foto registrada
-                  </Text>
-                </View>
-              )}
+          <View className="bg-white">
+            <NodeDetailHero
+              compact={isFolder}
+              image={heroImage}
+              showActions={!isFolder}
+              title={node.title}
+              onBack={() => router.back()}
+              onEdit={() => router.push(`/nodes/${nodeId}/edit`)}
+              onMore={() => setActionsVisible(true)}
+            />
 
-              <Pressable
-                accessibilityLabel="Voltar"
-                accessibilityRole="button"
-                className="absolute left-6 h-10 w-10 items-center justify-center rounded-full bg-white active:opacity-70"
-                style={{ top: insets.top + 12, boxShadow: shadows.card }}
-                onPress={() => router.back()}>
-                <AppIcon color={colors.foreground} name="back" size={16} />
-              </Pressable>
-
-              {heroImage && (
-                // Rótulo explícito: sem ele o ícone de lixeira era confundido com
-                // o "Excluir" do item, que fica no rodapé da tela.
-                <Pressable
-                  accessibilityLabel="Excluir foto"
-                  accessibilityRole="button"
-                  className="absolute right-6 h-10 flex-row items-center gap-1.5 rounded-full bg-white px-3.5 active:opacity-70"
-                  disabled={deleteImageMutation.isPending}
-                  style={{ top: insets.top + 12, boxShadow: shadows.card }}
-                  onPress={() => confirmDeleteImage(heroImage.id)}>
-                  <AppIcon color={colors.destructive} name="delete" size={16} />
-                  <Text className="font-sans-bold text-xs text-destructive">Excluir foto</Text>
-                </Pressable>
-              )}
-            </View>
-
-            <View className="gap-4.5 px-7 pt-3">
-              <NodeBreadcrumb includeCurrent={false} path={path} />
-
-              <View className="gap-2.5">
-                <Text className="font-sans text-xs text-muted-foreground-3">
-                  registrado em {formatDate(node.createdAt)}
-                </Text>
-                <Text className="font-sans-extrabold text-[28px] leading-9 text-foreground">
-                  {node.title}
-                </Text>
-              </View>
-
-              <View className="gap-1.5">
-                <Text className="font-sans-bold text-[13px] text-muted-foreground">
-                  Descrição do local
-                </Text>
-                <Text className="font-sans text-[15px] leading-6 text-foreground-muted">
-                  {node.description || 'Nenhuma descrição foi adicionada.'}
-                </Text>
-              </View>
-
-              <View className="flex-row items-center gap-3 rounded-md bg-background px-4 py-3.5">
-                <AppIcon color={colors.primary} name="clock" size={18} />
-                <Text className="min-w-0 flex-1 font-sans text-[13px] text-muted-foreground">
-                  Última confirmação:{' '}
-                  <Text className="font-sans-bold text-foreground">
-                    {formatRelativeDate(node.updatedAt)}
-                  </Text>
-                </Text>
-              </View>
-
-              <View className="flex-row gap-3">
-                <Button
-                  className="flex-1"
-                  label="Editar"
-                  onPress={() => router.push(`/nodes/${nodeId}/edit`)}
-                />
-                <Button
-                  className="flex-1"
-                  label="Excluir item"
-                  pending={trashMutation.isPending}
-                  variant="danger"
-                  onPress={confirmTrash}
-                />
-              </View>
-
-              <Button
-                icon="move"
-                label="Mover para outro local"
-                size="md"
-                variant="secondary"
-                onPress={() => router.push(`/nodes/${nodeId}/move`)}
+            <View className="-mt-8 rounded-t-4xl bg-white px-6 pb-4 pt-6">
+              <NodeBreadcrumb
+                highlightLast={!isFolder}
+                includeCurrent={false}
+                path={path}
+                variant="plain"
               />
 
-              <View className="flex-row items-center justify-between pt-1">
-                <View>
-                  <Text className="font-sans-extrabold text-xl text-foreground">Guardado aqui</Text>
-                  <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground-2">
-                    {node.childrenCount === 1 ? '1 item' : `${node.childrenCount} itens`}
-                  </Text>
-                </View>
-                <Pressable
-                  accessibilityLabel="Adicionar item aqui"
-                  accessibilityRole="button"
-                  className="h-12 w-12 items-center justify-center rounded-full bg-primary active:opacity-75"
-                  style={{ boxShadow: shadows.primary }}
-                  onPress={openCreateChild}>
-                  <AppIcon
-                    color={colors.primaryForeground}
-                    name="add"
-                    size={22}
-                    strokeWidth={2.4}
-                  />
-                </Pressable>
-              </View>
+              {isFolder ? (
+                <FolderDetails
+                  childrenCount={node.childrenCount}
+                  title={node.title}
+                  onAdd={openCreateChild}
+                />
+              ) : (
+                <ItemDetails
+                  createdAt={node.createdAt}
+                  description={node.description}
+                  imagesCount={images.length}
+                  title={node.title}
+                  updatedAt={node.updatedAt}
+                  onAdd={openCreateChild}
+                />
+              )}
             </View>
           </View>
         }
         ListEmptyComponent={
-          <EmptyState
-            actionLabel="Adicionar item"
-            description="Qualquer item pode guardar outros. Adicione o primeiro aqui dentro."
-            icon="folder"
-            title="Nada guardado aqui"
-            onAction={openCreateChild}
-          />
+          isFolder ? (
+            childrenQuery.isError ? (
+              <View className="bg-white px-6 pt-2">
+                <ErrorState
+                  error={childrenQuery.error}
+                  onRetry={() => void childrenQuery.refetch()}
+                />
+              </View>
+            ) : childrenQuery.isLoading ? null : (
+              <View className="bg-white px-6 pt-2">
+                <EmptyState
+                  actionLabel="Adicionar item"
+                  description="Adicione o primeiro item dentro desta pasta."
+                  icon="folder"
+                  title="Nada guardado aqui"
+                  onAction={openCreateChild}
+                />
+              </View>
+            )
+          ) : null
         }
       />
 
+      <ActionSheet
+        items={menuItems}
+        subtitle={node.description ?? undefined}
+        title={node.title}
+        visible={actionsVisible}
+        onClose={() => setActionsVisible(false)}
+      />
       {nodeActionsSheet}
     </Screen>
+  );
+}
+
+type ItemDetailsProps = {
+  title: string;
+  description: string | null;
+  imagesCount: number;
+  createdAt: string;
+  updatedAt: string;
+  onAdd: () => void;
+};
+
+function ItemDetails({
+  title,
+  description,
+  imagesCount,
+  createdAt,
+  updatedAt,
+  onAdd,
+}: ItemDetailsProps) {
+  return (
+    <View className="pt-3">
+      <View className="flex-row items-center gap-3">
+        <Text className="min-w-0 flex-1 font-sans-extrabold text-[30px] leading-9 text-foreground">
+          {title}
+        </Text>
+        {imagesCount > 0 && (
+          <View className="flex-row items-center gap-2 rounded-full bg-accent px-3.5 py-2">
+            <AppIcon color={colors.primary} name="gallery" size={14} strokeWidth={2.4} />
+            <Text className="font-sans-bold text-[13px] text-accent-foreground">
+              {imagesCount} {imagesCount === 1 ? 'foto' : 'fotos'}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <Text className="mt-5 font-sans text-[17px] leading-7 text-foreground-muted">
+        {description || 'Nenhuma descrição foi adicionada.'}
+      </Text>
+
+      <View className="mt-5 flex-row gap-2.5">
+        <DateCard label="Guardado" value={formatCompactDate(createdAt)} />
+        <DateCard label="Confirmado" value={formatRelativeDate(updatedAt)} />
+      </View>
+
+      <Pressable
+        accessibilityLabel="Guardar itens aqui dentro"
+        accessibilityRole="button"
+        className="mt-5 flex-row items-center gap-3.5 rounded-xl border border-dashed border-accent-border px-4.5 py-5 active:bg-accent"
+        onPress={onAdd}>
+        <View className="h-11 w-11 items-center justify-center rounded-md bg-accent">
+          <AppIcon color={colors.primary} name="folder" size={22} />
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text className="font-sans-bold text-[15px] text-foreground">
+            Guardar itens aqui dentro
+          </Text>
+          <Text className="mt-0.5 font-sans text-[13px] leading-5 text-muted-foreground-3">
+            Transforme em pasta se este item guardar várias coisas.
+          </Text>
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+type FolderDetailsProps = {
+  title: string;
+  childrenCount: number;
+  onAdd: () => void;
+};
+
+function FolderDetails({ title, childrenCount, onAdd }: FolderDetailsProps) {
+  return (
+    <View className="pt-2">
+      <View className="flex-row items-center gap-3">
+        <AppIcon color={colors.primary} name="folder" size={24} strokeWidth={2.4} />
+        <Text className="min-w-0 flex-1 font-sans-extrabold text-[27px] leading-9 text-foreground">
+          {title}
+        </Text>
+      </View>
+      <Text className="mt-2 font-sans text-[15px] text-muted-foreground-3">
+        Pasta · {childrenCount} {childrenCount === 1 ? 'item dentro' : 'itens dentro'}
+      </Text>
+
+      <View className="mt-5 flex-row items-center justify-between">
+        <Text className="font-sans-bold text-[15px] text-muted-foreground">
+          O que tem aqui dentro
+        </Text>
+        <Pressable
+          accessibilityLabel="Adicionar item aqui"
+          accessibilityRole="button"
+          className="px-1 py-2 active:opacity-60"
+          onPress={onAdd}>
+          <Text className="font-sans-bold text-[15px] text-accent-foreground">Adicionar</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+function DateCard({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="min-w-0 flex-1 rounded-xl bg-background px-4 py-3.5">
+      <Text className="font-sans-bold text-[11px] uppercase text-muted-foreground-3">{label}</Text>
+      <Text className="mt-1 font-sans-bold text-[15px] text-foreground" numberOfLines={1}>
+        {value}
+      </Text>
+    </View>
   );
 }

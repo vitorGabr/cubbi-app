@@ -1,5 +1,6 @@
 import type { ColorValue } from 'react-native';
 import {
+  AlignLeft,
   Bed,
   Bell,
   Camera,
@@ -55,6 +56,7 @@ export type AppIconName =
   | 'clock'
   | 'close'
   | 'delete'
+  | 'description'
   | 'desk'
   | 'drop'
   | 'edit'
@@ -100,6 +102,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   clock: Clock,
   close: X,
   delete: Trash2,
+  description: AlignLeft,
   desk: Table,
   drop: Droplet,
   edit: Pencil,
