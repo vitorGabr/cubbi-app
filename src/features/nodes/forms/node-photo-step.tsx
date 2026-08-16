@@ -15,14 +15,10 @@ export const NodePhotoStep = withForm({
         validators={{ onDynamic: nodePhotoStepSchema }}
         onGroupSubmit={onContinue}>
         {(formGroup) => (
-          <form.Subscribe
-            selector={(state) =>
-              [state.values.identification.title, state.values.photo.image] as const
-            }>
-            {([title, image]) => (
+          <form.Subscribe selector={(state) => state.values.identification.title}>
+            {(title) => (
               <NodeCameraCapture
                 title={title}
-                value={image ?? undefined}
                 onComplete={(nextImage) => {
                   form.setFieldValue('photo.image', nextImage);
                   void formGroup.handleSubmit();

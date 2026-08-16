@@ -23,10 +23,10 @@ export const NodeNameStep = withForm({
         onGroupSubmit={onContinue}>
         {(formGroup) => (
           <ScrollView
-            contentContainerClassName="grow pb-6 pt-10"
+            contentContainerClassName="grow px-7 pb-6 pt-10"
             keyboardShouldPersistTaps="handled">
             <View className="gap-2">
-              <Text className="font-sans-extrabold text-[34px] leading-[42px] text-foreground">
+              <Text className="font-sans-extrabold text-[34px] leading-10.5 text-foreground">
                 O que você quer guardar?
               </Text>
               <Text className="font-sans text-[16px] leading-6 text-muted-foreground-2">
@@ -77,17 +77,18 @@ export const NodeNameStep = withForm({
               </View>
             </View>
 
-            <form.Subscribe
-              selector={(state) => state.values.identification.title.trim().length > 0}>
-              {(hasTitle) => (
-                <Button
-                  className="mt-auto"
-                  disabled={!hasTitle}
-                  label="Continuar"
-                  onPress={() => void formGroup.handleSubmit()}
-                />
-              )}
-            </form.Subscribe>
+            <View className="mt-auto pt-8">
+              <form.Subscribe
+                selector={(state) => state.values.identification.title.trim().length > 0}>
+                {(hasTitle) => (
+                  <Button
+                    disabled={!hasTitle}
+                    label="Continuar"
+                    onPress={() => void formGroup.handleSubmit()}
+                  />
+                )}
+              </form.Subscribe>
+            </View>
           </ScrollView>
         )}
       </form.FormGroup>

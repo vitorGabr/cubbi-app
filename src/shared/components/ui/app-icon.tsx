@@ -13,6 +13,8 @@ import {
   Ellipsis,
   Eye,
   EyeOff,
+  Zap,
+  ZapOff,
   Folder,
   FolderInput,
   Glasses,
@@ -63,6 +65,8 @@ export type AppIconName =
   | 'email'
   | 'eye'
   | 'eye-off'
+  | 'flash'
+  | 'flash-off'
   | 'folder'
   | 'glasses'
   | 'gallery'
@@ -109,6 +113,8 @@ const icons: Record<AppIconName, LucideIcon> = {
   email: Mail,
   eye: Eye,
   'eye-off': EyeOff,
+  flash: Zap,
+  'flash-off': ZapOff,
   folder: Folder,
   glasses: Glasses,
   gallery: Images,

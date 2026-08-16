@@ -6,24 +6,24 @@ import { withUniwind } from 'uniwind';
 
 import type { LocalNodeImage } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { AppImage } from '@/shared/components/ui/app-image';
 import { Button } from '@/shared/components/ui/button';
 import { colors } from '@/shared/design/theme';
+import { cn } from '@/shared/lib/cn';
 
 const StyledCameraView = withUniwind(CameraView);
 
 type NodeCameraCaptureProps = {
   title: string;
-  value?: LocalNodeImage;
   onComplete: (image: LocalNodeImage) => void;
   onSkip: () => void;
 };
 
-export function NodeCameraCapture({ title, value, onComplete, onSkip }: NodeCameraCaptureProps) {
+export function NodeCameraCapture({ title, onComplete, onSkip }: NodeCameraCaptureProps) {
   const cameraRef = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [isFlashEnabled, setIsFlashEnabled] = useState(false);
 
   async function capturePhoto(): Promise<void> {
     if (!cameraRef.current || !isCameraReady || isCapturing) {
@@ -87,6 +87,7 @@ export function NodeCameraCapture({ title, value, onComplete, onSkip }: NodeCame
             active
             className="absolute inset-0"
             facing="back"
+            flash={isFlashEnabled ? 'on' : 'off'}
             ref={cameraRef}
             onCameraReady={() => setIsCameraReady(true)}
             onMountError={() => setIsCameraReady(false)}
@@ -130,20 +131,26 @@ export function NodeCameraCapture({ title, value, onComplete, onSkip }: NodeCame
       </View>
 
       <View className="flex-row items-center justify-between px-5 py-1">
-        <View className="h-13 w-13 overflow-hidden rounded-md border border-white/30 bg-white/10">
-          {value ? (
-            <AppImage
-              accessibilityLabel="Foto selecionada"
-              className="h-full w-full"
-              contentFit="cover"
-              source={value.uri}
-            />
-          ) : (
-            <View className="flex-1 items-center justify-center">
-              <AppIcon color={colors.primaryForeground} name="gallery" size={21} />
-            </View>
+        <Pressable
+          accessibilityLabel={isFlashEnabled ? 'Desligar flash' : 'Ligar flash'}
+          accessibilityRole="switch"
+          accessibilityState={{
+            checked: isFlashEnabled,
+            disabled: !permission?.granted || !isCameraReady || isCapturing,
+          }}
+          className={cn(
+            'h-13 w-13 items-center justify-center rounded-full active:opacity-70',
+            isFlashEnabled ? 'bg-white' : 'bg-white/15',
+            (!permission?.granted || !isCameraReady || isCapturing) && 'opacity-40',
           )}
-        </View>
+          disabled={!permission?.granted || !isCameraReady || isCapturing}
+          onPress={() => setIsFlashEnabled((enabled) => !enabled)}>
+          <AppIcon
+            color={isFlashEnabled ? colors.primary : colors.primaryForeground}
+            name={isFlashEnabled ? 'flash' : 'flash-off'}
+            size={23}
+          />
+        </Pressable>
 
         <Pressable
           accessibilityLabel="Tirar foto"
@@ -153,7 +160,7 @@ export function NodeCameraCapture({ title, value, onComplete, onSkip }: NodeCame
           disabled={!permission?.granted || !isCameraReady || isCapturing}
           onPress={() => void capturePhoto()}>
           <View className="h-[60px] w-[60px] items-center justify-center rounded-full bg-white">
-            {isCapturing && <ActivityIndicator color={colors.primary} />}
+            {isCapturing ? <ActivityIndicator color={colors.primary} /> : null}
           </View>
         </Pressable>
 

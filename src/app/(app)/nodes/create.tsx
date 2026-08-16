@@ -2,7 +2,7 @@ import { revalidateLogic } from '@tanstack/react-form';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Alert, Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { NodeCreateProgress } from '@/features/nodes/components/node-create-progress';
 import {
@@ -99,11 +99,13 @@ export default function CreateNodeScreen() {
       <StatusBar style={step === 2 ? 'light' : 'dark'} />
 
       {step === 1 && (
-        <Screen className="bg-white" contentClassName="px-7">
+        <Screen className="bg-white" contentClassName="px-0">
           <KeyboardAvoidingView
             className="flex-1"
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <NodeCreateProgress step={1} onBack={goBack} />
+            <View className="px-7">
+              <NodeCreateProgress step={1} onBack={goBack} />
+            </View>
             <NodeNameStep form={form} onContinue={() => goToStep(2)} />
           </KeyboardAvoidingView>
         </Screen>
@@ -117,11 +119,13 @@ export default function CreateNodeScreen() {
       )}
 
       {step === 3 && (
-        <Screen className="bg-white" contentClassName="px-7">
+        <Screen className="bg-white" contentClassName="px-0">
           <KeyboardAvoidingView
             className="flex-1"
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <NodeCreateProgress step={3} onBack={goBack} />
+            <View className="px-7">
+              <NodeCreateProgress step={3} onBack={goBack} />
+            </View>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (
                 <NodeLocationStep

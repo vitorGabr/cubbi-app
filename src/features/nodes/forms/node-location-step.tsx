@@ -47,7 +47,7 @@ export const NodeLocationStep = withForm({
 
               return (
                 <ScrollView
-                  contentContainerClassName="grow pb-6 pt-6"
+                  contentContainerClassName="grow px-7 pb-6 pt-6"
                   keyboardShouldPersistTaps="handled">
                   <View className="flex-row items-center gap-3.5">
                     <View className="h-16 w-16 overflow-hidden rounded-xl bg-muted">
