@@ -31,10 +31,7 @@ export function NodeDetailHero({
 
   return (
     <View
-      className={cn(
-        'w-full items-center justify-center bg-accent',
-        compact ? 'h-70.5' : 'h-92.5',
-      )}>
+      className={cn('w-full items-center justify-center bg-accent', compact ? 'h-70.5' : 'h-92.5')}>
       {image ? (
         <AppImage
           accessibilityLabel={`Foto de ${title}`}

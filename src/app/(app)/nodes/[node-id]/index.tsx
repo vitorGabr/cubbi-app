@@ -137,14 +137,14 @@ export default function NodeDetailsScreen() {
     },
     ...(heroImage
       ? [
-        {
-          key: 'delete-image',
-          label: 'Excluir foto',
-          icon: 'gallery' as const,
-          pending: deleteImageMutation.isPending,
-          onPress: () => confirmDeleteImage(heroImage.id),
-        },
-      ]
+          {
+            key: 'delete-image',
+            label: 'Excluir foto',
+            icon: 'gallery' as const,
+            pending: deleteImageMutation.isPending,
+            onPress: () => confirmDeleteImage(heroImage.id),
+          },
+        ]
       : []),
     {
       key: 'trash',

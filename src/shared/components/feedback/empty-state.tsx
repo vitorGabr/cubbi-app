@@ -30,9 +30,9 @@ export function EmptyState({
           {description}
         </Text>
       </View>
-      {actionLabel && onAction && (
+      {actionLabel && onAction ? (
         <Button className="px-8" label={actionLabel} onPress={onAction} />
-      )}
+      ) : null}
     </View>
   );
 }

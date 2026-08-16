@@ -5,7 +5,10 @@ import { FlatList, Text, View } from 'react-native';
 
 import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodeCard } from '@/features/nodes/components/node-card';
-import { NodeSearchInput } from '@/features/nodes/components/node-search-input';
+import {
+  NodeSearchInput,
+  type NodeSearchState,
+} from '@/features/nodes/components/node-search-input';
 import { nodeSearchQueryOptions } from '@/features/nodes/hooks/node.query-options';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
@@ -15,11 +18,12 @@ import { Screen } from '@/shared/components/ui/screen';
 export default function NodeSearchScreen() {
   const params = useLocalSearchParams<{ 'inventory-id'?: string }>();
   const inventoryId = params['inventory-id'] ?? '';
-  const [searchValue, setSearchValue] = useState<string | null>('');
-  const queryValue = searchValue ?? '';
+  const [search, setSearch] = useState<NodeSearchState>({ status: 'settled', query: '' });
+  const queryValue = search.status === 'settled' ? search.query : '';
   const searchQuery = useQuery(nodeSearchQueryOptions(inventoryId, queryValue));
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
-  const isSearching = searchValue === null || (queryValue.length > 0 && searchQuery.isPending);
+  const isSearching =
+    search.status === 'typing' || (queryValue.length > 0 && searchQuery.isPending);
   const results = isSearching ? [] : (searchQuery.data?.data ?? []);
   const total = searchQuery.data?.meta.total ?? 0;
 
@@ -58,7 +62,7 @@ export default function NodeSearchScreen() {
             <NodeSearchInput
               accessibilityLabel="Buscar itens e locais"
               onCancel={() => router.back()}
-              onSearchChange={setSearchValue}
+              onSearchChange={setSearch}
             />
 
             {queryValue.length > 0 && !isSearching && !searchQuery.isError && (

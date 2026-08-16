@@ -10,8 +10,10 @@ const maxSearchLength = 200;
 type NodeSearchInputProps = {
   accessibilityLabel: string;
   onCancel: () => void;
-  onSearchChange: (value: string | null) => void;
+  onSearchChange: (state: NodeSearchState) => void;
 };
+
+export type NodeSearchState = { status: 'typing' } | { status: 'settled'; query: string };
 
 export function NodeSearchInput({
   accessibilityLabel,
@@ -30,7 +32,8 @@ export function NodeSearchInput({
         name="query"
         listeners={{
           onChangeDebounceMs: searchDebounceMs,
-          onChange: ({ value: nextValue }) => onSearchChange(nextValue.trim()),
+          onChange: ({ value: nextValue }) =>
+            onSearchChange({ status: 'settled', query: nextValue.trim() }),
         }}>
         {(field) => (
           <View className="min-w-0 flex-1 flex-row items-center gap-2.5 rounded-md border-[1.5px] border-primary bg-white px-4 py-3.5">
@@ -46,22 +49,26 @@ export function NodeSearchInput({
               value={field.state.value}
               onChangeText={(nextValue) => {
                 field.handleChange(nextValue);
-                onSearchChange(nextValue.trim() ? null : '');
+                onSearchChange(
+                  nextValue.trim() ? { status: 'typing' } : { status: 'settled', query: '' },
+                );
               }}
-              onSubmitEditing={() => onSearchChange(field.state.value.trim())}
+              onSubmitEditing={() =>
+                onSearchChange({ status: 'settled', query: field.state.value.trim() })
+              }
             />
-            {field.state.value.length > 0 && (
+            {field.state.value.length > 0 ? (
               <Pressable
                 accessibilityLabel="Limpar busca"
                 accessibilityRole="button"
                 hitSlop={8}
                 onPress={() => {
                   field.handleChange('');
-                  onSearchChange('');
+                  onSearchChange({ status: 'settled', query: '' });
                 }}>
                 <AppIcon color={colors.mutedForeground2} name="close" size={16} />
               </Pressable>
-            )}
+            ) : null}
           </View>
         )}
       </form.AppField>

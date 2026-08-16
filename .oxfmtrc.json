@@ -4,6 +4,7 @@
   "singleQuote": true,
   "bracketSameLine": true,
   "ignorePatterns": [
+    ".agents",
     ".expo",
     ".expo-export-check",
     "dist",

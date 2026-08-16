@@ -104,11 +104,11 @@ export const NodeLocationStep = withForm({
                               onBlur={field.handleBlur}
                               onChangeText={field.handleChange}
                             />
-                            {error && (
+                            {error ? (
                               <Text className="font-sans-medium text-[13px] text-destructive">
                                 {error}
                               </Text>
-                            )}
+                            ) : null}
                           </View>
                         );
                       }}
@@ -140,13 +140,13 @@ export const NodeLocationStep = withForm({
                       </View>
                     ) : (
                       <>
-                        {selectedLocationLabel && (
+                        {selectedLocationLabel ? (
                           <View className="self-start rounded-full bg-primary px-4 py-3">
                             <Text className="font-sans-bold text-sm text-white">
                               {selectedLocationLabel}
                             </Text>
                           </View>
-                        )}
+                        ) : null}
                         <View className="flex-row flex-wrap gap-2">
                           {locations
                             .filter((location) => location.id !== selectedParentId)

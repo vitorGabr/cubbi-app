@@ -60,13 +60,13 @@ export function ScreenHeader({
         <Text className="font-sans-extrabold text-xl text-foreground" numberOfLines={1}>
           {title}
         </Text>
-        {subtitle && (
+        {subtitle ? (
           <Text
             className={cn('mt-0.5 font-sans text-[13px] text-muted-foreground-2')}
             numberOfLines={1}>
             {subtitle}
           </Text>
-        )}
+        ) : null}
       </View>
       {right}
     </View>

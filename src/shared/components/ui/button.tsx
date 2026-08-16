@@ -80,7 +80,7 @@ export function Button({
         <ActivityIndicator color={iconColors[variant]} />
       ) : (
         <View className="flex-row items-center gap-2.5">
-          {icon && <AppIcon color={iconColors[variant]} name={icon} size={20} />}
+          {icon ? <AppIcon color={iconColors[variant]} name={icon} size={20} /> : null}
           <Text className={cn('font-sans-bold', sizeLabelClasses[size], labelClasses[variant])}>
             {label}
           </Text>

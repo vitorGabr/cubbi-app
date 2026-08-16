@@ -55,11 +55,11 @@ export const NodeNameStep = withForm({
                         onChangeText={field.handleChange}
                         onSubmitEditing={() => void formGroup.handleSubmit()}
                       />
-                      {error && (
+                      {error ? (
                         <Text className="font-sans-medium text-[13px] text-destructive">
                           {error}
                         </Text>
-                      )}
+                      ) : null}
                     </View>
                   );
                 }}

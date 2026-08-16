@@ -180,11 +180,11 @@ function ProfileRow({ icon, title, subtitle, danger, neutral, onPress }: Profile
           numberOfLines={1}>
           {title}
         </Text>
-        {subtitle && (
+        {subtitle ? (
           <Text className="mt-0.5 font-sans text-xs text-muted-foreground-3" numberOfLines={1}>
             {subtitle}
           </Text>
-        )}
+        ) : null}
       </View>
       {!danger && <AppIcon color={colors.borderStrong} name="chevron-right" size={16} />}
     </Pressable>

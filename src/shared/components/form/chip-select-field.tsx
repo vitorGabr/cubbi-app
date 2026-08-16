@@ -45,13 +45,13 @@ export function ChipSelectField<TValue extends string>({
                 field.handleChange(option.value);
                 onSelect?.(option.value);
               }}>
-              {option.icon && (
+              {option.icon ? (
                 <AppIcon
                   color={selected ? colors.primaryForeground : colors.mutedForeground}
                   name={option.icon}
                   size={16}
                 />
-              )}
+              ) : null}
               <Text
                 className={cn(
                   'font-sans-semibold text-[13px]',
@@ -63,13 +63,13 @@ export function ChipSelectField<TValue extends string>({
           );
         })}
       </View>
-      {error && (
+      {error ? (
         <Text
           accessibilityLiveRegion="polite"
           className="font-sans-medium text-[13px] text-destructive">
           {error}
         </Text>
-      )}
+      ) : null}
     </View>
   );
 }
