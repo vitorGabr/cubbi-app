@@ -33,7 +33,7 @@ export function PasswordField({
 
   return (
     <View className={cn('gap-2', containerClassName)}>
-      <Text className="font-sans-bold text-[13px] text-muted-foreground">{label}</Text>
+      <Text className="font-sans-bold text-[13px] ios:leading-0 text-muted-foreground">{label}</Text>
       <View className="justify-center">
         <TextInput
           accessibilityLabel={label}
@@ -41,7 +41,7 @@ export function PasswordField({
           autoCapitalize="none"
           autoCorrect={false}
           className={cn(
-            'h-13 w-full rounded-md bg-white pl-4 pr-12 font-sans text-base leading-0 text-foreground',
+            'h-13 w-full rounded-md bg-white pl-4 pr-12 font-sans text-base ios:leading-0 text-foreground',
             error
               ? 'border-[1.5px] border-destructive'
               : focused
