@@ -41,10 +41,6 @@ export const NodeLocationStep = withForm({
               ] as const
             }>
             {([title, image, selectedParentId]) => {
-              const selectedLocationLabel = locations.find(
-                (location) => location.id === selectedParentId,
-              )?.title;
-
               return (
                 <ScrollView
                   contentContainerClassName="grow px-7 pb-6 pt-6"
@@ -126,40 +122,35 @@ export const NodeLocationStep = withForm({
                     </View>
                   </View>
 
-                  <View className="mt-7 gap-3">
+                  <View className="mt-7 gap-3 mb-4">
                     <Text className="font-sans-bold text-sm text-muted-foreground">
-                      Em qual espaço?
+                      Em qual espaço? (opcional)
                     </Text>
 
                     {locationsUnavailable ? (
                       <View className="rounded-lg bg-muted px-4 py-3">
                         <Text className="font-sans text-[13px] leading-5 text-muted-foreground-2">
-                          Não foi possível carregar outros espaços. O item ainda pode ser salvo no
-                          local em que você iniciou o cadastro.
+                          Não foi possível carregar os espaços. O item ainda pode ser salvo sem
+                          espaço e organizado depois.
                         </Text>
                       </View>
                     ) : (
-                      <>
-                        {selectedLocationLabel ? (
-                          <View className="self-start rounded-full bg-primary px-4 py-3">
-                            <Text className="font-sans-bold text-sm text-white">
-                              {selectedLocationLabel}
-                            </Text>
-                          </View>
-                        ) : null}
-                        <View className="flex-row flex-wrap gap-2">
-                          {locations
-                            .filter((location) => location.id !== selectedParentId)
-                            .map((location) => (
-                              <Chip
-                                label={location.title}
-                                key={location.id}
-                                size="md"
-                                onPress={() => form.setFieldValue('location.parentId', location.id)}
-                              />
-                            ))}
-                        </View>
-                      </>
+                      <View className="flex-row flex-wrap gap-2">
+                        {locations.map((location) => (
+                          <Chip
+                            label={location.title}
+                            key={location.id}
+                            selected={location.id === selectedParentId}
+                            size="md"
+                            onPress={() =>
+                              form.setFieldValue(
+                                'location.parentId',
+                                location.id === selectedParentId ? '' : location.id,
+                              )
+                            }
+                          />
+                        ))}
+                      </View>
                     )}
                   </View>
 
@@ -167,7 +158,6 @@ export const NodeLocationStep = withForm({
 
                   <Button
                     className="mt-auto"
-                    disabled={!selectedParentId}
                     label="Salvar item"
                     pending={pending}
                     onPress={() => void formGroup.handleSubmit()}

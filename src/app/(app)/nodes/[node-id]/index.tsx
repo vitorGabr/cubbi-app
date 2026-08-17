@@ -15,6 +15,7 @@ import {
   useNodePathQuery,
   useNodeQuery,
 } from '@/features/nodes/hooks/use-node-query';
+import { useRecordNodeVisit } from '@/features/nodes/hooks/use-record-node-visit';
 import { useTrashNodeMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
@@ -34,6 +35,7 @@ export default function NodeDetailsScreen() {
   const pathQuery = useNodePathQuery(nodeId);
   const imagesQuery = useNodeImagesQuery(nodeId);
   const childrenQuery = useNodeChildrenQuery(nodeId);
+  useRecordNodeVisit(nodeId);
   const parentId = nodeQuery.data?.parentId ?? null;
   const trashMutation = useTrashNodeMutation(nodeId, parentId);
   const deleteImageMutation = useDeleteNodeImageMutation(nodeId, parentId);
@@ -69,7 +71,6 @@ export default function NodeDetailsScreen() {
   const heroImage = images[0];
   const children = childrenQuery.data ?? [];
   const isFolder = node.childrenCount > 0;
-  const parentIsInventory = parentId !== null && path[0]?.id === parentId;
 
   function openCreateChild(): void {
     router.push({ pathname: '/nodes/create', params: { parentId: nodeId } });
@@ -88,16 +89,8 @@ export default function NodeDetailsScreen() {
           onPress: () => {
             void trashMutation
               .mutateAsync()
-              .then(() => {
-                if (!parentId) {
-                  router.replace('/inventories');
-                  return;
-                }
-
-                router.replace(
-                  parentIsInventory ? `/inventories/${parentId}` : `/nodes/${parentId}`,
-                );
-              })
+              // Sem pai o node estava no topo: a lista dele é a aba "Tudo".
+              .then(() => router.replace(parentId ? `/nodes/${parentId}` : '/places'))
               .catch((trashError: unknown) =>
                 Alert.alert('Não foi possível excluir', getApiErrorMessage(trashError)),
               );

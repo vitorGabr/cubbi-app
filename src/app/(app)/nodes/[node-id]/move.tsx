@@ -8,6 +8,7 @@ import {
   useNodeChildrenQuery,
   useNodePathQuery,
   useNodeQuery,
+  useRootNodesQuery,
 } from '@/features/nodes/hooks/use-node-query';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
@@ -22,17 +23,16 @@ export default function MoveNodeScreen() {
   const params = useLocalSearchParams<{ 'node-id': string }>();
   const nodeId = params['node-id'];
   const nodeQuery = useNodeQuery(nodeId);
-  const pathQuery = useNodePathQuery(nodeId);
-  // O inventário do node é a raiz do caminho: é por ele que a navegação começa.
-  const inventory = pathQuery.data?.[0];
+  // `undefined` é o topo da árvore, destino válido desde que o move aceita `parentId: null`.
   const [browseNodeId, setBrowseNodeId] = useState<string>();
-  const destinationId = browseNodeId ?? inventory?.id ?? '';
-  const destinationsQuery = useNodeChildrenQuery(destinationId);
-  const destinationPathQuery = useNodePathQuery(destinationId);
+  const rootsQuery = useRootNodesQuery();
+  const childrenQuery = useNodeChildrenQuery(browseNodeId ?? '');
+  const destinationPathQuery = useNodePathQuery(browseNodeId ?? '');
   const currentParentId = nodeQuery.data?.parentId ?? null;
   const moveMutation = useMoveNodeMutation(nodeId, currentParentId);
+  const destinationsQuery = browseNodeId ? childrenQuery : rootsQuery;
 
-  if (nodeQuery.isLoading || pathQuery.isLoading || destinationsQuery.isLoading) {
+  if (nodeQuery.isLoading || destinationsQuery.isLoading) {
     return (
       <Screen>
         <LoadingState label="Carregando locais..." />
@@ -40,20 +40,14 @@ export default function MoveNodeScreen() {
     );
   }
 
-  const error = nodeQuery.error ?? pathQuery.error ?? destinationsQuery.error;
+  const error = nodeQuery.error ?? destinationsQuery.error;
 
-  if (error || !nodeQuery.data || !inventory) {
+  if (error || !nodeQuery.data) {
     return (
       <Screen>
         <ErrorState
           error={error}
-          onRetry={() =>
-            void Promise.all([
-              nodeQuery.refetch(),
-              pathQuery.refetch(),
-              destinationsQuery.refetch(),
-            ])
-          }
+          onRetry={() => void Promise.all([nodeQuery.refetch(), destinationsQuery.refetch()])}
         />
       </Screen>
     );
@@ -65,8 +59,10 @@ export default function MoveNodeScreen() {
     (candidate) => candidate.id !== nodeId,
   );
   const destinationPath = destinationPathQuery.data ?? [];
-  const destinationTitle = destinationPath.at(-1)?.title ?? inventory.title;
-  const isCurrentParent = destinationId === currentParentId;
+  const destinationTitle = browseNodeId
+    ? (destinationPath.at(-1)?.title ?? 'Local escolhido')
+    : 'Fora de qualquer espaço';
+  const isCurrentParent = (browseNodeId ?? null) === currentParentId;
 
   function goUp(): void {
     if (!browseNodeId) {
@@ -74,15 +70,13 @@ export default function MoveNodeScreen() {
       return;
     }
 
-    // O penúltimo item do caminho é o pai do destino aberto; na raiz volta ao
-    // inventário, representado por `undefined`.
-    const parent = destinationPath.at(-2);
-    setBrowseNodeId(parent && parent.id !== inventory?.id ? parent.id : undefined);
+    // O penúltimo item do caminho é o pai do destino aberto; na raiz volta ao topo.
+    setBrowseNodeId(destinationPath.at(-2)?.id);
   }
 
   async function moveHere(): Promise<void> {
     try {
-      await moveMutation.mutateAsync({ parentId: destinationId });
+      await moveMutation.mutateAsync({ parentId: browseNodeId ?? null });
       router.back();
     } catch (moveError) {
       Alert.alert('Não foi possível mover', getApiErrorMessage(moveError));

@@ -3,6 +3,7 @@ export type SubscriptionStatus = 'active' | 'canceled' | 'grace-period' | 'inact
 export type SubscriptionPlan = 'free' | 'pro';
 
 export type SubscriptionLimits = {
+  /** Nome herdado do contrato: conta os nodes do topo, que o app chama de espaços. */
   inventories: number;
   nodes: number;
   imagesPerNode: number;
@@ -11,6 +12,7 @@ export type SubscriptionLimits = {
 };
 
 export type SubscriptionUsage = {
+  /** Mesmo nome do contrato de limites: quantos nodes do topo já existem. */
   inventories: number;
   nodes: number;
   images: number;

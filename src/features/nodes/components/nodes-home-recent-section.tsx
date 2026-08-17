@@ -9,6 +9,7 @@ import { formatRelativeDate } from '@/shared/lib/date';
 
 export type RecentNode = {
   node: NodeListItem;
+  /** Vazio quando o pai não está no cache: `/nodes/recent` varre a árvore toda e só devolve `parentId`. */
   location: string;
 };
 
@@ -82,7 +83,8 @@ function RecentItemCard({ node, location, onPress }: RecentItemCardProps) {
           {node.title}
         </Text>
         <Text className="font-sans text-[11px] text-white/65" numberOfLines={1}>
-          {location} · {formatRelativeDate(node.updatedAt)}
+          {location ? `${location} · ` : ''}
+          {formatRelativeDate(node.createdAt)}
         </Text>
       </View>
     </Pressable>

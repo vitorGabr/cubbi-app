@@ -4,13 +4,13 @@ export type NodeMetadata = {
 } & Record<string, unknown>;
 
 /**
- * Unidade única do inventário: não existe mais `kind`/`isContainer`. Qualquer
- * node pode guardar outros nodes, então "pasta" e "item" são só leituras de
+ * Unidade única da árvore: não existe `kind`/`isContainer`. Qualquer node pode
+ * guardar outros nodes, então "pasta" e "item" são só leituras de
  * `childrenCount` na interface.
  */
 export type Node = {
   id: string;
-  /** `null` só na raiz — nodes raiz são os inventários. */
+  /** `null` nos nodes do topo, que não ficam guardados dentro de nenhum outro. */
   parentId: string | null;
   title: string;
   description: string | null;
@@ -33,6 +33,15 @@ export type NodeListItem = Node & {
   thumbnailUrl: string | null;
 };
 
+/**
+ * Item do ranking de visitas. `visitCount` e `lastVisitedAt` só existem em
+ * `GET /nodes/most-visited` — nas outras listas o mesmo node vem sem eles.
+ */
+export type MostVisitedNode = NodeListItem & {
+  visitCount: number;
+  lastVisitedAt: string;
+};
+
 export type NodeSearchResult = {
   data: NodeListItem[];
   meta: {
@@ -43,8 +52,8 @@ export type NodeSearchResult = {
 };
 
 export type CreateNodeInput = {
-  /** Obrigatório: todo node nasce dentro de outro (o inventário é a raiz). */
-  parentId: string;
+  /** `null` cria o node no topo; a chave é obrigatória mesmo assim. */
+  parentId: string | null;
   title: string;
   description?: string | null;
   metadata?: NodeMetadata;
@@ -53,7 +62,7 @@ export type CreateNodeInput = {
 export type UpdateNodeInput = Partial<Pick<Node, 'title' | 'description' | 'metadata'>>;
 
 export type MoveNodeInput = {
-  /** `null` promove o node a raiz (vira um inventário). */
+  /** `null` promove o node ao topo da árvore. */
   parentId: string | null;
   /** Posiciona logo depois deste irmão; `null`/ausente joga para o começo. */
   afterId?: string | null;

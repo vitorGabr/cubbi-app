@@ -4,7 +4,7 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signOut } from '@/features/auth/services/apis';
-import { useInventoriesQuery } from '@/features/inventories/hooks/use-inventories-query';
+import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { ProfileAvatar } from '@/features/users/components/profile-avatar';
 import { useMeQuery } from '@/features/users/hooks/use-me-query';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
@@ -15,7 +15,7 @@ import { getApiErrorMessage } from '@/shared/services/api-error';
 export default function SettingsScreen() {
   const { session, refreshSession } = useAuthSession();
   const queryClient = useQueryClient();
-  const inventoriesQuery = useInventoriesQuery();
+  const rootsQuery = useRootNodesQuery();
   // `GET /me` é a fonte do avatar; a sessão do better-auth cobre o intervalo
   // até a primeira resposta chegar.
   const meQuery = useMeQuery();
@@ -23,7 +23,7 @@ export default function SettingsScreen() {
   // imagem assinada e pode permanecer em cache depois da edição.
   const name = session?.user.name || meQuery.data?.name || 'Usuário';
   const email = meQuery.data?.email ?? session?.user.email;
-  const inventoryCount = inventoriesQuery.data?.length ?? 0;
+  const rootCount = rootsQuery.data?.length ?? 0;
 
   function confirmSignOut(): void {
     Alert.alert('Sair da conta?', 'Você poderá entrar novamente a qualquer momento.', [
@@ -60,10 +60,7 @@ export default function SettingsScreen() {
         </View>
 
         <View className="flex-row gap-3">
-          <StatCard
-            label={inventoryCount === 1 ? 'inventário' : 'inventários'}
-            value={inventoryCount}
-          />
+          <StatCard label={rootCount === 1 ? 'espaço' : 'espaços'} value={rootCount} />
           <StatCard label="sessão" value="Ativa" />
           <StatCard label="conexão" value="Segura" />
         </View>
@@ -92,13 +89,6 @@ export default function SettingsScreen() {
         </View>
 
         <View className="overflow-hidden rounded-xl border border-border-soft bg-white">
-          <ProfileRow
-            icon="home"
-            subtitle="Casas e espaços organizados"
-            title="Meus inventários"
-            onPress={() => router.push('/inventories')}
-          />
-          <RowDivider />
           <ProfileRow
             icon="delete"
             subtitle="restaure o que você excluiu"

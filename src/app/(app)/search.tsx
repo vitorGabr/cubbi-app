@@ -1,5 +1,5 @@
-import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
@@ -10,36 +10,26 @@ import {
   type NodeSearchState,
 } from '@/features/nodes/components/node-search-input';
 import { nodeSearchQueryOptions } from '@/features/nodes/hooks/node.query-options';
+import { useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { Screen } from '@/shared/components/ui/screen';
 
 export default function NodeSearchScreen() {
-  const params = useLocalSearchParams<{ 'inventory-id'?: string }>();
-  const inventoryId = params['inventory-id'] ?? '';
+  const params = useLocalSearchParams<{ 'root-id'?: string }>();
+  const rootId = params['root-id'] || undefined;
   const [search, setSearch] = useState<NodeSearchState>({ status: 'settled', query: '' });
   const queryValue = search.status === 'settled' ? search.query : '';
-  const searchQuery = useQuery(nodeSearchQueryOptions(inventoryId, queryValue));
+  const searchQuery = useQuery(nodeSearchQueryOptions(queryValue, rootId));
+
+  const rootQuery = useNodeQuery(rootId ?? '');
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
   const isSearching =
     search.status === 'typing' || (queryValue.length > 0 && searchQuery.isPending);
   const results = isSearching ? [] : (searchQuery.data?.data ?? []);
   const total = searchQuery.data?.meta.total ?? 0;
-
-  if (!inventoryId) {
-    return (
-      <Screen edges={['top', 'bottom', 'left', 'right']}>
-        <EmptyState
-          actionLabel="Voltar"
-          description="Volte para a tela de itens e inicie a busca novamente."
-          icon="search"
-          title="Inventário não informado"
-          onAction={() => router.back()}
-        />
-      </Screen>
-    );
-  }
+  const scopeTitle = rootId ? rootQuery.data?.title : undefined;
 
   return (
     <Screen contentClassName="px-0" edges={['top', 'bottom', 'left', 'right']}>
@@ -81,7 +71,7 @@ export default function NodeSearchScreen() {
             <EmptyState
               description="Digite o nome ou a descrição do item que você quer encontrar."
               icon="search"
-              title="Buscar no inventário"
+              title={scopeTitle ? `Buscar em ${scopeTitle}` : 'Buscar em tudo'}
             />
           ) : searchQuery.isError ? (
             <ErrorState error={searchQuery.error} onRetry={() => void searchQuery.refetch()} />

@@ -31,8 +31,11 @@ describe('etapas do cadastro de item', () => {
     });
   });
 
-  it('aceita local sem descrição, mas exige um espaço de destino', () => {
-    expect(nodeLocationStepSchema.safeParse({ description: '', parentId: '' }).success).toBeFalse();
+  it('aceita local sem descrição e sem espaço escolhido', () => {
+    expect(nodeLocationStepSchema.parse({ description: '', parentId: '' })).toEqual({
+      description: '',
+      parentId: '',
+    });
     expect(
       nodeLocationStepSchema.parse({ description: '  Atrás das toalhas  ', parentId: 'space-1' }),
     ).toEqual({ description: 'Atrás das toalhas', parentId: 'space-1' });

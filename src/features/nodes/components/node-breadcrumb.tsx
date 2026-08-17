@@ -20,9 +20,9 @@ export function NodeBreadcrumb({
   highlightLast = false,
 }: NodeBreadcrumbProps) {
   const visiblePath = includeCurrent ? path : path.slice(0, -1);
-  const [inventory, ...ancestors] = visiblePath;
+  const [root, ...ancestors] = visiblePath;
 
-  if (!inventory) {
+  if (!root) {
     return null;
   }
 
@@ -33,7 +33,6 @@ export function NodeBreadcrumb({
         contentContainerClassName="items-center gap-1.5"
         showsHorizontalScrollIndicator={false}>
         {visiblePath.map((item, index) => {
-          const isInventory = index === 0;
           const isLast = index === visiblePath.length - 1;
 
           return (
@@ -42,9 +41,7 @@ export function NodeBreadcrumb({
               <Pressable
                 accessibilityRole="link"
                 className="active:opacity-60"
-                onPress={() =>
-                  router.push(isInventory ? `/inventories/${item.id}` : `/nodes/${item.id}`)
-                }>
+                onPress={() => router.push(`/nodes/${item.id}`)}>
                 <Text
                   className={cn(
                     'max-w-40 font-sans-bold text-[13px] text-muted-foreground-3',
@@ -69,9 +66,9 @@ export function NodeBreadcrumb({
       <Pressable
         accessibilityRole="link"
         className="rounded-full bg-accent px-3 py-1.5 active:opacity-70"
-        onPress={() => router.push(`/inventories/${inventory.id}`)}>
+        onPress={() => router.push(`/nodes/${root.id}`)}>
         <Text className="max-w-36 font-sans-bold text-xs text-accent-foreground" numberOfLines={1}>
-          {inventory.title}
+          {root.title}
         </Text>
       </Pressable>
       {ancestors.map((item) => (

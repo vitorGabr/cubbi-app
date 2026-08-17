@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 
 import {
+  mostVisitedNodesQueryOptions,
   nodeChildrenQueryOptions,
-  nodeDescendantsQueryOptions,
   nodeImagesQueryOptions,
   nodePathQueryOptions,
   nodeQueryOptions,
+  recentNodesQueryOptions,
+  rootNodesQueryOptions,
   trashNodesQueryOptions,
+  unfiledNodesCountQueryOptions,
 } from '@/features/nodes/hooks/node.query-options';
 
 export function useNodeQuery(nodeId: string) {
@@ -17,8 +20,8 @@ export function useNodeChildrenQuery(nodeId: string) {
   return useQuery(nodeChildrenQueryOptions(nodeId));
 }
 
-export function useNodeDescendantsQuery(nodeId: string) {
-  return useQuery(nodeDescendantsQueryOptions(nodeId));
+export function useRootNodesQuery(onlyFolders = false) {
+  return useQuery(rootNodesQueryOptions(onlyFolders));
 }
 
 export function useNodePathQuery(nodeId: string) {
@@ -31,4 +34,16 @@ export function useNodeImagesQuery(nodeId: string) {
 
 export function useTrashNodesQuery() {
   return useQuery(trashNodesQueryOptions());
+}
+
+export function useRecentNodesQuery(limit: number) {
+  return useQuery(recentNodesQueryOptions(limit));
+}
+
+export function useMostVisitedNodesQuery(limit: number) {
+  return useQuery(mostVisitedNodesQueryOptions(limit));
+}
+
+export function useUnfiledNodesCountQuery() {
+  return useQuery(unfiledNodesCountQueryOptions());
 }

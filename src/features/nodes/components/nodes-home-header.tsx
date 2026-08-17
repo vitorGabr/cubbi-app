@@ -6,8 +6,8 @@ import { colors } from '@/shared/design/theme';
 type NodesHomeHeaderProps = {
   firstName: string;
   initial: string;
+  /** Itens e pastas do topo da árvore — é o que a Home consegue contar em uma chamada só. */
   itemCount: number;
-  placeCount: number;
   folderCount: number;
   onOpenProfile: () => void;
   onSearch?: () => void;
@@ -17,7 +17,6 @@ export function NodesHomeHeader({
   firstName,
   initial,
   itemCount,
-  placeCount,
   folderCount,
   onOpenProfile,
   onSearch,
@@ -33,8 +32,7 @@ export function NodesHomeHeader({
             Tudo no lugar.
           </Text>
           <Text className="font-sans text-sm text-white/60">
-            {pluralize(itemCount, 'item', 'itens')} · {pluralize(placeCount, 'espaço', 'espaços')} ·{' '}
-            {pluralize(folderCount, 'pasta', 'pastas')}
+            {pluralize(itemCount, 'item', 'itens')} · {pluralize(folderCount, 'espaço', 'espaços')}
           </Text>
         </View>
 

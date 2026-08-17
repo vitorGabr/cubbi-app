@@ -40,7 +40,8 @@ export default function SubscriptionScreen() {
 
           {subscription.serverSubscription ? (
             <View className="flex-row justify-between border-t border-primary/10 pt-3">
-              <Text className="font-sans text-sm text-muted-foreground-2">Inventários</Text>
+              {/* `inventories` no contrato conta os nodes do topo — os espaços do usuário. */}
+              <Text className="font-sans text-sm text-muted-foreground-2">Espaços</Text>
               <Text className="font-sans-bold text-sm text-foreground">
                 {subscription.serverSubscription.usage.inventories} /{' '}
                 {subscription.serverSubscription.limits.inventories}

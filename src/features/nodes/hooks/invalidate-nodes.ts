@@ -4,8 +4,8 @@ import { nodeKeys, nodeListKey } from '@/features/nodes/hooks/node.keys';
 
 /**
  * Invalida as listas afetadas por criar/mover/apagar um node. `parentIds`
- * aceita `null` para a raiz (lista de inventários) e ignora repetições, já que
- * mover dentro do mesmo pai devolve o mesmo id duas vezes.
+ * aceita `null` para o topo da árvore e ignora repetições, já que mover dentro
+ * do mesmo pai devolve o mesmo id duas vezes.
  */
 export function invalidateNodeLists(
   queryClient: QueryClient,
@@ -15,8 +15,9 @@ export function invalidateNodeLists(
 
   return Promise.all([
     ...unique.map((parentId) => queryClient.invalidateQueries({ queryKey: nodeListKey(parentId) })),
-    // A Home observa a árvore inteira; qualquer troca em uma lista pode alterar seus resumos.
-    queryClient.invalidateQueries({ queryKey: nodeKeys.trees() }),
     queryClient.invalidateQueries({ queryKey: nodeKeys.searches() }),
+    // Criar, mover ou apagar reordena o "Guardado recentemente" e muda quantos itens estão sem espaço.
+    queryClient.invalidateQueries({ queryKey: nodeKeys.recents() }),
+    queryClient.invalidateQueries({ queryKey: nodeKeys.unfiledCount() }),
   ]);
 }

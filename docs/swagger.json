@@ -1,12 +1,136 @@
 {
   "openapi": "3.1.1",
-  "info": {
-    "title": "Onde Tá API",
-    "description": "API REST para inventário doméstico",
-    "version": "0.0.1",
-    "contact": {}
-  },
   "paths": {
+    "/me/subscription": {
+      "get": {
+        "operationId": "SubscriptionsController_findOne",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current plan, limits and usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionResponse_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Subscriptions"]
+      }
+    },
+    "/me/subscription/sync": {
+      "post": {
+        "operationId": "SubscriptionsController_sync",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Subscription synchronized with RevenueCat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionResponse_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Subscriptions"]
+      }
+    },
+    "/webhooks/revenuecat": {
+      "post": {
+        "operationId": "RevenueCatWebhooksController_receive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Webhooks"]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_getHealth",
@@ -116,6 +240,337 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NodeListResponse_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Nodes"]
+      }
+    },
+    "/nodes/roots": {
+      "get": {
+        "operationId": "NodesController_findRoots",
+        "parameters": [
+          {
+            "name": "onlyFolders",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nodes at the top level, restricted to the ones holding something when `onlyFolders` is set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeListResponse_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Nodes"]
+      }
+    },
+    "/nodes/search": {
+      "get": {
+        "operationId": "NodesController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "rootId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "default": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nodes matching the term across everything the caller owns, or inside `rootId` when given",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeSearchResponse_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Node given as `rootId` not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Nodes"]
+      }
+    },
+    "/nodes/recent": {
+      "get": {
+        "operationId": "NodesController_findRecent",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nodes the owner stored most recently, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeListResponse_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Nodes"]
+      }
+    },
+    "/nodes/most-visited": {
+      "get": {
+        "operationId": "NodesController_findMostVisited",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nodes the owner opens the most, most visited first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MostVisitedNodesResponse_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Nodes"]
+      }
+    },
+    "/nodes/unfiled/count": {
+      "get": {
+        "operationId": "NodesController_countUnfiled",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "How many root nodes hold nothing inside them",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnfiledCountResponse_Output"
                 }
               }
             }
@@ -579,6 +1034,69 @@
           },
           "409": {
             "description": "Movement would create a cycle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Nodes"]
+      }
+    },
+    "/nodes/{nodeId}/visits": {
+      "post": {
+        "operationId": "NodesController_recordVisit",
+        "parameters": [
+          {
+            "name": "nodeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Visit recorded for the most visited ranking"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Node not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -1087,292 +1605,6 @@
         "tags": ["Node Images"]
       }
     },
-    "/inventories": {
-      "post": {
-        "operationId": "InventoriesController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateInventory"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Inventory created as a root node",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NodeResponse_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication is required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Inventories"]
-      },
-      "get": {
-        "operationId": "InventoriesController_findMany",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Root nodes owned by the authenticated user",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NodeListResponse_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication is required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Inventories"]
-      }
-    },
-    "/inventories/{inventoryId}/nodes": {
-      "get": {
-        "operationId": "InventoriesController_findNodes",
-        "parameters": [
-          {
-            "name": "inventoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "recursive",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Nodes at the top of the inventory, or all of them when `recursive` is set",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NodeListResponse_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication is required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Inventory not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Inventories"]
-      }
-    },
-    "/inventories/{inventoryId}/nodes/search": {
-      "get": {
-        "operationId": "InventoriesController_search",
-        "parameters": [
-          {
-            "name": "inventoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "q",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "minLength": 1,
-              "maxLength": 200,
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50,
-              "type": "integer"
-            }
-          },
-          {
-            "name": "offset",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 0,
-              "maximum": 9007199254740991,
-              "default": 0,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Nodes of the inventory matching the search term",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NodeSearchResponse_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication is required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Inventory not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Inventories"]
-      }
-    },
     "/me": {
       "get": {
         "operationId": "UsersController_findOne",
@@ -1422,207 +1654,9 @@
         "tags": ["Users"]
       }
     },
-    "/me/avatar/uploads": {
-      "post": {
-        "operationId": "UsersController_createAvatarUpload",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAvatarUpload"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Temporary direct-upload URL created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AvatarUploadResponse_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication is required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Users"]
-      }
-    },
-    "/me/avatar/{imageId}/complete": {
-      "post": {
-        "operationId": "UsersController_completeAvatarUpload",
-        "parameters": [
-          {
-            "name": "imageId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Avatar published and set on the user",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication is required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The upload has not reached storage yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The uploaded object is not a supported avatar image",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Users"]
-      }
-    },
-    "/me/avatar": {
-      "delete": {
-        "operationId": "UsersController_removeAvatar",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Avatar removed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication is required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "User not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse_Output"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Users"]
-      }
-    },
     "/api/auth/sign-in/social": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Sign in with a social provider",
         "operationId": "socialSignIn",
         "security": [
@@ -1909,7 +1943,7 @@
     },
     "/api/auth/callback/{id}": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "security": [
           {
             "bearerAuth": []
@@ -2021,7 +2055,7 @@
         }
       },
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "security": [
           {
             "bearerAuth": []
@@ -2168,7 +2202,7 @@
     },
     "/api/auth/get-session": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Get the current session",
         "operationId": "getSession",
         "security": [
@@ -2292,7 +2326,7 @@
         }
       },
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Get the current session",
         "operationId": "getSessionPost",
         "security": [
@@ -2428,7 +2462,7 @@
     },
     "/api/auth/sign-out": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Sign out the current user",
         "operationId": "signOut",
         "security": [
@@ -2582,7 +2616,7 @@
     },
     "/api/auth/sign-up/email": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Sign up a user using email and password",
         "operationId": "signUpWithEmailAndPassword",
         "security": [
@@ -2797,7 +2831,7 @@
     },
     "/api/auth/sign-in/email": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Sign in with email and password",
         "operationId": "signInEmail",
         "security": [
@@ -2963,7 +2997,7 @@
     },
     "/api/auth/reset-password": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Reset the password for a user",
         "operationId": "resetPassword",
         "security": [
@@ -3106,7 +3140,7 @@
     },
     "/api/auth/verify-password": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Verify the current user's password",
         "operationId": "verifyPassword",
         "security": [
@@ -3245,7 +3279,7 @@
     },
     "/api/auth/verify-email": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Verify the email of the user",
         "security": [
           {
@@ -3391,7 +3425,7 @@
     },
     "/api/auth/send-verification-email": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Send a verification email to the user",
         "operationId": "sendVerificationEmail",
         "security": [
@@ -3539,7 +3573,7 @@
     },
     "/api/auth/change-email": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "operationId": "changeEmail",
         "security": [
           {
@@ -3693,7 +3727,7 @@
     },
     "/api/auth/change-password": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Change the password of the user",
         "operationId": "changePassword",
         "security": [
@@ -3882,7 +3916,7 @@
     },
     "/api/auth/update-session": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Update the current session",
         "operationId": "updateSession",
         "security": [
@@ -4020,7 +4054,7 @@
     },
     "/api/auth/update-user": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Update the current user",
         "operationId": "updateUser",
         "security": [
@@ -4163,7 +4197,7 @@
     },
     "/api/auth/delete-user": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Delete the user",
         "operationId": "deleteUser",
         "security": [
@@ -4315,7 +4349,7 @@
     },
     "/api/auth/request-password-reset": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Send a password reset email to the user",
         "operationId": "requestPasswordReset",
         "security": [
@@ -4461,7 +4495,7 @@
     },
     "/api/auth/reset-password/{token}": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Redirects the user to the callback URL with the token",
         "operationId": "resetPasswordCallback",
         "security": [
@@ -4602,7 +4636,7 @@
     },
     "/api/auth/list-sessions": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "List all active sessions for the user",
         "operationId": "listUserSessions",
         "security": [
@@ -4722,7 +4756,7 @@
     },
     "/api/auth/revoke-session": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Revoke a single session",
         "security": [
           {
@@ -4861,7 +4895,7 @@
     },
     "/api/auth/revoke-sessions": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Revoke all sessions for the user",
         "security": [
           {
@@ -4994,7 +5028,7 @@
     },
     "/api/auth/revoke-other-sessions": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Revoke all other sessions for the user except the current one",
         "security": [
           {
@@ -5127,7 +5161,7 @@
     },
     "/api/auth/link-social": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Link a social account to the user",
         "operationId": "linkSocialAccount",
         "security": [
@@ -5379,7 +5413,7 @@
     },
     "/api/auth/list-accounts": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "List all accounts linked to the user",
         "operationId": "listUserAccounts",
         "security": [
@@ -5540,7 +5574,7 @@
     },
     "/api/auth/delete-user/callback": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Callback to complete user deletion with verification token",
         "security": [
           {
@@ -5685,7 +5719,7 @@
     },
     "/api/auth/unlink-account": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Unlink an account",
         "security": [
           {
@@ -5823,7 +5857,7 @@
     },
     "/api/auth/refresh-token": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Refresh the access token using a refresh token",
         "security": [
           {
@@ -5987,7 +6021,7 @@
     },
     "/api/auth/get-access-token": {
       "post": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Get a valid access token, doing a refresh if needed",
         "security": [
           {
@@ -6144,7 +6178,7 @@
     },
     "/api/auth/account-info": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Get the account info provided by the provider",
         "security": [
           {
@@ -6307,7 +6341,7 @@
     },
     "/api/auth/ok": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Check if the API is working",
         "security": [
           {
@@ -6430,7 +6464,7 @@
     },
     "/api/auth/error": {
       "get": {
-        "tags": ["Default"],
+        "tags": ["Better Auth"],
         "description": "Displays an error page",
         "security": [
           {
@@ -6547,7 +6581,7 @@
     },
     "/api/auth/expo-authorization-proxy": {
       "get": {
-        "tags": ["Expo"],
+        "tags": ["Better Auth"],
         "security": [
           {
             "bearerAuth": []
@@ -6666,6 +6700,23 @@
       }
     }
   },
+  "info": {
+    "title": "Onde Tá API",
+    "description": "API REST para inventário doméstico",
+    "version": "0.0.1",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Better Auth",
+      "description": "Autenticação e sessão"
+    },
+    {
+      "name": "Default",
+      "description": "Default endpoints that are included with Better Auth by default. These endpoints are not part of any plugin."
+    }
+  ],
+  "servers": [],
   "components": {
     "schemas": {
       "ErrorResponse_Output": {
@@ -6679,12 +6730,10 @@
           "code": {
             "type": "string",
             "enum": [
-              "avatar-upload-incomplete",
               "bad-request",
               "conflict",
               "forbidden",
               "internal-server-error",
-              "invalid-avatar",
               "invalid-node-image",
               "invalid-parent",
               "node-cycle-detected",
@@ -6694,6 +6743,7 @@
               "node-not-found",
               "not-found",
               "parent-archived",
+              "plan-limit-exceeded",
               "request-error",
               "unauthorized",
               "user-not-found",
@@ -6731,6 +6781,139 @@
         "required": ["statusCode", "code", "message", "path", "timestamp"],
         "additionalProperties": false
       },
+      "SubscriptionResponse_Output": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": ["free", "pro"]
+          },
+          "entitlementId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "canceled", "grace-period", "inactive"]
+          },
+          "productId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "store": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "willRenew": {
+            "type": "boolean"
+          },
+          "syncedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "inventories": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "nodes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "imagesPerNode": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "storageBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "semanticSearch": {
+                "type": "boolean"
+              }
+            },
+            "required": ["inventories", "nodes", "imagesPerNode", "storageBytes", "semanticSearch"],
+            "additionalProperties": false
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "inventories": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "nodes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "images": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "storageBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["inventories", "nodes", "images", "storageBytes"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "plan",
+          "entitlementId",
+          "status",
+          "productId",
+          "store",
+          "expiresAt",
+          "willRenew",
+          "syncedAt",
+          "limits",
+          "usage"
+        ],
+        "additionalProperties": false
+      },
       "HealthResponse_Output": {
         "type": "object",
         "properties": {
@@ -6757,9 +6940,16 @@
         "type": "object",
         "properties": {
           "parentId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "title": {
             "type": "string",
@@ -6975,6 +7165,164 @@
           "$ref": "#/components/schemas/NodeListItemResponse_Output"
         }
       },
+      "NodeSearchResponse_Output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodeListItemResponse_Output"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["total", "limit", "offset"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["data", "meta"],
+        "additionalProperties": false
+      },
+      "MostVisitedNodeResponse_Output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "parentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/NodeMetadata_Output"
+          },
+          "childrenCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sortKey": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "thumbnailUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visitCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lastVisitedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "parentId",
+          "title",
+          "description",
+          "metadata",
+          "childrenCount",
+          "sortKey",
+          "archivedAt",
+          "createdAt",
+          "updatedAt",
+          "thumbnailUrl",
+          "visitCount",
+          "lastVisitedAt"
+        ],
+        "additionalProperties": false
+      },
+      "MostVisitedNodesResponse_Output": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MostVisitedNodeResponse_Output"
+        }
+      },
+      "UnfiledCountResponse_Output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["count"],
+        "additionalProperties": false
+      },
       "NodePathItem_Output": {
         "type": "object",
         "properties": {
@@ -7176,67 +7524,6 @@
           "$ref": "#/components/schemas/NodeImageResponse_Output"
         }
       },
-      "CreateInventory": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "metadata": {
-            "$ref": "#/components/schemas/NodeMetadata"
-          }
-        },
-        "required": ["title"],
-        "additionalProperties": false
-      },
-      "NodeSearchResponse_Output": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NodeListItemResponse_Output"
-            }
-          },
-          "meta": {
-            "type": "object",
-            "properties": {
-              "total": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "limit": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 9007199254740991
-              },
-              "offset": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              }
-            },
-            "required": ["total", "limit", "offset"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["data", "meta"],
-        "additionalProperties": false
-      },
       "UserResponse_Output": {
         "type": "object",
         "properties": {
@@ -7277,58 +7564,6 @@
           }
         },
         "required": ["id", "name", "email", "emailVerified", "image", "createdAt", "updatedAt"],
-        "additionalProperties": false
-      },
-      "CreateAvatarUpload": {
-        "type": "object",
-        "properties": {
-          "mimeType": {
-            "type": "string",
-            "enum": ["image/jpeg", "image/png", "image/webp"]
-          },
-          "sizeBytes": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 2097152
-          }
-        },
-        "required": ["mimeType", "sizeBytes"],
-        "additionalProperties": false
-      },
-      "AvatarUploadResponse_Output": {
-        "type": "object",
-        "properties": {
-          "imageId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "uploadUrl": {
-            "type": "string",
-            "format": "uri"
-          },
-          "method": {
-            "type": "string",
-            "const": "PUT"
-          },
-          "headers": {
-            "type": "object",
-            "properties": {
-              "Content-Type": {
-                "type": "string",
-                "enum": ["image/jpeg", "image/png", "image/webp"]
-              }
-            },
-            "required": ["Content-Type"],
-            "additionalProperties": false
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-          }
-        },
-        "required": ["imageId", "uploadUrl", "method", "headers", "expiresAt"],
         "additionalProperties": false
       },
       "User": {
@@ -7497,12 +7732,6 @@
     {
       "apiKeyCookie": [],
       "bearerAuth": []
-    }
-  ],
-  "tags": [
-    {
-      "name": "Default",
-      "description": "Default endpoints that are included with Better Auth by default. These endpoints are not part of any plugin."
     }
   ]
 }

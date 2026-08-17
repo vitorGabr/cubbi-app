@@ -14,7 +14,7 @@ import { NodeNameStep } from '@/features/nodes/forms/node-name-step';
 import { NodePhotoStep } from '@/features/nodes/forms/node-photo-step';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
 import { useUploadNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
-import { useNodeChildrenQuery, useNodePathQuery } from '@/features/nodes/hooks/use-node-query';
+import { useNodePathQuery, useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { nodeCreateFormSchema } from '@/features/nodes/schemas/node.schema';
 import type { LocalNodeImage } from '@/features/nodes/types/node.types';
 import { useAppForm } from '@/shared/components/form';
@@ -24,15 +24,15 @@ import { getApiErrorMessage } from '@/shared/services/api-error';
 type CreateStep = 1 | 2 | 3;
 
 export default function CreateNodeScreen() {
-  const params = useLocalSearchParams<{ parentId: string }>();
+  // `parentId` é opcional: sem ele o cadastro começa no topo da árvore.
+  const params = useLocalSearchParams<{ parentId?: string }>();
   const parentId = params.parentId ?? '';
   const [step, setStep] = useState<CreateStep>(1);
   const [serverError, setServerError] = useState<string>();
   const createMutation = useCreateNodeMutation();
   const uploadMutation = useUploadNodeImageMutation();
   const parentPathQuery = useNodePathQuery(parentId);
-  const inventoryId = parentPathQuery.data?.[0]?.id ?? '';
-  const rootLocationsQuery = useNodeChildrenQuery(inventoryId);
+  const rootLocationsQuery = useRootNodesQuery();
 
   const form = useAppForm({
     ...nodeCreateFormOptions,
@@ -52,7 +52,8 @@ export default function CreateNodeScreen() {
         const savedNode = await createMutation.mutateAsync({
           title: value.identification.title.trim(),
           description: value.location.description.trim() || null,
-          parentId: value.location.parentId,
+          // Sem espaço escolhido o item nasce no topo e entra na lista de "sem local".
+          parentId: value.location.parentId || null,
         });
 
         if (value.photo.image) {
@@ -75,6 +76,7 @@ export default function CreateNodeScreen() {
   });
   const originalLocationLabel = formatLocationPath(parentPathQuery.data ?? []);
   const locations = uniqueLocations([
+    // A origem entra como opção com o caminho inteiro, para o usuário reconhecer de onde veio.
     ...(originalLocationLabel ? [{ id: parentId, title: originalLocationLabel }] : []),
     ...(rootLocationsQuery.data ?? []),
   ]);
@@ -146,14 +148,7 @@ export default function CreateNodeScreen() {
 }
 
 function formatLocationPath(path: NodeLocationOption[]): string {
-  if (path.length === 0) {
-    return '';
-  }
-
-  const withoutInventory = path.slice(1);
-  return (withoutInventory.length > 0 ? withoutInventory : path)
-    .map((item) => item.title)
-    .join('  ›  ');
+  return path.map((item) => item.title).join('  ›  ');
 }
 
 function uniqueLocations(locations: NodeLocationOption[]): NodeLocationOption[] {

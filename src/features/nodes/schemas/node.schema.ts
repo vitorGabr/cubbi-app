@@ -19,7 +19,8 @@ export const nodePhotoStepSchema = z.object({
 
 export const nodeLocationStepSchema = z.object({
   description: z.string().trim().max(2000, 'Use no máximo 2.000 caracteres.'),
-  parentId: z.string().min(1, 'Escolha onde o item foi guardado.'),
+  /** Vazio é válido: o item nasce no topo da árvore e entra na lista de "sem local". */
+  parentId: z.string(),
 });
 
 export const nodeCreateFormSchema = z.object({
