@@ -48,7 +48,13 @@ export default function RootLayout() {
 function AppNavigator() {
   const { session, status } = useAuthSession();
 
-  useRevenueCatSession(status === 'authenticated' ? (session?.user.id ?? null) : null);
+  useRevenueCatSession(
+    status === 'loading'
+      ? undefined
+      : status === 'authenticated'
+        ? (session?.user.id ?? null)
+        : null,
+  );
 
   useEffect(() => {
     if (status === 'authenticated') {

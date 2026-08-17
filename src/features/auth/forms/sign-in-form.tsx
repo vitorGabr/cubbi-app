@@ -120,7 +120,9 @@ export function SignInForm() {
         <Text className="font-sans text-[13px] text-muted-foreground-2">
           Ainda não tem uma conta?
         </Text>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/sign-up')}>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push({ pathname: '/sign-up', params: { fromSignIn: '1' } })}>
           <Text className="font-sans-bold text-[13px] text-accent-foreground">Cadastre-se</Text>
         </Pressable>
       </View>

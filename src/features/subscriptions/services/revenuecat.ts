@@ -20,6 +20,7 @@ export type RevenueCatSnapshot = {
 };
 
 let configuredUserId: string | null | undefined;
+let configurationQueue: Promise<void> = Promise.resolve();
 
 export function isRevenueCatSupported(): boolean {
   return Platform.OS === 'ios' || Platform.OS === 'android';
@@ -29,7 +30,15 @@ export function hasRevenueCatApiKey(): boolean {
   return getRevenueCatApiKey() !== undefined;
 }
 
-export async function configureRevenueCat(userId: string | null): Promise<void> {
+export function configureRevenueCat(userId: string | null): Promise<void> {
+  // O layout pode trocar de `loading` para autenticado antes da primeira configuração terminar.
+  const operation = configurationQueue.then(() => configureRevenueCatNow(userId));
+  configurationQueue = operation.catch(() => undefined);
+
+  return operation;
+}
+
+async function configureRevenueCatNow(userId: string | null): Promise<void> {
   const apiKey = getRevenueCatApiKey();
 
   if (apiKey === undefined) {
