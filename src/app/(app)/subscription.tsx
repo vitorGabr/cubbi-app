@@ -58,7 +58,7 @@ export default function SubscriptionScreen() {
           <View className="items-center py-8">
             <ActivityIndicator color={colors.primary} />
           </View>
-        ) : subscription.packages.length === 0 ? (
+        ) : isActive ? null : subscription.packages.length === 0 ? (
           <View className="gap-3 rounded-xl border border-border-soft bg-white p-5">
             <Text className="font-sans-bold text-foreground">Nenhum plano disponível</Text>
             <Text className="font-sans text-sm leading-5 text-muted-foreground-2">

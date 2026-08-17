@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { withUniwind } from 'uniwind';
 
+import { hasSeenWelcome, markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { BrandMark } from '@/shared/components/ui/brand-mark';
 import { Button } from '@/shared/components/ui/button';
@@ -26,6 +28,50 @@ const floatingIcons: FloatingIcon[] = [
 ];
 
 export default function WelcomeScreen() {
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function resolveWelcome(): Promise<void> {
+      const seen = await hasSeenWelcome();
+
+      if (!isMounted) {
+        return;
+      }
+
+      if (seen) {
+        router.replace('/sign-in');
+        return;
+      }
+
+      // O marco é global ao dispositivo: sair da conta não deve reabrir a apresentação.
+      await markWelcomeAsSeen();
+
+      if (isMounted) {
+        setIsReady(true);
+      }
+    }
+
+    void resolveWelcome().catch(() => {
+      if (isMounted) {
+        setIsReady(true);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (!isReady) {
+    return (
+      <StyledSafeAreaView className="flex-1 bg-primary">
+        <StatusBar style="light" />
+      </StyledSafeAreaView>
+    );
+  }
+
   return (
     <StyledSafeAreaView className="flex-1 bg-primary" edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style="light" />

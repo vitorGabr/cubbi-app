@@ -17,6 +17,7 @@ import { View } from 'react-native';
 
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
 import { AppProviders } from '@/shared/components/app-providers';
 import { BrandMark } from '@/shared/components/ui/brand-mark';
@@ -50,6 +51,11 @@ function AppNavigator() {
   useRevenueCatSession(status === 'authenticated' ? (session?.user.id ?? null) : null);
 
   useEffect(() => {
+    if (status === 'authenticated') {
+      // Uma sessão existente prova que a apresentação já foi superada, inclusive após atualizar o app.
+      void markWelcomeAsSeen();
+    }
+
     if (status !== 'loading') {
       void SplashScreen.hideAsync();
     }
