@@ -1,5 +1,5 @@
-import 'react-native-gesture-handler';
 import '@/global.css';
+import 'react-native-gesture-handler';
 
 import {
   PlusJakartaSans_400Regular,
@@ -58,7 +58,6 @@ function AppNavigator() {
 
   useEffect(() => {
     if (status === 'authenticated') {
-      // Uma sessão existente prova que a apresentação já foi superada, inclusive após atualizar o app.
       markWelcomeAsSeen();
     }
 
@@ -67,8 +66,6 @@ function AppNavigator() {
     }
   }, [status]);
 
-  // `useAuthSession` só reporta `loading` na primeira carga: a sobreposição de
-  // marca cobre o boot e não reaparece nas revalidações de sessão.
   const isBooting = status === 'loading';
 
   return (

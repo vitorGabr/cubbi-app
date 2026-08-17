@@ -36,13 +36,13 @@ export default function TabsLayout() {
         },
         tabBarItemStyle: { gap: 4 },
         tabBarIcon: ({ color }) => (
-          <AppIcon color={color} name={tabIcons[route.name] ?? 'inventory'} size={22} />
+          <AppIcon color={color} name={tabIcons[route.name] ?? 'inventory'} size={24} />
         ),
         tabBarLabel: ({ children, color, focused }) => (
           <Text
             style={{
               fontFamily: focused ? fonts.bold : fonts.semibold,
-              fontSize: 11,
+              fontSize: 12,
               color,
             }}>
             {children}
@@ -50,7 +50,7 @@ export default function TabsLayout() {
         ),
       })}>
       <Tabs.Screen name="index" options={{ title: 'Início' }} />
-      <Tabs.Screen name="places" options={{ title: 'Tudo' }} />
+      <Tabs.Screen name="places" options={{ title: 'Espaços' }} />
       <Tabs.Screen name="settings" options={{ title: 'Perfil' }} />
     </Tabs>
   );

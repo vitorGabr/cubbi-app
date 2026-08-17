@@ -6,26 +6,31 @@ import { Screen } from '@/shared/components/ui/screen';
 
 export function NodesHomeSkeleton() {
   return (
-    <Screen className="bg-foreground" contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="light" />
-      <View
-        accessible
-        accessibilityLabel="Carregando sua página inicial"
-        className="gap-6 bg-foreground px-6 pb-7 pt-3">
-        <View className="flex-row items-center justify-between">
-          <View className="gap-2">
-            <Skeleton className="h-4 w-32 rounded-full bg-white/15" />
-            <Skeleton className="h-8 w-52 rounded-full bg-white/15" />
-            <Skeleton className="h-4 w-44 rounded-full bg-white/15" />
+    <Screen contentClassName="px-5" edges={['top', 'left', 'right']}>
+      <StatusBar style="dark" />
+      <View accessible accessibilityLabel="Carregando sua página inicial" className="gap-5 pt-2">
+        <View className="flex-row items-center gap-4">
+          <View className="flex-1 gap-2">
+            <Skeleton className="h-4 w-40 rounded-full" />
+            <Skeleton className="h-9 w-44 rounded-full" />
           </View>
-          <Skeleton className="h-12 w-12 rounded-full bg-white/15" />
+          <Skeleton className="h-11 w-11 rounded-full" />
         </View>
-        <Skeleton className="h-14 rounded-xl bg-white/15" />
-      </View>
-      <View className="flex-1 gap-8 bg-background px-6 pt-4">
-        <Skeleton className="h-40 rounded-xl" />
-        <Skeleton className="h-20 rounded-xl" />
-        <Skeleton className="h-40 rounded-xl" />
+
+        <Skeleton className="h-12.5 rounded-xl bg-white" />
+
+        <View className="flex-row gap-2">
+          <Skeleton className="h-9 w-28 rounded-full" />
+          <Skeleton className="h-9 w-24 rounded-full" />
+          <Skeleton className="h-9 w-28 rounded-full" />
+        </View>
+
+        <View className="gap-3">
+          <Skeleton className="h-3.5 w-44 rounded-full" />
+          <Skeleton className="h-21.5 rounded-xl bg-white" />
+          <Skeleton className="h-21.5 rounded-xl bg-white" />
+          <Skeleton className="h-21.5 rounded-xl bg-white" />
+        </View>
       </View>
     </Screen>
   );

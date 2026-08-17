@@ -27,6 +27,7 @@ import {
   Mail,
   MapPin,
   MapPinOff,
+  MapPinXInside,
   Images,
   Package,
   Pencil,
@@ -84,6 +85,7 @@ export type AppIconName =
   | 'inventory'
   | 'item'
   | 'location'
+  | 'location-alert'
   | 'location-off'
   | 'lock'
   | 'logout'
@@ -139,6 +141,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   inventory: Package,
   item: Tag,
   location: MapPin,
+  'location-alert': MapPinXInside,
   'location-off': MapPinOff,
   lock: Lock,
   logout: LogOut,

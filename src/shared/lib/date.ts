@@ -12,6 +12,12 @@ export function formatCompactDate(value: string): string {
   return date ? format(date, 'dd MMM yyyy', { locale: ptBR }) : '';
 }
 
+/** Data com hora, usada onde o horário importa (lembretes): "12 jul 2026, às 09:00". */
+export function formatCompactDateTime(value: string): string {
+  const date = validDate(value);
+  return date ? format(date, "dd MMM yyyy', às' HH:mm", { locale: ptBR }) : '';
+}
+
 /** "há 2 dias", "há 1 semana" — como nos mockups das listas de itens. */
 export function formatRelativeDate(value: string, now: Date = new Date()): string {
   const date = validDate(value);

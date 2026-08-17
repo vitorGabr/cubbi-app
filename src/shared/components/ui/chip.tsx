@@ -7,7 +7,8 @@ type ChipProps = Omit<PressableProps, 'children'> & {
   selected?: boolean;
   /** Visual tracejado, usado para ações do tipo "+ Novo". */
   dashed?: boolean;
-  size?: 'sm' | 'md';
+  /** `lg` é a régua de filtros da Home: altura fixa e texto um degrau maior. */
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 };
 
@@ -24,7 +25,9 @@ export function Chip({
       accessibilityState={{ selected }}
       className={cn(
         'rounded-full border active:opacity-70',
-        size === 'sm' ? 'px-3.5 py-2' : 'px-4 py-2.5',
+        size === 'sm' && 'px-3.5 py-2',
+        size === 'md' && 'px-4 py-2.5',
+        size === 'lg' && 'h-9 justify-center px-4',
         selected
           ? 'border-primary bg-primary'
           : dashed
@@ -35,7 +38,8 @@ export function Chip({
       {...props}>
       <Text
         className={cn(
-          'font-sans-semibold text-[13px]',
+          size === 'lg' ? 'text-[15px]' : 'text-[13px]',
+          selected ? 'font-sans-bold' : 'font-sans-semibold',
           selected ? 'text-white' : 'text-muted-foreground',
         )}>
         {label}

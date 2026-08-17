@@ -1,43 +1,63 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
+import {
+  NodesHomeFilters,
+  type NodesHomeFilter,
+} from '@/features/nodes/components/nodes-home-filters';
 import { NodesHomeHeader } from '@/features/nodes/components/nodes-home-header';
-import { NodesHomePlacesSection } from '@/features/nodes/components/nodes-home-places-section';
-import { NodesHomeRecentSection } from '@/features/nodes/components/nodes-home-recent-section';
+import { NodesHomeItemCard } from '@/features/nodes/components/nodes-home-item-card';
 import { NodesHomeSkeleton } from '@/features/nodes/components/nodes-home-skeleton';
 import { NodesHomeUnlocatedCard } from '@/features/nodes/components/nodes-home-unlocated-card';
 import {
-  useMostVisitedNodesQuery,
+  useNodeChildrenQuery,
   useRecentNodesQuery,
   useRootNodesQuery,
   useUnfiledNodesCountQuery,
 } from '@/features/nodes/hooks/use-node-query';
+import { buildNodeIndex, nodeLocationLabel } from '@/features/nodes/services/node-location';
+import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
+import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Screen } from '@/shared/components/ui/screen';
 import { colors, shadows } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
-/** Cabem 6 cartões na régua horizontal e 4 no grid de dois por linha. */
-const recentLimit = 6;
-const mostVisitedLimit = 4;
+const recentFilterKey = 'recent';
+const foldersFilterKey = 'folders';
+const spaceFilterPrefix = 'space:';
+
+/**
+ * Teto do endpoint. Pedir o máximo de uma vez é o que sustenta duas coisas da tela: o total
+ * exato do resumo e o caminho completo de cada card, montado em memória sobre esta lista
+ * (que traz a árvore inteira) em vez de uma chamada de `/path` por item.
+ */
+const recentLimit = 100;
 
 export default function HomeScreen() {
   const { session } = useAuthSession();
+  const [filterKey, setFilterKey] = useState<string>(recentFilterKey);
   const rootsQuery = useRootNodesQuery();
-  // Todos os feeds abaixo são do usuário inteiro: o servidor os calcula sem escopo nenhum.
+  // Os feeds abaixo são do usuário inteiro: o servidor os calcula sem escopo nenhum.
   const recentQuery = useRecentNodesQuery(recentLimit);
-  const mostVisitedQuery = useMostVisitedNodesQuery(mostVisitedLimit);
   const unfiledCountQuery = useUnfiledNodesCountQuery();
+  const spaceId = filterKey.startsWith(spaceFilterPrefix)
+    ? filterKey.slice(spaceFilterPrefix.length)
+    : '';
+  const spaceChildrenQuery = useNodeChildrenQuery(spaceId);
+  const { openNodeActions, nodeActionsSheet } = useNodeActions();
   const pullToRefresh = usePullToRefresh(() =>
     Promise.all([
       rootsQuery.refetch(),
       recentQuery.refetch(),
-      mostVisitedQuery.refetch(),
       unfiledCountQuery.refetch(),
+      spaceId ? spaceChildrenQuery.refetch() : Promise.resolve(),
     ]),
   );
   const firstName = session?.user.name?.trim().split(/\s+/)[0] || 'você';
@@ -49,7 +69,7 @@ export default function HomeScreen() {
 
   if (rootsQuery.isError) {
     return (
-      <Screen edges={['top', 'left', 'right', 'bottom']}>
+      <Screen contentClassName="px-5" edges={['top', 'left', 'right', 'bottom']}>
         <StatusBar style="dark" />
         <ErrorState error={rootsQuery.error} onRetry={() => void rootsQuery.refetch()} />
       </Screen>
@@ -57,31 +77,22 @@ export default function HomeScreen() {
   }
 
   const rootNodes = rootsQuery.data ?? [];
-  // Contagens do topo da árvore. Não existe mais um node que englobe tudo, e varrer a árvore
-  // inteira custaria uma chamada por raiz — o resumo fala do que esta tela realmente mostra.
-  const folderCount = rootNodes.filter((node) => node.childrenCount > 0).length;
-  const itemCount = rootNodes.length - folderCount;
+  const recentNodes = recentQuery.data ?? [];
   const unfiledCount = unfiledCountQuery.data ?? 0;
-  // Só dá para nomear o pai que já está em cache. `/nodes/recent` varre a árvore toda, então um
-  // item guardado fundo fica sem rótulo em vez de ganhar um "Sem local" falso.
-  const parentTitles = new Map(rootNodes.map((node) => [node.id, node.title] as const));
-  const recentEntries = (recentQuery.data ?? []).map((node) => ({
-    node,
-    location: parentTitles.get(node.parentId ?? '') ?? '',
-  }));
+  // Espaço é o node do topo que já guarda algo dentro — os soltos viram chip de nada.
+  const spaces = rootNodes.filter((node) => node.childrenCount > 0);
 
   if (rootNodes.length === 0) {
     return (
-      <Screen className="bg-foreground" contentClassName="px-0" edges={['top', 'left', 'right']}>
-        <StatusBar style="light" />
+      <Screen contentClassName="px-5" edges={['top', 'left', 'right']}>
+        <StatusBar style="dark" />
         <NodesHomeHeader
           firstName={firstName}
-          folderCount={0}
           initial={initial}
-          itemCount={0}
-          onOpenProfile={() => router.push('/settings')}
+          onOpenProfile={openProfile}
+          onSearch={openSearch}
         />
-        <View className="flex-1 bg-background px-6 pt-10">
+        <View className="flex-1 pt-10">
           <EmptyState
             actionLabel="Guardar primeiro item"
             description="Comece cadastrando um item ou um espaço, como um cômodo, armário ou caixa."
@@ -93,12 +104,33 @@ export default function HomeScreen() {
     );
   }
 
+  const filters: NodesHomeFilter[] = [
+    { key: recentFilterKey, label: 'Recentes' },
+    ...spaces.map((space) => ({ key: `${spaceFilterPrefix}${space.id}`, label: space.title })),
+    { key: foldersFilterKey, label: 'Pastas' },
+  ];
+  // O espaço selecionado pode ter sido apagado ou esvaziado desde o toque no chip.
+  const activeKey = filters.some((filter) => filter.key === filterKey)
+    ? filterKey
+    : recentFilterKey;
+  const spaceChildren = spaceChildrenQuery.data ?? [];
+  const items =
+    activeKey === recentFilterKey
+      ? recentNodes
+      : activeKey === foldersFilterKey
+        ? spaces
+        : spaceChildren;
+  // Índice de ancestrais com tudo que já está em mãos: é daqui que sai "Quarto · Cômoda · 1ª gaveta".
+  const nodeIndex = buildNodeIndex(rootNodes, recentNodes, spaceChildren);
+  const isSpaceLoading = activeKey.startsWith(spaceFilterPrefix) && spaceChildrenQuery.isPending;
+
   return (
-    <Screen className="bg-foreground" contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="light" />
-      <ScrollView
-        className="bg-background"
-        contentContainerClassName="pb-28"
+    <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
+      <StatusBar style="dark" />
+      <FlatList
+        contentContainerClassName="grow gap-3 px-5 pb-28"
+        data={isSpaceLoading ? [] : items}
+        keyExtractor={(node) => node.id}
         refreshControl={
           <RefreshControl
             colors={[colors.primary]}
@@ -107,45 +139,99 @@ export default function HomeScreen() {
             onRefresh={pullToRefresh.onRefresh}
           />
         }
-        showsVerticalScrollIndicator={false}>
-        <NodesHomeHeader
-          firstName={firstName}
-          folderCount={folderCount}
-          initial={initial}
-          itemCount={itemCount}
-          onOpenProfile={() => router.push('/settings')}
-          onSearch={openSearch}
-        />
-
-        <View className="gap-8 px-6 pt-6">
-          <NodesHomeRecentSection
-            items={recentEntries}
-            onOpenItem={openNode}
-            onViewAll={openSearch}
+        renderItem={({ item }) => (
+          <NodesHomeItemCard
+            location={nodeLocationLabel(item, nodeIndex)}
+            node={item}
+            onLongPress={() => openNodeActions(item)}
+            onPress={() => openNode(item.id)}
           />
+        )}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View className="gap-5">
+            <NodesHomeHeader
+              firstName={firstName}
+              initial={initial}
+              onOpenProfile={openProfile}
+              onSearch={openSearch}
+            />
 
-          {unfiledCount > 0 ? (
-            <NodesHomeUnlocatedCard count={unfiledCount} onPress={() => router.push('/places')} />
-          ) : null}
+            <NodesHomeFilters filters={filters} selectedKey={activeKey} onSelect={setFilterKey} />
 
-          <NodesHomePlacesSection
-            places={mostVisitedQuery.data ?? []}
-            onOpenPlace={openNode}
-            onViewSpaces={() => router.push('/places')}
-          />
-        </View>
-      </ScrollView>
+            <View className="gap-3">
+              <View className="flex-row items-center justify-between gap-4">
+                <Text
+                  className="min-w-0 flex-1 font-sans-extrabold text-[12px] uppercase tracking-[0.8px] text-muted-foreground-3"
+                  numberOfLines={1}>
+                  {summaryLabel(activeKey, items, spaces)}
+                </Text>
+                <Pressable accessibilityRole="button" hitSlop={8} onPress={openSearch}>
+                  <Text className="font-sans-bold text-[14px] text-accent-foreground">
+                    Ver todos
+                  </Text>
+                </Pressable>
+              </View>
+
+              {unfiledCount > 0 ? (
+                <NodesHomeUnlocatedCard count={unfiledCount} onPress={openUnfiled} />
+              ) : null}
+            </View>
+          </View>
+        }
+        ListEmptyComponent={
+          isSpaceLoading ? (
+            <LoadingState label="Abrindo o espaço..." />
+          ) : spaceChildrenQuery.isError ? (
+            <ErrorState
+              error={spaceChildrenQuery.error}
+              onRetry={() => void spaceChildrenQuery.refetch()}
+            />
+          ) : (
+            <EmptyState
+              actionLabel="Guardar item"
+              description="Nada guardado por aqui ainda. Cadastre um item para ele aparecer nesta lista."
+              title="Lista vazia"
+              onAction={openCreateNode}
+            />
+          )
+        }
+      />
 
       <Pressable
         accessibilityLabel="Adicionar item"
         accessibilityRole="button"
-        className="absolute bottom-6 right-6 h-15 w-15 items-center justify-center rounded-full bg-primary active:opacity-80"
+        className="absolute bottom-6 right-5 h-15 w-15 items-center justify-center rounded-full bg-primary active:opacity-80"
         style={{ boxShadow: shadows.primary }}
         onPress={openCreateNode}>
-        <AppIcon color={colors.primaryForeground} name="add" size={24} strokeWidth={2.4} />
+        <AppIcon color={colors.primaryForeground} name="add" size={26} strokeWidth={2.4} />
       </Pressable>
+
+      {nodeActionsSheet}
     </Screen>
   );
+}
+
+/**
+ * Resumo em caixa alta acima da lista. No filtro de recentes o número só é exato enquanto a
+ * árvore couber no `recentLimit`; batendo o teto o rótulo assume o "mais de" em vez de mentir.
+ */
+function summaryLabel(activeKey: string, items: NodeListItem[], spaces: NodeListItem[]): string {
+  const total = items.length;
+
+  if (activeKey === foldersFilterKey) {
+    return `${total} ${total === 1 ? 'pasta' : 'pastas'}`;
+  }
+
+  if (activeKey === recentFilterKey) {
+    return total >= recentLimit
+      ? `mais de ${recentLimit} itens guardados`
+      : `${total} ${total === 1 ? 'item guardado' : 'itens guardados'}`;
+  }
+
+  const space = spaces.find((node) => `${spaceFilterPrefix}${node.id}` === activeKey);
+
+  return `${total} ${total === 1 ? 'item' : 'itens'} em ${space?.title ?? ''}`.trim();
 }
 
 function openNode(nodeId: string): void {
@@ -159,4 +245,13 @@ function openCreateNode(): void {
 
 function openSearch(): void {
   router.push('/search');
+}
+
+/** Os itens sem local são justamente as raízes vazias que a aba de espaços lista. */
+function openUnfiled(): void {
+  router.push('/places');
+}
+
+function openProfile(): void {
+  router.push('/settings');
 }

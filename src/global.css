@@ -33,8 +33,11 @@
   --color-accent-foreground: #0b7a6e;
   --color-accent-border: #8cd3c9;
 
-  /* Aviso: o degrau antes do destrutivo. Barra de consumo perto do teto do plano. */
+  /* Aviso: o degrau antes do destrutivo. Barra de consumo perto do teto do plano.
+     `warning-muted` é fundo lavado (ladrilho do aviso de itens sem local); `warning` só vale
+     como texto/ícone sobre ele. */
   --color-warning: #b8730a;
+  --color-warning-muted: #f6e7c9;
 
   /* Destrutivo. `destructive` é usado como TEXTO sobre branco na maioria dos casos;
      `destructive-foreground` só vale sobre `bg-destructive`. */

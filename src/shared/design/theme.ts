@@ -29,6 +29,7 @@ export const colors = {
   accentBorder: '#8CD3C9',
 
   warning: '#B8730A',
+  warningMuted: '#F6E7C9',
 
   destructive: '#C4474A',
   destructiveForeground: '#FFFFFF',

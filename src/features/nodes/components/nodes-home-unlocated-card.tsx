@@ -8,24 +8,21 @@ type NodesHomeUnlocatedCardProps = {
   onPress: () => void;
 };
 
+/** Tracejado de propósito: é pendência, não conteúdo guardado como os cards da lista. */
 export function NodesHomeUnlocatedCard({ count, onPress }: NodesHomeUnlocatedCardProps) {
   return (
     <Pressable
+      accessibilityLabel={`${count} ${count === 1 ? 'item ainda sem local' : 'itens ainda sem local'}. Organizar.`}
       accessibilityRole="button"
-      className="flex-row items-center gap-3 rounded-xl border border-border bg-white p-4 active:opacity-80"
+      className="flex-row items-center gap-3.5 rounded-xl border-[1.5px] border-dashed border-border-strong p-3 active:opacity-70"
       onPress={onPress}>
-      <View className="h-12 w-12 items-center justify-center rounded-full bg-accent">
-        <AppIcon color={colors.accentForeground} name="location-off" size={22} />
+      <View className="h-8 w-8 items-center justify-center rounded-[11px] bg-warning-muted">
+        <AppIcon color={colors.warning} name="location-alert" size={18} strokeWidth={2.2} />
       </View>
-      <View className="min-w-0 flex-1">
-        <Text className="font-sans-bold text-[16px] text-foreground">
-          {count} {count === 1 ? 'item sem local' : 'itens sem local'}
-        </Text>
-        <Text className="font-sans text-sm text-muted-foreground-3">
-          Leva 1 minuto para organizar.
-        </Text>
-      </View>
-      <Text className="font-sans-bold text-sm text-accent-foreground">Organizar</Text>
+      <Text className="min-w-0 flex-1 font-sans-medium text-[15px] text-muted-foreground">
+        {count} {count === 1 ? 'item ainda sem local' : 'itens ainda sem local'}
+      </Text>
+      <Text className="font-sans-bold text-[15px] text-accent-foreground">Organizar</Text>
     </Pressable>
   );
 }

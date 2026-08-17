@@ -17,6 +17,8 @@ import {
 } from '@/features/nodes/hooks/use-node-query';
 import { useRecordNodeVisit } from '@/features/nodes/hooks/use-record-node-visit';
 import { useTrashNodeMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
+import { NodeRemindersSection } from '@/features/reminders/components/node-reminders-section';
+import { useNodeRemindersQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { ActionSheet, type ActionSheetItem } from '@/shared/components/ui/action-sheet';
@@ -35,17 +37,20 @@ export default function NodeDetailsScreen() {
   const pathQuery = useNodePathQuery(nodeId);
   const imagesQuery = useNodeImagesQuery(nodeId);
   const childrenQuery = useNodeChildrenQuery(nodeId);
-  useRecordNodeVisit(nodeId);
   const parentId = nodeQuery.data?.parentId ?? null;
   const trashMutation = useTrashNodeMutation(nodeId, parentId);
   const deleteImageMutation = useDeleteNodeImageMutation(nodeId, parentId);
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
+
+  useRecordNodeVisit(nodeId);
+  const remindersQuery = useNodeRemindersQuery(nodeId);
   const pullToRefresh = usePullToRefresh(() =>
     Promise.all([
       nodeQuery.refetch(),
       pathQuery.refetch(),
       imagesQuery.refetch(),
       childrenQuery.refetch(),
+      remindersQuery.refetch(),
     ]),
   );
 
@@ -130,14 +135,14 @@ export default function NodeDetailsScreen() {
     },
     ...(heroImage
       ? [
-          {
-            key: 'delete-image',
-            label: 'Excluir foto',
-            icon: 'gallery' as const,
-            pending: deleteImageMutation.isPending,
-            onPress: () => confirmDeleteImage(heroImage.id),
-          },
-        ]
+        {
+          key: 'delete-image',
+          label: 'Excluir foto',
+          icon: 'gallery' as const,
+          pending: deleteImageMutation.isPending,
+          onPress: () => confirmDeleteImage(heroImage.id),
+        },
+      ]
       : []),
     {
       key: 'trash',
@@ -200,6 +205,8 @@ export default function NodeDetailsScreen() {
                   createdAt={node.createdAt}
                   description={node.description}
                   imagesCount={images.length}
+                  nodeId={nodeId}
+                  spaceLabel={path[0]?.title}
                   title={node.title}
                   updatedAt={node.updatedAt}
                   onAdd={openCreateChild}
@@ -245,20 +252,25 @@ export default function NodeDetailsScreen() {
 }
 
 type ItemDetailsProps = {
+  nodeId: string;
   title: string;
   description: string | null;
   imagesCount: number;
   createdAt: string;
   updatedAt: string;
+  /** Primeiro nível do caminho ("Quarto"), usado como contexto no lembrete. */
+  spaceLabel?: string;
   onAdd: () => void;
 };
 
 function ItemDetails({
+  nodeId,
   title,
   description,
   imagesCount,
   createdAt,
   updatedAt,
+  spaceLabel,
   onAdd,
 }: ItemDetailsProps) {
   return (
@@ -285,6 +297,8 @@ function ItemDetails({
         <DateCard label="Guardado" value={formatCompactDate(createdAt)} />
         <DateCard label="Confirmado" value={formatRelativeDate(updatedAt)} />
       </View>
+
+      <NodeRemindersSection contextLabel={spaceLabel} nodeId={nodeId} nodeTitle={title} />
 
       <Pressable
         accessibilityLabel="Guardar itens aqui dentro"

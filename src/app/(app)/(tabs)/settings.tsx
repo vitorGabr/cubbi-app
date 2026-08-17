@@ -98,11 +98,9 @@ export default function SettingsScreen() {
           <RowDivider />
           <ProfileRow
             icon="bell"
-            subtitle="confirmar itens antigos a cada 30 dias"
+            subtitle="horário padrão dos avisos dos seus itens"
             title="Lembretes"
-            onPress={() =>
-              Alert.alert('Lembretes', 'Os lembretes chegam assim que a API der suporte.')
-            }
+            onPress={() => router.push('/profile/reminders')}
           />
           <RowDivider />
           <ProfileRow
