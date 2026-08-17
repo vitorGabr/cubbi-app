@@ -1,13 +1,30 @@
 import Purchases, { LOG_LEVEL } from 'react-native-purchases';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { env } from '@/config/env';
 
+/** O produto é mensal; os outros valores existem só para não mentir sobre o que a loja devolveu. */
+export type RevenueCatPackagePeriod = 'monthly' | 'annual' | 'other';
+
 export type RevenueCatPackage = {
   identifier: string;
+  productIdentifier: string;
+  period: RevenueCatPackagePeriod;
   title: string;
   description: string;
-  price: string;
+  priceString: string;
+};
+
+/**
+ * O recibo do ciclo atual, achatado. Vem do SDK quando ele existe; na web o `/me/subscription`
+ * preenche a mesma forma, e é por isso que os campos são anuláveis aqui.
+ */
+export type RevenueCatEntitlement = {
+  productIdentifier: string | null;
+  /** Fim do ciclo atual — a data da próxima cobrança. Nulo em vitalício. */
+  expirationDate: string | null;
+  willRenew: boolean;
+  store: string | null;
 };
 
 /**
@@ -16,6 +33,9 @@ export type RevenueCatPackage = {
  */
 export type RevenueCatSnapshot = {
   hasActiveEntitlement: boolean;
+  entitlement: RevenueCatEntitlement | null;
+  /** Link de gerenciamento da loja. Só existe quando há assinatura ativa nesta conta. */
+  managementUrl: string | null;
   packages: RevenueCatPackage[];
 };
 
@@ -70,17 +90,51 @@ export async function getRevenueCatSnapshot(): Promise<RevenueCatSnapshot> {
     Purchases.getCustomerInfo(),
     Purchases.getOfferings(),
   ]);
+  const entitlement = customerInfo.entitlements.active[env.revenueCatEntitlementId];
 
   return {
-    hasActiveEntitlement:
-      customerInfo.entitlements.active[env.revenueCatEntitlementId] !== undefined,
+    hasActiveEntitlement: entitlement !== undefined,
+    entitlement:
+      entitlement === undefined
+        ? null
+        : {
+            productIdentifier: entitlement.productIdentifier,
+            expirationDate: entitlement.expirationDate,
+            willRenew: entitlement.willRenew,
+            store: entitlement.store,
+          },
+    managementUrl: customerInfo.managementURL,
     packages: (offerings.current?.availablePackages ?? []).map((item) => ({
       identifier: item.identifier,
+      productIdentifier: item.product.identifier,
+      period: toPackagePeriod(item.packageType),
       title: item.product.title,
       description: item.product.description,
-      price: item.product.priceString,
+      priceString: item.product.priceString,
     })),
   };
+}
+
+/**
+ * Abre a gestão da assinatura na loja. O `managementURL` do SDK é o caminho certo (leva direto à
+ * assinatura), mas ele só existe com compra ativa — sem ele resta a tela geral de assinaturas.
+ */
+export async function openStoreManagement(managementUrl: string | null): Promise<void> {
+  await Linking.openURL(managementUrl ?? storeFallbackUrl());
+}
+
+function storeFallbackUrl(): string {
+  return Platform.OS === 'ios'
+    ? 'https://apps.apple.com/account/subscriptions'
+    : 'https://play.google.com/store/account/subscriptions';
+}
+
+function toPackagePeriod(packageType: string): RevenueCatPackagePeriod {
+  if (packageType === 'ANNUAL') {
+    return 'annual';
+  }
+
+  return packageType === 'MONTHLY' ? 'monthly' : 'other';
 }
 
 export async function purchaseRevenueCatPackage(packageIdentifier: string): Promise<void> {

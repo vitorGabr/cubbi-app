@@ -141,7 +141,7 @@ export default function NodeDetailsScreen() {
       : []),
     {
       key: 'trash',
-      label: 'Excluir item',
+      label: isFolder ? 'Excluir pasta' : 'Excluir item',
       description: 'Vai para a lixeira',
       icon: 'delete',
       destructive: true,
@@ -175,7 +175,6 @@ export default function NodeDetailsScreen() {
             <NodeDetailHero
               compact={isFolder}
               image={heroImage}
-              showActions={!isFolder}
               title={node.title}
               onBack={() => router.back()}
               onEdit={() => router.push(`/nodes/${nodeId}/edit`)}

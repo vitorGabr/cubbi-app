@@ -1,114 +1,160 @@
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { SubscriptionActionsCard } from '@/features/subscriptions/components/subscription-actions-card';
+import { SubscriptionHeader } from '@/features/subscriptions/components/subscription-header';
+import { SubscriptionPlanCard } from '@/features/subscriptions/components/subscription-plan-card';
+import { SubscriptionPlanOptions } from '@/features/subscriptions/components/subscription-plan-options';
+import { SubscriptionUsageCards } from '@/features/subscriptions/components/subscription-usage-cards';
 import { useRevenueCatSubscription } from '@/features/subscriptions/hooks/use-revenuecat-subscription';
-import { AppIcon } from '@/shared/components/ui/app-icon';
+import {
+  formatBillingLine,
+  getPlanName,
+  getStoreName,
+  getUsageMeters,
+  isAppleStore,
+  resolveEntitlement,
+} from '@/features/subscriptions/services/subscription-summary';
 import { Button } from '@/shared/components/ui/button';
 import { Screen } from '@/shared/components/ui/screen';
-import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { colors } from '@/shared/design/theme';
+import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export default function SubscriptionScreen() {
+  const { session } = useAuthSession();
   const subscription = useRevenueCatSubscription();
-  const isActive =
-    subscription.hasActiveEntitlement || subscription.serverSubscription?.plan === 'pro';
+  const pullToRefresh = usePullToRefresh(subscription.refetchAll);
+
+  const server = subscription.serverSubscription;
+  // Sem SDK (web) o servidor é a única fonte do ciclo — `resolveEntitlement` iguala as duas.
+  const entitlement = resolveEntitlement(subscription.entitlement, server);
+  const isActive = subscription.hasActiveEntitlement || server?.plan === 'pro';
+  const activePackage = subscription.packages.find(
+    (item) => item.productIdentifier === entitlement?.productIdentifier,
+  );
+  const storeName = getStoreName(entitlement?.store ?? null);
   const errorMessage =
     subscription.revenueCatError ??
     (subscription.serverError ? getApiErrorMessage(subscription.serverError) : null);
 
   return (
-    <Screen contentClassName="px-0">
-      <ScrollView contentContainerClassName="gap-5 px-6 pb-8">
-        <ScreenHeader title="Assinatura" subtitle="Mais espaço para organizar sua casa" />
+    <Screen className="bg-foreground" contentClassName="px-0" edges={['top', 'left', 'right']}>
+      <StatusBar style="light" />
+      <ScrollView
+        className="bg-background"
+        contentContainerClassName="pb-10"
+        refreshControl={
+          <RefreshControl
+            colors={[colors.primary]}
+            refreshing={pullToRefresh.refreshing}
+            tintColor={colors.primary}
+            onRefresh={pullToRefresh.onRefresh}
+          />
+        }
+        showsVerticalScrollIndicator={false}>
+        <SubscriptionHeader />
 
-        <View className="gap-4 rounded-xl border border-primary/20 bg-primary/5 p-5">
-          <View className="flex-row items-center gap-3">
-            <View className="h-12 w-12 items-center justify-center rounded-lg bg-primary">
-              <AppIcon color={colors.primaryForeground} name="flash" size={24} />
-            </View>
-            <View className="min-w-0 flex-1">
-              <Text className="font-sans-extrabold text-lg text-foreground">
-                {isActive ? 'Plano Pro ativo' : 'Plano gratuito'}
-              </Text>
-              <Text className="mt-0.5 font-sans text-sm text-muted-foreground-2">
-                {isActive
-                  ? 'Seu acesso premium está liberado.'
-                  : 'Escolha um plano para liberar mais recursos.'}
-              </Text>
-            </View>
-          </View>
+        <View className="-mt-12 gap-6 px-6">
+          <SubscriptionPlanCard
+            billing={
+              isActive
+                ? {
+                    title: `Cobrado pela ${storeName}`,
+                    // A loja não expõe a conta usada na compra; mostramos a conta do app.
+                    subtitle: session?.user.email ?? null,
+                    isApple: isAppleStore(entitlement?.store ?? null),
+                    onManage: subscription.openManagement,
+                  }
+                : null
+            }
+            billingLine={formatBillingLine(entitlement, activePackage)}
+            description={isActive ? null : 'Guarde o essencial sem pagar nada, dentro dos limites.'}
+            planName={getPlanName(server?.plan ?? (isActive ? 'pro' : 'free'))}
+          />
 
-          {subscription.serverSubscription ? (
-            <View className="flex-row justify-between border-t border-primary/10 pt-3">
-              {/* `inventories` no contrato conta os nodes do topo — os espaços do usuário. */}
-              <Text className="font-sans text-sm text-muted-foreground-2">Espaços</Text>
-              <Text className="font-sans-bold text-sm text-foreground">
-                {subscription.serverSubscription.usage.inventories} /{' '}
-                {subscription.serverSubscription.limits.inventories}
+          {server ? <SubscriptionUsageCards meters={getUsageMeters(server)} /> : null}
+
+          {!subscription.isSupported ? (
+            <Notice text="As compras estão disponíveis nos aplicativos Android e iOS." />
+          ) : !subscription.hasApiKey ? (
+            <Notice text="Configure a chave pública do RevenueCat para carregar os planos." />
+          ) : subscription.isLoading ? (
+            <View className="items-center py-8">
+              <ActivityIndicator color={colors.primary} />
+            </View>
+          ) : (
+            <>
+              {!isActive && subscription.packages.length === 0 ? (
+                <View className="gap-3 rounded-2xl bg-white p-5">
+                  <Text className="font-sans-bold text-foreground">Nenhum plano disponível</Text>
+                  <Text className="font-sans text-sm leading-5 text-muted-foreground-2">
+                    Crie um produto e uma oferta no painel do RevenueCat para começar o teste.
+                  </Text>
+                  <Button
+                    label="Tentar novamente"
+                    size="md"
+                    onPress={() => void subscription.refresh()}
+                  />
+                </View>
+              ) : null}
+
+              {!isActive && subscription.packages.length > 0 ? (
+                <SubscriptionPlanOptions
+                  packages={subscription.packages}
+                  pendingPackage={subscription.pendingPackage}
+                  onSelect={subscription.purchase}
+                />
+              ) : null}
+
+              <SubscriptionActionsCard
+                actions={[
+                  {
+                    icon: 'refresh',
+                    title: 'Restaurar compras',
+                    subtitle: 'Trocou de aparelho? Recupere aqui.',
+                    pending: subscription.isRestoring,
+                    onPress: () => subscription.restore(),
+                  },
+                  ...(isActive
+                    ? [
+                        {
+                          icon: 'calendar' as const,
+                          title: `Gerenciar na ${storeName}`,
+                          trailing: 'external' as const,
+                          onPress: subscription.openManagement,
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+            </>
+          )}
+
+          {errorMessage ? (
+            <Text className="text-center font-sans text-sm leading-5 text-destructive">
+              {errorMessage}
+            </Text>
+          ) : null}
+
+          {isActive ? (
+            <View className="items-center gap-1 pt-2">
+              <Pressable
+                accessibilityRole="button"
+                className="active:opacity-70"
+                hitSlop={8}
+                onPress={subscription.openManagement}>
+                <Text className="font-sans text-[17px] text-muted-foreground-3">
+                  Cancelar assinatura
+                </Text>
+              </Pressable>
+              <Text className="font-sans text-[13px] text-muted-foreground-3">
+                O cancelamento é feito nos ajustes da {storeName}.
               </Text>
             </View>
           ) : null}
         </View>
-
-        {!subscription.isSupported ? (
-          <Notice text="As compras estão disponíveis nos aplicativos Android e iOS." />
-        ) : !subscription.hasApiKey ? (
-          <Notice text="Configure a chave pública do RevenueCat para carregar os planos." />
-        ) : subscription.isLoading ? (
-          <View className="items-center py-8">
-            <ActivityIndicator color={colors.primary} />
-          </View>
-        ) : isActive ? null : subscription.packages.length === 0 ? (
-          <View className="gap-3 rounded-xl border border-border-soft bg-white p-5">
-            <Text className="font-sans-bold text-foreground">Nenhum plano disponível</Text>
-            <Text className="font-sans text-sm leading-5 text-muted-foreground-2">
-              Crie um produto e uma oferta no painel do RevenueCat para começar o teste.
-            </Text>
-            <Button
-              label="Tentar novamente"
-              size="md"
-              onPress={() => void subscription.refresh()}
-            />
-          </View>
-        ) : (
-          <View className="gap-3">
-            <Text className="font-sans-extrabold text-lg text-foreground">Escolha seu plano</Text>
-            {subscription.packages.map((item) => (
-              <View
-                key={item.identifier}
-                className="gap-4 rounded-xl border border-border-soft bg-white p-5">
-                <View>
-                  <Text className="font-sans-bold text-base text-foreground">{item.title}</Text>
-                  <Text className="mt-1 font-sans text-sm leading-5 text-muted-foreground-2">
-                    {item.description}
-                  </Text>
-                </View>
-                <Button
-                  label={`Assinar por ${item.price}`}
-                  pending={subscription.pendingPackage === item.identifier}
-                  size="md"
-                  onPress={() => subscription.purchase(item.identifier)}
-                />
-              </View>
-            ))}
-          </View>
-        )}
-
-        {subscription.isSupported && subscription.hasApiKey ? (
-          <Button
-            label="Restaurar compras"
-            pending={subscription.isRestoring}
-            variant="secondary"
-            size="md"
-            onPress={() => subscription.restore()}
-          />
-        ) : null}
-
-        {errorMessage ? (
-          <Text className="text-center font-sans text-sm leading-5 text-destructive">
-            {errorMessage}
-          </Text>
-        ) : null}
       </ScrollView>
     </Screen>
   );
@@ -116,7 +162,7 @@ export default function SubscriptionScreen() {
 
 function Notice({ text }: { text: string }) {
   return (
-    <View className="rounded-xl border border-border-soft bg-white p-5">
+    <View className="rounded-2xl bg-white p-5">
       <Text className="font-sans text-sm leading-5 text-muted-foreground-2">{text}</Text>
     </View>
   );

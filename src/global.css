@@ -33,6 +33,9 @@
   --color-accent-foreground: #0b7a6e;
   --color-accent-border: #8cd3c9;
 
+  /* Aviso: o degrau antes do destrutivo. Barra de consumo perto do teto do plano. */
+  --color-warning: #b8730a;
+
   /* Destrutivo. `destructive` é usado como TEXTO sobre branco na maioria dos casos;
      `destructive-foreground` só vale sobre `bg-destructive`. */
   --color-destructive: #c4474a;
@@ -62,4 +65,6 @@
   --radius-lg: 18px;
   --radius-xl: 20px;
   --radius-2xl: 24px;
+  /* Só a borda superior do action sheet usa este degrau. */
+  --radius-sheet: 28px;
 }

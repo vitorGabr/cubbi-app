@@ -1,4 +1,3 @@
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { focusManager, onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import * as Network from 'expo-network';
 import { PostHogProvider } from 'posthog-react-native';
@@ -23,9 +22,7 @@ export function AppProviders({ children }: PropsWithChildren) {
           host: 'https://us.i.posthog.com',
         }}>
         <SafeAreaProvider>
-          <BottomSheetModalProvider>
-            <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-          </BottomSheetModalProvider>
+          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
         </SafeAreaProvider>
       </PostHogProvider>
     </StyledGestureHandlerRootView>

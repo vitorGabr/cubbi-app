@@ -1,8 +1,10 @@
 import type { ColorValue } from 'react-native';
 import {
   AlignLeft,
+  Apple,
   Bed,
   Bell,
+  CalendarDays,
   Camera,
   Check,
   ChevronLeft,
@@ -29,12 +31,15 @@ import {
   Package,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
   ScanLine,
   Settings,
   ShoppingBag,
   Sofa,
+  SquareArrowOutUpRight,
+  Store,
   Table,
   Tag,
   Trash2,
@@ -49,10 +54,12 @@ import { colors } from '@/shared/design/theme';
 /** Os ícones vêm do lucide; os nomes abaixo são os apelidos usados no app. */
 export type AppIconName =
   | 'add'
+  | 'apple'
   | 'back'
   | 'bag'
   | 'bed'
   | 'bell'
+  | 'calendar'
   | 'camera'
   | 'category'
   | 'check'
@@ -65,6 +72,7 @@ export type AppIconName =
   | 'drop'
   | 'edit'
   | 'email'
+  | 'external-link'
   | 'eye'
   | 'eye-off'
   | 'flash'
@@ -83,12 +91,14 @@ export type AppIconName =
   | 'move'
   | 'pan'
   | 'person'
+  | 'refresh'
   | 'restore'
   | 'search'
   | 'scan'
   | 'settings'
   | 'share'
-  | 'sofa';
+  | 'sofa'
+  | 'store';
 
 type AppIconProps = {
   name: AppIconName;
@@ -99,10 +109,12 @@ type AppIconProps = {
 
 const icons: Record<AppIconName, LucideIcon> = {
   add: Plus,
+  apple: Apple,
   back: ChevronLeft,
   bag: ShoppingBag,
   bed: Bed,
   bell: Bell,
+  calendar: CalendarDays,
   camera: Camera,
   category: LayoutGrid,
   check: Check,
@@ -115,6 +127,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   drop: Droplet,
   edit: Pencil,
   email: Mail,
+  'external-link': SquareArrowOutUpRight,
   eye: Eye,
   'eye-off': EyeOff,
   flash: Zap,
@@ -133,12 +146,14 @@ const icons: Record<AppIconName, LucideIcon> = {
   move: FolderInput,
   pan: CookingPot,
   person: User,
+  refresh: RefreshCw,
   restore: RotateCcw,
   search: Search,
   scan: ScanLine,
   settings: Settings,
   share: UserPlus,
   sofa: Sofa,
+  store: Store,
 };
 
 export function AppIcon({

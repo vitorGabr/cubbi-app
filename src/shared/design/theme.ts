@@ -28,6 +28,8 @@ export const colors = {
   accentForeground: '#0B7A6E',
   accentBorder: '#8CD3C9',
 
+  warning: '#B8730A',
+
   destructive: '#C4474A',
   destructiveForeground: '#FFFFFF',
   destructiveMuted: '#FBEDED',

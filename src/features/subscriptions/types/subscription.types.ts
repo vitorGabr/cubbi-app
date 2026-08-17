@@ -1,5 +1,6 @@
 export type SubscriptionStatus = 'active' | 'canceled' | 'grace-period' | 'inactive';
 
+/** `pro` é o nome do contrato para o único plano pago: a assinatura mensal. */
 export type SubscriptionPlan = 'free' | 'pro';
 
 export type SubscriptionLimits = {

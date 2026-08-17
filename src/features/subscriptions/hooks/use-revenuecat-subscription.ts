@@ -9,6 +9,7 @@ import { syncSubscription } from '@/features/subscriptions/services/apis';
 import {
   hasRevenueCatApiKey,
   isRevenueCatSupported,
+  openStoreManagement,
   purchaseRevenueCatPackage,
   restoreRevenueCatPurchases,
 } from '@/features/subscriptions/services/revenuecat';
@@ -29,6 +30,7 @@ export function useRevenueCatSubscription() {
   });
 
   return {
+    entitlement: revenueCatQuery.data?.entitlement ?? null,
     hasActiveEntitlement: revenueCatQuery.data?.hasActiveEntitlement === true,
     hasApiKey: hasRevenueCatApiKey(),
     isLoading: revenueCatQuery.isLoading || subscriptionQuery.isPending,
@@ -37,8 +39,11 @@ export function useRevenueCatSubscription() {
     packages: revenueCatQuery.data?.packages ?? [],
     pendingPackage: purchaseMutation.isPending ? purchaseMutation.variables : null,
     purchase: purchaseMutation.mutate,
+    refetchAll: () => Promise.all([revenueCatQuery.refetch(), subscriptionQuery.refetch()]),
     refresh: revenueCatQuery.refetch,
     restore: restoreMutation.mutate,
+    // Cancelar, trocar de cartão e gerenciar caem todos no mesmo lugar: a loja é dona do recibo.
+    openManagement: () => void openStoreManagement(revenueCatQuery.data?.managementUrl ?? null),
     serverSubscription: subscriptionQuery.data,
     serverError: subscriptionQuery.error,
     revenueCatError: toErrorMessage(

@@ -12,7 +12,6 @@ type NodeDetailHeroProps = {
   title: string;
   image?: NodeImage;
   compact: boolean;
-  showActions: boolean;
   onBack: () => void;
   onEdit: () => void;
   onMore: () => void;
@@ -22,7 +21,6 @@ export function NodeDetailHero({
   title,
   image,
   compact,
-  showActions,
   onBack,
   onEdit,
   onMore,
@@ -66,26 +64,24 @@ export function NodeDetailHero({
         <AppIcon color={colors.foreground} name="back" size={20} strokeWidth={2.4} />
       </Pressable>
 
-      {showActions && (
-        <View className="absolute right-6 flex-row gap-2.5" style={{ top: insets.top + 12 }}>
-          <Pressable
-            accessibilityLabel="Editar item"
-            accessibilityRole="button"
-            className="h-10 w-10 items-center justify-center rounded-full bg-white active:opacity-70"
-            style={{ boxShadow: shadows.float }}
-            onPress={onEdit}>
-            <AppIcon color={colors.foreground} name="edit" size={19} strokeWidth={2.3} />
-          </Pressable>
-          <Pressable
-            accessibilityLabel="Mais opções"
-            accessibilityRole="button"
-            className="h-10 w-10 items-center justify-center rounded-full bg-white active:opacity-70"
-            style={{ boxShadow: shadows.float }}
-            onPress={onMore}>
-            <AppIcon color={colors.foreground} name="more" size={21} strokeWidth={2.5} />
-          </Pressable>
-        </View>
-      )}
+      <View className="absolute right-6 flex-row gap-2.5" style={{ top: insets.top + 12 }}>
+        <Pressable
+          accessibilityLabel="Editar item"
+          accessibilityRole="button"
+          className="h-10 w-10 items-center justify-center rounded-full bg-white active:opacity-70"
+          style={{ boxShadow: shadows.float }}
+          onPress={onEdit}>
+          <AppIcon color={colors.foreground} name="edit" size={19} strokeWidth={2.3} />
+        </Pressable>
+        <Pressable
+          accessibilityLabel="Mais opções"
+          accessibilityRole="button"
+          className="h-10 w-10 items-center justify-center rounded-full bg-white active:opacity-70"
+          style={{ boxShadow: shadows.float }}
+          onPress={onMore}>
+          <AppIcon color={colors.foreground} name="more" size={21} strokeWidth={2.5} />
+        </Pressable>
+      </View>
     </View>
   );
 }
