@@ -6,7 +6,7 @@ import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { colors, fonts } from '@/shared/design/theme';
 
 const tabIcons: Record<string, AppIconName> = {
-  index: 'inventory',
+  index: 'home',
   places: 'folder',
   settings: 'person',
 };
@@ -49,8 +49,8 @@ export default function TabsLayout() {
           </Text>
         ),
       })}>
-      <Tabs.Screen name="index" options={{ title: 'Itens' }} />
-      <Tabs.Screen name="places" options={{ title: 'Locais' }} />
+      <Tabs.Screen name="index" options={{ title: 'Início' }} />
+      <Tabs.Screen name="places" options={{ title: 'Espaços' }} />
       <Tabs.Screen name="settings" options={{ title: 'Perfil' }} />
     </Tabs>
   );

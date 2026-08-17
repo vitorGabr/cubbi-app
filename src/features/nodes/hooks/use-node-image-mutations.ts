@@ -16,6 +16,8 @@ function invalidateImagesAndList(
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: nodeKeys.images(nodeId) }),
     queryClient.invalidateQueries({ queryKey: nodeListKey(parentId) }),
+    // A miniatura também aparece entre os itens recentes da árvore na Home.
+    queryClient.invalidateQueries({ queryKey: nodeKeys.trees() }),
     queryClient.invalidateQueries({ queryKey: nodeKeys.searches() }),
   ]);
 }

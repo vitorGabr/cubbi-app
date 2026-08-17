@@ -15,6 +15,8 @@ export function invalidateNodeLists(
 
   return Promise.all([
     ...unique.map((parentId) => queryClient.invalidateQueries({ queryKey: nodeListKey(parentId) })),
+    // A Home observa a árvore inteira; qualquer troca em uma lista pode alterar seus resumos.
+    queryClient.invalidateQueries({ queryKey: nodeKeys.trees() }),
     queryClient.invalidateQueries({ queryKey: nodeKeys.searches() }),
   ]);
 }

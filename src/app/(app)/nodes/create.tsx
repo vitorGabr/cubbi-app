@@ -5,11 +5,11 @@ import { useState } from 'react';
 import { Alert, Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { NodeCreateProgress } from '@/features/nodes/components/node-create-progress';
+import { nodeCreateFormOptions } from '@/features/nodes/forms/node-create-form-options';
 import {
   NodeLocationStep,
   type NodeLocationOption,
 } from '@/features/nodes/forms/node-location-step';
-import { nodeCreateFormOptions } from '@/features/nodes/forms/node-create-form-options';
 import { NodeNameStep } from '@/features/nodes/forms/node-name-step';
 import { NodePhotoStep } from '@/features/nodes/forms/node-photo-step';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
@@ -33,6 +33,7 @@ export default function CreateNodeScreen() {
   const parentPathQuery = useNodePathQuery(parentId);
   const inventoryId = parentPathQuery.data?.[0]?.id ?? '';
   const rootLocationsQuery = useNodeChildrenQuery(inventoryId);
+
   const form = useAppForm({
     ...nodeCreateFormOptions,
     defaultValues: {
@@ -89,9 +90,9 @@ export default function CreateNodeScreen() {
     setStep((current) => (current - 1) as CreateStep);
   }
 
-  function goToStep(nextStep: CreateStep): void {
+  function goToNextStep(): void {
     Keyboard.dismiss();
-    setStep(nextStep);
+    setStep((current) => Math.min(current + 1, 3) as CreateStep);
   }
 
   return (
@@ -104,17 +105,17 @@ export default function CreateNodeScreen() {
             className="flex-1"
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <View className="px-7">
-              <NodeCreateProgress step={1} onBack={goBack} />
+              <NodeCreateProgress step={step} onBack={goBack} />
             </View>
-            <NodeNameStep form={form} onContinue={() => goToStep(2)} />
+            <NodeNameStep form={form} onContinue={goToNextStep} />
           </KeyboardAvoidingView>
         </Screen>
       )}
 
       {step === 2 && (
         <Screen className="bg-foreground" contentClassName="px-5">
-          <NodeCreateProgress inverse step={2} onBack={goBack} />
-          <NodePhotoStep form={form} onContinue={() => goToStep(3)} />
+          <NodeCreateProgress inverse step={step} onBack={goBack} />
+          <NodePhotoStep form={form} onContinue={goToNextStep} />
         </Screen>
       )}
 
@@ -124,7 +125,7 @@ export default function CreateNodeScreen() {
             className="flex-1"
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <View className="px-7">
-              <NodeCreateProgress step={3} onBack={goBack} />
+              <NodeCreateProgress step={step} onBack={goBack} />
             </View>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (

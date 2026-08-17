@@ -24,6 +24,11 @@ describe('node query keys', () => {
     expect(nodeKeys.search('inventory-1', 'chave').slice(0, 2)).toEqual([...nodeKeys.searches()]);
   });
 
+  it('separa a árvore recursiva das listas de filhos diretos', () => {
+    expect(nodeKeys.tree('inventory-1')).toEqual(['nodes', 'tree', 'inventory-1']);
+    expect(nodeKeys.tree('inventory-1')).not.toEqual(nodeKeys.children('inventory-1'));
+  });
+
   it('permite invalidar todos os caminhos afetados por mover ou renomear um node', () => {
     expect(nodeKeys.path('node-a')).toEqual(['nodes', 'path', 'node-a']);
     expect(nodeKeys.path('node-b').slice(0, -1)).toEqual([...nodeKeys.paths()]);

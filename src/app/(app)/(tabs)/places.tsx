@@ -17,8 +17,8 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 
 /**
- * Grade com o primeiro nível de cada inventário. Sem `kind`/`isContainer`, não
- * há mais filtro por "pasta": todo node do topo é um lugar em potencial.
+ * Sem `kind`/`isContainer`, um node passa a representar um espaço na interface
+ * quando guarda ao menos um filho direto.
  */
 export default function PlacesScreen() {
   const inventoriesQuery = useInventoriesQuery();
@@ -64,7 +64,7 @@ export default function PlacesScreen() {
     );
   }
 
-  const places = placesQuery.data ?? [];
+  const places = (placesQuery.data ?? []).filter((node) => node.childrenCount > 0);
   const storedCount = places.reduce((total, place) => total + place.childrenCount, 0);
 
   function openCreatePlace(): void {

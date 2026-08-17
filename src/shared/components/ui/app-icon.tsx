@@ -24,12 +24,14 @@ import {
   LogOut,
   Mail,
   MapPin,
+  MapPinOff,
   Images,
   Package,
   Pencil,
   Plus,
   RotateCcw,
   Search,
+  ScanLine,
   Settings,
   ShoppingBag,
   Sofa,
@@ -74,6 +76,7 @@ export type AppIconName =
   | 'inventory'
   | 'item'
   | 'location'
+  | 'location-off'
   | 'lock'
   | 'logout'
   | 'more'
@@ -82,6 +85,7 @@ export type AppIconName =
   | 'person'
   | 'restore'
   | 'search'
+  | 'scan'
   | 'settings'
   | 'share'
   | 'sofa';
@@ -122,6 +126,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   inventory: Package,
   item: Tag,
   location: MapPin,
+  'location-off': MapPinOff,
   lock: Lock,
   logout: LogOut,
   more: Ellipsis,
@@ -130,6 +135,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   person: User,
   restore: RotateCcw,
   search: Search,
+  scan: ScanLine,
   settings: Settings,
   share: UserPlus,
   sofa: Sofa,

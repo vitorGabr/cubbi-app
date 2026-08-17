@@ -77,6 +77,13 @@ export default function SettingsScreen() {
           />
           <RowDivider />
           <ProfileRow
+            icon="flash"
+            subtitle="gerencie seu plano e suas compras"
+            title="Assinatura"
+            onPress={() => router.push('/subscription')}
+          />
+          <RowDivider />
+          <ProfileRow
             icon="lock"
             subtitle="atualize sua senha de acesso"
             title="Trocar senha"

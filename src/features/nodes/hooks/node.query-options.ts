@@ -26,6 +26,14 @@ export function nodeChildrenQueryOptions(nodeId: string) {
   });
 }
 
+export function nodeDescendantsQueryOptions(nodeId: string) {
+  return queryOptions({
+    queryKey: nodeKeys.tree(nodeId),
+    queryFn: () => getNodeChildren(nodeId, { recursive: true }),
+    enabled: nodeId.length > 0,
+  });
+}
+
 export function nodePathQueryOptions(nodeId: string) {
   return queryOptions({
     queryKey: nodeKeys.path(nodeId),

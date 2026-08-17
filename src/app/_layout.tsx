@@ -17,6 +17,7 @@ import { View } from 'react-native';
 
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
 import { AppProviders } from '@/shared/components/app-providers';
 import { BrandMark } from '@/shared/components/ui/brand-mark';
 import { colors } from '@/shared/design/theme';
@@ -44,7 +45,9 @@ export default function RootLayout() {
 }
 
 function AppNavigator() {
-  const { status } = useAuthSession();
+  const { session, status } = useAuthSession();
+
+  useRevenueCatSession(status === 'authenticated' ? (session?.user.id ?? null) : null);
 
   useEffect(() => {
     if (status !== 'loading') {

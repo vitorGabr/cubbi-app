@@ -121,13 +121,15 @@ export function NodeCameraCapture({ title, onComplete, onSkip }: NodeCameraCaptu
         <View className="absolute bottom-6 left-6 h-9 w-9 border-b-2 border-l-2 border-white/80" />
         <View className="absolute bottom-6 right-6 h-9 w-9 border-b-2 border-r-2 border-white/80" />
 
-        <View className="absolute left-0 right-0 top-5 items-center">
-          <View className="max-w-[75%] rounded-full bg-black/60 px-4 py-2">
-            <Text className="font-sans-bold text-sm text-white" numberOfLines={1}>
-              {title}
-            </Text>
+        {title.trim().length > 0 ? (
+          <View className="absolute left-0 right-0 top-5 items-center">
+            <View className="max-w-[75%] rounded-full bg-black/60 px-4 py-2">
+              <Text className="font-sans-bold text-sm text-white" numberOfLines={1}>
+                {title}
+              </Text>
+            </View>
           </View>
-        </View>
+        ) : null}
       </View>
 
       <View className="flex-row items-center justify-between px-5 py-1">

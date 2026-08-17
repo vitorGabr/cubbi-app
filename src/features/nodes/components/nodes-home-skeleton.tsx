@@ -1,35 +1,32 @@
+import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
-import { NodeCardSkeleton } from '@/features/nodes/components/node-card-skeleton';
 import { Skeleton } from '@/shared/components/feedback/skeleton';
+import { Screen } from '@/shared/components/ui/screen';
 
-const cardWidths = ['w-2/3', 'w-1/2', 'w-3/4', 'w-2/5', 'w-3/5'];
-
-/** Espelha o cabeçalho + a lista da página inicial enquanto as queries carregam. */
 export function NodesHomeSkeleton() {
   return (
-    <View accessible accessibilityLabel="Carregando seus itens" className="gap-4.5 px-6">
-      <View className="flex-row items-center justify-between pt-1.5">
-        <View className="gap-2">
-          <Skeleton className="h-3.5 w-28 rounded-full" />
-          <Skeleton className="h-7 w-44 rounded-full" />
+    <Screen className="bg-foreground" contentClassName="px-0" edges={['top', 'left', 'right']}>
+      <StatusBar style="light" />
+      <View
+        accessible
+        accessibilityLabel="Carregando sua página inicial"
+        className="gap-6 bg-foreground px-6 pb-7 pt-3">
+        <View className="flex-row items-center justify-between">
+          <View className="gap-2">
+            <Skeleton className="h-4 w-32 rounded-full bg-white/15" />
+            <Skeleton className="h-8 w-52 rounded-full bg-white/15" />
+            <Skeleton className="h-4 w-44 rounded-full bg-white/15" />
+          </View>
+          <Skeleton className="h-12 w-12 rounded-full bg-white/15" />
         </View>
-        <Skeleton className="h-11 w-11 rounded-full" />
+        <Skeleton className="h-14 rounded-xl bg-white/15" />
       </View>
-
-      <Skeleton className="h-[51px] rounded-md" />
-
-      <View className="flex-row gap-2">
-        <Skeleton className="h-9 w-20 rounded-full" />
-        <Skeleton className="h-9 w-28 rounded-full" />
-        <Skeleton className="h-9 w-24 rounded-full" />
+      <View className="flex-1 gap-8 bg-background px-6 pt-4">
+        <Skeleton className="h-40 rounded-xl" />
+        <Skeleton className="h-20 rounded-xl" />
+        <Skeleton className="h-40 rounded-xl" />
       </View>
-
-      <View className="gap-3 pt-1.5">
-        {cardWidths.map((width) => (
-          <NodeCardSkeleton key={width} titleWidth={width} />
-        ))}
-      </View>
-    </View>
+    </Screen>
   );
 }

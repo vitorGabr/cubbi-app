@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import {
   nodeChildrenQueryOptions,
+  nodeDescendantsQueryOptions,
   nodeImagesQueryOptions,
   nodePathQueryOptions,
   nodeQueryOptions,
@@ -14,6 +15,10 @@ export function useNodeQuery(nodeId: string) {
 
 export function useNodeChildrenQuery(nodeId: string) {
   return useQuery(nodeChildrenQueryOptions(nodeId));
+}
+
+export function useNodeDescendantsQuery(nodeId: string) {
+  return useQuery(nodeDescendantsQueryOptions(nodeId));
 }
 
 export function useNodePathQuery(nodeId: string) {

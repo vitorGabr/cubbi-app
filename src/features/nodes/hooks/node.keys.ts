@@ -7,6 +7,8 @@ export const nodeKeys = {
   detail: (nodeId: string) => [...nodeKeys.details(), nodeId] as const,
   /** Sob `detail` de propósito: apagar o node invalida filhos e fotos junto. */
   children: (nodeId: string) => [...nodeKeys.detail(nodeId), 'children'] as const,
+  trees: () => [...nodeKeys.all, 'tree'] as const,
+  tree: (nodeId: string) => [...nodeKeys.trees(), nodeId] as const,
   images: (nodeId: string) => [...nodeKeys.detail(nodeId), 'images'] as const,
   paths: () => [...nodeKeys.all, 'path'] as const,
   path: (nodeId: string) => [...nodeKeys.paths(), nodeId] as const,
