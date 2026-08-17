@@ -24,7 +24,6 @@ import { getApiErrorMessage } from '@/shared/services/api-error';
 type CreateStep = 1 | 2 | 3;
 
 export default function CreateNodeScreen() {
-  // `parentId` é opcional: sem ele o cadastro começa no topo da árvore.
   const params = useLocalSearchParams<{ parentId?: string }>();
   const parentId = params.parentId ?? '';
   const [step, setStep] = useState<CreateStep>(1);
@@ -76,7 +75,6 @@ export default function CreateNodeScreen() {
   });
   const originalLocationLabel = formatLocationPath(parentPathQuery.data ?? []);
   const locations = uniqueLocations([
-    // A origem entra como opção com o caminho inteiro, para o usuário reconhecer de onde veio.
     ...(originalLocationLabel ? [{ id: parentId, title: originalLocationLabel }] : []),
     ...(rootLocationsQuery.data ?? []),
   ]);

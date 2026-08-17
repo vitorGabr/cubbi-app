@@ -12,6 +12,7 @@ export const apiErrorCodes = [
   'node-not-found',
   'not-found',
   'parent-archived',
+  'plan-limit-exceeded',
   'request-error',
   'unauthorized',
   'user-not-found',

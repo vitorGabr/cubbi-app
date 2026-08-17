@@ -31,7 +31,6 @@ export function normalizeApiError(error: unknown): ApiRequestError {
   if (error instanceof ApiRequestError) {
     return error;
   }
-
   if (!isAxiosError(error)) {
     return new ApiRequestError({
       statusCode: 0,
@@ -76,6 +75,10 @@ export function normalizeApiError(error: unknown): ApiRequestError {
 export function getApiErrorMessage(error: unknown): string {
   const normalized = normalizeApiError(error);
 
+  if (normalized.code === 'plan-limit-exceeded') {
+    return planLimitMessage(normalized.details);
+  }
+
   const messages: Partial<Record<ClientErrorCode, string>> = {
     forbidden: 'Você não tem permissão para realizar esta ação.',
     'invalid-node-image': 'Escolha uma imagem AVIF, JPEG, PNG ou WebP de até 10 MB.',
@@ -92,6 +95,24 @@ export function getApiErrorMessage(error: unknown): string {
   };
 
   return messages[normalized.code] ?? normalized.message;
+}
+
+/**
+ * O `message` do servidor vem em inglês e cru ("The current plan allows up to 1 inventories"), então
+ * a tradução sai do `details[].field`. `inventories` é o nome do contrato para os nodes do topo.
+ */
+function planLimitMessage(details: readonly ApiErrorDetail[] | undefined): string {
+  const messages: Record<string, string> = {
+    images: 'Você atingiu o limite de fotos do seu plano.',
+    imagesPerNode: 'Você atingiu o limite de fotos por item do seu plano.',
+    inventories:
+      'Você atingiu o limite de espaços do seu plano. Guarde este item dentro de um espaço que já existe ou libere um.',
+    nodes: 'Você atingiu o limite de itens do seu plano.',
+    storageBytes: 'Você atingiu o limite de armazenamento do seu plano.',
+  };
+  const field = details?.find((detail) => detail.field && detail.field in messages)?.field;
+
+  return `${field ? messages[field] : 'Você atingiu um limite do seu plano.'} Veja sua assinatura para liberar mais.`;
 }
 
 function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
