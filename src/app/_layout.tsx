@@ -12,7 +12,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
@@ -56,18 +56,24 @@ function AppNavigator() {
         : null,
   );
 
+  // A sobreposição de marca é exclusiva do boot. O `useSession` volta a `loading`
+  // sempre que a sessão é revalidada (logout, por exemplo) e reexibi-la ali
+  // pintava um flash azul antes do login.
+  const [hasBooted, setHasBooted] = useState(false);
+
   useEffect(() => {
     if (status === 'authenticated') {
       // Uma sessão existente prova que a apresentação já foi superada, inclusive após atualizar o app.
-      void markWelcomeAsSeen();
+      markWelcomeAsSeen();
     }
 
     if (status !== 'loading') {
+      setHasBooted(true);
       void SplashScreen.hideAsync();
     }
   }, [status]);
 
-  const isBooting = status === 'loading';
+  const isBooting = status === 'loading' && !hasBooted;
 
   return (
     <>

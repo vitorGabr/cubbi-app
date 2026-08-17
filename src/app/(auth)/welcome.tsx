@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -19,7 +19,6 @@ type FloatingIcon = {
   size: number;
 };
 
-/** Ícones flutuantes em vidro fosco, posicionados como nos mockups. */
 const floatingIcons: FloatingIcon[] = [
   { icon: 'search', className: 'left-11 top-16 h-13 w-13 -rotate-[14deg]', size: 24 },
   { icon: 'glasses', className: 'right-13 top-9 h-11 w-11 rotate-12', size: 22 },
@@ -28,48 +27,16 @@ const floatingIcons: FloatingIcon[] = [
 ];
 
 export default function WelcomeScreen() {
-  const [isReady, setIsReady] = useState(false);
+  const [seenWelcome] = useState(hasSeenWelcome);
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function resolveWelcome(): Promise<void> {
-      const seen = await hasSeenWelcome();
-
-      if (!isMounted) {
-        return;
-      }
-
-      if (seen) {
-        router.replace('/sign-in');
-        return;
-      }
-
-      // O marco é global ao dispositivo: sair da conta não deve reabrir a apresentação.
-      await markWelcomeAsSeen();
-
-      if (isMounted) {
-        setIsReady(true);
-      }
+    if (!seenWelcome) {
+      markWelcomeAsSeen();
     }
+  }, [seenWelcome]);
 
-    void resolveWelcome().catch(() => {
-      if (isMounted) {
-        setIsReady(true);
-      }
-    });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  if (!isReady) {
-    return (
-      <StyledSafeAreaView className="flex-1 bg-primary">
-        <StatusBar style="light" />
-      </StyledSafeAreaView>
-    );
+  if (seenWelcome) {
+    return <Redirect href="/sign-in" />;
   }
 
   return (
@@ -81,7 +48,7 @@ export default function WelcomeScreen() {
           <View
             key={icon}
             className={cn(
-              'absolute items-center justify-center rounded-full bg-white/[0.18]',
+              'absolute items-center justify-center rounded-full bg-white/18',
               className,
             )}>
             <AppIcon color="#FFFFFF" name={icon} size={size} strokeWidth={2.2} />
@@ -90,7 +57,7 @@ export default function WelcomeScreen() {
 
         <BrandMark inverted squiggle />
 
-        <Text className="max-w-[270px] text-center font-sans text-[17px] leading-[26px] text-white/90">
+        <Text className="max-w-67.5 text-center font-sans text-[17px] leading-6.5 text-white/90">
           Nunca mais esqueça onde guardou. Registre por foto ou texto e encontre em segundos.
         </Text>
       </View>
