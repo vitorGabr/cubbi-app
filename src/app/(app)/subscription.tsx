@@ -1,8 +1,8 @@
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { useRevenueCatSubscription } from '@/features/subscriptions/hooks/use-revenuecat-subscription';
-import { Button } from '@/shared/components/ui/button';
 import { AppIcon } from '@/shared/components/ui/app-icon';
+import { Button } from '@/shared/components/ui/button';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { colors } from '@/shared/design/theme';
@@ -11,8 +11,7 @@ import { getApiErrorMessage } from '@/shared/services/api-error';
 export default function SubscriptionScreen() {
   const subscription = useRevenueCatSubscription();
   const isActive =
-    subscription.customerState?.isActive === true ||
-    subscription.serverSubscription?.plan === 'pro';
+    subscription.hasActiveEntitlement || subscription.serverSubscription?.plan === 'pro';
   const errorMessage =
     subscription.revenueCatError ??
     (subscription.serverError ? getApiErrorMessage(subscription.serverError) : null);
@@ -87,7 +86,7 @@ export default function SubscriptionScreen() {
                   label={`Assinar por ${item.price}`}
                   pending={subscription.pendingPackage === item.identifier}
                   size="md"
-                  onPress={() => void subscription.purchase(item.identifier)}
+                  onPress={() => subscription.purchase(item.identifier)}
                 />
               </View>
             ))}
@@ -100,7 +99,7 @@ export default function SubscriptionScreen() {
             pending={subscription.isRestoring}
             variant="secondary"
             size="md"
-            onPress={() => void subscription.restore()}
+            onPress={() => subscription.restore()}
           />
         ) : null}
 

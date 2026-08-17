@@ -3,14 +3,6 @@ import { Platform } from 'react-native';
 
 import { env } from '@/config/env';
 
-export const revenueCatEntitlementId = env.revenueCatEntitlementId;
-
-export type RevenueCatCustomerState = {
-  isActive: boolean;
-  productId: string | null;
-  expiresAt: string | null;
-};
-
 export type RevenueCatPackage = {
   identifier: string;
   title: string;
@@ -18,7 +10,15 @@ export type RevenueCatPackage = {
   price: string;
 };
 
-let configuredApiKey: string | undefined;
+/**
+ * Leitura local do SDK. É só um atalho enquanto o `/me/subscription` não revalida o recibo —
+ * o plano de verdade sempre vem do servidor.
+ */
+export type RevenueCatSnapshot = {
+  hasActiveEntitlement: boolean;
+  packages: RevenueCatPackage[];
+};
+
 let configuredUserId: string | null | undefined;
 
 export function isRevenueCatSupported(): boolean {
@@ -30,23 +30,18 @@ export function hasRevenueCatApiKey(): boolean {
 }
 
 export async function configureRevenueCat(userId: string | null): Promise<void> {
-  if (!isRevenueCatSupported()) {
-    return;
-  }
-
   const apiKey = getRevenueCatApiKey();
 
   if (apiKey === undefined) {
     return;
   }
 
-  if (configuredApiKey !== apiKey) {
+  if (!(await Purchases.isConfigured())) {
     if (process.env.NODE_ENV !== 'production') {
       Purchases.setLogLevel(LOG_LEVEL.DEBUG);
     }
 
     Purchases.configure({ apiKey, appUserID: userId ?? undefined });
-    configuredApiKey = apiKey;
     configuredUserId = userId;
 
     return;
@@ -56,41 +51,30 @@ export async function configureRevenueCat(userId: string | null): Promise<void> 
     return;
   }
 
-  if (userId === null) {
-    await Purchases.logOut();
-  } else {
-    await Purchases.logIn(userId);
-  }
-
+  // Trocar de conta não reconfigura o SDK: `logIn`/`logOut` migram as compras para o novo usuário.
+  await (userId === null ? Purchases.logOut() : Purchases.logIn(userId));
   configuredUserId = userId;
 }
 
-export async function getRevenueCatCustomerState(): Promise<RevenueCatCustomerState> {
-  if (!(await isConfigured())) {
-    return emptyCustomerState();
-  }
+export async function getRevenueCatSnapshot(): Promise<RevenueCatSnapshot> {
+  const [customerInfo, offerings] = await Promise.all([
+    Purchases.getCustomerInfo(),
+    Purchases.getOfferings(),
+  ]);
 
-  return toCustomerState(await Purchases.getCustomerInfo());
+  return {
+    hasActiveEntitlement:
+      customerInfo.entitlements.active[env.revenueCatEntitlementId] !== undefined,
+    packages: (offerings.current?.availablePackages ?? []).map((item) => ({
+      identifier: item.identifier,
+      title: item.product.title,
+      description: item.product.description,
+      price: item.product.priceString,
+    })),
+  };
 }
 
-export async function getRevenueCatPackages(): Promise<RevenueCatPackage[]> {
-  if (!(await isConfigured())) {
-    return [];
-  }
-
-  const offerings = await Purchases.getOfferings();
-
-  return (offerings.current?.availablePackages ?? []).map((item) => ({
-    identifier: item.identifier,
-    title: item.product.title,
-    description: item.product.description,
-    price: item.product.priceString,
-  }));
-}
-
-export async function purchaseRevenueCatPackage(
-  packageIdentifier: string,
-): Promise<RevenueCatCustomerState> {
+export async function purchaseRevenueCatPackage(packageIdentifier: string): Promise<void> {
   const offerings = await Purchases.getOfferings();
   const packageToPurchase = offerings.current?.availablePackages.find(
     (item) => item.identifier === packageIdentifier,
@@ -100,17 +84,18 @@ export async function purchaseRevenueCatPackage(
     throw new Error('O plano selecionado não está disponível no momento.');
   }
 
-  const result = await Purchases.purchasePackage(packageToPurchase);
-
-  return toCustomerState(result.customerInfo);
+  try {
+    await Purchases.purchasePackage(packageToPurchase);
+  } catch (error: unknown) {
+    // Fechar a folha de pagamento vira erro no SDK, mas para a tela é só desistência: sai calado.
+    if (!isUserCancelled(error)) {
+      throw error;
+    }
+  }
 }
 
-export async function restoreRevenueCatPurchases(): Promise<RevenueCatCustomerState> {
-  if (!(await isConfigured())) {
-    return emptyCustomerState();
-  }
-
-  return toCustomerState(await Purchases.restorePurchases());
+export async function restoreRevenueCatPurchases(): Promise<void> {
+  await Purchases.restorePurchases();
 }
 
 function getRevenueCatApiKey(): string | undefined {
@@ -125,26 +110,11 @@ function getRevenueCatApiKey(): string | undefined {
   return undefined;
 }
 
-async function isConfigured(): Promise<boolean> {
-  return isRevenueCatSupported() && hasRevenueCatApiKey() && Purchases.isConfigured();
-}
-
-function toCustomerState(
-  customerInfo: Awaited<ReturnType<typeof Purchases.getCustomerInfo>>,
-): RevenueCatCustomerState {
-  const entitlement = customerInfo.entitlements.active[revenueCatEntitlementId];
-
-  return {
-    isActive: entitlement !== undefined,
-    productId: entitlement?.productIdentifier ?? null,
-    expiresAt: entitlement?.expirationDate ?? null,
-  };
-}
-
-function emptyCustomerState(): RevenueCatCustomerState {
-  return {
-    isActive: false,
-    productId: null,
-    expiresAt: null,
-  };
+function isUserCancelled(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'userCancelled' in error &&
+    error.userCancelled === true
+  );
 }
