@@ -2,6 +2,7 @@ export { createNode } from '@/features/nodes/services/apis/create-node';
 export { deleteNodeImage } from '@/features/nodes/services/apis/delete-node-image';
 export { getNode } from '@/features/nodes/services/apis/get-node';
 export { getNodeChildren } from '@/features/nodes/services/apis/get-node-children';
+export { getNodeDetails } from '@/features/nodes/services/apis/get-node-details';
 export { getNodeImages } from '@/features/nodes/services/apis/get-node-images';
 export { getNodePath } from '@/features/nodes/services/apis/get-node-path';
 export { getMostVisitedNodes } from '@/features/nodes/services/apis/get-most-visited-nodes';

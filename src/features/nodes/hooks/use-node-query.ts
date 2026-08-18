@@ -1,8 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   mostVisitedNodesQueryOptions,
   nodeChildrenQueryOptions,
+  nodeDetailsQueryOptions,
   nodeImagesQueryOptions,
   nodePathQueryOptions,
   nodeQueryOptions,
@@ -14,6 +15,12 @@ import {
 
 export function useNodeQuery(nodeId: string) {
   return useQuery(nodeQueryOptions(nodeId));
+}
+
+export function useNodeDetailsQuery(nodeId: string) {
+  const queryClient = useQueryClient();
+
+  return useQuery(nodeDetailsQueryOptions(nodeId, queryClient));
 }
 
 export function useNodeChildrenQuery(nodeId: string) {

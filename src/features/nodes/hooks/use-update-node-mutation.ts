@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { invalidateNodeLists } from '@/features/nodes/hooks/invalidate-nodes';
+import {
+  invalidateNodeBundles,
+  invalidateNodeLists,
+} from '@/features/nodes/hooks/invalidate-nodes';
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 import { updateNode } from '@/features/nodes/services/apis';
 import type { UpdateNodeInput } from '@/features/nodes/types/node.types';
@@ -16,6 +19,7 @@ export function useUpdateNodeMutation(nodeId: string) {
       await Promise.all([
         invalidateNodeLists(queryClient, [node.parentId]),
         queryClient.invalidateQueries({ queryKey: nodeKeys.paths() }),
+        invalidateNodeBundles(queryClient),
       ]);
     },
   });

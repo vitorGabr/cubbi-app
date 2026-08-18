@@ -1,60 +1,35 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Alert, FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodeBreadcrumb } from '@/features/nodes/components/node-breadcrumb';
 import { NodeDetailChildCard } from '@/features/nodes/components/node-detail-child-card';
 import { NodeDetailHero } from '@/features/nodes/components/node-detail-hero';
 import { NodeDetailsSkeleton } from '@/features/nodes/components/node-details-skeleton';
-import { useDeleteNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
-import {
-  useNodeChildrenQuery,
-  useNodeImagesQuery,
-  useNodePathQuery,
-  useNodeQuery,
-} from '@/features/nodes/hooks/use-node-query';
+import { useNodeChildrenQuery, useNodeDetailsQuery } from '@/features/nodes/hooks/use-node-query';
 import { useRecordNodeVisit } from '@/features/nodes/hooks/use-record-node-visit';
-import { useTrashNodeMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
 import { NodeRemindersSection } from '@/features/reminders/components/node-reminders-section';
-import { useNodeRemindersQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
-import { ActionSheet, type ActionSheetItem } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Screen } from '@/shared/components/ui/screen';
 import { colors } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { formatCompactDate, formatRelativeDate } from '@/shared/lib/date';
-import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export default function NodeDetailsScreen() {
-  const params = useLocalSearchParams<{ 'node-id': string }>();
-  const nodeId = params['node-id'];
-  const [actionsVisible, setActionsVisible] = useState(false);
-  const nodeQuery = useNodeQuery(nodeId);
-  const pathQuery = useNodePathQuery(nodeId);
-  const imagesQuery = useNodeImagesQuery(nodeId);
+  const { 'node-id': nodeId } = useLocalSearchParams<{ 'node-id': string }>();
+  const detailsQuery = useNodeDetailsQuery(nodeId);
   const childrenQuery = useNodeChildrenQuery(nodeId);
-  const parentId = nodeQuery.data?.parentId ?? null;
-  const trashMutation = useTrashNodeMutation(nodeId, parentId);
-  const deleteImageMutation = useDeleteNodeImageMutation(nodeId, parentId);
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
 
   useRecordNodeVisit(nodeId);
-  const remindersQuery = useNodeRemindersQuery(nodeId);
   const pullToRefresh = usePullToRefresh(() =>
-    Promise.all([
-      nodeQuery.refetch(),
-      pathQuery.refetch(),
-      imagesQuery.refetch(),
-      childrenQuery.refetch(),
-      remindersQuery.refetch(),
-    ]),
+    Promise.all([detailsQuery.refetch(), childrenQuery.refetch()]),
   );
 
-  if (nodeQuery.isLoading) {
+  if (detailsQuery.isLoading) {
     return (
       <Screen className="bg-white" contentClassName="px-0" edges={['left', 'right']}>
         <NodeDetailsSkeleton />
@@ -62,17 +37,15 @@ export default function NodeDetailsScreen() {
     );
   }
 
-  if (nodeQuery.isError || !nodeQuery.data) {
+  if (detailsQuery.isError || !detailsQuery.data) {
     return (
       <Screen>
-        <ErrorState error={nodeQuery.error} onRetry={() => void nodeQuery.refetch()} />
+        <ErrorState error={detailsQuery.error} onRetry={() => void detailsQuery.refetch()} />
       </Screen>
     );
   }
 
-  const node = nodeQuery.data;
-  const path = pathQuery.data ?? [];
-  const images = imagesQuery.data ?? [];
+  const { node, path, images } = detailsQuery.data;
   const heroImage = images[0];
   const children = childrenQuery.data ?? [];
   const isFolder = node.childrenCount > 0;
@@ -80,80 +53,6 @@ export default function NodeDetailsScreen() {
   function openCreateChild(): void {
     router.push({ pathname: '/nodes/create', params: { parentId: nodeId } });
   }
-
-  function confirmTrash(): void {
-    setActionsVisible(false);
-    Alert.alert(
-      'Mover para a lixeira?',
-      'Tudo o que estiver guardado dentro vai junto. Você pode restaurar depois.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Mover',
-          style: 'destructive',
-          onPress: () => {
-            void trashMutation
-              .mutateAsync()
-              // Sem pai o node estava no topo: a lista dele é a aba "Tudo".
-              .then(() => router.replace(parentId ? `/nodes/${parentId}` : '/places'))
-              .catch((trashError: unknown) =>
-                Alert.alert('Não foi possível excluir', getApiErrorMessage(trashError)),
-              );
-          },
-        },
-      ],
-    );
-  }
-
-  function confirmDeleteImage(imageId: string): void {
-    setActionsVisible(false);
-    Alert.alert('Excluir foto?', 'A foto será removida permanentemente.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: () => {
-          void deleteImageMutation
-            .mutateAsync(imageId)
-            .catch((deleteError: unknown) =>
-              Alert.alert('Não foi possível excluir', getApiErrorMessage(deleteError)),
-            );
-        },
-      },
-    ]);
-  }
-
-  const menuItems: ActionSheetItem[] = [
-    {
-      key: 'move',
-      label: 'Mover para outro local',
-      icon: 'move',
-      onPress: () => {
-        setActionsVisible(false);
-        router.push(`/nodes/${nodeId}/move`);
-      },
-    },
-    ...(heroImage
-      ? [
-        {
-          key: 'delete-image',
-          label: 'Excluir foto',
-          icon: 'gallery' as const,
-          pending: deleteImageMutation.isPending,
-          onPress: () => confirmDeleteImage(heroImage.id),
-        },
-      ]
-      : []),
-    {
-      key: 'trash',
-      label: isFolder ? 'Excluir pasta' : 'Excluir item',
-      description: 'Vai para a lixeira',
-      icon: 'delete',
-      destructive: true,
-      pending: trashMutation.isPending,
-      onPress: confirmTrash,
-    },
-  ];
 
   return (
     <Screen className="bg-white" contentClassName="px-0" edges={['left', 'right']}>
@@ -183,7 +82,7 @@ export default function NodeDetailsScreen() {
               title={node.title}
               onBack={() => router.back()}
               onEdit={() => router.push(`/nodes/${nodeId}/edit`)}
-              onMore={() => setActionsVisible(true)}
+              onMore={() => router.push(`/nodes/${nodeId}/actions`)}
             />
 
             <View className="-mt-8 rounded-t-4xl bg-white px-6 pb-4 pt-6">
@@ -206,7 +105,6 @@ export default function NodeDetailsScreen() {
                   description={node.description}
                   imagesCount={images.length}
                   nodeId={nodeId}
-                  spaceLabel={path[0]?.title}
                   title={node.title}
                   updatedAt={node.updatedAt}
                   onAdd={openCreateChild}
@@ -239,13 +137,6 @@ export default function NodeDetailsScreen() {
         }
       />
 
-      <ActionSheet
-        items={menuItems}
-        subtitle={node.description ?? undefined}
-        title={node.title}
-        visible={actionsVisible}
-        onClose={() => setActionsVisible(false)}
-      />
       {nodeActionsSheet}
     </Screen>
   );
@@ -258,8 +149,6 @@ type ItemDetailsProps = {
   imagesCount: number;
   createdAt: string;
   updatedAt: string;
-  /** Primeiro nível do caminho ("Quarto"), usado como contexto no lembrete. */
-  spaceLabel?: string;
   onAdd: () => void;
 };
 
@@ -270,7 +159,6 @@ function ItemDetails({
   imagesCount,
   createdAt,
   updatedAt,
-  spaceLabel,
   onAdd,
 }: ItemDetailsProps) {
   return (
@@ -298,7 +186,7 @@ function ItemDetails({
         <DateCard label="Confirmado" value={formatRelativeDate(updatedAt)} />
       </View>
 
-      <NodeRemindersSection contextLabel={spaceLabel} nodeId={nodeId} nodeTitle={title} />
+      <NodeRemindersSection nodeId={nodeId} />
 
       <Pressable
         accessibilityLabel="Guardar itens aqui dentro"

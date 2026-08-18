@@ -12,6 +12,8 @@ export const nodeKeys = {
   unfiledCount: () => [...nodeKeys.all, 'unfiled', 'count'] as const,
   details: () => [...nodeKeys.all, 'detail'] as const,
   detail: (nodeId: string) => [...nodeKeys.details(), nodeId] as const,
+  /** Payload agregado da tela de detalhe. Sob `detail` para cair junto com o node. */
+  bundle: (nodeId: string) => [...nodeKeys.detail(nodeId), 'bundle'] as const,
   /** Sob `detail` de propósito: apagar o node invalida filhos e fotos junto. */
   children: (nodeId: string) => [...nodeKeys.detail(nodeId), 'children'] as const,
   images: (nodeId: string) => [...nodeKeys.detail(nodeId), 'images'] as const,

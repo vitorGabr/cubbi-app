@@ -1,3 +1,5 @@
+import type { Reminder } from '@/features/reminders/types/reminder.types';
+
 /** `icon` é o único campo com contrato; o restante é livre (`additionalProperties`). */
 export type NodeMetadata = {
   icon?: string;
@@ -101,4 +103,16 @@ export type NodeImageUpload = {
 export type LocalNodeImage = {
   uri: string;
   mimeType?: string;
+};
+
+/**
+ * Payload agregado de `GET /nodes/:nodeId/details`, usado só pela tela de
+ * detalhe. Existe para trocar quatro round-trips por um: os filhos ficam de
+ * fora de propósito, porque são a lista da tela e crescem sem limite.
+ */
+export type NodeDetails = {
+  node: Node;
+  path: NodePathItem[];
+  images: NodeImage[];
+  reminders: Reminder[];
 };

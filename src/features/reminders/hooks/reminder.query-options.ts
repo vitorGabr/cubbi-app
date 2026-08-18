@@ -8,6 +8,9 @@ export function nodeRemindersQueryOptions(nodeId: string) {
     queryKey: reminderKeys.list(nodeId),
     queryFn: () => getNodeReminders(nodeId),
     enabled: nodeId.length > 0,
+    // As mutações invalidam esta chave na hora; o tempo só evita que a lista
+    // semeada pelo payload agregado da tela de detalhe refaça a chamada ao montar.
+    staleTime: 5 * 60_000,
   });
 }
 

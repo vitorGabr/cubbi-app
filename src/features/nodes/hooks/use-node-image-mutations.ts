@@ -15,6 +15,8 @@ function invalidateImagesAndList(
 ): Promise<void[]> {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: nodeKeys.images(nodeId) }),
+    // A tela de detalhe lê as fotos do payload agregado, não desta chave.
+    queryClient.invalidateQueries({ queryKey: nodeKeys.bundle(nodeId) }),
     queryClient.invalidateQueries({ queryKey: nodeListKey(parentId) }),
     // A miniatura também aparece entre os itens recentes da Home.
     queryClient.invalidateQueries({ queryKey: nodeKeys.recents() }),

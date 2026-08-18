@@ -21,3 +21,14 @@ export function invalidateNodeLists(
     queryClient.invalidateQueries({ queryKey: nodeKeys.unfiledCount() }),
   ]);
 }
+
+/**
+ * Derruba os payloads agregados da tela de detalhe. Renomear ou mover muda o
+ * caminho dos descendentes também, então não dá para mirar só no node editado —
+ * e as chaves de `bundle` ficam espalhadas sob cada `detail`, sem prefixo comum.
+ */
+export function invalidateNodeBundles(queryClient: QueryClient): Promise<void> {
+  return queryClient.invalidateQueries({
+    predicate: (query) => query.queryKey.at(-1) === 'bundle',
+  });
+}

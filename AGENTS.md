@@ -36,7 +36,9 @@ src/
   esconda a página atrás de um import.
 
 - **Features não importam features.** Se `nodes` e `inventories` precisam da mesma coisa, ela sobe
-  para `shared/`. Exceção viva hoje: rotas compõem features livremente.
+  para `shared/`. Exceções vivas hoje: rotas compõem features livremente, e `nodes` importa o tipo
+  `Reminder` e `reminderKeys` de `reminders` por causa do payload agregado de
+  `GET /nodes/:id/details` — o endpoint é de node, mas carrega lembretes junto.
 - **Sempre importe por alias `@/`**, caminho completo, inclusive dentro da própria feature. Não use
   `./` nem `../` — o único desvio disso foi corrigido.
 - **`shared/` nunca importa de `features/`.**

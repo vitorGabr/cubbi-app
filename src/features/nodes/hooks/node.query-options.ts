@@ -1,10 +1,12 @@
-import { queryOptions } from '@tanstack/react-query';
+import { type QueryClient, queryOptions } from '@tanstack/react-query';
 
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
+import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
 import {
   getMostVisitedNodes,
   getNode,
   getNodeChildren,
+  getNodeDetails,
   getNodeImages,
   getNodePath,
   getRecentNodes,
@@ -22,6 +24,28 @@ export function nodeQueryOptions(nodeId: string) {
   });
 }
 
+/**
+ * Consulta única da tela de detalhe. Depois de buscar, semeia `detail`, `path`,
+ * `images` e a lista de lembretes: as invalidações de cada mutação e as outras
+ * telas continuam falando com as chaves individuais, sem saber do agregado.
+ */
+export function nodeDetailsQueryOptions(nodeId: string, queryClient: QueryClient) {
+  return queryOptions({
+    queryKey: nodeKeys.bundle(nodeId),
+    queryFn: async () => {
+      const details = await getNodeDetails(nodeId);
+
+      queryClient.setQueryData(nodeKeys.detail(nodeId), details.node);
+      queryClient.setQueryData(nodeKeys.path(nodeId), details.path);
+      queryClient.setQueryData(nodeKeys.images(nodeId), details.images);
+      queryClient.setQueryData(reminderKeys.list(nodeId), details.reminders);
+
+      return details;
+    },
+    enabled: nodeId.length > 0,
+  });
+}
+
 export function nodeChildrenQueryOptions(nodeId: string) {
   return queryOptions({
     queryKey: nodeKeys.children(nodeId),
@@ -35,6 +59,9 @@ export function nodePathQueryOptions(nodeId: string) {
     queryKey: nodeKeys.path(nodeId),
     queryFn: () => getNodePath(nodeId),
     enabled: nodeId.length > 0,
+    // O caminho só muda num move, que já invalida `paths()`. Sem isso a semente
+    // vinda de `nodeDetailsQueryOptions` nasceria velha e refaria a chamada.
+    staleTime: 10 * 60_000,
   });
 }
 
