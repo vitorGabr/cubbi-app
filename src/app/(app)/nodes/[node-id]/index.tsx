@@ -54,6 +54,10 @@ export default function NodeDetailsScreen() {
     router.push({ pathname: '/nodes/create', params: { parentId: nodeId } });
   }
 
+  function openFolderSearch(): void {
+    router.push({ pathname: '/search', params: { 'root-id': nodeId } });
+  }
+
   return (
     <Screen className="bg-white" contentClassName="px-0" edges={['left', 'right']}>
       <StatusBar style="dark" />
@@ -98,6 +102,7 @@ export default function NodeDetailsScreen() {
                   childrenCount={node.childrenCount}
                   title={node.title}
                   onAdd={openCreateChild}
+                  onSearch={openFolderSearch}
                 />
               ) : (
                 <ItemDetails
@@ -213,9 +218,10 @@ type FolderDetailsProps = {
   title: string;
   childrenCount: number;
   onAdd: () => void;
+  onSearch: () => void;
 };
 
-function FolderDetails({ title, childrenCount, onAdd }: FolderDetailsProps) {
+function FolderDetails({ title, childrenCount, onAdd, onSearch }: FolderDetailsProps) {
   return (
     <View className="pt-2">
       <View className="flex-row items-center gap-3">
@@ -227,6 +233,16 @@ function FolderDetails({ title, childrenCount, onAdd }: FolderDetailsProps) {
       <Text className="mt-2 font-sans text-[15px] text-muted-foreground-3">
         Pasta · {childrenCount} {childrenCount === 1 ? 'item dentro' : 'itens dentro'}
       </Text>
+
+      {/* Só a aparência de campo: digitar acontece na tela de busca, já com esta pasta como escopo. */}
+      <Pressable
+        accessibilityLabel="Buscar nesta pasta"
+        accessibilityRole="search"
+        className="mt-5 flex-row items-center gap-2.5 rounded-xl border border-border-soft bg-white px-4 py-4 active:bg-background"
+        onPress={onSearch}>
+        <AppIcon color={colors.primary} name="search" size={18} />
+        <Text className="font-sans text-[16px] text-muted-foreground-3">Buscar nesta pasta</Text>
+      </Pressable>
 
       <View className="mt-5 flex-row items-center justify-between">
         <Text className="font-sans-bold text-[15px] text-muted-foreground">

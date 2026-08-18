@@ -9,7 +9,8 @@ const maxSearchLength = 200;
 
 type NodeSearchInputProps = {
   accessibilityLabel: string;
-  onCancel: () => void;
+  placeholder?: string;
+  onCancel?: () => void;
   onSearchChange: (state: NodeSearchState) => void;
 };
 
@@ -17,6 +18,7 @@ export type NodeSearchState = { status: 'typing' } | { status: 'settled'; query:
 
 export function NodeSearchInput({
   accessibilityLabel,
+  placeholder = 'Buscar item ou local…',
   onCancel,
   onSearchChange,
 }: NodeSearchInputProps) {
@@ -41,9 +43,9 @@ export function NodeSearchInput({
             <TextInput
               autoFocus
               accessibilityLabel={accessibilityLabel}
-              className="min-w-0 flex-1 p-0 font-sans-semibold text-base text-foreground"
+              className="min-w-0 flex-1 p-0 font-sans-semibold text-base ios:leading-0 text-foreground"
               maxLength={maxSearchLength}
-              placeholder="Buscar item ou local…"
+              placeholder={placeholder}
               placeholderTextColor={colors.mutedForeground3}
               returnKeyType="search"
               value={field.state.value}
@@ -61,25 +63,28 @@ export function NodeSearchInput({
               <Pressable
                 accessibilityLabel="Limpar busca"
                 accessibilityRole="button"
+                className="h-6 w-6 items-center justify-center rounded-full bg-background active:opacity-60"
                 hitSlop={8}
                 onPress={() => {
                   field.handleChange('');
                   onSearchChange({ status: 'settled', query: '' });
                 }}>
-                <AppIcon color={colors.mutedForeground2} name="close" size={16} />
+                <AppIcon color={colors.mutedForeground2} name="close" size={14} />
               </Pressable>
             ) : null}
           </View>
         )}
       </form.AppField>
 
-      <Pressable
-        accessibilityLabel="Cancelar busca"
-        accessibilityRole="button"
-        hitSlop={8}
-        onPress={onCancel}>
-        <Text className="font-sans-semibold text-[15px] text-primary">Cancelar</Text>
-      </Pressable>
+      {onCancel ? (
+        <Pressable
+          accessibilityLabel="Cancelar busca"
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={onCancel}>
+          <Text className="font-sans-semibold text-[15px] text-primary">Cancelar</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
