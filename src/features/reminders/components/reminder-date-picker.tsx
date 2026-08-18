@@ -27,7 +27,10 @@ export function ReminderDatePicker({
   // As callbacks e o valor inicial mudam a cada render do sheet; guardar em ref
   // deixa o efeito depender só de `visible`, que é o que abre o diálogo.
   const latest = useRef({ value, onConfirm, onCancel });
-  latest.current = { value, onConfirm, onCancel };
+
+  useEffect(() => {
+    latest.current = { value, onConfirm, onCancel };
+  }, [onCancel, onConfirm, value]);
 
   useEffect(() => {
     if (!visible) {
