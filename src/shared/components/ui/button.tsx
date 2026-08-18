@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, type PressableProps, Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'inverse';
@@ -74,7 +74,6 @@ export function Button({
         isDisabled && 'opacity-50',
         className,
       )}
-      style={variant === 'primary' && !isDisabled ? { boxShadow: shadows.primary } : undefined}
       {...props}>
       {pending ? (
         <ActivityIndicator color={iconColors[variant]} />

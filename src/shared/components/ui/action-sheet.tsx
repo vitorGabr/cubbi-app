@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { withUniwind } from 'uniwind';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 /** O uniwind só entende `className` em componentes do react-native. */
@@ -83,9 +83,8 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
 
         <AnimatedView
           accessibilityRole="menu"
-          className="rounded-t-sheet bg-card px-5 pt-2.5"
+          className="rounded-t-sheet border border-b-0 border-border bg-card px-5 pt-2.5"
           style={{
-            boxShadow: shadows.float,
             maxHeight: windowHeight * 0.82,
             transform: [
               { translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) },

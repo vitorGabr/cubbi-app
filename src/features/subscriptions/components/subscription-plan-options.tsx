@@ -3,7 +3,6 @@ import { Text, View } from 'react-native';
 import type { RevenueCatPackage } from '@/features/subscriptions/services/revenuecat';
 import { formatPackagePrice } from '@/features/subscriptions/services/subscription-summary';
 import { Button } from '@/shared/components/ui/button';
-import { shadows } from '@/shared/design/theme';
 
 type SubscriptionPlanOptionsProps = {
   packages: RevenueCatPackage[];
@@ -22,10 +21,7 @@ export function SubscriptionPlanOptions({
         {packages.length === 1 ? 'Libere o app inteiro' : 'Escolha seu plano'}
       </Text>
       {packages.map((item) => (
-        <View
-          key={item.identifier}
-          className="gap-4 rounded-2xl bg-white p-5"
-          style={{ boxShadow: shadows.card }}>
+        <View key={item.identifier} className="gap-4 rounded-2xl border border-border bg-white p-5">
           <View className="gap-1">
             <Text className="font-sans-bold text-[17px] text-foreground">{item.title}</Text>
             <Text className="font-sans-extrabold text-[30px] leading-9 text-foreground">

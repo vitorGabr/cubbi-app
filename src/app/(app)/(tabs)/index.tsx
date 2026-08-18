@@ -26,7 +26,7 @@ import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Screen } from '@/shared/components/ui/screen';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
 const recentFilterKey = 'recent';
@@ -201,8 +201,7 @@ export default function HomeScreen() {
       <Pressable
         accessibilityLabel="Adicionar item"
         accessibilityRole="button"
-        className="absolute bottom-6 right-5 h-15 w-15 items-center justify-center rounded-full bg-primary active:opacity-80"
-        style={{ boxShadow: shadows.primary }}
+        className="absolute bottom-6 right-5 h-15 w-15 items-center justify-center rounded-full border border-primary bg-primary active:opacity-80"
         onPress={openCreateNode}>
         <AppIcon color={colors.primaryForeground} name="add" size={26} strokeWidth={2.4} />
       </Pressable>

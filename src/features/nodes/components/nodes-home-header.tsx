@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 
 type NodesHomeHeaderProps = {
   firstName: string;
@@ -41,8 +41,7 @@ export function NodesHomeHeader({
         <Pressable
           accessibilityLabel="Buscar item, espaço ou pasta"
           accessibilityRole="button"
-          className="h-12.5 flex-row items-center rounded-xl bg-white px-4.5 active:opacity-90"
-          style={{ boxShadow: shadows.card }}
+          className="h-12.5 flex-row items-center rounded-xl border border-border bg-white px-4.5 active:opacity-90"
           onPress={onSearch}>
           <AppIcon color={colors.primary} name="search" size={22} strokeWidth={2.2} />
           <Text className="ml-3 min-w-0 flex-1 font-sans text-[16px] text-muted-foreground-3">

@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 import { formatRelativeDate } from '@/shared/lib/date';
 
@@ -29,9 +29,8 @@ export function NodesHomeItemCard({
       accessibilityHint={onLongPress ? 'Segure para ver mais opções' : undefined}
       accessibilityLabel={`Abrir ${node.title}`}
       accessibilityRole="button"
-      className="flex-row items-center gap-4 rounded-xl bg-white p-3 active:opacity-75"
+      className="flex-row items-center gap-4 rounded-xl border border-border bg-white p-3 active:opacity-75"
       delayLongPress={300}
-      style={{ boxShadow: shadows.card }}
       onLongPress={onLongPress}
       onPress={onPress}>
       <View

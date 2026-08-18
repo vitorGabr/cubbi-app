@@ -26,11 +26,10 @@ export function ReminderRecurrencePicker({ value, onChange }: ReminderRecurrence
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             className={cn(
-              'flex-1 items-center justify-center rounded-md py-3',
-              selected && 'bg-white',
+              'flex-1 items-center justify-center rounded-md border border-transparent py-3',
+              selected && 'border-border bg-white',
             )}
             key={option.value}
-            style={selected ? { boxShadow: '0 1px 3px rgba(15, 23, 42, 0.08)' } : undefined}
             onPress={() => onChange(option.value)}>
             <Text
               className={cn(

@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 
 type SubscriptionBilling = {
   /** "Cobrado pela App Store" */
@@ -30,7 +30,7 @@ export function SubscriptionPlanCard({
   const supportingLine = billingLine ?? description;
 
   return (
-    <View className="gap-4 rounded-2xl bg-white p-5" style={{ boxShadow: shadows.card }}>
+    <View className="gap-4 rounded-2xl border border-border bg-white p-5">
       <View className="gap-1">
         <Text className="font-sans-bold text-xs tracking-[1.2px] text-muted-foreground-3">
           PLANO ATUAL

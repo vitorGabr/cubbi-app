@@ -98,8 +98,8 @@ travado até o usuário tocar na tela.
   - Fonte: uma família por peso (exigência do RN). `font-sans`, `font-sans-medium`,
     `font-sans-semibold`, `font-sans-bold`, `font-sans-extrabold`. Trocar de fonte = editar só as
     cinco linhas de `--font-sans*` no `global.css`.
-  - Sombras existem só em JS (`shadows.primary/card/float`, via `style={{ boxShadow }}`): o RN não
-    renderiza box-shadow por className.
+  - **Sem sombras.** Elevação e separação vêm de borda (`border border-border`), nunca de
+    `boxShadow`/`elevation`. Não reintroduza tokens de sombra.
 - Ícones: `lucide-react-native`.
 - **Comentários explicam o porquê, não o quê** — e em português, como o resto do código. O padrão da
   casa é comentar decisões não óbvias de contrato e cache. Não comente o óbvio.

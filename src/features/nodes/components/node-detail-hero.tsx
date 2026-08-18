@@ -5,7 +5,7 @@ import { nodeIconFor } from '@/features/nodes/components/node-icon';
 import type { NodeImage } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type NodeDetailHeroProps = {
@@ -58,8 +58,8 @@ export function NodeDetailHero({
       <Pressable
         accessibilityLabel="Voltar"
         accessibilityRole="button"
-        className="absolute left-6 h-10 w-10 items-center justify-center rounded-full bg-white active:opacity-70"
-        style={{ top: insets.top + 12, boxShadow: shadows.float }}
+        className="absolute left-6 h-10 w-10 items-center justify-center rounded-full border border-border bg-white active:opacity-70"
+        style={{ top: insets.top + 12 }}
         onPress={onBack}>
         <AppIcon color={colors.foreground} name="back" size={20} strokeWidth={2.4} />
       </Pressable>
@@ -68,16 +68,14 @@ export function NodeDetailHero({
         <Pressable
           accessibilityLabel="Editar item"
           accessibilityRole="button"
-          className="h-10 w-10 items-center justify-center rounded-full bg-white active:opacity-70"
-          style={{ boxShadow: shadows.float }}
+          className="h-10 w-10 items-center justify-center rounded-full border border-border bg-white active:opacity-70"
           onPress={onEdit}>
           <AppIcon color={colors.foreground} name="edit" size={19} strokeWidth={2.3} />
         </Pressable>
         <Pressable
           accessibilityLabel="Mais opções"
           accessibilityRole="button"
-          className="h-10 w-10 items-center justify-center rounded-full bg-white active:opacity-70"
-          style={{ boxShadow: shadows.float }}
+          className="h-10 w-10 items-center justify-center rounded-full border border-border bg-white active:opacity-70"
           onPress={onMore}>
           <AppIcon color={colors.foreground} name="more" size={21} strokeWidth={2.5} />
         </Pressable>

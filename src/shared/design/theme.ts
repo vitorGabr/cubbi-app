@@ -1,7 +1,7 @@
 /**
  * Espelho em JS dos tokens definidos em `src/global.css`.
  * Usado onde a estilização por className não alcança (ícones, tab bar,
- * placeholders de TextInput, ActivityIndicator, boxShadow inline).
+ * placeholders de TextInput, ActivityIndicator).
  */
 export const colors = {
   background: '#F7F9F8',
@@ -49,14 +49,4 @@ export const fonts = {
   semibold: 'PlusJakartaSans_600SemiBold',
   bold: 'PlusJakartaSans_700Bold',
   extrabold: 'PlusJakartaSans_800ExtraBold',
-} as const;
-
-/**
- * Só existem em JS: `boxShadow` inline. Não há utilitário `shadow-*`
- * correspondente no tema porque o RN não renderiza box-shadow via className.
- */
-export const shadows = {
-  primary: '0 8px 20px rgba(18, 165, 148, 0.35)',
-  card: '0 4px 12px rgba(20, 30, 28, 0.06)',
-  float: '0 6px 18px rgba(20, 30, 28, 0.10)',
 } as const;

@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { BrandLogo, BrandSquiggle } from '@/shared/components/ui/brand-logo';
-import { colors, shadows } from '@/shared/design/theme';
+import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type BrandMarkProps = {
@@ -28,9 +28,7 @@ export function BrandMark({ compact = false, inverted = false, squiggle = false 
 
   return (
     <View className="items-center gap-6">
-      <View
-        className="h-31 w-31 -rotate-6 items-center justify-center rounded-[38px] bg-white"
-        style={{ boxShadow: '0 14px 32px rgba(0,0,0,0.22)' }}>
+      <View className="h-31 w-31 -rotate-6 items-center justify-center rounded-[38px] border border-border bg-white">
         <BrandLogo color={colors.primary} size={62} />
       </View>
 
@@ -45,10 +43,9 @@ export function BrandMark({ compact = false, inverted = false, squiggle = false 
           </Text>
           <View
             className={cn(
-              '-rotate-3 rounded-[18px] px-4 pb-1.5',
-              inverted ? 'bg-white' : 'bg-primary',
-            )}
-            style={{ boxShadow: shadows.float }}>
+              '-rotate-3 rounded-[18px] border px-4 pb-1.5',
+              inverted ? 'border-white bg-white' : 'border-primary bg-primary',
+            )}>
             <Text
               className={cn(
                 'font-sans-extrabold text-[44px] leading-[54px] -tracking-[1px]',

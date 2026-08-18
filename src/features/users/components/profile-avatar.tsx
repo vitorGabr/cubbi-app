@@ -1,7 +1,6 @@
 import { Text, View } from 'react-native';
 
 import { AppImage } from '@/shared/components/ui/app-image';
-import { shadows } from '@/shared/design/theme';
 
 type ProfileAvatarProps = {
   name: string;
@@ -15,8 +14,7 @@ export function ProfileAvatar({ name, imageUrl }: ProfileAvatarProps) {
     <View
       accessibilityLabel={`Foto de ${name}`}
       accessibilityRole="image"
-      className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-accent"
-      style={{ boxShadow: shadows.float }}>
+      className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-[3px] border-border bg-accent">
       {imageUrl ? (
         <AppImage
           cachePolicy="memory-disk"
