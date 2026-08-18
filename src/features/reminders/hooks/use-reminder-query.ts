@@ -5,7 +5,7 @@ import {
   reminderPreferencesQueryOptions,
 } from '@/features/reminders/hooks/reminder.query-options';
 
-export function useNodeRemindersQuery(nodeId: string) {
+export function useNodeRemindersQuery(nodeId: string | undefined) {
   return useQuery(nodeRemindersQueryOptions(nodeId));
 }
 

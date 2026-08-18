@@ -16,11 +16,19 @@ import {
   searchNodes,
 } from '@/features/nodes/services/apis';
 
-export function nodeQueryOptions(nodeId: string) {
+/**
+ * `nodeId` chega opcional porque `useLocalSearchParams` devolve `undefined`
+ * enquanto a rota ainda não tem o segmento — acontece nos sheets declarados no
+ * layout e ao voltar de um deep link. Sem sessão de params a query só fica
+ * desabilitada; antes disso estourava lendo `.length` de `undefined`.
+ */
+export function nodeQueryOptions(nodeId: string | undefined) {
+  const id = nodeId ?? '';
+
   return queryOptions({
-    queryKey: nodeKeys.detail(nodeId),
-    queryFn: () => getNode(nodeId),
-    enabled: nodeId.length > 0,
+    queryKey: nodeKeys.detail(id),
+    queryFn: () => getNode(id),
+    enabled: id.length > 0,
   });
 }
 
@@ -29,58 +37,68 @@ export function nodeQueryOptions(nodeId: string) {
  * `images` e a lista de lembretes: as invalidações de cada mutação e as outras
  * telas continuam falando com as chaves individuais, sem saber do agregado.
  */
-export function nodeDetailsQueryOptions(nodeId: string, queryClient: QueryClient) {
-  return queryOptions({
-    queryKey: nodeKeys.bundle(nodeId),
-    queryFn: async () => {
-      const details = await getNodeDetails(nodeId);
+export function nodeDetailsQueryOptions(nodeId: string | undefined, queryClient: QueryClient) {
+  const id = nodeId ?? '';
 
-      queryClient.setQueryData(nodeKeys.detail(nodeId), details.node);
-      queryClient.setQueryData(nodeKeys.path(nodeId), details.path);
-      queryClient.setQueryData(nodeKeys.images(nodeId), details.images);
-      queryClient.setQueryData(reminderKeys.list(nodeId), details.reminders);
+  return queryOptions({
+    queryKey: nodeKeys.bundle(id),
+    queryFn: async () => {
+      const details = await getNodeDetails(id);
+
+      queryClient.setQueryData(nodeKeys.detail(id), details.node);
+      queryClient.setQueryData(nodeKeys.path(id), details.path);
+      queryClient.setQueryData(nodeKeys.images(id), details.images);
+      queryClient.setQueryData(reminderKeys.list(id), details.reminders);
 
       return details;
     },
-    enabled: nodeId.length > 0,
+    enabled: id.length > 0,
   });
 }
 
-export function nodeChildrenQueryOptions(nodeId: string) {
+export function nodeChildrenQueryOptions(nodeId: string | undefined) {
+  const id = nodeId ?? '';
+
   return queryOptions({
-    queryKey: nodeKeys.children(nodeId),
-    queryFn: () => getNodeChildren(nodeId),
-    enabled: nodeId.length > 0,
+    queryKey: nodeKeys.children(id),
+    queryFn: () => getNodeChildren(id),
+    enabled: id.length > 0,
   });
 }
 
-export function nodePathQueryOptions(nodeId: string) {
+export function nodePathQueryOptions(nodeId: string | undefined) {
+  const id = nodeId ?? '';
+
   return queryOptions({
-    queryKey: nodeKeys.path(nodeId),
-    queryFn: () => getNodePath(nodeId),
-    enabled: nodeId.length > 0,
+    queryKey: nodeKeys.path(id),
+    queryFn: () => getNodePath(id),
+    enabled: id.length > 0,
     // O caminho só muda num move, que já invalida `paths()`. Sem isso a semente
     // vinda de `nodeDetailsQueryOptions` nasceria velha e refaria a chamada.
     staleTime: 10 * 60_000,
   });
 }
 
-export function nodeImagesQueryOptions(nodeId: string) {
+export function nodeImagesQueryOptions(nodeId: string | undefined) {
+  const id = nodeId ?? '';
+
   return queryOptions({
-    queryKey: nodeKeys.images(nodeId),
-    queryFn: () => getNodeImages(nodeId),
-    enabled: nodeId.length > 0,
+    queryKey: nodeKeys.images(id),
+    queryFn: () => getNodeImages(id),
+    enabled: id.length > 0,
     staleTime: 10 * 60_000,
   });
 }
 
 /** Sem `rootId` a busca varre tudo o que o usuário tem; com ele fica presa àquela subárvore. */
-export function nodeSearchQueryOptions(query: string, rootId?: string) {
+export function nodeSearchQueryOptions(query: string | undefined, rootId?: string) {
+  const term = query ?? '';
+
   return queryOptions({
-    queryKey: nodeKeys.search(query, rootId),
-    queryFn: ({ signal }) => searchNodes(query, { rootId, signal }),
+    queryKey: nodeKeys.search(term, rootId),
+    queryFn: ({ signal }) => searchNodes(term, { rootId, signal }),
     // `q` tem mínimo de 1 caractere no servidor; abaixo disso nem chamamos.
-    enabled: query.length > 0,
+    enabled: term.length > 0,
     staleTime: 60_000,
   });
 }

@@ -3,11 +3,14 @@ import { queryOptions } from '@tanstack/react-query';
 import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
 import { getNodeReminders, getReminderPreferences } from '@/features/reminders/services/apis';
 
-export function nodeRemindersQueryOptions(nodeId: string) {
+/** Mesmo motivo de `nodeQueryOptions`: o param da rota pode chegar `undefined`. */
+export function nodeRemindersQueryOptions(nodeId: string | undefined) {
+  const id = nodeId ?? '';
+
   return queryOptions({
-    queryKey: reminderKeys.list(nodeId),
-    queryFn: () => getNodeReminders(nodeId),
-    enabled: nodeId.length > 0,
+    queryKey: reminderKeys.list(id),
+    queryFn: () => getNodeReminders(id),
+    enabled: id.length > 0,
     // As mutações invalidam esta chave na hora; o tempo só evita que a lista
     // semeada pelo payload agregado da tela de detalhe refaça a chamada ao montar.
     staleTime: 5 * 60_000,

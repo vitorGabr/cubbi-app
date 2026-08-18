@@ -13,17 +13,17 @@ import {
   unfiledNodesCountQueryOptions,
 } from '@/features/nodes/hooks/node.query-options';
 
-export function useNodeQuery(nodeId: string) {
+export function useNodeQuery(nodeId: string | undefined) {
   return useQuery(nodeQueryOptions(nodeId));
 }
 
-export function useNodeDetailsQuery(nodeId: string) {
+export function useNodeDetailsQuery(nodeId: string | undefined) {
   const queryClient = useQueryClient();
 
   return useQuery(nodeDetailsQueryOptions(nodeId, queryClient));
 }
 
-export function useNodeChildrenQuery(nodeId: string) {
+export function useNodeChildrenQuery(nodeId: string | undefined) {
   return useQuery(nodeChildrenQueryOptions(nodeId));
 }
 
@@ -31,11 +31,11 @@ export function useRootNodesQuery(onlyFolders = false) {
   return useQuery(rootNodesQueryOptions(onlyFolders));
 }
 
-export function useNodePathQuery(nodeId: string) {
+export function useNodePathQuery(nodeId: string | undefined) {
   return useQuery(nodePathQueryOptions(nodeId));
 }
 
-export function useNodeImagesQuery(nodeId: string) {
+export function useNodeImagesQuery(nodeId: string | undefined) {
   return useQuery(nodeImagesQueryOptions(nodeId));
 }
 
