@@ -42,3 +42,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Google Play service account (EAS Submit)
+google-service-account*.json
