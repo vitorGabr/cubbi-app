@@ -9,6 +9,7 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
+import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -71,6 +72,9 @@ function AppNavigator() {
   return (
     <>
       <StatusBar style={isBooting ? 'light' : 'dark'} />
+      {/* Botões de navegação do Android escondidos: o plugin cobre o boot nativo, o componente
+          reaplica quando o JS assume. */}
+      <NavigationBar hidden />
       <Stack
         screenOptions={{
           headerShown: false,

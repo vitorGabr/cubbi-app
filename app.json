@@ -52,6 +52,12 @@
           "barcodeScannerEnabled": false
         }
       ],
+      [
+        "expo-navigation-bar",
+        {
+          "hidden": true
+        }
+      ],
       "expo-font",
       "expo-localization",
       "expo-image",
