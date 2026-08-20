@@ -134,6 +134,11 @@ embutido em vez de crashar procurando um módulo nativo inexistente.
 Consequência prática: **se o fix toca em qualquer coisa nativa, não existe hotfix por OTA — é
 release nova.**
 
+Por isso **nada no `app.config.ts` pode depender de `EAS_BUILD_PROFILE`**: essa variável só existe
+dentro do job de build. No `eas update` — local ou do workflow — ela some, o config resolve
+diferente, o fingerprint muda e o update nunca chega ao aparelho. Foi o que aconteceu com o `name`,
+que variava por perfil e hoje é fixo.
+
 ---
 
 ## 4. Hotfix

@@ -4,11 +4,12 @@ const PROJECT_ID = '8bbad51b-65e6-4f3f-9212-019d0e81a167';
 const VERSION = '1.1.0';
 
 export default (): ExpoConfig => {
-  const profile = process.env.EAS_BUILD_PROFILE ?? 'development';
-  const isProduction = profile === 'production';
-
   return {
-    name: isProduction ? 'Onde Tá' : `Onde Tá (${profile})`,
+    // Nome fixo de propósito. Variar por perfil dependia de `EAS_BUILD_PROFILE`, que só existe
+    // dentro do job de build: no `eas update` o nome resolvia diferente, o fingerprint mudava e o
+    // update não chegava ao binário. Os três perfis usam o mesmo `package`, então o sufixo nunca
+    // distinguiu nada no aparelho.
+    name: 'Onde Tá',
     slug: 'onde-ta-app',
     version: VERSION,
     orientation: 'portrait',
