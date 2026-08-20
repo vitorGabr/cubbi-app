@@ -114,3 +114,23 @@ bun run verify   # oxlint + oxfmt --check + tsc --noEmit + bun test + expo-docto
 ```
 
 Nunca adicione dependência sem checar compatibilidade com o SDK 57 (`bunx expo install <pkg>`).
+
+<!-- repo-hardening:start -->
+
+## Verification
+
+- Format: `bun run format:check`
+- Lint: `bun run lint`
+- Types: `bun run typecheck`
+- Tests: `bun run test`
+- Run: `bun run start`
+- All: `bun run verify`
+
+Lint/type scope: full
+
+Work is only done when every check is green.
+Do not disable a lint rule, or add ignore/noqa/any, to make a check pass.
+Do not use `--no-verify`.
+Do not change an existing test to accommodate a change.
+If the same check fails three times, stop and report the obstacle.
+<!-- repo-hardening:end -->
