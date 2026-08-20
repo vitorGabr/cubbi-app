@@ -55,6 +55,12 @@ bun run format     # oxfmt
 
 O lint é configurado em `.oxlintrc.json` e a formatação em `.oxfmtrc.json`.
 
+## Fluxo de desenvolvimento com agentes
+
+O repositório inclui o SpecFlow localmente para transformar decisões em specs e mudanças pequenas,
+verificadas e revisáveis. Consulte [o guia de uso](docs/specflow.md) para a sequência completa e os
+prompts de cada etapa.
+
 ## Estrutura
 
 - `src/app`: rotas públicas e protegidas do Expo Router.
