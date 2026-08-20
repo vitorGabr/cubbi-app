@@ -1,0 +1,32 @@
+name: Master
+
+on:
+  push:
+    branches: ['master']
+
+jobs:
+  quality:
+    name: Lint, formato, tipos e testes
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Lint
+        run: bun run lint
+      - name: Formato
+        run: bun run format:check
+      - name: Tipos
+        run: bun run typecheck
+      - name: Testes
+        run: bun run test
+
+  publish_staging:
+    name: Publicar OTA em staging
+    # Sem `needs` os jobs rodam em paralelo; aqui a sequência é o ponto: nada chega ao QA
+    # se a suíte quebrou no merge.
+    needs: [quality]
+    type: update
+    environment: preview
+    params:
+      branch: staging
+      message: 'Auto-update de master'

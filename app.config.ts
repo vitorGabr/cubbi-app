@@ -1,0 +1,96 @@
+import type { ExpoConfig } from 'expo/config';
+
+const PROJECT_ID = '8bbad51b-65e6-4f3f-9212-019d0e81a167';
+const VERSION = '1.0.0';
+
+export default (): ExpoConfig => {
+  const profile = process.env.EAS_BUILD_PROFILE ?? 'development';
+  const isProduction = profile === 'production';
+
+  return {
+    name: isProduction ? 'Onde Tá' : `Onde Tá (${profile})`,
+    slug: 'onde-ta-app',
+    version: VERSION,
+    orientation: 'portrait',
+    icon: './assets/images/icon.png',
+    scheme: 'ondetaapp',
+    userInterfaceStyle: 'light',
+    owner: 'vitor-org',
+    runtimeVersion: { policy: 'fingerprint' },
+    updates: {
+      url: `https://u.expo.dev/${PROJECT_ID}`,
+      fallbackToCacheTimeout: 0,
+    },
+    ios: {
+      icon: './assets/images/icon.png',
+    },
+    android: {
+      adaptiveIcon: {
+        backgroundColor: '#12A594',
+        foregroundImage: './assets/images/android-icon-foreground.png',
+        monochromeImage: './assets/images/android-icon-monochrome.png',
+      },
+      predictiveBackGestureEnabled: false,
+      package: 'com.ondeta',
+    },
+    web: {
+      output: 'static',
+      bundler: 'metro',
+      favicon: './assets/images/favicon.png',
+    },
+    plugins: [
+      'expo-dev-client',
+      'expo-router',
+      [
+        'expo-splash-screen',
+        {
+          backgroundColor: '#12A594',
+          image: './assets/images/splash-icon.png',
+          imageWidth: 76,
+        },
+      ],
+      'expo-secure-store',
+      [
+        'expo-image-picker',
+        {
+          photosPermission:
+            'Permita que o Onde Tá acesse suas fotos para registrar onde seus itens estão.',
+          cameraPermission: 'Permita que o Onde Tá use a câmera para fotografar seus itens.',
+          microphonePermission: false,
+        },
+      ],
+      [
+        'expo-camera',
+        {
+          cameraPermission:
+            'Permita que o Onde Tá use a câmera para fotografar onde seus itens estão.',
+          recordAudioAndroid: false,
+          barcodeScannerEnabled: false,
+        },
+      ],
+      ['expo-navigation-bar', { hidden: true }],
+      'expo-font',
+      'expo-localization',
+      'expo-image',
+      '@react-native-community/datetimepicker',
+      [
+        'expo-notifications',
+        {
+          icon: './assets/images/android-icon-monochrome.png',
+          color: '#12A594',
+          defaultChannel: 'reminders',
+        },
+      ],
+    ],
+    experiments: {
+      typedRoutes: true,
+      reactCompiler: true,
+    },
+    extra: {
+      router: {},
+      eas: {
+        projectId: PROJECT_ID,
+      },
+    },
+  };
+};

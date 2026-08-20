@@ -1,0 +1,31 @@
+name: Hotfix OTA
+
+# ATENÇÃO: publica direto para usuários finais, sem review da loja.
+# A branch hotfix/* deve sair da TAG da versão em produção, nunca de master — sair de master
+# levaria junto código não-releasable. Se o fix tocar em qualquer coisa nativa, o
+# runtimeVersion fingerprint muda e o update não é entregue: aí não existe hotfix por OTA,
+# é release nova. Ver RELEASING.md.
+on:
+  push:
+    branches: ['hotfix/*']
+
+jobs:
+  quality:
+    name: Tipos e testes
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Tipos
+        run: bun run typecheck
+      - name: Testes
+        run: bun run test
+
+  publish_hotfix:
+    name: OTA em produção
+    needs: [quality]
+    type: update
+    environment: production
+    params:
+      branch: production
+      message: 'Hotfix'

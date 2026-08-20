@@ -45,3 +45,4 @@ example
 
 # Google Play service account (EAS Submit)
 google-service-account*.json
+*.keystore
