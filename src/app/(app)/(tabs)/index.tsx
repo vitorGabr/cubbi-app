@@ -21,6 +21,7 @@ import {
 } from '@/features/nodes/hooks/use-node-query';
 import { buildNodeIndex, nodeLocationLabel } from '@/features/nodes/services/node-location';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
+import { useMeQuery } from '@/features/users/hooks/use-me-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
@@ -44,6 +45,9 @@ export default function HomeScreen() {
   const { session } = useAuthSession();
   const [filterKey, setFilterKey] = useState<string>(recentFilterKey);
   const rootsQuery = useRootNodesQuery();
+  // `/me` entrega a URL assinada do avatar; a sessão fica como fallback para
+  // provedores sociais enquanto essa consulta ainda está carregando.
+  const meQuery = useMeQuery();
   // Os feeds abaixo são do usuário inteiro: o servidor os calcula sem escopo nenhum.
   const recentQuery = useRecentNodesQuery(recentLimit);
   const unfiledCountQuery = useUnfiledNodesCountQuery();
@@ -55,13 +59,16 @@ export default function HomeScreen() {
   const pullToRefresh = usePullToRefresh(() =>
     Promise.all([
       rootsQuery.refetch(),
+      meQuery.refetch(),
       recentQuery.refetch(),
       unfiledCountQuery.refetch(),
       spaceId ? spaceChildrenQuery.refetch() : Promise.resolve(),
     ]),
   );
-  const firstName = session?.user.name?.trim().split(/\s+/)[0] || 'você';
-  const initial = session?.user.name?.trim().charAt(0).toUpperCase() || '?';
+  const name = session?.user.name || meQuery.data?.name;
+  const firstName = name?.trim().split(/\s+/)[0] || 'você';
+  const initial = name?.trim().charAt(0).toUpperCase() || '?';
+  const imageUrl = meQuery.data?.image ?? session?.user.image ?? null;
 
   if (rootsQuery.isLoading || recentQuery.isLoading) {
     return <NodesHomeSkeleton />;
@@ -88,6 +95,7 @@ export default function HomeScreen() {
         <StatusBar style="dark" />
         <NodesHomeHeader
           firstName={firstName}
+          imageUrl={imageUrl}
           initial={initial}
           onOpenProfile={openProfile}
           onSearch={openSearch}
@@ -152,6 +160,7 @@ export default function HomeScreen() {
           <View className="gap-5">
             <NodesHomeHeader
               firstName={firstName}
+              imageUrl={imageUrl}
               initial={initial}
               onOpenProfile={openProfile}
               onSearch={openSearch}

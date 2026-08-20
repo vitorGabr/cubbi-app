@@ -28,7 +28,6 @@ export function SignInForm() {
       try {
         await signInWithEmail(value);
         await refreshSession();
-        router.replace('/');
       } catch (error) {
         setServerError(error instanceof Error ? error.message : 'Não foi possível entrar.');
       }
@@ -48,7 +47,6 @@ export function SignInForm() {
       }
 
       await refreshSession();
-      router.replace('/');
     } catch (error) {
       setServerError(
         error instanceof Error ? error.message : 'Não foi possível entrar com Google.',

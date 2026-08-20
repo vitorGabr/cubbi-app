@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { authClient, type AuthSession } from '@/features/auth/services/auth-client';
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
@@ -10,9 +12,14 @@ type AuthSessionState = {
 
 export function useAuthSession(): AuthSessionState {
   const { data, isPending, refetch } = authClient.useSession();
-  // O Better Auth preserva `data` durante uma atualização. Assim, apenas a
-  // primeira carga sem sessão precisa bloquear a navegação.
-  const status: AuthStatus = data ? 'authenticated' : isPending ? 'loading' : 'unauthenticated';
+  const [hasResolvedInitialSession, setHasResolvedInitialSession] = useState(!isPending);
+
+  if (!isPending && !hasResolvedInitialSession) {
+    setHasResolvedInitialSession(true);
+  }
+
+  const isInitialLoad = isPending && !hasResolvedInitialSession;
+  const status: AuthStatus = data ? 'authenticated' : isInitialLoad ? 'loading' : 'unauthenticated';
 
   async function refreshSession(): Promise<void> {
     await refetch();

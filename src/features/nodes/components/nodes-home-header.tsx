@@ -1,10 +1,12 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { AppImage } from '@/shared/components/ui/app-image';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
 
 type NodesHomeHeaderProps = {
   firstName: string;
+  imageUrl: string | null;
   initial: string;
   onOpenProfile: () => void;
   onSearch?: () => void;
@@ -12,6 +14,7 @@ type NodesHomeHeaderProps = {
 
 export function NodesHomeHeader({
   firstName,
+  imageUrl,
   initial,
   onOpenProfile,
   onSearch,
@@ -31,9 +34,20 @@ export function NodesHomeHeader({
         <Pressable
           accessibilityLabel="Abrir perfil"
           accessibilityRole="button"
-          className="h-11 w-11 items-center justify-center rounded-full bg-accent active:opacity-70"
+          className="h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-accent active:opacity-70"
           onPress={onOpenProfile}>
-          <Text className="font-sans-bold text-[17px] text-accent-foreground">{initial}</Text>
+          {imageUrl ? (
+            <AppImage
+              cachePolicy="memory-disk"
+              className="h-full w-full"
+              contentFit="cover"
+              priority="high"
+              source={imageUrl}
+              transition={180}
+            />
+          ) : (
+            <Text className="font-sans-bold text-[17px] text-accent-foreground">{initial}</Text>
+          )}
         </Pressable>
       </View>
 

@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 
 import {
+  addPushNotificationResponseListener,
   ensureAndroidChannel,
   ensurePushPermission,
   getExpoPushToken,
@@ -54,14 +54,23 @@ export function useRegisterPushDevice(isAuthenticated: boolean): void {
     // funcionando sem push e tenta de novo na próxima abertura.
     void syncPushDevice().catch(() => undefined);
 
-    const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
-      const nodeId = response.notification.request.content.data?.nodeId;
+    let isCancelled = false;
+    let removeSubscription: (() => void) | undefined;
 
-      if (typeof nodeId === 'string' && nodeId.length > 0) {
-        router.push(`/nodes/${nodeId}`);
-      }
-    });
+    void addPushNotificationResponseListener((nodeId) => router.push(`/nodes/${nodeId}`))
+      .then((subscription) => {
+        if (isCancelled) {
+          subscription?.remove();
+          return;
+        }
 
-    return () => subscription.remove();
+        removeSubscription = () => subscription?.remove();
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isCancelled = true;
+      removeSubscription?.();
+    };
   }, [isAuthenticated]);
 }
