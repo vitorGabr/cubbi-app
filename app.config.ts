@@ -43,10 +43,13 @@ export default (): ExpoConfig => {
       'expo-router',
       [
         'expo-splash-screen',
+        // O plugin desenha o logo centralizado num canvas de 288dp (padrão da splash do
+        // Android 12+). A arte precisa caber no círculo de 192dp desse canvas, e o badge é um
+        // quadrado arredondado: 150dp é o maior lado que ainda cabe sem risco de corte.
         {
           backgroundColor: '#12A594',
           image: './assets/images/splash-icon.png',
-          imageWidth: 76,
+          imageWidth: 150,
         },
       ],
       'expo-secure-store',
