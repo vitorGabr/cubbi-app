@@ -81,6 +81,9 @@ export default (): ExpoConfig => {
           defaultChannel: 'reminders',
         },
       ],
+      // Envia sourcemaps do bundle para o PostHog no build nativo, senão o stack trace
+      // dos erros capturados chega minificado.
+      'posthog-react-native/expo',
     ],
     experiments: {
       typedRoutes: true,
