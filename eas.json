@@ -53,9 +53,7 @@
         "changesNotSentForReview": false
       },
       "ios": {
-        "appleId": "REPLACE_ME",
-        "ascAppId": "REPLACE_ME",
-        "appleTeamId": "REPLACE_ME"
+        "ascAppId": "6805230517"
       }
     }
   }
