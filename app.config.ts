@@ -5,10 +5,6 @@ const VERSION = '1.1.0';
 
 export default (): ExpoConfig => {
   return {
-    // Nome fixo de propósito. Variar por perfil dependia de `EAS_BUILD_PROFILE`, que só existe
-    // dentro do job de build: no `eas update` o nome resolvia diferente, o fingerprint mudava e o
-    // update não chegava ao binário. Os três perfis usam o mesmo `package`, então o sufixo nunca
-    // distinguiu nada no aparelho.
     name: 'Onde Tá',
     slug: 'onde-ta-app',
     version: VERSION,
@@ -24,6 +20,7 @@ export default (): ExpoConfig => {
     },
     ios: {
       icon: './assets/images/icon.png',
+      bundleIdentifier: "com.ondeta",
     },
     android: {
       adaptiveIcon: {
