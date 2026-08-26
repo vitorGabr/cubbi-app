@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { FlatList, Platform, Pressable, RefreshControl, Text, View } from 'react-native';
+import { SafeAreaView as ScreenSafeAreaView } from 'react-native-screens/experimental';
+import { withUniwind } from 'uniwind';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
@@ -207,13 +209,7 @@ export default function HomeScreen() {
         }
       />
 
-      <Pressable
-        accessibilityLabel="Adicionar item"
-        accessibilityRole="button"
-        className="absolute bottom-6 right-5 h-15 w-15 items-center justify-center rounded-full border border-primary bg-primary active:opacity-80"
-        onPress={openCreateNode}>
-        <AppIcon color={colors.primaryForeground} name="add" size={26} strokeWidth={2.4} />
-      </Pressable>
+      <CreateNodeFab onPress={openCreateNode} />
 
       {nodeActionsSheet}
     </Screen>
@@ -244,6 +240,40 @@ function summaryLabel(activeKey: string, items: NodeListItem[], spaces: NodeList
 
 function openNode(nodeId: string): void {
   router.push(`/nodes/${nodeId}`);
+}
+
+const StyledScreenSafeAreaView = withUniwind(ScreenSafeAreaView);
+
+/**
+ * No iOS o tab bar nativo é translúcido e a tela corre por baixo dele — o ajuste automático de
+ * inset só alcança o primeiro ScrollView, então um botão absoluto nasceria atrás da barra. O
+ * `SafeAreaView` do react-native-screens lê o safe area real da view, que dentro de um filho do
+ * `UITabBarController` já inclui a altura da barra. No Android a barra é desenhada em JS e a tela
+ * já termina acima dela, então não há o que descontar.
+ */
+function CreateNodeFab({ onPress }: { onPress: () => void }) {
+  const fab = (
+    <Pressable
+      accessibilityLabel="Adicionar item"
+      accessibilityRole="button"
+      className="absolute bottom-6 right-5 h-15 w-15 items-center justify-center rounded-full border border-primary bg-primary active:opacity-80"
+      onPress={onPress}>
+      <AppIcon color={colors.primaryForeground} name="add" size={26} strokeWidth={2.4} />
+    </Pressable>
+  );
+
+  if (Platform.OS !== 'ios') {
+    return fab;
+  }
+
+  return (
+    <StyledScreenSafeAreaView
+      className="absolute inset-0"
+      edges={{ bottom: true }}
+      pointerEvents="box-none">
+      {fab}
+    </StyledScreenSafeAreaView>
+  );
 }
 
 /** Sem `parentId` o cadastro começa no topo; a etapa de local ainda deixa escolher um espaço. */

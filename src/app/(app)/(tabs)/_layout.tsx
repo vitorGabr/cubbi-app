@@ -52,6 +52,11 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Início' }} />
       <Tabs.Screen name="places" options={{ title: 'Espaços' }} />
       <Tabs.Screen name="settings" options={{ title: 'Perfil' }} />
+      {/*
+        A busca é rota de aba por causa do item destacado do iOS 26 (ver `_layout.ios.tsx`).
+        Aqui ela continua sendo só um destino de push, então fica fora da barra.
+      */}
+      <Tabs.Screen name="search" options={{ href: null }} />
     </Tabs>
   );
 }
