@@ -25,8 +25,6 @@ type ActionSheetProps = {
   onClose: () => void;
 };
 
-const disabledStyle = { opacity: 0.5 };
-
 export function ActionSheet({ visible, title, subtitle, items, onClose }: ActionSheetProps) {
   return (
     <BottomSheet
@@ -50,59 +48,61 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
         ) : null}
 
         <View className={cn('gap-1', title ? 'pt-2' : 'pt-0')}>
-          {items.map((item) => (
-            <Item
-              accessibilityLabel={item.label}
-              accessibilityRole="menuitem"
-              accessibilityState={{ busy: item.pending, disabled: item.disabled }}
-              disabled={item.disabled || item.pending}
-              key={item.key}
-              size="sm"
-              // Mesmo motivo do Button: a `AnimatedPressable` do PanelUI publica
-              // `opacity: 1` no estilo animado e apaga a classe da variante
-              // `disabled`. Só o `style` do chamador vem depois dela.
-              style={item.disabled || item.pending ? disabledStyle : undefined}
-              className={cn(
-                'min-h-16 px-2.5',
-                item.destructive && 'mt-1 rounded-none border-t border-destructive-border',
-              )}
-              onPress={item.onPress}>
-              <Item.Media
-                variant="icon"
+          {items.map((item) => {
+            const inactive = item.disabled || item.pending;
+
+            return (
+              <Item
+                accessibilityLabel={item.label}
+                accessibilityRole="menuitem"
+                accessibilityState={{ busy: item.pending, disabled: item.disabled }}
+                disabled={inactive}
+                key={item.key}
+                size="sm"
                 className={cn(
-                  'h-11 w-11 border-transparent',
-                  item.destructive ? 'bg-destructive-soft' : 'bg-accent',
-                )}>
-                {item.pending ? (
-                  <Spinner
-                    size="sm"
-                    className={
-                      item.destructive
-                        ? 'border-destructive/24 border-t-destructive'
-                        : 'border-accent-border/40 border-t-accent-foreground'
-                    }
-                  />
-                ) : (
-                  <AppIcon
-                    color={item.destructive ? colors.destructive : colors.accentForeground}
-                    name={item.icon}
-                    size={21}
-                  />
+                  'min-h-16 px-2.5',
+                  item.destructive && 'mt-1 rounded-none border-t border-destructive-border',
                 )}
-              </Item.Media>
-              <Item.Content>
-                <Item.Title
-                  size="base"
-                  weight="semibold"
-                  className={item.destructive ? 'text-destructive' : undefined}>
-                  {item.label}
-                </Item.Title>
-                {item.description ? (
-                  <Item.Description numberOfLines={2}>{item.description}</Item.Description>
-                ) : null}
-              </Item.Content>
-            </Item>
-          ))}
+                onPress={item.onPress}>
+                <Item.Media
+                  variant="icon"
+                  className={cn(
+                    'h-11 w-11 border-transparent',
+                    inactive ? 'bg-muted' : item.destructive ? 'bg-destructive-soft' : 'bg-accent',
+                  )}>
+                  {item.pending ? (
+                    <Spinner className="border-border border-t-muted-foreground-3" size="sm" />
+                  ) : (
+                    <AppIcon
+                      color={
+                        inactive
+                          ? colors.mutedForeground3
+                          : item.destructive
+                            ? colors.destructive
+                            : colors.accentForeground
+                      }
+                      name={item.icon}
+                      size={21}
+                    />
+                  )}
+                </Item.Media>
+                <Item.Content>
+                  <Item.Title
+                    size="base"
+                    weight="semibold"
+                    className={cn(
+                      item.destructive && 'text-destructive',
+                      inactive && 'text-muted-foreground-3',
+                    )}>
+                    {item.label}
+                  </Item.Title>
+                  {item.description ? (
+                    <Item.Description numberOfLines={2}>{item.description}</Item.Description>
+                  ) : null}
+                </Item.Content>
+              </Item>
+            );
+          })}
         </View>
       </BottomSheet.Content>
     </BottomSheet>

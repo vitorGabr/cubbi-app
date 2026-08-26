@@ -1,5 +1,4 @@
 import { Button as PanelButton, type ButtonProps as PanelButtonProps } from 'panelui-native';
-import type { StyleProp, ViewStyle } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
@@ -8,18 +7,12 @@ import { cn } from '@/shared/lib/cn';
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'inverse';
 type ButtonSize = 'md' | 'lg';
 
-type ButtonProps = Omit<PanelButtonProps, 'children' | 'variant' | 'size' | 'style'> & {
+type ButtonProps = Omit<PanelButtonProps, 'children' | 'variant' | 'size'> & {
   label: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
   icon?: AppIconName;
   pending?: boolean;
-  /**
-   * Só a forma de objeto. A função `(state) => style` do Pressable não chega
-   * inteira ao PanelUI, que empilha o `style` num array junto do estilo
-   * animado — o `className` é o caminho normal aqui de qualquer forma.
-   */
-  style?: StyleProp<ViewStyle>;
 };
 
 const panelVariant: Record<ButtonVariant, NonNullable<PanelButtonProps['variant']>> = {
@@ -57,19 +50,38 @@ const panelSize: Record<ButtonSize, NonNullable<PanelButtonProps['size']>> = {
 };
 
 /**
- * O apagado do botão inativo vai por `style`, e não pela classe do PanelUI.
+ * O botão inativo é apagado por COR, não por opacidade.
  *
- * A variante `disabled` dele existe e escreve `opacity-[0.64]`, mas nunca chega
- * à tela: todo clicável da lib nasce de `AnimatedPressable`, que sempre publica
- * `opacity: 1 + pressed * (pressOpacity - 1)` no estilo animado — constante 1
- * em repouso. O Pressable do Uniwind ordena `[estilo da className, style]`, e o
- * estilo animado viaja dentro do `style`, ou seja, depois. O `1` ganha do
- * `0.64` e o botão em `loading` fica com a mesma cara de um ativo.
+ * A variante `disabled` do PanelUI escreve `opacity-[0.64]` e ela nunca chega à
+ * tela. Todo clicável da lib nasce de `AnimatedPressable`, que publica
+ * `opacity: 1 + pressed * (pressOpacity - 1)` num estilo do Reanimated —
+ * constante 1 em repouso, e escrito direto no nó nativo pela UI thread. A
+ * opacidade é a única propriedade em disputa ali: quem escreve por último ganha,
+ * e não é a folha de estilo. Um `style={{ opacity }}` nosso perde pelo mesmo
+ * motivo — já foi tentado.
  *
- * `style` do chamador entra por último na mesma lista, então é o único lugar
- * que ganha do estilo animado.
+ * Cor de fundo, de borda e de texto ninguém sobrescreve, então o estado inativo
+ * é dito por elas. Vale para `pending` também: o spinner conta que algo está
+ * acontecendo, a cor conta que não adianta tocar de novo.
+ *
+ * O cinza do `primary`/`danger` é médio de propósito — o spinner que o PanelUI
+ * desenha nessas duas variantes é branco, e ele precisa continuar visível.
  */
-const disabledStyle = { opacity: 0.5 };
+const disabledClasses: Record<ButtonVariant, string> = {
+  primary: 'border-muted-foreground-3 bg-muted-foreground-3',
+  secondary: 'border-border bg-muted',
+  danger: 'border-muted-foreground-3 bg-muted-foreground-3',
+  ghost: '',
+  inverse: 'border-border-soft bg-border-soft',
+};
+
+const disabledLabelClasses: Record<ButtonVariant, string> = {
+  primary: '',
+  secondary: 'text-muted-foreground-3',
+  danger: '',
+  ghost: 'text-muted-foreground-3',
+  inverse: 'text-muted-foreground-3',
+};
 
 export function Button({
   label,
@@ -80,7 +92,6 @@ export function Button({
   disabled,
   className,
   labelClassName,
-  style,
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || pending;
@@ -94,10 +105,19 @@ export function Button({
       startContent={
         icon ? <AppIcon color={iconColors[variant]} name={icon} size={20} /> : undefined
       }
-      style={isDisabled ? [style, disabledStyle] : style}
       variant={panelVariant[variant]}
-      className={cn('shadow-none', variantClasses[variant], className)}
-      labelClassName={cn('font-bold', labelClasses[variant], labelClassName)}
+      className={cn(
+        'shadow-none',
+        variantClasses[variant],
+        isDisabled && disabledClasses[variant],
+        className,
+      )}
+      labelClassName={cn(
+        'font-bold',
+        labelClasses[variant],
+        isDisabled && disabledLabelClasses[variant],
+        labelClassName,
+      )}
       {...props}>
       {label}
     </PanelButton>
