@@ -102,28 +102,9 @@ export default function SettingsScreen() {
             title="Lembretes"
             onPress={() => router.push('/profile/reminders')}
           />
-          <RowDivider />
-          <ProfileRow
-            icon="share"
-            subtitle="convide quem mora com você"
-            title="Compartilhar casa"
-            onPress={() => Alert.alert('Compartilhar casa', 'O compartilhamento está a caminho.')}
-          />
         </View>
 
         <View className="overflow-hidden rounded-xl border border-border-soft bg-white">
-          <ProfileRow
-            icon="settings"
-            neutral
-            title="Preferências"
-            onPress={() =>
-              Alert.alert(
-                'Preferências',
-                'Novas preferências serão adicionadas conforme a API evoluir.',
-              )
-            }
-          />
-          <RowDivider />
           <ProfileRow danger icon="logout" title="Sair da conta" onPress={confirmSignOut} />
         </View>
       </ScrollView>
@@ -149,17 +130,12 @@ type ProfileRowProps = {
   title: string;
   subtitle?: string;
   danger?: boolean;
-  neutral?: boolean;
   onPress: () => void;
 };
 
-function ProfileRow({ icon, title, subtitle, danger, neutral, onPress }: ProfileRowProps) {
-  const iconColor = danger
-    ? colors.destructive
-    : neutral
-      ? colors.mutedForeground
-      : colors.accentForeground;
-  const tileClass = danger ? 'bg-destructive-muted' : neutral ? 'bg-muted' : 'bg-accent';
+function ProfileRow({ icon, title, subtitle, danger, onPress }: ProfileRowProps) {
+  const iconColor = danger ? colors.destructive : colors.accentForeground;
+  const tileClass = danger ? 'bg-destructive-muted' : 'bg-accent';
 
   return (
     <Pressable

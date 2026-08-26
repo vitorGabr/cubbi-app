@@ -10,7 +10,6 @@ export type ActionSheetItem = {
   label: string;
   description?: string;
   icon: AppIconName;
-  /** Pinta em vermelho e afasta a ação das demais. */
   destructive?: boolean;
   pending?: boolean;
   disabled?: boolean;

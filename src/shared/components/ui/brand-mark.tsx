@@ -5,11 +5,8 @@ import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type BrandMarkProps = {
-  /** Só o glifo, sem o logotipo escrito. */
   compact?: boolean;
-  /** Sobre fundo verde: ladrilho branco e texto branco. */
   inverted?: boolean;
-  /** Rabisco decorativo abaixo do logotipo. */
   squiggle?: boolean;
 };
 
@@ -36,7 +33,7 @@ export function BrandMark({ compact = false, inverted = false, squiggle = false 
         <View className="flex-row items-center gap-3">
           <Text
             className={cn(
-              'font-sans-extrabold text-[46px] leading-[52px] -tracking-[1px]',
+              'font-sans-extrabold text-[46px] leading-13 tracking-[-1px]',
               inverted ? 'text-white' : 'text-foreground',
             )}>
             Onde
@@ -48,7 +45,7 @@ export function BrandMark({ compact = false, inverted = false, squiggle = false 
             )}>
             <Text
               className={cn(
-                'font-sans-extrabold text-[44px] leading-[54px] -tracking-[1px]',
+                'font-sans-extrabold text-[44px] leading-13.5 tracking-[-1px]',
                 inverted ? 'text-primary' : 'text-white',
               )}>
               tá?

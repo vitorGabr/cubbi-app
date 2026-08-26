@@ -4,7 +4,6 @@ import { cn } from '@/shared/lib/cn';
 
 type ChipProps = Omit<PanelChipProps, 'children' | 'variant'> & {
   label: string;
-  /** Visual tracejado, usado para ações do tipo "+ Novo". */
   dashed?: boolean;
 };
 

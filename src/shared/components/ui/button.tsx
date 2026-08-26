@@ -7,7 +7,7 @@ import { cn } from '@/shared/lib/cn';
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'inverse';
 type ButtonSize = 'md' | 'lg';
 
-type ButtonProps = Omit<PanelButtonProps, 'children' | 'variant' | 'size'> & {
+type ButtonProps = Omit<PanelButtonProps, 'children' | 'variant'> & {
   label: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -44,29 +44,6 @@ const iconColors: Partial<Record<ButtonVariant, string>> = {
   inverse: colors.primary,
 };
 
-const panelSize: Record<ButtonSize, NonNullable<PanelButtonProps['size']>> = {
-  md: 'lg',
-  lg: 'xl',
-};
-
-/**
- * O botão inativo é apagado por COR, não por opacidade.
- *
- * A variante `disabled` do PanelUI escreve `opacity-[0.64]` e ela nunca chega à
- * tela. Todo clicável da lib nasce de `AnimatedPressable`, que publica
- * `opacity: 1 + pressed * (pressOpacity - 1)` num estilo do Reanimated —
- * constante 1 em repouso, e escrito direto no nó nativo pela UI thread. A
- * opacidade é a única propriedade em disputa ali: quem escreve por último ganha,
- * e não é a folha de estilo. Um `style={{ opacity }}` nosso perde pelo mesmo
- * motivo — já foi tentado.
- *
- * Cor de fundo, de borda e de texto ninguém sobrescreve, então o estado inativo
- * é dito por elas. Vale para `pending` também: o spinner conta que algo está
- * acontecendo, a cor conta que não adianta tocar de novo.
- *
- * O cinza do `primary`/`danger` é médio de propósito — o spinner que o PanelUI
- * desenha nessas duas variantes é branco, e ele precisa continuar visível.
- */
 const disabledClasses: Record<ButtonVariant, string> = {
   primary: 'border-muted-foreground-3 bg-muted-foreground-3',
   secondary: 'border-border bg-muted',
@@ -86,7 +63,6 @@ const disabledLabelClasses: Record<ButtonVariant, string> = {
 export function Button({
   label,
   variant = 'primary',
-  size = 'lg',
   icon,
   pending = false,
   disabled,
@@ -101,7 +77,6 @@ export function Button({
       accessibilityRole="button"
       disabled={disabled}
       loading={pending}
-      size={panelSize[size]}
       startContent={
         icon ? <AppIcon color={iconColors[variant]} name={icon} size={20} /> : undefined
       }
