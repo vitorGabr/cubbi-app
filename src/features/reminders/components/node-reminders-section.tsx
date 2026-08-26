@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { Spinner } from 'panelui-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 
 import { ReminderCard } from '@/features/reminders/components/reminder-card';
 import { useCancelReminderMutation } from '@/features/reminders/hooks/use-reminder-mutations';
@@ -45,7 +46,7 @@ export function NodeRemindersSection({ nodeId }: NodeRemindersSectionProps) {
         <AppIcon color={colors.primary} name="bell" size={20} strokeWidth={2.4} />
         <Text className="font-sans-bold text-[17px] text-foreground">Lembrar deste item</Text>
         {remindersQuery.isLoading ? (
-          <ActivityIndicator color={colors.mutedForeground3} size="small" />
+          <Spinner className="border-border border-t-muted-foreground-3" size="sm" />
         ) : null}
       </View>
 

@@ -1,7 +1,6 @@
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Spinner } from 'panelui-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-
-import { colors } from '@/shared/design/theme';
 
 type SocialButtonProps = {
   label: string;
@@ -26,7 +25,7 @@ export function SocialButton({ label, provider, pending, disabled, onPress }: So
       onPress={onPress}>
       <View className="absolute left-4">
         {pending ? (
-          <ActivityIndicator color={colors.foreground} />
+          <Spinner className="border-muted border-t-foreground" />
         ) : (
           provider === 'google' && <GoogleGlyph />
         )}

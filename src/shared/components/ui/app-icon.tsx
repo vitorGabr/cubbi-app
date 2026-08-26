@@ -1,3 +1,4 @@
+import { useIconColor } from 'panelui-native';
 import type { ColorValue } from 'react-native';
 import {
   AlignLeft,
@@ -52,7 +53,6 @@ import {
 
 import { colors } from '@/shared/design/theme';
 
-/** Os ícones vêm do lucide; os nomes abaixo são os apelidos usados no app. */
 export type AppIconName =
   | 'add'
   | 'apple'
@@ -159,13 +159,15 @@ const icons: Record<AppIconName, LucideIcon> = {
   store: Store,
 };
 
-export function AppIcon({
-  name,
-  color = colors.foreground,
-  size = 22,
-  strokeWidth = 2,
-}: AppIconProps) {
+export function AppIcon({ name, color, size = 22, strokeWidth = 2 }: AppIconProps) {
   const Icon = icons[name];
+  const inherited = useIconColor();
 
-  return <Icon color={color as string} size={size} strokeWidth={strokeWidth} />;
+  return (
+    <Icon
+      color={(color ?? inherited ?? colors.foreground) as string}
+      size={size}
+      strokeWidth={strokeWidth}
+    />
+  );
 }

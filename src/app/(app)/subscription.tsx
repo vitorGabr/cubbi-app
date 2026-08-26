@@ -1,5 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Spinner } from 'panelui-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { SubscriptionActionsCard } from '@/features/subscriptions/components/subscription-actions-card';
@@ -82,7 +83,7 @@ export default function SubscriptionScreen() {
             <Notice text="Configure a chave pública do RevenueCat para carregar os planos." />
           ) : subscription.isLoading ? (
             <View className="items-center py-8">
-              <ActivityIndicator color={colors.primary} />
+              <Spinner />
             </View>
           ) : (
             <>

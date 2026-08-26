@@ -1,11 +1,11 @@
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Input } from 'panelui-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { nodeCreateFormOptions } from '@/features/nodes/forms/node-create-form-options';
 import { nodeNameStepSchema } from '@/features/nodes/schemas/node.schema';
 import { withForm } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import { Chip } from '@/shared/components/ui/chip';
-import { colors } from '@/shared/design/theme';
 import { firstFormError } from '@/shared/lib/form-errors';
 
 const titleSuggestions = ['Chave reserva', 'Carregador', 'Documentos', 'Pilhas', 'Ferramentas'];
@@ -36,33 +36,22 @@ export const NodeNameStep = withForm({
 
             <View className="mt-8 gap-5">
               <form.AppField name="identification.title">
-                {(field) => {
-                  const error = firstFormError(field.state.meta.errors);
-
-                  return (
-                    <View className="gap-2">
-                      <TextInput
-                        autoFocus
-                        accessibilityLabel="Nome do item"
-                        className="h-16 border-b-[1.5px] border-primary px-0 font-sans-bold text-[27px] text-foreground"
-                        enterKeyHint="next"
-                        maxLength={200}
-                        placeholder="Ex.: passaporte"
-                        placeholderTextColor={colors.borderStrong}
-                        returnKeyType="next"
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChangeText={field.handleChange}
-                        onSubmitEditing={() => void formGroup.handleSubmit()}
-                      />
-                      {error ? (
-                        <Text className="font-sans-medium text-[13px] text-destructive">
-                          {error}
-                        </Text>
-                      ) : null}
-                    </View>
-                  );
-                }}
+                {(field) => (
+                  <Input
+                    autoFocus
+                    accessibilityLabel="Nome do item"
+                    enterKeyHint="next"
+                    errorMessage={firstFormError(field.state.meta.errors)}
+                    maxLength={200}
+                    placeholder="Ex.: passaporte"
+                    returnKeyType="next"
+                    value={field.state.value}
+                    className="h-16 rounded-none border-0 border-b-[1.5px] bg-transparent px-0 font-bold text-[27px]"
+                    onBlur={field.handleBlur}
+                    onChangeText={field.handleChange}
+                    onSubmitEditing={() => void formGroup.handleSubmit()}
+                  />
+                )}
               </form.AppField>
 
               <View className="flex-row flex-wrap gap-2">

@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Spinner } from 'panelui-native';
+import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useNodePathQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
@@ -26,7 +27,6 @@ import {
 import type { Reminder, ReminderRecurrence } from '@/features/reminders/types/reminder.types';
 import { FormError } from '@/shared/components/form/form-error';
 import { Button } from '@/shared/components/ui/button';
-import { colors } from '@/shared/design/theme';
 import { formatCompactDateTime } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
@@ -47,7 +47,7 @@ export default function NodeReminderScreen() {
   if (!isSettled) {
     return (
       <View className="items-center bg-card py-16">
-        <ActivityIndicator color={colors.mutedForeground3} size="small" />
+        <Spinner className="border-border border-t-muted-foreground-3" size="sm" />
       </View>
     );
   }

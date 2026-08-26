@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Spinner } from 'panelui-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
@@ -43,7 +44,7 @@ export function SubscriptionActionsCard({ actions }: SubscriptionActionsCardProp
               ) : null}
             </View>
             {action.pending ? (
-              <ActivityIndicator color={colors.primary} />
+              <Spinner />
             ) : (
               <AppIcon
                 color={colors.borderStrong}

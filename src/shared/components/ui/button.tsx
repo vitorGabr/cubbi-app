@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, type PressableProps, Text, View } from 'react-native';
+import { Button as PanelButton, type ButtonProps as PanelButtonProps } from 'panelui-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
@@ -7,48 +8,68 @@ import { cn } from '@/shared/lib/cn';
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'inverse';
 type ButtonSize = 'md' | 'lg';
 
-type ButtonProps = Omit<PressableProps, 'children'> & {
+type ButtonProps = Omit<PanelButtonProps, 'children' | 'variant' | 'size' | 'style'> & {
   label: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
   icon?: AppIconName;
   pending?: boolean;
-  className?: string;
+  /**
+   * Só a forma de objeto. A função `(state) => style` do Pressable não chega
+   * inteira ao PanelUI, que empilha o `style` num array junto do estilo
+   * animado — o `className` é o caminho normal aqui de qualquer forma.
+   */
+  style?: StyleProp<ViewStyle>;
 };
 
-const containerClasses: Record<ButtonVariant, string> = {
-  primary: 'border-primary bg-primary',
-  secondary: 'border-[1.5px] border-foreground bg-white',
-  danger: 'border-[1.5px] border-destructive-border bg-white',
-  ghost: 'border-transparent bg-transparent',
+const panelVariant: Record<ButtonVariant, NonNullable<PanelButtonProps['variant']>> = {
+  primary: 'primary',
+  secondary: 'outline',
+  danger: 'destructive',
+  ghost: 'ghost',
+  inverse: 'outline',
+};
+
+const variantClasses: Record<ButtonVariant, string> = {
+  primary: '',
+  secondary: 'border-[1.5px] border-foreground bg-card',
+  danger: '',
+  ghost: '',
   inverse: 'border-white bg-white',
 };
 
 const labelClasses: Record<ButtonVariant, string> = {
-  primary: 'text-white',
-  secondary: 'text-foreground',
-  danger: 'text-destructive',
+  primary: '',
+  secondary: '',
+  danger: '',
   ghost: 'text-accent-foreground',
   inverse: 'text-primary',
 };
 
-const iconColors: Record<ButtonVariant, string> = {
-  primary: colors.primaryForeground,
-  secondary: colors.foreground,
-  danger: colors.destructive,
+const iconColors: Partial<Record<ButtonVariant, string>> = {
   ghost: colors.accentForeground,
   inverse: colors.primary,
 };
 
-const sizeClasses: Record<ButtonSize, string> = {
-  md: 'min-h-[50px] rounded-md px-4',
-  lg: 'min-h-[56px] rounded-lg px-5',
+const panelSize: Record<ButtonSize, NonNullable<PanelButtonProps['size']>> = {
+  md: 'lg',
+  lg: 'xl',
 };
 
-const sizeLabelClasses: Record<ButtonSize, string> = {
-  md: 'text-[15px]',
-  lg: 'text-[17px]',
-};
+/**
+ * O apagado do botão inativo vai por `style`, e não pela classe do PanelUI.
+ *
+ * A variante `disabled` dele existe e escreve `opacity-[0.64]`, mas nunca chega
+ * à tela: todo clicável da lib nasce de `AnimatedPressable`, que sempre publica
+ * `opacity: 1 + pressed * (pressOpacity - 1)` no estilo animado — constante 1
+ * em repouso. O Pressable do Uniwind ordena `[estilo da className, style]`, e o
+ * estilo animado viaja dentro do `style`, ou seja, depois. O `1` ganha do
+ * `0.64` e o botão em `loading` fica com a mesma cara de um ativo.
+ *
+ * `style` do chamador entra por último na mesma lista, então é o único lugar
+ * que ganha do estilo animado.
+ */
+const disabledStyle = { opacity: 0.5 };
 
 export function Button({
   label,
@@ -58,33 +79,27 @@ export function Button({
   pending = false,
   disabled,
   className,
+  labelClassName,
+  style,
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || pending;
 
   return (
-    <Pressable
+    <PanelButton
       accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled, busy: pending }}
-      disabled={isDisabled}
-      className={cn(
-        'flex-row items-center justify-center gap-2 border active:opacity-80',
-        sizeClasses[size],
-        containerClasses[variant],
-        isDisabled && 'opacity-50',
-        className,
-      )}
+      disabled={disabled}
+      loading={pending}
+      size={panelSize[size]}
+      startContent={
+        icon ? <AppIcon color={iconColors[variant]} name={icon} size={20} /> : undefined
+      }
+      style={isDisabled ? [style, disabledStyle] : style}
+      variant={panelVariant[variant]}
+      className={cn('shadow-none', variantClasses[variant], className)}
+      labelClassName={cn('font-bold', labelClasses[variant], labelClassName)}
       {...props}>
-      {pending ? (
-        <ActivityIndicator color={iconColors[variant]} />
-      ) : (
-        <View className="flex-row items-center gap-2.5">
-          {icon ? <AppIcon color={iconColors[variant]} name={icon} size={20} /> : null}
-          <Text className={cn('font-sans-bold', sizeLabelClasses[size], labelClasses[variant])}>
-            {label}
-          </Text>
-        </View>
-      )}
-    </Pressable>
+      {label}
+    </PanelButton>
   );
 }

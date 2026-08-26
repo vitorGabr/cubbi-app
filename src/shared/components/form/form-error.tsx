@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Alert } from 'panelui-native';
 
 type FormErrorProps = {
   message?: string;
@@ -10,10 +10,11 @@ export function FormError({ message }: FormErrorProps) {
   }
 
   return (
-    <Text
-      accessibilityLiveRegion="polite"
-      className="rounded-md bg-destructive-muted px-4 py-3 font-sans-medium text-[13px] text-destructive">
-      {message}
-    </Text>
+    <Alert accessibilityLiveRegion="polite" variant="destructive">
+      <Alert.Indicator />
+      <Alert.Content>
+        <Alert.Description>{message}</Alert.Description>
+      </Alert.Content>
+    </Alert>
   );
 }

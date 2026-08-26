@@ -20,7 +20,7 @@ export default (): ExpoConfig => {
     },
     ios: {
       icon: './assets/images/icon.png',
-      bundleIdentifier: "com.ondeta",
+      bundleIdentifier: 'com.ondeta',
     },
     android: {
       adaptiveIcon: {

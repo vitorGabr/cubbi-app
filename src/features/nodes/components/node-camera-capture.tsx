@@ -1,7 +1,8 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, Text, View } from 'react-native';
+import { Spinner } from 'panelui-native';
+import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { withUniwind } from 'uniwind';
 
 import type { LocalNodeImage } from '@/features/nodes/types/node.types';
@@ -95,7 +96,7 @@ export function NodeCameraCapture({ title, onComplete, onSkip }: NodeCameraCaptu
         ) : (
           <View className="flex-1 items-center justify-center gap-4 px-8">
             {!permission ? (
-              <ActivityIndicator color={colors.primaryForeground} />
+              <Spinner className="border-white/24 border-t-white" />
             ) : (
               <>
                 <View className="h-14 w-14 items-center justify-center rounded-full bg-white/15">
@@ -162,7 +163,7 @@ export function NodeCameraCapture({ title, onComplete, onSkip }: NodeCameraCaptu
           disabled={!permission?.granted || !isCameraReady || isCapturing}
           onPress={() => void capturePhoto()}>
           <View className="h-[60px] w-[60px] items-center justify-center rounded-full bg-white">
-            {isCapturing ? <ActivityIndicator color={colors.primary} /> : null}
+            {isCapturing ? <Spinner /> : null}
           </View>
         </Pressable>
 

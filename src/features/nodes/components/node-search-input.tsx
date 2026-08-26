@@ -1,6 +1,5 @@
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { SearchBar } from 'panelui-native';
 
-import { useAppForm } from '@/shared/components/form';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
 
@@ -22,69 +21,23 @@ export function NodeSearchInput({
   onCancel,
   onSearchChange,
 }: NodeSearchInputProps) {
-  const form = useAppForm({
-    defaultValues: {
-      query: '',
-    },
-  });
-
   return (
-    <View className="flex-row items-center gap-3">
-      <form.AppField
-        name="query"
-        listeners={{
-          onChangeDebounceMs: searchDebounceMs,
-          onChange: ({ value: nextValue }) =>
-            onSearchChange({ status: 'settled', query: nextValue.trim() }),
-        }}>
-        {(field) => (
-          <View className="min-w-0 flex-1 flex-row items-center gap-2.5 rounded-md border-[1.5px] border-primary bg-white px-4 py-3.5">
-            <AppIcon color={colors.primary} name="search" size={18} />
-            <TextInput
-              autoFocus
-              accessibilityLabel={accessibilityLabel}
-              className="min-w-0 flex-1 p-0 font-sans-semibold text-base ios:leading-0 text-foreground"
-              maxLength={maxSearchLength}
-              placeholder={placeholder}
-              placeholderTextColor={colors.mutedForeground3}
-              returnKeyType="search"
-              value={field.state.value}
-              onChangeText={(nextValue) => {
-                field.handleChange(nextValue);
-                onSearchChange(
-                  nextValue.trim() ? { status: 'typing' } : { status: 'settled', query: '' },
-                );
-              }}
-              onSubmitEditing={() =>
-                onSearchChange({ status: 'settled', query: field.state.value.trim() })
-              }
-            />
-            {field.state.value.length > 0 ? (
-              <Pressable
-                accessibilityLabel="Limpar busca"
-                accessibilityRole="button"
-                className="h-6 w-6 items-center justify-center rounded-full bg-background active:opacity-60"
-                hitSlop={8}
-                onPress={() => {
-                  field.handleChange('');
-                  onSearchChange({ status: 'settled', query: '' });
-                }}>
-                <AppIcon color={colors.mutedForeground2} name="close" size={14} />
-              </Pressable>
-            ) : null}
-          </View>
-        )}
-      </form.AppField>
-
-      {onCancel ? (
-        <Pressable
-          accessibilityLabel="Cancelar busca"
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={onCancel}>
-          <Text className="font-sans-semibold text-[15px] text-primary">Cancelar</Text>
-        </Pressable>
-      ) : null}
-    </View>
+    <SearchBar
+      autoFocus
+      accessibilityLabel={accessibilityLabel}
+      cancel={onCancel ? 'always' : 'never'}
+      cancelLabel="Cancelar"
+      clearLabel="Limpar busca"
+      debounce={searchDebounceMs}
+      icon={<AppIcon color={colors.primary} name="search" size={18} />}
+      maxLength={maxSearchLength}
+      placeholder={placeholder}
+      className="border-[1.5px] bg-card"
+      onCancel={onCancel}
+      onChangeText={(value) =>
+        onSearchChange(value.trim() ? { status: 'typing' } : { status: 'settled', query: '' })
+      }
+      onDebouncedChange={(value) => onSearchChange({ status: 'settled', query: value.trim() })}
+    />
   );
 }
