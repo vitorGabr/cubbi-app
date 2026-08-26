@@ -11,6 +11,8 @@ import { Chip } from '@/shared/components/ui/chip';
 import { colors } from '@/shared/design/theme';
 import { firstFormError } from '@/shared/lib/form-errors';
 
+const multilineText = { includeFontPadding: false } as const;
+
 const descriptionSuggestions = ['na gaveta de cima', 'na caixa azul', 'atrás da porta'];
 
 export type NodeLocationOption = {
@@ -94,6 +96,7 @@ export const NodeLocationStep = withForm({
                           textAlignVertical="top"
                           value={field.state.value}
                           className="min-h-14 rounded-none border-0 border-b-[1.5px] bg-transparent px-0 py-2 text-[22px] leading-8"
+                          style={multilineText}
                           onBlur={field.handleBlur}
                           onChangeText={field.handleChange}
                         />

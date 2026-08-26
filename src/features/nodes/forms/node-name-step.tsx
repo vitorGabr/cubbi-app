@@ -8,6 +8,8 @@ import { Button } from '@/shared/components/ui/button';
 import { Chip } from '@/shared/components/ui/chip';
 import { firstFormError } from '@/shared/lib/form-errors';
 
+const singleLineText = { includeFontPadding: false, textAlignVertical: 'center' } as const;
+
 const titleSuggestions = ['Chave reserva', 'Carregador', 'Documentos', 'Pilhas', 'Ferramentas'];
 
 export const NodeNameStep = withForm({
@@ -47,6 +49,7 @@ export const NodeNameStep = withForm({
                     returnKeyType="next"
                     value={field.state.value}
                     className="h-16 rounded-none border-0 border-b-[1.5px] bg-transparent px-0 font-bold text-[27px]"
+                    style={singleLineText}
                     onBlur={field.handleBlur}
                     onChangeText={field.handleChange}
                     onSubmitEditing={() => void formGroup.handleSubmit()}
