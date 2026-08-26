@@ -22,6 +22,8 @@ type PasswordFieldProps = Omit<
   hint?: string;
 };
 
+const singleLineText = { includeFontPadding: false, textAlignVertical: 'center' } as const;
+
 export function PasswordField({ label, hint, className, onBlur, ...props }: PasswordFieldProps) {
   const field = useFieldContext<string>();
   const [visible, setVisible] = useState(false);
@@ -39,6 +41,7 @@ export function PasswordField({ label, hint, className, onBlur, ...props }: Pass
       size="lg"
       value={field.state.value}
       className={cn('bg-card', className)}
+      style={singleLineText}
       endContent={
         <Pressable
           accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}

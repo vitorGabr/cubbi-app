@@ -21,7 +21,7 @@ export function SocialButton({ label, provider, pending, disabled, onPress }: So
       accessibilityRole="button"
       accessibilityState={{ busy: pending, disabled: isDisabled }}
       className={cn(
-        'min-h-[50px] flex-row items-center justify-center rounded-md border-[1.5px] px-4 active:opacity-80',
+        'min-h-12.5 flex-row items-center justify-center rounded-md border-[1.5px] px-4 active:opacity-80',
         isDisabled ? 'border-border bg-muted' : 'border-foreground bg-white',
       )}
       disabled={isDisabled}

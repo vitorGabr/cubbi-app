@@ -12,6 +12,9 @@ type TextFieldProps = Omit<
   hint?: string;
 };
 
+const singleLineText = { includeFontPadding: false, textAlignVertical: 'center' } as const;
+const multilineText = { includeFontPadding: false } as const;
+
 export function TextField({ label, hint, className, onBlur, ...props }: TextFieldProps) {
   const field = useFieldContext<string>();
   const error = firstFormError(field.state.meta.errors);
@@ -24,6 +27,7 @@ export function TextField({ label, hint, className, onBlur, ...props }: TextFiel
       size="lg"
       value={field.state.value}
       className={cn('bg-card', className)}
+      style={props.multiline ? multilineText : singleLineText}
       onChangeText={field.setValue}
       onBlur={(event) => {
         field.handleBlur();
