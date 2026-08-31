@@ -19,6 +19,8 @@ export default (): ExpoConfig => {
       fallbackToCacheTimeout: 0,
     },
     ios: {
+      usesAppleSignIn: true,
+      infoPlist: { CFBundleAllowMixedLocalizations: true },
       icon: './assets/images/icon.png',
       bundleIdentifier: 'com.ondeta',
     },
@@ -37,6 +39,7 @@ export default (): ExpoConfig => {
       favicon: './assets/images/favicon.png',
     },
     plugins: [
+      'expo-apple-authentication',
       'expo-dev-client',
       'expo-router',
       [

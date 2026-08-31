@@ -106,6 +106,14 @@ export default function SettingsScreen() {
 
         <View className="overflow-hidden rounded-xl border border-border-soft bg-white">
           <ProfileRow danger icon="logout" title="Sair da conta" onPress={confirmSignOut} />
+          <RowDivider />
+          <ProfileRow
+            danger
+            icon="delete"
+            title="Excluir conta"
+            subtitle="exclua sua conta e seus dados permanentemente"
+            onPress={() => router.push('/profile/delete-account')}
+          />
         </View>
       </ScrollView>
     </Screen>

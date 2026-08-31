@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { Spinner } from 'panelui-native';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { SubscriptionActionsCard } from '@/features/subscriptions/components/subscription-actions-card';
@@ -80,7 +80,7 @@ export default function SubscriptionScreen() {
           {!subscription.isSupported ? (
             <Notice text="As compras estão disponíveis nos aplicativos Android e iOS." />
           ) : !subscription.hasApiKey ? (
-            <Notice text="Configure a chave pública do RevenueCat para carregar os planos." />
+            <Notice text="As assinaturas estão indisponíveis no momento. Tente novamente mais tarde." />
           ) : subscription.isLoading ? (
             <View className="items-center py-8">
               <Spinner />
@@ -91,7 +91,8 @@ export default function SubscriptionScreen() {
                 <View className="gap-3 rounded-2xl bg-white p-5">
                   <Text className="font-sans-bold text-foreground">Nenhum plano disponível</Text>
                   <Text className="font-sans text-sm leading-5 text-muted-foreground-2">
-                    Crie um produto e uma oferta no painel do RevenueCat para começar o teste.
+                    Não foi possível carregar as opções da loja. Verifique sua conexão e tente
+                    novamente.
                   </Text>
                   <Button
                     label="Tentar novamente"
@@ -155,9 +156,43 @@ export default function SubscriptionScreen() {
               </Text>
             </View>
           ) : null}
+
+          <View className="gap-3 pt-2">
+            <Text className="text-center font-sans text-xs leading-5 text-muted-foreground">
+              O pagamento será cobrado pela loja após a confirmação. A assinatura se renova
+              automaticamente pelo preço e período exibidos, salvo cancelamento pelo menos 24 horas
+              antes do fim do período atual. Gerencie ou cancele a renovação nos ajustes de
+              assinaturas da loja.
+            </Text>
+            <View className="flex-row flex-wrap justify-center gap-5">
+              <LegalLink
+                label="Política de privacidade"
+                url="https://onde-ta-site.vercel.app/politica-de-privacidade"
+              />
+              <LegalLink
+                label="Termos de uso"
+                url="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+              />
+            </View>
+          </View>
         </View>
       </ScrollView>
     </Screen>
+  );
+}
+
+function LegalLink({ label, url }: { label: string; url: string }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      hitSlop={8}
+      onPress={() => {
+        void Linking.openURL(url).catch(() =>
+          Alert.alert('Não foi possível abrir o link', 'Verifique sua conexão e tente novamente.'),
+        );
+      }}>
+      <Text className="font-sans text-xs text-accent-foreground underline">{label}</Text>
+    </Pressable>
   );
 }
 
