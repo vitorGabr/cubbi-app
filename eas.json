@@ -16,9 +16,7 @@
       "android": {
         "buildType": "apk"
       },
-      "ios": {
-        "simulator": true
-      }
+      "ios": {}
     },
     "preview": {
       "extends": "base",
