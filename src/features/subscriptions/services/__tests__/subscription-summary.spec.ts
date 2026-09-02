@@ -35,6 +35,10 @@ function makePackage(overrides: Partial<RevenueCatPackage> = {}): RevenueCatPack
     title: 'Mensal',
     description: 'Assinatura mensal',
     priceString: 'R$ 29,90',
+    price: 29.9,
+    currencyCode: 'BRL',
+    pricePerMonthString: 'R$ 29,90',
+    freeTrialDays: null,
     ...overrides,
   };
 }

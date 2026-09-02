@@ -1,10 +1,10 @@
-import Purchases, { LOG_LEVEL } from 'react-native-purchases';
+import Purchases, { LOG_LEVEL, type PurchasesStoreProduct } from 'react-native-purchases';
 import { Linking, Platform } from 'react-native';
 
 import { env } from '@/config/env';
 import { resolveRevenueCatApiKey } from '@/features/subscriptions/services/revenuecat-api-key';
 
-/** O produto é mensal; os outros valores existem só para não mentir sobre o que a loja devolveu. */
+/** A oferta tem mensal e anual; `other` existe só para não mentir sobre o que a loja devolveu. */
 export type RevenueCatPackagePeriod = 'monthly' | 'annual' | 'other';
 
 export type RevenueCatPackage = {
@@ -13,7 +13,18 @@ export type RevenueCatPackage = {
   period: RevenueCatPackagePeriod;
   title: string;
   description: string;
+  /** Preço do ciclo inteiro, já formatado pela loja ("R$ 299,00"). */
   priceString: string;
+  /** Preço do ciclo inteiro em número, para calcular a economia do anual contra o mensal. */
+  price: number;
+  currencyCode: string;
+  /**
+   * Preço rateado por mês, formatado pela loja. A loja de testes e o StoreKit 1 podem não
+   * preencher: a paywall calcula a partir de `price` quando vem nulo.
+   */
+  pricePerMonthString: string | null;
+  /** Dias de teste grátis antes da primeira cobrança. Nulo quando o produto não tem trial. */
+  freeTrialDays: number | null;
 };
 
 /**
@@ -112,8 +123,45 @@ export async function getRevenueCatSnapshot(): Promise<RevenueCatSnapshot> {
       title: item.product.title,
       description: item.product.description,
       priceString: item.product.priceString,
+      price: item.product.price,
+      currencyCode: item.product.currencyCode,
+      pricePerMonthString: item.product.pricePerMonthString,
+      freeTrialDays: toFreeTrialDays(item.product),
     })),
   };
+}
+
+/**
+ * O trial chega por dois caminhos: `introPrice` (iOS e loja de testes) e, no Google Play, a
+ * fase gratuita do plano base. Os dois viram dias porque é assim que a paywall fala com o usuário.
+ */
+function toFreeTrialDays(product: PurchasesStoreProduct): number | null {
+  const intro = product.introPrice;
+
+  if (intro !== null && intro.price === 0) {
+    return periodToDays(intro.periodUnit, intro.periodNumberOfUnits * Math.max(intro.cycles, 1));
+  }
+
+  const freePhase = product.defaultOption?.freePhase;
+
+  if (freePhase !== null && freePhase !== undefined) {
+    return periodToDays(freePhase.billingPeriod.unit, freePhase.billingPeriod.value);
+  }
+
+  return null;
+}
+
+const daysPerUnit: Record<string, number> = {
+  DAY: 1,
+  WEEK: 7,
+  MONTH: 30,
+  YEAR: 365,
+};
+
+function periodToDays(unit: string, value: number): number | null {
+  const days = daysPerUnit[unit.toUpperCase()];
+
+  return days === undefined || value <= 0 ? null : days * value;
 }
 
 /**
