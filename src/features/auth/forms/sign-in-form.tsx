@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { SocialButton } from '@/features/auth/components/social-button';
+import { AppleSignInButton } from '@/features/auth/components/apple-sign-in-button';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signInSchema } from '@/features/auth/schemas/auth.schema';
-import { signInWithEmail, signInWithGoogle } from '@/features/auth/services/apis';
+import { signInWithEmail, signInWithGoogle, signInWithApple } from '@/features/auth/services/apis';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { BrandLogo } from '@/shared/components/ui/brand-logo';
 import { Divider } from '@/shared/components/ui/divider';
@@ -14,6 +15,7 @@ export function SignInForm() {
   const { refreshSession } = useAuthSession();
   const [serverError, setServerError] = useState<string>();
   const [isGooglePending, setIsGooglePending] = useState(false);
+  const [isApplePending, setIsApplePending] = useState(false);
   const form = useAppForm({
     defaultValues: {
       email: '',
@@ -56,6 +58,19 @@ export function SignInForm() {
     }
   }
 
+  async function handleAppleSignIn(): Promise<void> {
+    if (isApplePending || isGooglePending || form.state.isSubmitting) return;
+    setServerError(undefined);
+    setIsApplePending(true);
+    try {
+      if (await signInWithApple()) await refreshSession();
+    } catch {
+      setServerError('Não foi possível entrar com Apple. Tente novamente em instantes.');
+    } finally {
+      setIsApplePending(false);
+    }
+  }
+
   return (
     <View className="gap-5">
       <View className="flex-row items-center gap-3">
@@ -68,7 +83,7 @@ export function SignInForm() {
       </View>
 
       <Text className="-mt-2 font-sans text-xs leading-4.5 text-muted-foreground-2">
-        Entre com seu e-mail para acessar tudo o que você guardou.
+        Entre na sua conta para acessar tudo o que você guardou.
       </Text>
 
       <View className="gap-4">
@@ -101,17 +116,26 @@ export function SignInForm() {
       <FormError message={serverError} />
 
       <form.AppForm>
-        <form.SubmitButton disabled={isGooglePending} label="Continuar" size="md" />
+        <form.SubmitButton
+          disabled={isGooglePending || isApplePending}
+          label="Continuar"
+          size="md"
+        />
       </form.AppForm>
 
       <Divider label="ou" />
 
       <SocialButton
-        disabled={form.state.isSubmitting}
+        disabled={form.state.isSubmitting || isApplePending}
         label="Continuar com Google"
         pending={isGooglePending}
         provider="google"
         onPress={() => void handleGoogleSignIn()}
+      />
+
+      <AppleSignInButton
+        disabled={form.state.isSubmitting || isApplePending || isGooglePending}
+        onPress={() => void handleAppleSignIn()}
       />
 
       <View className="flex-row flex-wrap items-center justify-center gap-1 pt-1">

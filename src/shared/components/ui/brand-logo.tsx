@@ -8,7 +8,6 @@ type BrandLogoProps = {
   size?: number;
 };
 
-/** Lupa com alfinete de mapa — glifo da marca, exatamente como nos mockups. */
 export function BrandLogo({
   color = colors.primary,
   dotColor = colors.primaryForeground,
@@ -27,7 +26,6 @@ export function BrandLogo({
   );
 }
 
-/** Rabisco decorativo sob a marca (tela de boas-vindas). */
 export function BrandSquiggle({
   color = 'rgba(255,255,255,0.7)',
   width = 120,

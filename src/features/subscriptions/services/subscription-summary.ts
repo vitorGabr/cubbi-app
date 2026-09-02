@@ -72,15 +72,11 @@ export function formatUsageLimit(limit: number): string {
 }
 
 /**
- * Os dois limites que o usuário sente no dia a dia. No plano gratuito eles são o argumento de
- * venda, por isso viram barra em vez de número solto.
+ * O único limite que o usuário sente no dia a dia. No plano gratuito ele é o argumento de venda,
+ * por isso vira barra em vez de número solto.
  */
 export function getUsageMeters(subscription: Subscription): UsageMeter[] {
-  return [
-    toMeter('itens', subscription.usage.nodes, subscription.limits.nodes),
-    // `inventories` no contrato conta os nodes do topo — os espaços do usuário.
-    toMeter('espaços', subscription.usage.inventories, subscription.limits.inventories),
-  ];
+  return [toMeter('itens', subscription.usage.nodes, subscription.limits.nodes)];
 }
 
 function toMeter(label: string, used: number, limit: number): UsageMeter {

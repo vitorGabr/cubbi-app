@@ -2,6 +2,7 @@ import Purchases, { LOG_LEVEL } from 'react-native-purchases';
 import { Linking, Platform } from 'react-native';
 
 import { env } from '@/config/env';
+import { resolveRevenueCatApiKey } from '@/features/subscriptions/services/revenuecat-api-key';
 
 /** O produto é mensal; os outros valores existem só para não mentir sobre o que a loja devolveu. */
 export type RevenueCatPackagePeriod = 'monthly' | 'annual' | 'other';
@@ -162,15 +163,7 @@ export async function restoreRevenueCatPurchases(): Promise<void> {
 }
 
 function getRevenueCatApiKey(): string | undefined {
-  if (Platform.OS === 'ios') {
-    return env.revenueCatIosApiKey ?? env.revenueCatTestStoreApiKey;
-  }
-
-  if (Platform.OS === 'android') {
-    return env.revenueCatAndroidApiKey ?? env.revenueCatTestStoreApiKey;
-  }
-
-  return undefined;
+  return resolveRevenueCatApiKey(Platform.OS, process.env.NODE_ENV !== 'production', env);
 }
 
 function isUserCancelled(error: unknown): boolean {

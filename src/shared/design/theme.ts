@@ -12,6 +12,8 @@ export const colors = {
   cardForeground: '#1E2523',
   popover: '#FFFFFF',
   popoverForeground: '#1E2523',
+  overlay: '#FFFFFF',
+  inset: '#F1F4F3',
 
   primary: '#12A594',
   primaryForeground: '#FFFFFF',
@@ -28,19 +30,32 @@ export const colors = {
   accentForeground: '#0B7A6E',
   accentBorder: '#8CD3C9',
 
-  warning: '#B8730A',
-  warningMuted: '#F6E7C9',
-
   destructive: '#C4474A',
-  destructiveForeground: '#FFFFFF',
+  destructiveForeground: '#A6383B',
+  destructiveSolidForeground: '#FFFFFF',
   destructiveMuted: '#FBEDED',
   destructiveBorder: '#F1C3C3',
+
+  warning: '#B8730A',
+  warningForeground: '#8F5907',
+  warningMuted: '#F6E7C9',
+
+  success: '#12A594',
+  successForeground: '#0B7A6E',
+
+  info: '#2F6FD0',
+  infoForeground: '#24559F',
 
   border: '#E3E8E6',
   borderSoft: '#EDF1EF',
   borderStrong: '#C2CBC7',
   input: '#E3E8E6',
   ring: '#12A594',
+
+  surface: '#F7F9F8',
+  surfaceSecondary: '#F1F4F3',
+  surfaceTertiary: '#E8EDEB',
+  skeleton: '#EDF1EF',
 } as const;
 
 export const fonts = {

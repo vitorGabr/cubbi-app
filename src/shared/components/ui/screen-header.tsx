@@ -8,7 +8,6 @@ import { cn } from '@/shared/lib/cn';
 type ScreenHeaderProps = {
   title: string;
   subtitle?: string;
-  /** `page`: botão à esquerda + título alinhado. `modal`: título centralizado com divisor. */
   variant?: 'page' | 'modal';
   icon?: AppIconName;
   showBack?: boolean;

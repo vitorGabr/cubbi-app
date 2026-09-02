@@ -1,4 +1,5 @@
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Input } from 'panelui-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { nodeCreateFormOptions } from '@/features/nodes/forms/node-create-form-options';
 import { nodeLocationStepSchema } from '@/features/nodes/schemas/node.schema';
@@ -9,6 +10,8 @@ import { Button } from '@/shared/components/ui/button';
 import { Chip } from '@/shared/components/ui/chip';
 import { colors } from '@/shared/design/theme';
 import { firstFormError } from '@/shared/lib/form-errors';
+
+const multilineText = { includeFontPadding: false } as const;
 
 const descriptionSuggestions = ['na gaveta de cima', 'na caixa azul', 'atrás da porta'];
 
@@ -83,31 +86,21 @@ export const NodeLocationStep = withForm({
 
                   <View className="mt-5 gap-4">
                     <form.AppField name="location.description">
-                      {(field) => {
-                        const error = firstFormError(field.state.meta.errors);
-
-                        return (
-                          <View className="gap-2">
-                            <TextInput
-                              accessibilityLabel="Descrição de onde o item ficou guardado"
-                              className="min-h-14 border-b-[1.5px] border-primary px-0 py-2 font-sans text-[22px] leading-8 text-foreground"
-                              maxLength={2000}
-                              multiline
-                              placeholder="Ex.: atrás das toalhas"
-                              placeholderTextColor={colors.borderStrong}
-                              textAlignVertical="top"
-                              value={field.state.value}
-                              onBlur={field.handleBlur}
-                              onChangeText={field.handleChange}
-                            />
-                            {error ? (
-                              <Text className="font-sans-medium text-[13px] text-destructive">
-                                {error}
-                              </Text>
-                            ) : null}
-                          </View>
-                        );
-                      }}
+                      {(field) => (
+                        <Input
+                          accessibilityLabel="Descrição de onde o item ficou guardado"
+                          errorMessage={firstFormError(field.state.meta.errors)}
+                          maxLength={2000}
+                          multiline
+                          placeholder="Ex.: atrás das toalhas"
+                          textAlignVertical="top"
+                          value={field.state.value}
+                          className="min-h-14 rounded-none border-0 border-b-[1.5px] bg-transparent px-0 py-2 text-[22px] leading-8"
+                          style={multilineText}
+                          onBlur={field.handleBlur}
+                          onChangeText={field.handleChange}
+                        />
+                      )}
                     </form.AppField>
 
                     <View className="flex-row flex-wrap gap-2">

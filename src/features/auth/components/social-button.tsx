@@ -1,7 +1,8 @@
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Spinner } from 'panelui-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { colors } from '@/shared/design/theme';
+import { cn } from '@/shared/lib/cn';
 
 type SocialButtonProps = {
   label: string;
@@ -19,19 +20,26 @@ export function SocialButton({ label, provider, pending, disabled, onPress }: So
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ busy: pending, disabled: isDisabled }}
-      className={`min-h-[50px] flex-row items-center justify-center rounded-md border-[1.5px] border-foreground bg-white px-4 active:opacity-80 ${
-        isDisabled ? 'opacity-50' : ''
-      }`}
+      className={cn(
+        'min-h-12.5 flex-row items-center justify-center rounded-md border-[1.5px] px-4 active:opacity-80',
+        isDisabled ? 'border-border bg-muted' : 'border-foreground bg-white',
+      )}
       disabled={isDisabled}
       onPress={onPress}>
       <View className="absolute left-4">
         {pending ? (
-          <ActivityIndicator color={colors.foreground} />
+          <Spinner className="border-border border-t-muted-foreground-3" />
         ) : (
           provider === 'google' && <GoogleGlyph />
         )}
       </View>
-      <Text className="font-sans-bold text-[15px] text-foreground">{label}</Text>
+      <Text
+        className={cn(
+          'font-sans-bold text-[15px]',
+          isDisabled ? 'text-muted-foreground-3' : 'text-foreground',
+        )}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

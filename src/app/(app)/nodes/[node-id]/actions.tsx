@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { Spinner } from 'panelui-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useDeleteNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
@@ -151,9 +152,13 @@ function ActionRow({ label, description, icon, destructive, pending, onPress }: 
           destructive ? 'bg-destructive-muted' : 'bg-accent',
         )}>
         {pending ? (
-          <ActivityIndicator
-            color={destructive ? colors.destructive : colors.accentForeground}
-            size="small"
+          <Spinner
+            size="sm"
+            className={
+              destructive
+                ? 'border-destructive/24 border-t-destructive'
+                : 'border-accent-border/40 border-t-accent-foreground'
+            }
           />
         ) : (
           <AppIcon

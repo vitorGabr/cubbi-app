@@ -1,6 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { BottomSheet } from 'panelui-native';
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, Text, View } from 'react-native';
+import { Platform } from 'react-native';
 
 import { Button } from '@/shared/components/ui/button';
 import { colors } from '@/shared/design/theme';
@@ -77,39 +78,34 @@ export function ReminderDatePicker({
   }
 
   return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={onCancel}>
-      <View className="flex-1 justify-end bg-black/45">
-        <Pressable
-          accessibilityLabel="Fechar seleção de data"
-          accessibilityRole="button"
-          className="flex-1"
-          onPress={onCancel}
+    <BottomSheet
+      open={visible}
+      onOpenChange={(open) => {
+        if (!open) {
+          onCancel();
+        }
+      }}>
+      <BottomSheet.Content className="gap-3 pb-2 shadow-none" showClose={false} size="auto">
+        <BottomSheet.Header className="pe-0" title="Escolher data" />
+
+        <DateTimePicker
+          display="spinner"
+          locale="pt-BR"
+          minimumDate={new Date()}
+          mode="datetime"
+          textColor={colors.foreground}
+          themeVariant="light"
+          value={draft}
+          onDismiss={onCancel}
+          onValueChange={(_dateEvent, pickedDate) => {
+            if (pickedDate) {
+              setDraft(pickedDate);
+            }
+          }}
         />
 
-        <View className="gap-3 rounded-t-sheet bg-card px-5 pb-8 pt-5">
-          <Text className="text-center font-sans-extrabold text-[17px] text-foreground">
-            Escolher data
-          </Text>
-
-          <DateTimePicker
-            display="spinner"
-            locale="pt-BR"
-            minimumDate={new Date()}
-            mode="datetime"
-            textColor={colors.foreground}
-            themeVariant="light"
-            value={draft}
-            onDismiss={onCancel}
-            onValueChange={(_dateEvent, pickedDate) => {
-              if (pickedDate) {
-                setDraft(pickedDate);
-              }
-            }}
-          />
-
-          <Button label="Pronto" onPress={() => onConfirm(draft)} />
-        </View>
-      </View>
-    </Modal>
+        <Button label="Pronto" onPress={() => onConfirm(draft)} />
+      </BottomSheet.Content>
+    </BottomSheet>
   );
 }

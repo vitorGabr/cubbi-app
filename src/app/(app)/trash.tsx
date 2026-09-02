@@ -1,4 +1,5 @@
-import { ActivityIndicator, Alert, FlatList, Pressable, Text, View } from 'react-native';
+import { Spinner } from 'panelui-native';
+import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 
 import { nodeIconFor } from '@/features/nodes/components/node-icon';
 import { useTrashNodesQuery } from '@/features/nodes/hooks/use-node-query';
@@ -143,7 +144,10 @@ export default function TrashScreen() {
                   disabled={isBusy}
                   onPress={() => restore(item)}>
                   {isRestoring ? (
-                    <ActivityIndicator color={colors.accentForeground} size="small" />
+                    <Spinner
+                      className="border-accent-border/40 border-t-accent-foreground"
+                      size="sm"
+                    />
                   ) : (
                     <AppIcon color={colors.accentForeground} name="restore" size={16} />
                   )}
@@ -159,7 +163,7 @@ export default function TrashScreen() {
                   disabled={isBusy}
                   onPress={() => confirmPurge(item)}>
                   {isPurging ? (
-                    <ActivityIndicator color={colors.destructive} size="small" />
+                    <Spinner className="border-destructive/24 border-t-destructive" size="sm" />
                   ) : (
                     <AppIcon color={colors.destructive} name="delete" size={20} />
                   )}

@@ -33,6 +33,7 @@ export function SubscriptionPlanOptions({
             </Text>
           </View>
           <Button
+            disabled={pendingPackage !== null}
             label="Assinar"
             pending={pendingPackage === item.identifier}
             size="md"

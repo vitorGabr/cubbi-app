@@ -1,73 +1,192 @@
 @import 'tailwindcss';
 @import 'uniwind';
+@import 'panelui-native/theme.css';
+
+@source '../node_modules/panelui-native/src';
 
 @theme {
-  /* Superfície base */
-  --color-background: #f7f9f8;
-  --color-foreground: #1e2523;
-  /* Texto de corpo longo — um passo mais leve que foreground, não é um cinza "mudo" */
-  --color-foreground-muted: #3c4643;
+  --font-normal: 'PlusJakartaSans_400Regular';
+  --font-medium: 'PlusJakartaSans_500Medium';
+  --font-semibold: 'PlusJakartaSans_600SemiBold';
+  --font-bold: 'PlusJakartaSans_700Bold';
 
-  /* Cartões e sheets ficam acima do background, por isso branco puro */
-  --color-card: #ffffff;
-  --color-card-foreground: #1e2523;
-  --color-popover: #ffffff;
-  --color-popover-foreground: #1e2523;
-
-  /* Marca */
-  --color-primary: #12a594;
-  --color-primary-foreground: #ffffff;
-
-  /* Cinza neutro de fundo (chips, skeletons, estados :active) */
-  --color-secondary: #f1f4f3;
-  --color-secondary-foreground: #1e2523;
-  --color-muted: #f1f4f3;
-
-  /* Três degraus de texto secundário — do rótulo forte ao placeholder apagado */
-  --color-muted-foreground: #5a6663;
-  --color-muted-foreground-2: #6b7572;
-  --color-muted-foreground-3: #9aa6a2;
-
-  /* Realce da marca: fundo lavado + texto/borda escuros o bastante para contraste */
-  --color-accent: #dcf2ee;
-  --color-accent-foreground: #0b7a6e;
-  --color-accent-border: #8cd3c9;
-
-  /* Aviso: o degrau antes do destrutivo. Barra de consumo perto do teto do plano.
-     `warning-muted` é fundo lavado (ladrilho do aviso de itens sem local); `warning` só vale
-     como texto/ícone sobre ele. */
-  --color-warning: #b8730a;
-  --color-warning-muted: #f6e7c9;
-
-  /* Destrutivo. `destructive` é usado como TEXTO sobre branco na maioria dos casos;
-     `destructive-foreground` só vale sobre `bg-destructive`. */
-  --color-destructive: #c4474a;
-  --color-destructive-foreground: #ffffff;
-  --color-destructive-muted: #fbeded;
-  --color-destructive-border: #f1c3c3;
-
-  /* Linhas */
-  --color-border: #e3e8e6;
-  --color-border-soft: #edf1ef;
-  --color-border-strong: #c2cbc7;
-  --color-input: #e3e8e6;
-  --color-ring: #12a594;
-
-  /* Tipografia — Plus Jakarta Sans (uma família por peso, exigência do RN).
-     Trocar de fonte = mexer só nestas cinco linhas. */
   --font-sans: 'PlusJakartaSans_400Regular';
   --font-sans-medium: 'PlusJakartaSans_500Medium';
   --font-sans-semibold: 'PlusJakartaSans_600SemiBold';
   --font-sans-bold: 'PlusJakartaSans_700Bold';
   --font-sans-extrabold: 'PlusJakartaSans_800ExtraBold';
 
-  /* Raios — escala shadcn com valores fixos (os px do mockup não caem numa
-     progressão calc() regular, então cada degrau é explícito). */
-  --radius-sm: 14px;
-  --radius-md: 16px;
-  --radius-lg: 18px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  /* Só a borda superior do action sheet usa este degrau. */
   --radius-sheet: 28px;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      /* Superfície base */
+      --color-background: #f7f9f8;
+      --color-foreground: #1e2523;
+      /* Texto de corpo longo — um passo mais leve que foreground, não é "mudo" */
+      --color-foreground-muted: #3c4643;
+
+      --color-card: #ffffff;
+      --color-card-foreground: #1e2523;
+      --color-popover: #ffffff;
+      --color-popover-foreground: #1e2523;
+      --color-overlay: #ffffff;
+      --color-overlay-foreground: #1e2523;
+      --color-inset: #f1f4f3;
+
+      /* Marca */
+      --color-primary: #12a594;
+      --color-primary-foreground: #ffffff;
+
+      /* Cinza neutro de fundo (chips, skeletons, estados :active) */
+      --color-secondary: #f1f4f3;
+      --color-secondary-foreground: #1e2523;
+      --color-muted: #f1f4f3;
+
+      --color-muted-foreground: #5a6663;
+      --color-muted-foreground-2: #6b7572;
+      --color-muted-foreground-3: #9aa6a2;
+
+      /* Realce da marca: fundo lavado + texto/borda escuros o bastante */
+      --color-accent: #dcf2ee;
+      --color-accent-foreground: #0b7a6e;
+      --color-accent-border: #8cd3c9;
+
+      --color-destructive: #c4474a;
+      --color-destructive-foreground: #a6383b;
+      --color-destructive-solid-foreground: #ffffff;
+      --color-destructive-soft: #fbeded;
+      --color-destructive-subtle: #f7e3e3;
+      --color-destructive-muted: #fbeded;
+      --color-destructive-border: #f1c3c3;
+
+      /* Aviso: o degrau antes do destrutivo (consumo perto do teto do plano). */
+      --color-warning: #b8730a;
+      --color-warning-foreground: #8f5907;
+      --color-warning-solid-foreground: #ffffff;
+      --color-warning-soft: #f6e7c9;
+      --color-warning-subtle: #faf0dc;
+      --color-warning-muted: #f6e7c9;
+
+      --color-success: #12a594;
+      --color-success-foreground: #0b7a6e;
+      --color-success-solid-foreground: #ffffff;
+      --color-success-soft: #dcf2ee;
+      --color-success-subtle: #e9f7f4;
+
+      --color-info: #2f6fd0;
+      --color-info-foreground: #24559f;
+      --color-info-solid-foreground: #ffffff;
+      --color-info-soft: #e3edfb;
+      --color-info-subtle: #eef4fd;
+
+      --color-border: #e3e8e6;
+      --color-border-soft: #edf1ef;
+      --color-border-strong: #c2cbc7;
+      --color-input: #e3e8e6;
+      --color-ring: #12a594;
+
+      --color-surface: #f7f9f8;
+      --color-surface-secondary: #f1f4f3;
+      --color-surface-tertiary: #e8edeb;
+      --color-skeleton: #edf1ef;
+
+      --color-chart-1: #12a594;
+      --color-chart-2: #2f6fd0;
+      --color-chart-3: #b8730a;
+      --color-chart-4: #8cd3c9;
+      --color-chart-5: #5a6663;
+
+      --radius-xs: 8px;
+      --radius-sm: 14px;
+      --radius-md: 16px;
+      --radius-lg: 18px;
+      --radius-xl: 20px;
+      --radius-2xl: 24px;
+      --radius-3xl: 28px;
+    }
+
+    @variant dark {
+      --color-background: #f7f9f8;
+      --color-foreground: #1e2523;
+      --color-foreground-muted: #3c4643;
+
+      --color-card: #ffffff;
+      --color-card-foreground: #1e2523;
+      --color-popover: #ffffff;
+      --color-popover-foreground: #1e2523;
+      --color-overlay: #ffffff;
+      --color-overlay-foreground: #1e2523;
+      --color-inset: #f1f4f3;
+
+      --color-primary: #12a594;
+      --color-primary-foreground: #ffffff;
+
+      --color-secondary: #f1f4f3;
+      --color-secondary-foreground: #1e2523;
+      --color-muted: #f1f4f3;
+
+      --color-muted-foreground: #5a6663;
+      --color-muted-foreground-2: #6b7572;
+      --color-muted-foreground-3: #9aa6a2;
+
+      --color-accent: #dcf2ee;
+      --color-accent-foreground: #0b7a6e;
+      --color-accent-border: #8cd3c9;
+
+      --color-destructive: #c4474a;
+      --color-destructive-foreground: #a6383b;
+      --color-destructive-solid-foreground: #ffffff;
+      --color-destructive-soft: #fbeded;
+      --color-destructive-subtle: #f7e3e3;
+      --color-destructive-muted: #fbeded;
+      --color-destructive-border: #f1c3c3;
+
+      --color-warning: #b8730a;
+      --color-warning-foreground: #8f5907;
+      --color-warning-solid-foreground: #ffffff;
+      --color-warning-soft: #f6e7c9;
+      --color-warning-subtle: #faf0dc;
+      --color-warning-muted: #f6e7c9;
+
+      --color-success: #12a594;
+      --color-success-foreground: #0b7a6e;
+      --color-success-solid-foreground: #ffffff;
+      --color-success-soft: #dcf2ee;
+      --color-success-subtle: #e9f7f4;
+
+      --color-info: #2f6fd0;
+      --color-info-foreground: #24559f;
+      --color-info-solid-foreground: #ffffff;
+      --color-info-soft: #e3edfb;
+      --color-info-subtle: #eef4fd;
+
+      --color-border: #e3e8e6;
+      --color-border-soft: #edf1ef;
+      --color-border-strong: #c2cbc7;
+      --color-input: #e3e8e6;
+      --color-ring: #12a594;
+
+      --color-surface: #f7f9f8;
+      --color-surface-secondary: #f1f4f3;
+      --color-surface-tertiary: #e8edeb;
+      --color-skeleton: #edf1ef;
+
+      --color-chart-1: #12a594;
+      --color-chart-2: #2f6fd0;
+      --color-chart-3: #b8730a;
+      --color-chart-4: #8cd3c9;
+      --color-chart-5: #5a6663;
+
+      --radius-xs: 8px;
+      --radius-sm: 14px;
+      --radius-md: 16px;
+      --radius-lg: 18px;
+      --radius-xl: 20px;
+      --radius-2xl: 24px;
+      --radius-3xl: 28px;
+    }
+  }
 }

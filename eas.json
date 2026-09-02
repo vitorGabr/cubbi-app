@@ -4,7 +4,11 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "base": {
+      "bun": "1.4.0"
+    },
     "development": {
+      "extends": "base",
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
@@ -12,11 +16,10 @@
       "android": {
         "buildType": "apk"
       },
-      "ios": {
-        "simulator": true
-      }
+      "ios": {}
     },
     "preview": {
+      "extends": "base",
       "distribution": "internal",
       "channel": "staging",
       "environment": "preview",
@@ -25,6 +28,7 @@
       }
     },
     "production": {
+      "extends": "base",
       "autoIncrement": true,
       "channel": "production",
       "environment": "production",
@@ -47,9 +51,7 @@
         "changesNotSentForReview": false
       },
       "ios": {
-        "appleId": "REPLACE_ME",
-        "ascAppId": "REPLACE_ME",
-        "appleTeamId": "REPLACE_ME"
+        "ascAppId": "6805230517"
       }
     }
   }
