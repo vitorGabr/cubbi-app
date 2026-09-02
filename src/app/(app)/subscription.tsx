@@ -11,10 +11,12 @@ import { SubscriptionUsageCards } from '@/features/subscriptions/components/subs
 import { useRevenueCatSubscription } from '@/features/subscriptions/hooks/use-revenuecat-subscription';
 import {
   formatBillingLine,
+  formatUsageLimit,
   getPlanName,
   getStoreName,
   getUsageMeters,
   isAppleStore,
+  isUnlimited,
   resolveEntitlement,
 } from '@/features/subscriptions/services/subscription-summary';
 import { Button } from '@/shared/components/ui/button';
@@ -71,7 +73,7 @@ export default function SubscriptionScreen() {
                 : null
             }
             billingLine={formatBillingLine(entitlement, activePackage)}
-            description={isActive ? null : 'Guarde o essencial sem pagar nada, dentro dos limites.'}
+            description={isActive ? null : freePlanDescription(server?.limits.nodes)}
             planName={getPlanName(server?.plan ?? (isActive ? 'pro' : 'free'))}
           />
 
@@ -179,6 +181,13 @@ export default function SubscriptionScreen() {
       </ScrollView>
     </Screen>
   );
+}
+
+/** O teto vem do servidor; sem ele (carregando ou offline) a frase fica genérica. */
+function freePlanDescription(nodeLimit: number | undefined): string {
+  return nodeLimit === undefined || isUnlimited(nodeLimit)
+    ? 'Guarde o essencial sem pagar nada, dentro dos limites.'
+    : `Guarde até ${formatUsageLimit(nodeLimit)} itens sem pagar nada. Depois disso, assine para continuar cadastrando.`;
 }
 
 function LegalLink({ label, url }: { label: string; url: string }) {

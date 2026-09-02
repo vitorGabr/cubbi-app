@@ -63,11 +63,11 @@ describe('getApiErrorMessage', () => {
         message: 'Plan limit exceeded',
         path: '/nodes',
         timestamp: '2026-08-17T12:49:01.458Z',
-        details: [{ field: 'inventories', message: 'The current plan allows up to 1 inventories' }],
+        details: [{ field: 'nodes', message: 'The current plan allows up to 100 nodes' }],
       }),
     );
 
-    expect(message).toContain('limite de espaços');
+    expect(message).toContain('limite de itens');
     expect(message).toContain('assinatura');
     expect(message).not.toContain('Plan limit exceeded');
   });

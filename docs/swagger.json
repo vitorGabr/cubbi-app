@@ -7387,58 +7387,25 @@
           "limits": {
             "type": "object",
             "properties": {
-              "inventories": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "nodes": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
-              },
-              "imagesPerNode": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "storageBytes": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "semanticSearch": {
-                "type": "boolean"
               }
             },
-            "required": ["inventories", "nodes", "imagesPerNode", "storageBytes", "semanticSearch"],
+            "required": ["nodes"],
             "additionalProperties": false
           },
           "usage": {
             "type": "object",
             "properties": {
-              "inventories": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "nodes": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "images": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "storageBytes": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
               }
             },
-            "required": ["inventories", "nodes", "images", "storageBytes"],
+            "required": ["nodes"],
             "additionalProperties": false
           }
         },

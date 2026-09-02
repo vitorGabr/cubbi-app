@@ -49,14 +49,8 @@ function makeSubscription(overrides: Partial<Subscription> = {}): Subscription {
     expiresAt: null,
     willRenew: false,
     syncedAt: null,
-    limits: {
-      inventories: 1,
-      nodes: 100,
-      imagesPerNode: 1,
-      storageBytes: 104_857_600,
-      semanticSearch: false,
-    },
-    usage: { inventories: 1, nodes: 87, images: 4, storageBytes: 1024 },
+    limits: { nodes: 100 },
+    usage: { nodes: 87 },
     ...overrides,
   };
 }
@@ -114,40 +108,35 @@ describe('origem do ciclo de cobrança', () => {
 
 describe('medidores de uso', () => {
   it('preenche a barra proporcionalmente ao teto do plano gratuito', () => {
-    const [itens, espacos] = getUsageMeters(makeSubscription());
+    const meters = getUsageMeters(makeSubscription());
 
-    expect(itens).toEqual({
-      label: 'itens',
-      used: 87,
-      limitLabel: '100',
-      ratio: 0.87,
-      tone: 'warning',
-    });
-    expect(espacos?.tone).toBe('full');
-    expect(espacos?.limitLabel).toBe('1');
+    expect(meters).toEqual([
+      {
+        label: 'itens',
+        used: 87,
+        limitLabel: '100',
+        ratio: 0.87,
+        tone: 'warning',
+      },
+    ]);
+  });
+
+  it('marca a barra como cheia ao atingir o teto', () => {
+    const [itens] = getUsageMeters(makeSubscription({ usage: { nodes: 100 } }));
+
+    expect(itens?.tone).toBe('full');
+    expect(itens?.ratio).toBe(1);
   });
 
   it('mantém o tom normal enquanto sobra folga', () => {
-    const [itens] = getUsageMeters(
-      makeSubscription({ usage: { inventories: 0, nodes: 10, images: 0, storageBytes: 0 } }),
-    );
+    const [itens] = getUsageMeters(makeSubscription({ usage: { nodes: 10 } }));
 
     expect(itens?.tone).toBe('normal');
     expect(itens?.ratio).toBe(0.1);
   });
 
   it('não desenha barra quando o plano não tem teto', () => {
-    const [itens] = getUsageMeters(
-      makeSubscription({
-        limits: {
-          inventories: 0,
-          nodes: 0,
-          imagesPerNode: 0,
-          storageBytes: 0,
-          semanticSearch: true,
-        },
-      }),
-    );
+    const [itens] = getUsageMeters(makeSubscription({ limits: { nodes: 0 } }));
 
     expect(itens?.limitLabel).toBe('ilimitado');
     expect(itens?.ratio).toBe(0);

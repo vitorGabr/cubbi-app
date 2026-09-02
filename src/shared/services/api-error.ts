@@ -98,17 +98,12 @@ export function getApiErrorMessage(error: unknown): string {
 }
 
 /**
- * O `message` do servidor vem em inglês e cru ("The current plan allows up to 1 inventories"), então
- * a tradução sai do `details[].field`. `inventories` é o nome do contrato para os nodes do topo.
+ * O `message` do servidor vem em inglês e cru ("The current plan allows up to 100 nodes"), então a
+ * tradução sai do `details[].field`. Hoje o único teto é `nodes`; o genérico cobre um campo novo.
  */
 function planLimitMessage(details: readonly ApiErrorDetail[] | undefined): string {
   const messages: Record<string, string> = {
-    images: 'Você atingiu o limite de fotos do seu plano.',
-    imagesPerNode: 'Você atingiu o limite de fotos por item do seu plano.',
-    inventories:
-      'Você atingiu o limite de espaços do seu plano. Guarde este item dentro de um espaço que já existe ou libere um.',
     nodes: 'Você atingiu o limite de itens do seu plano.',
-    storageBytes: 'Você atingiu o limite de armazenamento do seu plano.',
   };
   const field = details?.find((detail) => detail.field && detail.field in messages)?.field;
 
