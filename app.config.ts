@@ -20,7 +20,7 @@ export default (): ExpoConfig => {
     },
     ios: {
       usesAppleSignIn: true,
-      infoPlist: { CFBundleAllowMixedLocalizations: true },
+      infoPlist: { CFBundleAllowMixedLocalizations: true, ITSAppUsesNonExemptEncryption: false },
       icon: './assets/images/icon.png',
       bundleIdentifier: 'com.ondeta',
     },
