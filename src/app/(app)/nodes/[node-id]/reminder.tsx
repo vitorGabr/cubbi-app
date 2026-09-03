@@ -132,13 +132,26 @@ function ReminderForm({
         <Text className="font-sans-bold text-[13px] uppercase tracking-wide text-muted-foreground-3">
           Quando
         </Text>
-        <ReminderWhenGrid
-          customHint={formatCompactDateTime(customDate.toISOString())}
-          presets={presets}
-          selection={selection}
-          onPickCustom={() => setDatePickerVisible(true)}
-          onSelectPreset={(preset) => setSelection({ kind: 'preset', presetId: preset.id })}
-        />
+        {datePickerVisible ? (
+          <ReminderDatePicker
+            value={selectedDate}
+            visible
+            onCancel={() => setDatePickerVisible(false)}
+            onConfirm={(date) => {
+              setCustomDate(date);
+              setSelection({ kind: 'custom' });
+              setDatePickerVisible(false);
+            }}
+          />
+        ) : (
+          <ReminderWhenGrid
+            customHint={formatCompactDateTime(customDate.toISOString())}
+            presets={presets}
+            selection={selection}
+            onPickCustom={() => setDatePickerVisible(true)}
+            onSelectPreset={(preset) => setSelection({ kind: 'preset', presetId: preset.id })}
+          />
+        )}
       </View>
 
       <View className="gap-3 mb-4">
@@ -165,17 +178,6 @@ function ReminderForm({
           onPress={submit}
         />
       </View>
-
-      <ReminderDatePicker
-        value={selectedDate}
-        visible={datePickerVisible}
-        onCancel={() => setDatePickerVisible(false)}
-        onConfirm={(date) => {
-          setCustomDate(date);
-          setSelection({ kind: 'custom' });
-          setDatePickerVisible(false);
-        }}
-      />
     </View>
   );
 }

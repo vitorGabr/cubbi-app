@@ -1,7 +1,6 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { BottomSheet } from 'panelui-native';
 import { useEffect, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 
 import { Button } from '@/shared/components/ui/button';
 import { colors } from '@/shared/design/theme';
@@ -15,8 +14,9 @@ type ReminderDatePickerProps = {
 
 /**
  * Um seletor com duas caras porque a lib nativa não oferece um modo só: no
- * Android o diálogo é imperativo e separa data de hora; no iOS o spinner é
- * inline e precisa de um container nosso com botão de confirmar.
+ * Android o diálogo é imperativo e separa data de hora; no iOS o spinner fica
+ * inline no formSheet atual, pois um portal React seria desenhado atrás desse
+ * modal nativo.
  */
 export function ReminderDatePicker({
   visible,
@@ -25,7 +25,7 @@ export function ReminderDatePicker({
   onCancel,
 }: ReminderDatePickerProps) {
   const [draft, setDraft] = useState(value);
-  // As callbacks e o valor inicial mudam a cada render do sheet; guardar em ref
+  // As callbacks e o valor inicial mudam a cada render da tela; guardar em ref
   // deixa o efeito depender só de `visible`, que é o que abre o diálogo.
   const latest = useRef({ value, onConfirm, onCancel });
 
@@ -77,35 +77,34 @@ export function ReminderDatePicker({
     return null;
   }
 
+  if (!visible) {
+    return null;
+  }
+
   return (
-    <BottomSheet
-      open={visible}
-      onOpenChange={(open) => {
-        if (!open) {
-          onCancel();
-        }
-      }}>
-      <BottomSheet.Content className="gap-3 pb-2 shadow-none" showClose={false} size="auto">
-        <BottomSheet.Header className="pe-0" title="Escolher data" />
+    <View className="gap-3 rounded-xl border border-border bg-background p-4">
+      <Text className="font-sans-bold text-[17px] text-foreground">Escolher data e hora</Text>
 
-        <DateTimePicker
-          display="spinner"
-          locale="pt-BR"
-          minimumDate={new Date()}
-          mode="datetime"
-          textColor={colors.foreground}
-          themeVariant="light"
-          value={draft}
-          onDismiss={onCancel}
-          onValueChange={(_dateEvent, pickedDate) => {
-            if (pickedDate) {
-              setDraft(pickedDate);
-            }
-          }}
-        />
+      <DateTimePicker
+        display="spinner"
+        locale="pt-BR"
+        minimumDate={new Date()}
+        mode="datetime"
+        textColor={colors.foreground}
+        themeVariant="light"
+        value={draft}
+        onDismiss={onCancel}
+        onValueChange={(_dateEvent, pickedDate) => {
+          if (pickedDate) {
+            setDraft(pickedDate);
+          }
+        }}
+      />
 
-        <Button label="Pronto" onPress={() => onConfirm(draft)} />
-      </BottomSheet.Content>
-    </BottomSheet>
+      <View className="flex-row gap-3">
+        <Button className="flex-1" label="Cancelar" variant="secondary" onPress={onCancel} />
+        <Button className="flex-1" label="Pronto" onPress={() => onConfirm(draft)} />
+      </View>
+    </View>
   );
 }
