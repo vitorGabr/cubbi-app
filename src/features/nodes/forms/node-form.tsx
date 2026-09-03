@@ -1,12 +1,16 @@
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { NodeImagePicker } from '@/features/nodes/components/node-image-picker';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
-import { useUploadNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
+import { useSaveNodePhotoMutation } from '@/features/nodes/hooks/use-node-image-mutations';
 import { useUpdateNodeMutation } from '@/features/nodes/hooks/use-update-node-mutation';
 import { nodeFormSchema } from '@/features/nodes/schemas/node.schema';
-import type { LocalNodeImage, Node } from '@/features/nodes/types/node.types';
+import {
+  resolveNodePhotoEdit,
+  type NodePhotoDraft,
+} from '@/features/nodes/services/node-photo-edit';
+import type { Node, NodeImage } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { Divider } from '@/shared/components/ui/divider';
 import { getApiErrorMessage } from '@/shared/services/api-error';
@@ -15,15 +19,17 @@ type NodeFormProps = {
   /** Onde o node será criado. Ignorado na edição, que nunca troca de pai. */
   parentId: string;
   node?: Node;
+  images?: NodeImage[];
   onSuccess: (node: Node) => void;
 };
 
-export function NodeForm({ parentId, node, onSuccess }: NodeFormProps) {
-  const [image, setImage] = useState<LocalNodeImage>();
+export function NodeForm({ parentId, node, images = [], onSuccess }: NodeFormProps) {
+  const [photoDraft, setPhotoDraft] = useState<NodePhotoDraft>();
   const [serverError, setServerError] = useState<string>();
   const createMutation = useCreateNodeMutation();
   const updateMutation = useUpdateNodeMutation(node?.id ?? '');
-  const uploadMutation = useUploadNodeImageMutation();
+  const savePhotoMutation = useSaveNodePhotoMutation();
+  const photoEdit = resolveNodePhotoEdit(images, photoDraft);
   const form = useAppForm({
     defaultValues: {
       title: node?.title ?? '',
@@ -44,15 +50,19 @@ export function NodeForm({ parentId, node, onSuccess }: NodeFormProps) {
           ? await updateMutation.mutateAsync(input)
           : await createMutation.mutateAsync({ ...input, parentId });
 
-        if (image) {
+        if (photoDraft !== undefined) {
           try {
-            await uploadMutation.mutateAsync({
+            await savePhotoMutation.mutateAsync({
               nodeId: savedNode.id,
               parentId: savedNode.parentId,
-              image,
+              upload: photoEdit.upload,
+              removeImageIds: photoEdit.removeImageIds,
             });
           } catch (error) {
-            Alert.alert('Item salvo sem a foto', getApiErrorMessage(error));
+            setServerError(
+              `As outras alterações foram salvas, mas não foi possível alterar a foto. ${getApiErrorMessage(error)}`,
+            );
+            return;
           }
         }
 
@@ -78,7 +88,19 @@ export function NodeForm({ parentId, node, onSuccess }: NodeFormProps) {
 
       <View className="gap-2">
         <Text className="font-sans-bold text-[13px] text-muted-foreground">Onde guardou?</Text>
-        <NodeImagePicker value={image} onChange={setImage} />
+        <NodeImagePicker
+          value={photoEdit.preview}
+          onChange={(nextImage) => {
+            if (nextImage) {
+              setPhotoDraft(nextImage);
+              return;
+            }
+
+            // Ao descartar uma seleção nova, voltamos para a foto salva. A
+            // lixeira sobre a própria foto salva continua significando remoção.
+            setPhotoDraft(photoDraft ? undefined : null);
+          }}
+        />
         <Divider className="px-1 py-0.5" label="ou descreva" />
         <form.AppField name="description">
           {(field) => (
@@ -101,7 +123,7 @@ export function NodeForm({ parentId, node, onSuccess }: NodeFormProps) {
       <form.AppForm>
         <form.SubmitButton
           label={node ? 'Salvar alterações' : 'Salvar item'}
-          pending={uploadMutation.isPending}
+          pending={savePhotoMutation.isPending}
         />
       </form.AppForm>
     </View>

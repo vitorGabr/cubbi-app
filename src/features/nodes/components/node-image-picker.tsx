@@ -71,7 +71,7 @@ export function NodeImagePicker({ value, onChange }: NodeImagePickerProps) {
             <Text className="font-sans-bold text-[15px] text-accent-foreground">Trocar foto</Text>
           </Pressable>
           <Pressable
-            accessibilityLabel="Remover foto selecionada"
+            accessibilityLabel="Remover foto"
             accessibilityRole="button"
             className="h-11 w-11 items-center justify-center rounded-sm bg-destructive-muted active:opacity-70"
             onPress={() => onChange(undefined)}>
