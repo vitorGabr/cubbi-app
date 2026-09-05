@@ -10,6 +10,7 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
+import { ObserveRoot, useObserve } from 'expo-observe';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -26,7 +27,7 @@ import { colors } from '@/shared/design/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -48,6 +49,7 @@ export default function RootLayout() {
 
 function AppNavigator() {
   const { session, status } = useAuthSession();
+  const { markInteractive } = useObserve();
 
   useRevenueCatSession(
     status === 'loading'
@@ -63,9 +65,13 @@ function AppNavigator() {
     }
 
     if (status !== 'loading') {
-      void SplashScreen.hideAsync();
+      // Fontes e sessão já resolveram; a interação só começa depois de liberar a splash,
+      // tanto na entrada autenticada quanto no login ou em um deep link.
+      void SplashScreen.hideAsync().then(() => {
+        markInteractive();
+      });
     }
-  }, [status]);
+  }, [status, markInteractive]);
 
   const isBooting = status === 'loading';
 
@@ -97,3 +103,5 @@ function AppNavigator() {
     </>
   );
 }
+
+export default ObserveRoot.wrap(RootLayout);

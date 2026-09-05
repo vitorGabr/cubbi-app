@@ -38,6 +38,30 @@ Os ícones de aplicativo e splash podem ser regenerados de forma determinística
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/generate-app-assets.ps1 -OutputDirectory assets/images
 ```
 
+## Métricas de inicialização
+
+O [EAS Observe](https://docs.expo.dev/eas/observe/get-started/) está integrado ao projeto
+`@vitor-org/onde-ta-app`. O layout raiz registra o primeiro render e marca o app como interativo
+depois de carregar as fontes, resolver a sessão e liberar a splash, inclusive no login e em deep links.
+
+O módulo exige um novo build nativo; uma atualização OTA não adiciona o Observe a builds antigos.
+Para gerar um APK de validação com o perfil de release interno:
+
+```bash
+bun run build:preview
+```
+
+Abra esse build em um dispositivo e depois coloque o app em segundo plano para enviar as métricas.
+Consulte o [painel Observe](https://expo.dev/accounts/vitor-org/projects/onde-ta-app/observe) ou a CLI:
+
+```bash
+bunx eas-cli@latest observe:metrics-summary --days 7
+bunx eas-cli@latest observe:versions --days 7
+```
+
+O envio em builds de debug permanece desativado por padrão. O Observe não funciona no Expo Go e
+coleta métricas nativas em Android e iOS; o app web continua disponível sem essa coleta.
+
 ## Qualidade
 
 ```bash
