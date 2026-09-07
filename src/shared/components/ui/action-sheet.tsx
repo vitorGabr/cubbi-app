@@ -1,9 +1,9 @@
-import { BottomSheet } from 'panelui-native/components/bottom-sheet';
-import { Item } from 'panelui-native/components/item';
-import { Spinner } from 'panelui-native/components/spinner';
-import { View } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
+import { Sheet, useSheet } from '@/shared/components/ui/sheet';
+import { Spinner } from '@/shared/components/ui/spinner';
 import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
@@ -26,86 +26,80 @@ type ActionSheetProps = {
   onClose: () => void;
 };
 
+/** Menu de ações controlado por `visible` (menu ⋮ do item, escolher origem da foto). */
 export function ActionSheet({ visible, title, subtitle, items, onClose }: ActionSheetProps) {
+  const { ref, present, dismiss } = useSheet();
+
+  useEffect(() => {
+    if (visible) {
+      present();
+    } else {
+      dismiss();
+    }
+  }, [visible, present, dismiss]);
+
   return (
-    <BottomSheet
-      open={visible}
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose();
-        }
-      }}>
-      <BottomSheet.Content
-        accessibilityRole="menu"
-        showClose={false}
-        size="auto"
-        className="px-2.5 shadow-none">
-        {title ? (
-          <BottomSheet.Header
-            className="border-b border-border-soft px-2.5 pe-2.5"
-            description={subtitle}
-            title={title}
-          />
-        ) : null}
+    <Sheet actionLabel="" ref={ref} title={title} onDismiss={onClose}>
+      {subtitle ? (
+        <Text className="-mt-2 mb-2 font-sans text-[14px] text-muted-foreground">{subtitle}</Text>
+      ) : null}
+      <View className="gap-1">
+        {items.map((item) => {
+          const inactive = item.disabled || item.pending;
+          const tint = inactive
+            ? colors.mutedForeground3
+            : item.destructive
+              ? colors.destructive
+              : colors.accentForeground;
 
-        <View className={cn('gap-1', title ? 'pt-2' : 'pt-0')}>
-          {items.map((item) => {
-            const inactive = item.disabled || item.pending;
-
-            return (
-              <Item
-                accessibilityLabel={item.label}
-                accessibilityRole="menuitem"
-                accessibilityState={{ busy: item.pending, disabled: item.disabled }}
-                disabled={inactive}
-                key={item.key}
-                size="sm"
+          return (
+            <Pressable
+              accessibilityLabel={item.label}
+              accessibilityRole="menuitem"
+              accessibilityState={{ busy: item.pending, disabled: item.disabled }}
+              disabled={inactive}
+              key={item.key}
+              className={cn(
+                'min-h-16 flex-row items-center gap-3.5 rounded-lg px-3 active:bg-secondary',
+                item.destructive && 'mt-1 border-t border-border-soft',
+              )}
+              onPress={item.onPress}>
+              <View
                 className={cn(
-                  'min-h-16 px-2.5',
-                  item.destructive && 'mt-1 rounded-none border-t border-destructive-border',
+                  'h-11 w-11 items-center justify-center rounded-md',
+                  inactive
+                    ? 'bg-secondary'
+                    : item.destructive
+                      ? 'bg-destructive-soft'
+                      : 'bg-accent',
+                )}>
+                {item.pending ? (
+                  <Spinner color={tint} size="sm" />
+                ) : (
+                  <AppIcon color={tint} name={item.icon} size={21} />
                 )}
-                onPress={item.onPress}>
-                <Item.Media
-                  variant="icon"
+              </View>
+              <View className="min-w-0 flex-1">
+                <Text
                   className={cn(
-                    'h-11 w-11 border-transparent',
-                    inactive ? 'bg-muted' : item.destructive ? 'bg-destructive-soft' : 'bg-accent',
+                    'font-sans-semibold text-[16px] text-foreground',
+                    item.destructive && 'text-destructive',
+                    inactive && 'text-muted-foreground-3',
                   )}>
-                  {item.pending ? (
-                    <Spinner className="border-border border-t-muted-foreground-3" size="sm" />
-                  ) : (
-                    <AppIcon
-                      color={
-                        inactive
-                          ? colors.mutedForeground3
-                          : item.destructive
-                            ? colors.destructive
-                            : colors.accentForeground
-                      }
-                      name={item.icon}
-                      size={21}
-                    />
-                  )}
-                </Item.Media>
-                <Item.Content>
-                  <Item.Title
-                    size="base"
-                    weight="semibold"
-                    className={cn(
-                      item.destructive && 'text-destructive',
-                      inactive && 'text-muted-foreground-3',
-                    )}>
-                    {item.label}
-                  </Item.Title>
-                  {item.description ? (
-                    <Item.Description numberOfLines={2}>{item.description}</Item.Description>
-                  ) : null}
-                </Item.Content>
-              </Item>
-            );
-          })}
-        </View>
-      </BottomSheet.Content>
-    </BottomSheet>
+                  {item.label}
+                </Text>
+                {item.description ? (
+                  <Text
+                    className="mt-0.5 font-sans text-[13px] text-muted-foreground"
+                    numberOfLines={2}>
+                    {item.description}
+                  </Text>
+                ) : null}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Sheet>
   );
 }

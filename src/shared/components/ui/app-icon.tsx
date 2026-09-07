@@ -1,4 +1,3 @@
-import { useIconColor } from 'panelui-native/icons';
 import type { ColorValue } from 'react-native';
 import AlignLeft from 'lucide-react-native/icons/text-align-start';
 import Apple from 'lucide-react-native/icons/apple';
@@ -7,6 +6,13 @@ import Bell from 'lucide-react-native/icons/bell';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Camera from 'lucide-react-native/icons/camera';
 import Check from 'lucide-react-native/icons/check';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import CircleQuestionMark from 'lucide-react-native/icons/circle-question-mark';
+import CirclePlus from 'lucide-react-native/icons/circle-plus';
+import EllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
+import Heart from 'lucide-react-native/icons/heart';
+import Star from 'lucide-react-native/icons/star';
+import Sun from 'lucide-react-native/icons/sun';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Clock from 'lucide-react-native/icons/clock';
@@ -53,6 +59,7 @@ import { colors } from '@/shared/design/theme';
 
 export type AppIconName =
   | 'add'
+  | 'add-circle'
   | 'apple'
   | 'back'
   | 'bag'
@@ -62,6 +69,7 @@ export type AppIconName =
   | 'camera'
   | 'category'
   | 'check'
+  | 'chevron-down'
   | 'chevron-right'
   | 'clock'
   | 'close'
@@ -79,6 +87,8 @@ export type AppIconName =
   | 'folder'
   | 'glasses'
   | 'gallery'
+  | 'heart'
+  | 'help'
   | 'home'
   | 'inventory'
   | 'item'
@@ -88,6 +98,7 @@ export type AppIconName =
   | 'lock'
   | 'logout'
   | 'more'
+  | 'more-vertical'
   | 'move'
   | 'pan'
   | 'person'
@@ -98,7 +109,9 @@ export type AppIconName =
   | 'settings'
   | 'share'
   | 'sofa'
-  | 'store';
+  | 'star'
+  | 'store'
+  | 'sun';
 
 type AppIconProps = {
   name: AppIconName;
@@ -109,6 +122,7 @@ type AppIconProps = {
 
 const icons: Record<AppIconName, LucideIcon> = {
   add: Plus,
+  'add-circle': CirclePlus,
   apple: Apple,
   back: ChevronLeft,
   bag: ShoppingBag,
@@ -118,6 +132,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   camera: Camera,
   category: LayoutGrid,
   check: Check,
+  'chevron-down': ChevronDown,
   'chevron-right': ChevronRight,
   clock: Clock,
   close: X,
@@ -135,6 +150,8 @@ const icons: Record<AppIconName, LucideIcon> = {
   folder: Folder,
   glasses: Glasses,
   gallery: Images,
+  heart: Heart,
+  help: CircleQuestionMark,
   home: House,
   inventory: Package,
   item: Tag,
@@ -144,6 +161,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   lock: Lock,
   logout: LogOut,
   more: Ellipsis,
+  'more-vertical': EllipsisVertical,
   move: FolderInput,
   pan: CookingPot,
   person: User,
@@ -154,18 +172,15 @@ const icons: Record<AppIconName, LucideIcon> = {
   settings: Settings,
   share: UserPlus,
   sofa: Sofa,
+  star: Star,
   store: Store,
+  sun: Sun,
 };
 
 export function AppIcon({ name, color, size = 22, strokeWidth = 2 }: AppIconProps) {
   const Icon = icons[name];
-  const inherited = useIconColor();
 
   return (
-    <Icon
-      color={(color ?? inherited ?? colors.foreground) as string}
-      size={size}
-      strokeWidth={strokeWidth}
-    />
+    <Icon color={(color ?? colors.foreground) as string} size={size} strokeWidth={strokeWidth} />
   );
 }

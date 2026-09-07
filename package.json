@@ -19,11 +19,14 @@
     "update:staging": "bunx eas update --branch staging --message",
     "sentry:upload-sourcemaps": "sentry-expo-upload-sourcemaps dist",
     "channel:list": "bunx eas channel:list",
-    "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test && bunx expo-doctor"
+    "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test && bunx expo-doctor",
+    "icons:optimize": "bun scripts/optimize-3d-icons.ts",
+    "brand:generate": "bun scripts/generate-brand-assets.ts"
   },
   "dependencies": {
     "@better-auth/expo": "1.7.2",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@gorhom/bottom-sheet": "^5",
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-native-masked-view/masked-view": "0.3.2",
     "@sentry/react-native": "~7.11.0",
@@ -84,6 +87,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "oxfmt": "^0.66.0",
     "oxlint": "^1.81.0",
+    "sharp": "^0.35.4",
     "typescript": "^6.0.3"
   },
   "lint-staged": {

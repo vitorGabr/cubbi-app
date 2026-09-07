@@ -10,11 +10,11 @@ código de Expo. Não confie em memória de SDKs antigos: APIs de `expo-file-sys
 
 Stack: Expo SDK 57 · React 19.2 · React Native 0.86 · TypeScript strict · Bun ·
 TanStack Query + Form · Zod 4 · Axios · Better Auth · Uniwind (Tailwind v4) ·
-PanelUI (`panelui-native`) · Oxlint/Oxfmt.
+`@gorhom/bottom-sheet` · Oxlint/Oxfmt.
 
-A doc do PanelUI é https://panelui.dev/docs (o índice em `/llms.txt`). A lib é pré-1.0 — leia a
-doc da versão instalada antes de usar um componente novo, e prefira ler o fonte em
-`node_modules/panelui-native/src/components/<x>/index.tsx`, que é onde estão as props reais.
+**v2 em andamento (branch `v2`).** O design novo vive em `shared/components/ui` (kit próprio, sem
+biblioteca de UI). O `panelui-native` ainda está instalado só porque telas da v1 não migradas o
+importam direto; não use nada dele em código novo. Ele sai do `package.json` no último marco.
 
 ## Arquitetura
 
@@ -93,41 +93,37 @@ travado até o usuário tocar na tela.
   declarado logo acima do componente.
 - Estilo com `className` (Uniwind/Tailwind). Nada de `StyleSheet.create` novo. Cores e fontes saem
   dos tokens, nunca hex cru.
-- **Tokens seguem o vocabulário do PanelUI** — que é o do shadcn mais alguns degraus
-  (`bg-background`, `text-foreground`, `bg-primary`, `text-muted-foreground`, `border-border`,
-  `text-destructive`, `bg-surface`, `bg-overlay`, `rounded-lg`). Definidos em `src/global.css` e
-  espelhados em JS por `src/shared/design/theme.ts` — os dois precisam andar juntos.
-  - **As cores moram em `@variant light`/`@variant dark`, não em `@theme`.** O
-    `panelui-native/theme.css` declara cada token como `unset` no `@theme` e dá o valor dentro de
-    um `@variant`; um valor estático no nosso `@theme` perderia para o dele em runtime. Só fonte e
-    `--radius-sheet` continuam em `@theme`.
-  - O app é light-only, mas o Uniwind exige que **todo tema declare as mesmas variáveis** — por
-    isso o bloco `dark` existe e repete o `light` linha por linha. Ao acrescentar um token, ponha
-    nos dois ou o build quebra com "All themes must have the same variables".
-  - Texto secundário tem três degraus: `muted-foreground` (rótulo) → `-2` (apagado) → `-3`
-    (placeholder/ícone inativo).
-  - Status tem três sufixos, na convenção do PanelUI: a cor crua é ícone/borda,
-    `-foreground` é texto sobre o tom lavado e `-solid-foreground` é texto sobre a cor crua;
-    `-soft` é fundo de Alert e `-subtle` fundo de Badge.
-  - Fonte: uma família por peso (exigência do RN). O app escreve `font-sans*` e o PanelUI escreve
-    `font-normal/medium/semibold/bold` — os dois conjuntos apontam para as mesmas faces. Trocar de
-    fonte = editar só o bloco `@theme` do `global.css`.
-  - **Sem sombras.** Elevação e separação vêm de borda (`border border-border`), nunca de
-    `boxShadow`/`elevation`. Não reintroduza tokens de sombra. Vários componentes do PanelUI trazem
-    `shadow-sm`/`shadow-lg` por dentro: os wrappers da casa passam `shadow-none` por `className`
-    para desligar — mantenha isso ao envolver um componente novo.
-- **A UI vem do `panelui-native`.** Não reescreva à mão o que a lib já tem — botão, campo, chip,
-  sheet, dialog, spinner, skeleton, separador, empty state. O que existe em `shared/components/`
-  são wrappers finos que só preservam a API do app (`label`, `icon`, `pending`) e mapeiam as
-  variantes; a régua de tamanho da casa é um degrau acima da da lib.
-  - Formulário: o `Input` já carrega rótulo, descrição e linha de erro — é o caso comum e não pede
-    wrapper. `Field` entra só onde a forma não cabe nisso: controle com rótulo ao lado
-    (`switch-field`) ou vários controles sob uma legenda (`chip-select-field`).
-  - Overlays (Dialog, BottomSheet, Toast) se desenham no `PortalHost` que o `PanelUIProvider` monta
-    em `app-providers`. Ele precisa ficar acima do navigator — abaixo, o sheet nasce atrás da tela
-    nativa do stack e nunca aparece.
-- Ícones: `lucide-react-native` via `AppIcon`. Os ícones do PanelUI são do `@hugeicons` e herdam a
-  cor por contexto; o `AppIcon` não — passe `color` explícito ao pôr um dentro de um slot da lib.
+- **Tokens seguem o vocabulário do shadcn** mais alguns degraus (`bg-background`,
+  `text-foreground`, `bg-primary`, `text-muted-foreground`, `border-border`, `text-destructive`,
+  `bg-inset`, `bg-tint-blue`, `rounded-lg`). Definidos em `src/global.css` e espelhados em JS por
+  `src/shared/design/theme.ts` — os dois precisam andar juntos. Valores vêm do design
+  "Onde Tá — V2" (Claude Design).
+  - **As cores moram em `@variant light`/`@variant dark`, não em `@theme`.** O app é light-only,
+    mas o Uniwind exige que **todo tema declare as mesmas variáveis** — por isso o bloco `dark`
+    repete o `light` linha por linha. Ao acrescentar um token, ponha nos dois ou o build quebra com
+    "All themes must have the same variables".
+  - Texto secundário tem três degraus: `muted-foreground` (rótulo, 6B7280) → `-2` (placeholder,
+    8A929B) → `-3` (ícone inativo/legenda, 9AA1AA).
+  - Status tem três sufixos: a cor crua é ícone/borda/fundo sólido, `-foreground` é texto sobre
+    o tom lavado e `-solid-foreground` é texto sobre a cor crua; `-soft` é o fundo lavado.
+  - Pastéis dos cards de ambiente: `bg-tint-<nome>`, um por ícone do catálogo
+    (`shared/components/ui/icon-3d/icon-3d.catalog.ts`).
+  - Fonte: uma família por peso (exigência do RN). Escreva `font-sans`, `font-sans-medium`,
+    `-semibold`, `-bold`, `-extrabold`. Trocar de fonte = editar só o bloco `@theme`.
+  - **Sombra só por token.** `shadow-card` (cards brancos) e `shadow-float` (botões redondos sobre
+    o hero). Fora disso, separação vem de borda (`border border-border-soft`). Não crie sombras
+    ad hoc.
+- **A UI vem de `shared/components/ui`.** Botão, `IconButton`, `Input`, `SearchBar`, `Card`,
+  `ListRow`/`ListGroup`, `SectionTitle`, `Chip`, `Badge`, `Switch`, `Radio`, `Avatar`,
+  `ProgressBar`, `Divider`, `Sheet`/`ActionSheet` (gorhom), `TabBar`, `Screen`/`ScreenHeader`,
+  `Text` (escala tipográfica), `Spinner`, `Icon3D`. Não reescreva à mão o que já existe ali; se
+  faltar variante, acrescente no componente.
+  - Formulário: `text-field`, `password-field`, `switch-field`, `chip-select-field` e
+    `submit-button` em `shared/components/form` ligam o kit ao TanStack Form.
+  - Sheets: `useSheet()` dá `ref`/`present`/`dismiss`; `Sheet` aceita `title`, `footer`,
+    `scrollable` e `snapPoints`. O `BottomSheetModalProvider` já está em `app-providers`.
+- Ícones: 3D via `Icon3D` (catálogo em pt-BR, assets em `assets/icons-3d`, `bun run icons:optimize`
+  gera as variantes); flat via `AppIcon` (lucide) só para UI: chevrons, lupa, olho, X, etc.
 - **Comentários explicam o porquê, não o quê** — e em português, como o resto do código. O padrão da
   casa é comentar decisões não óbvias de contrato e cache. Não comente o óbvio.
 - Toda string voltada ao usuário é em pt-BR.

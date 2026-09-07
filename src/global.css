@@ -1,7 +1,10 @@
 @import 'tailwindcss';
 @import 'uniwind';
-@import 'panelui-native/theme.css';
-
+/*
+  Panel UI ainda é importado por telas antigas (Spinner, Input, Dialog...). O tema dele não
+  entra mais: os tokens abaixo são a fonte única. O `@source` fica até a última tela migrar,
+  para que as classes internas da lib continuem sendo geradas.
+*/
 @source '../node_modules/panelui-native/src';
 
 @theme {
@@ -17,175 +20,217 @@
   --font-sans-extrabold: 'PlusJakartaSans_800ExtraBold';
 
   --radius-sheet: 28px;
+
+  /* Única sombra permitida: cards e botões flutuantes do design v2. O resto é borda. */
+  --shadow-card: 0 2px 10px rgba(17, 24, 39, 0.05);
+  --shadow-float: 0 4px 14px rgba(17, 24, 39, 0.08);
 }
 
+/*
+  Vocabulário shadcn (background/foreground, primary, secondary, muted, accent, destructive,
+  border/input/ring) mais os degraus que o app já usava. Valores extraídos do design
+  "Onde Tá — V2". O bloco `dark` repete o `light`: o app é light-only na v2, mas o Uniwind
+  exige o mesmo conjunto de variáveis em todos os temas.
+*/
 @layer theme {
   :root {
     @variant light {
-      /* Superfície base */
-      --color-background: #f7f9f8;
-      --color-foreground: #1e2523;
-      /* Texto de corpo longo — um passo mais leve que foreground, não é "mudo" */
-      --color-foreground-muted: #3c4643;
+      --color-background: #ffffff;
+      --color-foreground: #111827;
+      --color-foreground-muted: #374151;
 
       --color-card: #ffffff;
-      --color-card-foreground: #1e2523;
+      --color-card-foreground: #111827;
       --color-popover: #ffffff;
-      --color-popover-foreground: #1e2523;
+      --color-popover-foreground: #111827;
       --color-overlay: #ffffff;
-      --color-overlay-foreground: #1e2523;
-      --color-inset: #f1f4f3;
+      --color-overlay-foreground: #111827;
+      /* Fundo das telas de lista (Mais, Perfil) e da caixa de observação. */
+      --color-inset: #f7f8f8;
 
       /* Marca */
-      --color-primary: #12a594;
+      --color-primary: #0e8a6f;
       --color-primary-foreground: #ffffff;
+      --color-primary-strong: #0a6b57;
+      --color-primary-gradient-from: #12b08a;
+      --color-primary-gradient-to: #0b7a66;
+      /* Verde-escuro do logotipo e dos chevrons dentro dos cards pastel. */
+      --color-brand: #0f3d3a;
 
-      /* Cinza neutro de fundo (chips, skeletons, estados :active) */
-      --color-secondary: #f1f4f3;
-      --color-secondary-foreground: #1e2523;
-      --color-muted: #f1f4f3;
+      /* Cinza de preenchimento: inputs, botão secundário, círculo do botão voltar. */
+      --color-secondary: #f2f4f5;
+      --color-secondary-foreground: #111827;
+      --color-muted: #f7f8f8;
 
-      --color-muted-foreground: #5a6663;
-      --color-muted-foreground-2: #6b7572;
-      --color-muted-foreground-3: #9aa6a2;
+      --color-muted-foreground: #6b7280;
+      --color-muted-foreground-2: #8a929b;
+      --color-muted-foreground-3: #9aa1aa;
 
-      /* Realce da marca: fundo lavado + texto/borda escuros o bastante */
-      --color-accent: #dcf2ee;
-      --color-accent-foreground: #0b7a6e;
-      --color-accent-border: #8cd3c9;
+      /* Realce da marca: fundo lavado (linha selecionada, "TÁ EM"). */
+      --color-accent: #e3f3ee;
+      --color-accent-foreground: #0e8a6f;
+      --color-accent-border: #0e8a6f;
 
-      --color-destructive: #c4474a;
-      --color-destructive-foreground: #a6383b;
+      --color-destructive: #e0704b;
+      --color-destructive-foreground: #b8532f;
       --color-destructive-solid-foreground: #ffffff;
-      --color-destructive-soft: #fbeded;
-      --color-destructive-subtle: #f7e3e3;
-      --color-destructive-muted: #fbeded;
-      --color-destructive-border: #f1c3c3;
+      --color-destructive-soft: #fcede6;
+      --color-destructive-subtle: #fdf3ee;
+      --color-destructive-muted: #fcede6;
+      --color-destructive-border: #f3c9b7;
 
-      /* Aviso: o degrau antes do destrutivo (consumo perto do teto do plano). */
       --color-warning: #b8730a;
       --color-warning-foreground: #8f5907;
       --color-warning-solid-foreground: #ffffff;
-      --color-warning-soft: #f6e7c9;
-      --color-warning-subtle: #faf0dc;
-      --color-warning-muted: #f6e7c9;
+      --color-warning-soft: #fbf3df;
+      --color-warning-subtle: #fdf8ec;
+      --color-warning-muted: #fbf3df;
 
-      --color-success: #12a594;
-      --color-success-foreground: #0b7a6e;
+      --color-success: #0e8a6f;
+      --color-success-foreground: #0a6b57;
       --color-success-solid-foreground: #ffffff;
-      --color-success-soft: #dcf2ee;
-      --color-success-subtle: #e9f7f4;
+      --color-success-soft: #e3f3ee;
+      --color-success-subtle: #eef8f4;
 
-      --color-info: #2f6fd0;
-      --color-info-foreground: #24559f;
+      --color-info: #4285f4;
+      --color-info-foreground: #2b62c2;
       --color-info-solid-foreground: #ffffff;
-      --color-info-soft: #e3edfb;
-      --color-info-subtle: #eef4fd;
+      --color-info-soft: #e6f1fc;
+      --color-info-subtle: #f0f6fd;
 
       --color-border: #e3e8e6;
-      --color-border-soft: #edf1ef;
-      --color-border-strong: #c2cbc7;
-      --color-input: #e3e8e6;
-      --color-ring: #12a594;
+      --color-border-soft: #eef0f2;
+      --color-border-strong: #d5dbd9;
+      --color-input: #f2f4f5;
+      --color-ring: #0e8a6f;
+      --color-backdrop: rgba(17, 24, 39, 0.55);
 
-      --color-surface: #f7f9f8;
-      --color-surface-secondary: #f1f4f3;
-      --color-surface-tertiary: #e8edeb;
-      --color-skeleton: #edf1ef;
+      --color-surface: #ffffff;
+      --color-surface-secondary: #f7f8f8;
+      --color-surface-tertiary: #f2f4f5;
+      --color-skeleton: #eef0f2;
 
-      --color-chart-1: #12a594;
-      --color-chart-2: #2f6fd0;
+      /* Pastéis dos cards de ambiente; cada ícone do catálogo aponta para um destes. */
+      --color-tint-blue: #e6f1fc;
+      --color-tint-peach: #fcede6;
+      --color-tint-mint: #e3f3ee;
+      --color-tint-yellow: #fbf3df;
+      --color-tint-teal: #ddf3ea;
+      --color-tint-slate: #eef0f2;
+      --color-tint-sand: #f6eedf;
+      --color-tint-orange: #fde8da;
+      --color-tint-sky: #e4f2f9;
+      --color-tint-rose: #fce8ec;
+
+      --color-chart-1: #0e8a6f;
+      --color-chart-2: #4285f4;
       --color-chart-3: #b8730a;
-      --color-chart-4: #8cd3c9;
-      --color-chart-5: #5a6663;
+      --color-chart-4: #e0704b;
+      --color-chart-5: #6b7280;
 
-      --radius-xs: 8px;
-      --radius-sm: 14px;
-      --radius-md: 16px;
-      --radius-lg: 18px;
-      --radius-xl: 20px;
-      --radius-2xl: 24px;
+      --radius-xs: 10px;
+      --radius-sm: 12px;
+      --radius-md: 14px;
+      --radius-lg: 16px;
+      --radius-xl: 18px;
+      --radius-2xl: 20px;
       --radius-3xl: 28px;
     }
 
     @variant dark {
-      --color-background: #f7f9f8;
-      --color-foreground: #1e2523;
-      --color-foreground-muted: #3c4643;
+      --color-background: #ffffff;
+      --color-foreground: #111827;
+      --color-foreground-muted: #374151;
 
       --color-card: #ffffff;
-      --color-card-foreground: #1e2523;
+      --color-card-foreground: #111827;
       --color-popover: #ffffff;
-      --color-popover-foreground: #1e2523;
+      --color-popover-foreground: #111827;
       --color-overlay: #ffffff;
-      --color-overlay-foreground: #1e2523;
-      --color-inset: #f1f4f3;
+      --color-overlay-foreground: #111827;
+      --color-inset: #f7f8f8;
 
-      --color-primary: #12a594;
+      --color-primary: #0e8a6f;
       --color-primary-foreground: #ffffff;
+      --color-primary-strong: #0a6b57;
+      --color-primary-gradient-from: #12b08a;
+      --color-primary-gradient-to: #0b7a66;
+      --color-brand: #0f3d3a;
 
-      --color-secondary: #f1f4f3;
-      --color-secondary-foreground: #1e2523;
-      --color-muted: #f1f4f3;
+      --color-secondary: #f2f4f5;
+      --color-secondary-foreground: #111827;
+      --color-muted: #f7f8f8;
 
-      --color-muted-foreground: #5a6663;
-      --color-muted-foreground-2: #6b7572;
-      --color-muted-foreground-3: #9aa6a2;
+      --color-muted-foreground: #6b7280;
+      --color-muted-foreground-2: #8a929b;
+      --color-muted-foreground-3: #9aa1aa;
 
-      --color-accent: #dcf2ee;
-      --color-accent-foreground: #0b7a6e;
-      --color-accent-border: #8cd3c9;
+      --color-accent: #e3f3ee;
+      --color-accent-foreground: #0e8a6f;
+      --color-accent-border: #0e8a6f;
 
-      --color-destructive: #c4474a;
-      --color-destructive-foreground: #a6383b;
+      --color-destructive: #e0704b;
+      --color-destructive-foreground: #b8532f;
       --color-destructive-solid-foreground: #ffffff;
-      --color-destructive-soft: #fbeded;
-      --color-destructive-subtle: #f7e3e3;
-      --color-destructive-muted: #fbeded;
-      --color-destructive-border: #f1c3c3;
+      --color-destructive-soft: #fcede6;
+      --color-destructive-subtle: #fdf3ee;
+      --color-destructive-muted: #fcede6;
+      --color-destructive-border: #f3c9b7;
 
       --color-warning: #b8730a;
       --color-warning-foreground: #8f5907;
       --color-warning-solid-foreground: #ffffff;
-      --color-warning-soft: #f6e7c9;
-      --color-warning-subtle: #faf0dc;
-      --color-warning-muted: #f6e7c9;
+      --color-warning-soft: #fbf3df;
+      --color-warning-subtle: #fdf8ec;
+      --color-warning-muted: #fbf3df;
 
-      --color-success: #12a594;
-      --color-success-foreground: #0b7a6e;
+      --color-success: #0e8a6f;
+      --color-success-foreground: #0a6b57;
       --color-success-solid-foreground: #ffffff;
-      --color-success-soft: #dcf2ee;
-      --color-success-subtle: #e9f7f4;
+      --color-success-soft: #e3f3ee;
+      --color-success-subtle: #eef8f4;
 
-      --color-info: #2f6fd0;
-      --color-info-foreground: #24559f;
+      --color-info: #4285f4;
+      --color-info-foreground: #2b62c2;
       --color-info-solid-foreground: #ffffff;
-      --color-info-soft: #e3edfb;
-      --color-info-subtle: #eef4fd;
+      --color-info-soft: #e6f1fc;
+      --color-info-subtle: #f0f6fd;
 
       --color-border: #e3e8e6;
-      --color-border-soft: #edf1ef;
-      --color-border-strong: #c2cbc7;
-      --color-input: #e3e8e6;
-      --color-ring: #12a594;
+      --color-border-soft: #eef0f2;
+      --color-border-strong: #d5dbd9;
+      --color-input: #f2f4f5;
+      --color-ring: #0e8a6f;
+      --color-backdrop: rgba(17, 24, 39, 0.55);
 
-      --color-surface: #f7f9f8;
-      --color-surface-secondary: #f1f4f3;
-      --color-surface-tertiary: #e8edeb;
-      --color-skeleton: #edf1ef;
+      --color-surface: #ffffff;
+      --color-surface-secondary: #f7f8f8;
+      --color-surface-tertiary: #f2f4f5;
+      --color-skeleton: #eef0f2;
 
-      --color-chart-1: #12a594;
-      --color-chart-2: #2f6fd0;
+      --color-tint-blue: #e6f1fc;
+      --color-tint-peach: #fcede6;
+      --color-tint-mint: #e3f3ee;
+      --color-tint-yellow: #fbf3df;
+      --color-tint-teal: #ddf3ea;
+      --color-tint-slate: #eef0f2;
+      --color-tint-sand: #f6eedf;
+      --color-tint-orange: #fde8da;
+      --color-tint-sky: #e4f2f9;
+      --color-tint-rose: #fce8ec;
+
+      --color-chart-1: #0e8a6f;
+      --color-chart-2: #4285f4;
       --color-chart-3: #b8730a;
-      --color-chart-4: #8cd3c9;
-      --color-chart-5: #5a6663;
+      --color-chart-4: #e0704b;
+      --color-chart-5: #6b7280;
 
-      --radius-xs: 8px;
-      --radius-sm: 14px;
-      --radius-md: 16px;
-      --radius-lg: 18px;
-      --radius-xl: 20px;
-      --radius-2xl: 24px;
+      --radius-xs: 10px;
+      --radius-sm: 12px;
+      --radius-md: 14px;
+      --radius-lg: 16px;
+      --radius-xl: 18px;
+      --radius-2xl: 20px;
       --radius-3xl: 28px;
     }
   }
