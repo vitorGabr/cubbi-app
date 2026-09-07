@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
-import { LegalFooter } from '@/features/auth/components/legal-footer';
+import { LegalFooter } from '@/shared/components/ui/legal-footer';
 import { SignUpForm } from '@/features/auth/forms/sign-up-form';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';

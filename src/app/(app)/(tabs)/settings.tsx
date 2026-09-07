@@ -1,171 +1,126 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { ScrollView, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
-import { signOut } from '@/features/auth/services/apis';
-import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
-import { ProfileAvatar } from '@/features/users/components/profile-avatar';
+import { links } from '@/config/links';
+import { useRecentNodesQuery, useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
+import { isEnvironment } from '@/features/nodes/services/environment';
+import { useReminderPreferencesQuery } from '@/features/reminders/hooks/use-reminder-query';
+import { PlanUsageCard } from '@/features/subscriptions/components/plan-usage-card';
+import { useSubscriptionQuery } from '@/features/subscriptions/hooks/use-subscription-query';
 import { useMeQuery } from '@/features/users/hooks/use-me-query';
-import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
+import { Avatar } from '@/shared/components/ui/avatar';
+import { Card } from '@/shared/components/ui/card';
+import { ListDivider, ListGroup, ListRow } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
-import { colors } from '@/shared/design/theme';
-import { getApiErrorMessage } from '@/shared/services/api-error';
+import { ScreenHeader } from '@/shared/components/ui/screen-header';
+import { SectionTitle } from '@/shared/components/ui/section-title';
+import { appVersionLabel } from '@/shared/lib/app-version';
+import { openUrl } from '@/shared/lib/open-url';
 
-export default function SettingsScreen() {
-  const { session, refreshSession } = useAuthSession();
-  const queryClient = useQueryClient();
-  const rootsQuery = useRootNodesQuery();
-  // `GET /me` é a fonte do avatar; a sessão do better-auth cobre o intervalo
-  // até a primeira resposta chegar.
+const RECENT_FETCH_LIMIT = 100;
+
+export default function MoreScreen() {
+  const { session } = useAuthSession();
   const meQuery = useMeQuery();
-  // O Better Auth atualiza o nome na sessão; `/me` continua sendo a fonte da
-  // imagem assinada e pode permanecer em cache depois da edição.
-  const name = session?.user.name || meQuery.data?.name || 'Usuário';
-  const email = meQuery.data?.email ?? session?.user.email;
-  const rootCount = rootsQuery.data?.length ?? 0;
+  const rootsQuery = useRootNodesQuery();
+  const recentQuery = useRecentNodesQuery(RECENT_FETCH_LIMIT);
+  const subscriptionQuery = useSubscriptionQuery();
+  const preferencesQuery = useReminderPreferencesQuery();
 
-  function confirmSignOut(): void {
-    Alert.alert('Sair da conta?', 'Você poderá entrar novamente a qualquer momento.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Sair',
-        style: 'destructive',
-        onPress: () => {
-          void signOut()
-            .then(async () => {
-              queryClient.clear();
-              await refreshSession();
-            })
-            .catch((error: unknown) =>
-              Alert.alert(
-                'Não foi possível sair',
-                error instanceof Error ? error.message : getApiErrorMessage(error),
-              ),
-            );
-        },
-      },
-    ]);
-  }
+  const name = session?.user.name || meQuery.data?.name || 'Usuário';
+  const email = meQuery.data?.email ?? session?.user.email ?? '';
+  const environmentsCount = rootsQuery.data?.length;
+  // Total real vem do uso do plano; a lista recente é só o teto do endpoint.
+  const itemsCount =
+    subscriptionQuery.data !== undefined && environmentsCount !== undefined
+      ? Math.max(subscriptionQuery.data.usage.nodes - environmentsCount, 0)
+      : recentQuery.data?.filter((node) => !isEnvironment(node)).length;
 
   return (
-    <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerClassName="grow gap-5 px-6 pb-8 pt-7">
-        <View className="items-center gap-3">
-          <ProfileAvatar imageUrl={meQuery.data?.image ?? null} name={name} />
-          <View className="items-center">
-            <Text className="font-sans-extrabold text-[22px] text-foreground">{name}</Text>
-            <Text className="mt-0.5 font-sans text-sm text-muted-foreground-2">{email}</Text>
+    <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
+      <StatusBar style="dark" />
+      <ScrollView contentContainerClassName="gap-5 px-5 pb-10" showsVerticalScrollIndicator={false}>
+        <ScreenHeader title="Mais" variant="plain" />
+
+        <Card
+          accessibilityLabel="Abrir perfil"
+          className="flex-row items-center gap-3.5 px-4 py-3.5"
+          onPress={() => router.push('/profile')}>
+          <Avatar imageUri={meQuery.data?.image} name={name} />
+          <View className="min-w-0 flex-1">
+            <Text className="font-sans-bold text-[17px] text-foreground" numberOfLines={1}>
+              {name}
+            </Text>
+            <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground" numberOfLines={1}>
+              {email}
+            </Text>
           </View>
+          <Text className="font-sans text-muted-foreground-3">›</Text>
+        </Card>
+
+        <PlanUsageCard
+          subscription={subscriptionQuery.data}
+          onPress={() => router.push('/subscription')}
+        />
+
+        <View className="gap-2">
+          <SectionTitle title="Organização" variant="overline" />
+          <ListGroup>
+            <ListRow
+              icon3d="sofa"
+              title="Meus ambientes"
+              value={environmentsCount !== undefined ? String(environmentsCount) : undefined}
+              onPress={() => router.push('/environments')}
+            />
+            <ListDivider />
+            <ListRow
+              icon3d="etiqueta"
+              title="Todos os itens"
+              value={itemsCount !== undefined ? String(itemsCount) : undefined}
+              onPress={() => router.push('/items')}
+            />
+          </ListGroup>
         </View>
 
-        <View className="flex-row gap-3">
-          <StatCard label={rootCount === 1 ? 'espaço' : 'espaços'} value={rootCount} />
-          <StatCard label="sessão" value="Ativa" />
-          <StatCard label="conexão" value="Segura" />
+        <View className="gap-2">
+          <SectionTitle title="Preferências" variant="overline" />
+          <ListGroup>
+            <ListRow
+              icon="bell"
+              title="Lembretes"
+              value={preferencesQuery.data?.reminderTime}
+              onPress={() => router.push('/profile/reminders')}
+            />
+            <ListDivider />
+            <ListRow icon="delete" title="Lixeira" onPress={() => router.push('/trash')} />
+          </ListGroup>
         </View>
 
-        <View className="overflow-hidden rounded-xl border border-border-soft bg-white">
-          <ProfileRow
-            icon="edit"
-            subtitle="altere o nome exibido no aplicativo"
-            title="Editar perfil"
-            onPress={() => router.push('/profile/edit')}
-          />
-          <RowDivider />
-          <ProfileRow
-            icon="flash"
-            subtitle="gerencie seu plano e suas compras"
-            title="Assinatura"
-            onPress={() => router.push('/subscription')}
-          />
-          <RowDivider />
-          <ProfileRow
-            icon="lock"
-            subtitle="atualize sua senha de acesso"
-            title="Trocar senha"
-            onPress={() => router.push('/profile/change-password')}
-          />
+        <View className="gap-2">
+          <SectionTitle title="Suporte" variant="overline" />
+          <ListGroup>
+            <ListRow
+              icon="help"
+              title="Ajuda"
+              onPress={() =>
+                void openUrl(`mailto:${links.supportEmail}?subject=Ajuda%20Onde%20T%C3%A1`)
+              }
+            />
+            <ListDivider />
+            <ListRow
+              icon="lock"
+              title="Política de privacidade"
+              onPress={() => void openUrl(links.privacyPolicy)}
+            />
+          </ListGroup>
         </View>
 
-        <View className="overflow-hidden rounded-xl border border-border-soft bg-white">
-          <ProfileRow
-            icon="delete"
-            subtitle="restaure o que você excluiu"
-            title="Lixeira"
-            onPress={() => router.push('/trash')}
-          />
-          <RowDivider />
-          <ProfileRow
-            icon="bell"
-            subtitle="horário padrão dos avisos dos seus itens"
-            title="Lembretes"
-            onPress={() => router.push('/profile/reminders')}
-          />
-        </View>
-
-        <View className="overflow-hidden rounded-xl border border-border-soft bg-white">
-          <ProfileRow danger icon="logout" title="Sair da conta" onPress={confirmSignOut} />
-          <RowDivider />
-          <ProfileRow
-            danger
-            icon="delete"
-            title="Excluir conta"
-            subtitle="exclua sua conta e seus dados permanentemente"
-            onPress={() => router.push('/profile/delete-account')}
-          />
-        </View>
+        <Text className="pt-1 text-center font-sans text-[12px] text-muted-foreground-3">
+          {appVersionLabel()}
+        </Text>
       </ScrollView>
     </Screen>
-  );
-}
-
-function StatCard({ label, value }: { label: string; value: string | number }) {
-  return (
-    <View className="flex-1 items-center gap-0.5 rounded-lg border border-border-soft bg-white py-4">
-      <Text className="font-sans-extrabold text-[22px] text-primary">{value}</Text>
-      <Text className="font-sans-semibold text-xs text-muted-foreground-2">{label}</Text>
-    </View>
-  );
-}
-
-function RowDivider() {
-  return <View className="mx-4 h-px bg-border-soft" />;
-}
-
-type ProfileRowProps = {
-  icon: AppIconName;
-  title: string;
-  subtitle?: string;
-  danger?: boolean;
-  onPress: () => void;
-};
-
-function ProfileRow({ icon, title, subtitle, danger, onPress }: ProfileRowProps) {
-  const iconColor = danger ? colors.destructive : colors.accentForeground;
-  const tileClass = danger ? 'bg-destructive-muted' : 'bg-accent';
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      className="flex-row items-center gap-3.5 p-4 active:bg-background"
-      onPress={onPress}>
-      <View className={`h-10 w-10 items-center justify-center rounded-sm ${tileClass}`}>
-        <AppIcon color={iconColor} name={icon} size={20} />
-      </View>
-      <View className="min-w-0 flex-1">
-        <Text
-          className={`font-sans-bold text-[15px] ${danger ? 'text-destructive' : 'text-foreground'}`}
-          numberOfLines={1}>
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text className="mt-0.5 font-sans text-xs text-muted-foreground-3" numberOfLines={1}>
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-      {!danger && <AppIcon color={colors.borderStrong} name="chevron-right" size={16} />}
-    </Pressable>
   );
 }

@@ -64,6 +64,12 @@ export function formatShortRelativeDate(value: string, now: Date = new Date()): 
   return formatCompactDate(value);
 }
 
+/** "mar 2026": mês e ano de cadastro do usuário. */
+export function formatMemberSince(value: string): string {
+  const date = validDate(value);
+  return date ? format(date, 'MMM yyyy', { locale: ptBR }).replace('.', '') : '';
+}
+
 function validDate(value: string): Date | null {
   const date = parseISO(value);
   return isValid(date) ? date : null;
