@@ -16,9 +16,8 @@ export function invalidateNodeLists(
   return Promise.all([
     ...unique.map((parentId) => queryClient.invalidateQueries({ queryKey: nodeListKey(parentId) })),
     queryClient.invalidateQueries({ queryKey: nodeKeys.searches() }),
-    // Criar, mover ou apagar reordena o "Guardado recentemente" e muda quantos itens estão sem espaço.
+    // Criar, mover ou apagar reordena os "Itens recentes" da Home.
     queryClient.invalidateQueries({ queryKey: nodeKeys.recents() }),
-    queryClient.invalidateQueries({ queryKey: nodeKeys.unfiledCount() }),
   ]);
 }
 

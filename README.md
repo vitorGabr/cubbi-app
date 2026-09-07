@@ -34,8 +34,9 @@ Também estão disponíveis `bun run android`, `bun run ios` e `bun run web`.
 
 ## Tamanho do bundle
 
-Importe componentes do PanelUI por `panelui-native/components/<componente>`, ícones do Lucide
-por `lucide-react-native/icons/<icone>` e fontes pelo subdiretório de cada peso. Os imports da
+Importe ícones do Lucide por `lucide-react-native/icons/<icone>` (só os registrados em
+`shared/components/ui/app-icon.tsx`) e fontes pelo subdiretório de cada peso. Os ícones 3D são
+WebP locais em `assets/icons-3d`, em duas variantes geradas por `bun run icons:optimize`. Os imports da
 raiz dessas bibliotecas trazem módulos e assets que o app não usa. Imports apenas de tipos podem
 continuar na raiz, pois são removidos na compilação.
 

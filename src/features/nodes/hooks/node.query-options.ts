@@ -3,7 +3,6 @@ import { type QueryClient, queryOptions } from '@tanstack/react-query';
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
 import {
-  getMostVisitedNodes,
   getNode,
   getNodeChildren,
   getNodeDetails,
@@ -12,7 +11,6 @@ import {
   getRecentNodes,
   getRootNodes,
   getTrashNodes,
-  getUnfiledNodesCount,
   searchNodes,
 } from '@/features/nodes/services/apis';
 
@@ -115,22 +113,6 @@ export function recentNodesQueryOptions(limit: number) {
   return queryOptions({
     queryKey: nodeKeys.recent(limit),
     queryFn: () => getRecentNodes(limit),
-    staleTime: 60_000,
-  });
-}
-
-export function mostVisitedNodesQueryOptions(limit: number) {
-  return queryOptions({
-    queryKey: nodeKeys.mostVisitedList(limit),
-    queryFn: () => getMostVisitedNodes(limit),
-    staleTime: 60_000,
-  });
-}
-
-export function unfiledNodesCountQueryOptions() {
-  return queryOptions({
-    queryKey: nodeKeys.unfiledCount(),
-    queryFn: getUnfiledNodesCount,
     staleTime: 60_000,
   });
 }

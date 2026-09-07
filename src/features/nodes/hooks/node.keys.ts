@@ -7,9 +7,6 @@ export const nodeKeys = {
   /** Feeds da Home. Vêm do usuário inteiro, não de um espaço: por isso ficam fora de `detail`. */
   recents: () => [...nodeKeys.all, 'recent'] as const,
   recent: (limit: number) => [...nodeKeys.recents(), limit] as const,
-  mostVisited: () => [...nodeKeys.all, 'most-visited'] as const,
-  mostVisitedList: (limit: number) => [...nodeKeys.mostVisited(), limit] as const,
-  unfiledCount: () => [...nodeKeys.all, 'unfiled', 'count'] as const,
   details: () => [...nodeKeys.all, 'detail'] as const,
   detail: (nodeId: string) => [...nodeKeys.details(), nodeId] as const,
   /** Payload agregado da tela de detalhe. Sob `detail` para cair junto com o node. */

@@ -35,15 +35,6 @@ export type NodeListItem = Node & {
   thumbnailUrl: string | null;
 };
 
-/**
- * Item do ranking de visitas. `visitCount` e `lastVisitedAt` só existem em
- * `GET /nodes/most-visited` — nas outras listas o mesmo node vem sem eles.
- */
-export type MostVisitedNode = NodeListItem & {
-  visitCount: number;
-  lastVisitedAt: string;
-};
-
 export type NodeSearchResult = {
   data: NodeListItem[];
   meta: {

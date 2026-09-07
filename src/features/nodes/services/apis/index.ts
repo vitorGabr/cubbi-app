@@ -5,11 +5,9 @@ export { getNodeChildren } from '@/features/nodes/services/apis/get-node-childre
 export { getNodeDetails } from '@/features/nodes/services/apis/get-node-details';
 export { getNodeImages } from '@/features/nodes/services/apis/get-node-images';
 export { getNodePath } from '@/features/nodes/services/apis/get-node-path';
-export { getMostVisitedNodes } from '@/features/nodes/services/apis/get-most-visited-nodes';
 export { getRecentNodes } from '@/features/nodes/services/apis/get-recent-nodes';
 export { getRootNodes } from '@/features/nodes/services/apis/get-root-nodes';
 export { getTrashNodes } from '@/features/nodes/services/apis/get-trash-nodes';
-export { getUnfiledNodesCount } from '@/features/nodes/services/apis/get-unfiled-nodes-count';
 export { moveNode } from '@/features/nodes/services/apis/move-node';
 export { purgeNode } from '@/features/nodes/services/apis/purge-node';
 export { restoreNode } from '@/features/nodes/services/apis/restore-node';

@@ -1,12 +1,5 @@
 @import 'tailwindcss';
 @import 'uniwind';
-/*
-  Panel UI ainda é importado por telas antigas (Spinner, Input, Dialog...). O tema dele não
-  entra mais: os tokens abaixo são a fonte única. O `@source` fica até a última tela migrar,
-  para que as classes internas da lib continuem sendo geradas.
-*/
-@source '../node_modules/panelui-native/src';
-
 @theme {
   --font-normal: 'PlusJakartaSans_400Regular';
   --font-medium: 'PlusJakartaSans_500Medium';

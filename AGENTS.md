@@ -12,9 +12,10 @@ Stack: Expo SDK 57 · React 19.2 · React Native 0.86 · TypeScript strict · Bu
 TanStack Query + Form · Zod 4 · Axios · Better Auth · Uniwind (Tailwind v4) ·
 `@gorhom/bottom-sheet` · Oxlint/Oxfmt.
 
-**v2 em andamento (branch `v2`).** O design novo vive em `shared/components/ui` (kit próprio, sem
-biblioteca de UI). O `panelui-native` ainda está instalado só porque telas da v1 não migradas o
-importam direto; não use nada dele em código novo. Ele sai do `package.json` no último marco.
+**v2.** A UI é um kit próprio em `shared/components/ui` (tokens shadcn + Uniwind), sem biblioteca
+de componentes. O app modela a casa em dois níveis: **ambiente** (node do topo, com ícone 3D em
+`metadata.icon`) e **item** (filho). A API continua sendo uma árvore genérica de nodes; a regra dos
+dois níveis mora em `features/nodes/services/environment.ts`.
 
 ## Arquitetura
 

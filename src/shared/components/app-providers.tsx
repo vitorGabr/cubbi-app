@@ -1,7 +1,6 @@
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { focusManager, onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import * as Network from 'expo-network';
-import { PanelUIProvider } from 'panelui-native/provider';
 import { type PropsWithChildren, useEffect } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -17,12 +16,9 @@ export function AppProviders({ children }: PropsWithChildren) {
   return (
     <GestureHandlerRootView style={rootStyle}>
       <SafeAreaProvider>
-        {/* PanelUIProvider sai quando a última tela com componente da lib for migrada. */}
-        <PanelUIProvider>
-          <BottomSheetModalProvider>
-            <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-          </BottomSheetModalProvider>
-        </PanelUIProvider>
+        <BottomSheetModalProvider>
+          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        </BottomSheetModalProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
