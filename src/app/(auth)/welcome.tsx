@@ -19,6 +19,11 @@ import { cn } from '@/shared/lib/cn';
 
 const HORIZONTAL_PADDING = 20;
 
+function finish(): void {
+  markWelcomeAsSeen();
+  router.replace('/sign-in');
+}
+
 export default function WelcomeScreen() {
   const [seenWelcome] = useState(hasSeenWelcome);
   const [index, setIndex] = useState(0);
@@ -29,11 +34,6 @@ export default function WelcomeScreen() {
 
   if (seenWelcome) {
     return <Redirect href="/sign-in" />;
-  }
-
-  function finish(): void {
-    markWelcomeAsSeen();
-    router.replace('/sign-in');
   }
 
   function next(): void {
