@@ -10,7 +10,6 @@ import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sa
 import * as Sentry from '@sentry/react-native';
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
-import { ObserveRoot, useObserve } from 'expo-observe';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -48,7 +47,6 @@ function RootLayout() {
 
 function AppNavigator() {
   const { session, status } = useAuthSession();
-  const { markInteractive } = useObserve();
 
   useRevenueCatSession(
     status === 'loading'
@@ -64,13 +62,9 @@ function AppNavigator() {
     }
 
     if (status !== 'loading') {
-      // Fontes e sessão já resolveram; a interação só começa depois de liberar a splash,
-      // tanto na entrada autenticada quanto no login ou em um deep link.
-      void SplashScreen.hideAsync().then(() => {
-        markInteractive();
-      });
+      void SplashScreen.hideAsync();
     }
-  }, [status, markInteractive]);
+  }, [status]);
 
   const isBooting = status === 'loading';
 
@@ -97,4 +91,4 @@ function AppNavigator() {
   );
 }
 
-export default Sentry.wrap(ObserveRoot.wrap(RootLayout));
+export default Sentry.wrap(RootLayout);

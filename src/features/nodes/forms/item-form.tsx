@@ -24,6 +24,7 @@ import { getApiErrorMessage } from '@/shared/services/api-error';
 type ItemFormProps = {
   /** Ambiente pré-selecionado (vindo do detalhe do ambiente). Ignorado na edição. */
   initialParentId?: string;
+  initialTitle?: string;
   node?: Node;
   images?: NodeImage[];
   submitLabel?: string;
@@ -34,6 +35,7 @@ type ItemFormProps = {
 /** Formulário único de item (criação e edição): foto, nome, ambiente e observação. */
 export function ItemForm({
   initialParentId = '',
+  initialTitle = '',
   node,
   images = [],
   submitLabel = 'Salvar item',
@@ -50,7 +52,7 @@ export function ItemForm({
 
   const form = useAppForm({
     defaultValues: {
-      title: node?.title ?? '',
+      title: node?.title ?? initialTitle,
       parentId: node?.parentId ?? initialParentId,
       description: node?.description ?? '',
     },

@@ -8,7 +8,8 @@ import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 
 export default function CreateNodeScreen() {
-  const params = useLocalSearchParams<{ parentId?: string }>();
+  // `title` chega da busca sem resultado: o item nasce com o termo digitado.
+  const params = useLocalSearchParams<{ parentId?: string; title?: string }>();
 
   // A tela é um modal nativo: o sheet do provider da raiz nasceria atrás dela, então o
   // "Onde está?" precisa de um provider próprio dentro do modal.
@@ -26,6 +27,7 @@ export default function CreateNodeScreen() {
             showsVerticalScrollIndicator={false}>
             <ItemForm
               initialParentId={params.parentId}
+              initialTitle={params.title}
               onSuccess={(node, { photoFailed }) => {
                 if (photoFailed) {
                   Alert.alert(
