@@ -128,7 +128,10 @@ export function ItemForm({
                   <AppIcon color={colors.mutedForeground3} name="chevron-right" size={18} />
                 }
                 value={environment?.title ?? ''}
-                onPress={() => setPickerVisible(true)}
+                onPress={() => {
+                  console.log('[debug] Onde está? pressionado');
+                  setPickerVisible(true);
+                }}
               />
             );
           }}

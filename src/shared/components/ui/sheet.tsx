@@ -143,7 +143,10 @@ export function Sheet({
 /** Ref + atalhos para abrir/fechar um `Sheet`. */
 export function useSheet() {
   const ref = useRef<SheetHandle>(null);
-  const present = useCallback(() => ref.current?.present(), []);
+  const present = useCallback(() => {
+    console.log('[debug] useSheet.present, ref presente =', ref.current !== null);
+    ref.current?.present();
+  }, []);
   const dismiss = useCallback(() => ref.current?.dismiss(), []);
   return { ref, present, dismiss };
 }

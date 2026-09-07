@@ -44,6 +44,7 @@ export function EnvironmentPickerSheet({
   const [createError, setCreateError] = useState<string>();
 
   useEffect(() => {
+    console.log('[debug] EnvironmentPickerSheet visible =', visible);
     if (visible) {
       present();
     } else {
