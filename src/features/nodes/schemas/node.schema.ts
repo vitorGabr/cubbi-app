@@ -47,6 +47,14 @@ export const environmentFormSchema = z.object({
   icon: z.enum(environmentIconNames, 'Escolha um ícone.'),
 });
 
+/** Formulário único de item da v2: nome, ambiente obrigatório e observação livre. */
+export const itemFormSchema = z.object({
+  title: nodeNameStepSchema.shape.title,
+  parentId: z.string().min(1, 'Escolha em qual ambiente o item está.'),
+  description: nodeLocationStepSchema.shape.description,
+});
+
+export type ItemFormValues = z.infer<typeof itemFormSchema>;
 export type EnvironmentFormValues = z.infer<typeof environmentFormSchema>;
 export type NodeFormValues = z.infer<typeof nodeFormSchema>;
 export type NodeCreateFormValues = z.infer<typeof nodeCreateFormSchema>;
