@@ -44,7 +44,7 @@ export default function NodeActionsScreen() {
               .mutateAsync()
               // Fecha o sheet e a tela do node excluído de uma vez. Sem pai o
               // node estava no topo: a lista dele é a aba "Tudo".
-              .then(() => router.dismissTo(parentId ? `/nodes/${parentId}` : '/places'))
+              .then(() => router.dismissTo(parentId ? `/nodes/${parentId}` : '/environments'))
               .catch((trashError: unknown) =>
                 Alert.alert('Não foi possível excluir', getApiErrorMessage(trashError)),
               );

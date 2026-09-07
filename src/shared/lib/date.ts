@@ -1,3 +1,4 @@
+import { differenceInCalendarDays } from 'date-fns/differenceInCalendarDays';
 import { format } from 'date-fns/format';
 import { formatDistanceStrict } from 'date-fns/formatDistanceStrict';
 import { isSameMinute } from 'date-fns/isSameMinute';
@@ -35,6 +36,32 @@ export function formatRelativeDate(value: string, now: Date = new Date()): strin
   }
 
   return formatDistanceStrict(date, now, { addSuffix: true, locale: ptBR });
+}
+
+/**
+ * Data curtíssima das listas: "Hoje", "Ontem", "2 dias", "6 dias" e, a partir de uma semana,
+ * a data compacta ("12 mar 2026").
+ */
+export function formatShortRelativeDate(value: string, now: Date = new Date()): string {
+  const date = validDate(value);
+
+  if (!date || !isValid(now)) {
+    return '';
+  }
+
+  const days = differenceInCalendarDays(now, date);
+
+  if (days <= 0) {
+    return 'Hoje';
+  }
+  if (days === 1) {
+    return 'Ontem';
+  }
+  if (days < 7) {
+    return `${days} dias`;
+  }
+
+  return formatCompactDate(value);
 }
 
 function validDate(value: string): Date | null {

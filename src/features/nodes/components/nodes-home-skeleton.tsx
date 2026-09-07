@@ -1,35 +1,35 @@
-import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 
 import { Skeleton } from '@/shared/components/feedback/skeleton';
 import { Screen } from '@/shared/components/ui/screen';
 
+/** Esqueleto da Home v2: cabeçalho, busca, grade de ambientes e lista de itens. */
 export function NodesHomeSkeleton() {
   return (
-    <Screen contentClassName="px-5" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
-      <View accessible accessibilityLabel="Carregando sua página inicial" className="gap-5 pt-2">
-        <View className="flex-row items-center gap-4">
-          <View className="flex-1 gap-2">
-            <Skeleton className="h-4 w-40 rounded-full" />
-            <Skeleton className="h-9 w-44 rounded-full" />
+    <Screen edges={['top', 'left', 'right']}>
+      <View className="gap-6">
+        <View className="flex-row items-center justify-between py-2">
+          <View className="flex-row items-center gap-2.5">
+            <Skeleton className="h-10 w-10 rounded-xs" />
+            <Skeleton className="h-8 w-32" />
           </View>
-          <Skeleton className="h-11 w-11 rounded-full" />
+          <Skeleton className="h-8 w-8 rounded-full" />
         </View>
-
-        <Skeleton className="h-12.5 rounded-xl bg-white" />
-
-        <View className="flex-row gap-2">
-          <Skeleton className="h-9 w-28 rounded-full" />
-          <Skeleton className="h-9 w-24 rounded-full" />
-          <Skeleton className="h-9 w-28 rounded-full" />
+        <Skeleton className="h-[52px] rounded-lg" />
+        <View className="gap-3.5">
+          <Skeleton className="h-6 w-44" />
+          <View className="flex-row gap-3">
+            <Skeleton className="h-[124px] flex-1 rounded-xl" />
+            <Skeleton className="h-[124px] flex-1 rounded-xl" />
+          </View>
+          <View className="flex-row gap-3">
+            <Skeleton className="h-[124px] flex-1 rounded-xl" />
+            <Skeleton className="h-[124px] flex-1 rounded-xl" />
+          </View>
         </View>
-
         <View className="gap-3">
-          <Skeleton className="h-3.5 w-44 rounded-full" />
-          <Skeleton className="h-21.5 rounded-xl bg-white" />
-          <Skeleton className="h-21.5 rounded-xl bg-white" />
-          <Skeleton className="h-21.5 rounded-xl bg-white" />
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-[236px] rounded-xl" />
         </View>
       </View>
     </Screen>

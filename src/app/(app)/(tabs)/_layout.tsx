@@ -9,8 +9,7 @@ export default function TabsLayout() {
       tabBar={(props) => <TabBar {...props} />}>
       <Tabs.Screen name="index" options={{ title: 'Início' }} />
       <Tabs.Screen name="settings" options={{ title: 'Mais' }} />
-      {/* Ainda são rotas de aba por herança da v1; viram telas normais nos marcos M2 e M5. */}
-      <Tabs.Screen name="places" options={{ href: null }} />
+      {/* Ainda é rota de aba por herança da v1; vira tela normal no marco M5. */}
       <Tabs.Screen name="search" options={{ href: null }} />
     </Tabs>
   );
