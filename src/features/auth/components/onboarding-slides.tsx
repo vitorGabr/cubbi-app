@@ -12,8 +12,6 @@ export type OnboardingSlide = {
   illustration: () => React.JSX.Element;
 };
 
-// Ilustrações são composições de ícones 3D, não imagens: assim trocam de cor com os tokens
-// e reaproveitam os assets que o app já carrega.
 export const ONBOARDING_SLIDES: OnboardingSlide[] = [
   {
     key: 'photo',

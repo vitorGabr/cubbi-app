@@ -10,7 +10,6 @@ type AppUpdateModalProps = {
   onDismiss: () => void;
 };
 
-/** Aviso de nova versão. Quando a atualização é obrigatória não há como fechar. */
 export function AppUpdateModal({ update, onUpdate, onDismiss }: AppUpdateModalProps) {
   const isRequired = update?.required ?? false;
 
@@ -33,7 +32,7 @@ export function AppUpdateModal({ update, onUpdate, onDismiss }: AppUpdateModalPr
           <Text className="mt-2 text-center font-sans-extrabold text-[22px] tracking-[-0.5px] text-foreground">
             {update?.title}
           </Text>
-          <Text className="text-center font-sans text-[15px] leading-[22px] text-muted-foreground">
+          <Text className="text-center font-sans text-[15px] leading-5.5 text-muted-foreground">
             {update?.message}
           </Text>
           <Text className="font-sans-semibold text-[13px] text-muted-foreground-3">

@@ -6,9 +6,7 @@ import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
 import { colors } from '@/shared/design/theme';
 
 type EmptyStateProps = {
-  /** Ícone 3D grande (padrão do design v2). */
   icon3d?: Icon3DName;
-  /** Ícone flat, usado só onde ainda não há ícone 3D equivalente. */
   icon?: AppIconName;
   title: string;
   description: string;
@@ -35,7 +33,7 @@ export function EmptyState({
       ) : (
         <Icon3D name={icon3d} size={180} />
       )}
-      <Text className="mt-4 text-center font-sans-extrabold text-[26px] leading-[30px] tracking-[-0.6px] text-foreground">
+      <Text className="mt-4 text-center font-sans-extrabold text-[26px] leading-7.5 tracking-[-0.6px] text-foreground">
         {title}
       </Text>
       <Text className="text-center font-sans text-[16px] leading-6 text-muted-foreground">

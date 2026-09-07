@@ -1,8 +1,3 @@
-/**
- * Espelho em JS dos tokens definidos em `src/global.css`.
- * Usado onde a estilização por className não alcança (ícones, tab bar,
- * placeholders de TextInput, ActivityIndicator, gradientes).
- */
 export const colors = {
   background: '#FFFFFF',
   foreground: '#111827',
@@ -63,7 +58,6 @@ export const colors = {
   skeleton: '#EEF0F2',
 } as const;
 
-/** Pastéis dos cards de ambiente, na mesma chave usada pelo catálogo de ícones 3D. */
 export const tints = {
   blue: '#E6F1FC',
   peach: '#FCEDE6',

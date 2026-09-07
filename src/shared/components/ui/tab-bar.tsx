@@ -69,7 +69,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
             key={item.label}
             onPress={onPress}>
             {item.route === null ? (
-              <View className="h-[54px] items-center justify-center">
+              <View className="h-13.5 items-center justify-center">
                 <Icon3D name="adicionar" size={54} />
               </View>
             ) : (

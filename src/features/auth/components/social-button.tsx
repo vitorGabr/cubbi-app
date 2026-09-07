@@ -8,7 +8,6 @@ import { cn } from '@/shared/lib/cn';
 type SocialButtonProps = {
   label: string;
   provider: 'google';
-  /** `full` é a linha inteira do login; `compact` a metade da largura no cadastro. */
   layout?: 'full' | 'compact';
   pending?: boolean;
   disabled?: boolean;

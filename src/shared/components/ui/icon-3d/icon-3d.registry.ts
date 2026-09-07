@@ -2,7 +2,6 @@ import type { Icon3DName, Icon3DVariant } from '@/shared/components/ui/icon-3d/i
 
 type Icon3DAssets = Record<Icon3DVariant, number>;
 
-// `require` estático é obrigatório para o Metro empacotar cada variante.
 const registry: Record<Icon3DName, Icon3DAssets> = {
   adicionar: {
     small: require('@/assets/icons-3d/256/adicionar.webp'),

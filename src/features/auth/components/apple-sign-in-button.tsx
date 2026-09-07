@@ -6,13 +6,10 @@ import { cn } from '@/shared/lib/cn';
 
 type AppleSignInButtonProps = {
   disabled?: boolean;
-  /** `full` é o botão preto da linha inteira; `compact` o contorno branco de meia largura. */
   layout?: 'full' | 'compact';
   onPress: () => void;
 };
 
-// Botão nativo da Apple: obrigatório pelas diretrizes da App Store, por isso não é o `Button` da
-// casa. Só o raio e a altura seguem o design.
 export function AppleSignInButton({ disabled, layout = 'full', onPress }: AppleSignInButtonProps) {
   const [available, setAvailable] = useState(false);
 
