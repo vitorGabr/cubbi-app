@@ -24,7 +24,6 @@
   "dependencies": {
     "@better-auth/expo": "1.7.2",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
-    "@posthog/react-native-plugin": "^2.5.1",
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-native-masked-view/masked-view": "0.3.2",
     "@sentry/react-native": "~7.11.0",
@@ -63,7 +62,6 @@
     "expo-web-browser": "~57.0.2",
     "lucide-react-native": "^1.41.0",
     "panelui-native": "^0.92.0",
-    "posthog-react-native": "^4.67.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
@@ -81,7 +79,6 @@
     "zod": "^4"
   },
   "devDependencies": {
-    "@posthog/cli": "^0.18.0",
     "@types/bun": "^1.4.1",
     "@types/react": "~19.2.18",
     "babel-plugin-react-compiler": "1.0.0",

@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-export const APP_UPDATE_FLAG_KEY = 'app-update';
-
 const platformUpdateSchema = z.object({
   latestVersion: z.string().trim().min(1),
   required: z.boolean().default(false),

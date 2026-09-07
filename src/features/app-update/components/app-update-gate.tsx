@@ -3,7 +3,7 @@ import { useAppUpdateCheck } from '@/features/app-update/hooks/use-app-update-ch
 
 /**
  * Monta o aviso de atualização no root do app. Não renderiza nada enquanto a
- * flag do PostHog não indicar uma versão mais nova que a instalada.
+ * API não indicar uma versão mais nova que a instalada.
  */
 export function AppUpdateGate() {
   const { update, openStore, dismiss } = useAppUpdateCheck();

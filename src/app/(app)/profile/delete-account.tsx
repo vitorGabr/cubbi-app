@@ -2,7 +2,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, Platform, ScrollView, Text, View } from 'react-native';
-import { usePostHog } from 'posthog-react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signOut } from '@/features/auth/services/apis';
@@ -16,7 +15,6 @@ export default function DeleteAccountScreen() {
   const deletion = useDeleteAccountMutation();
   const queryClient = useQueryClient();
   const { refreshSession } = useAuthSession();
-  const posthog = usePostHog();
   const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -26,7 +24,6 @@ export default function DeleteAccountScreen() {
       await deletion.mutateAsync();
       setDeleted(true);
       queryClient.clear();
-      posthog.reset();
     } catch (cause: unknown) {
       setError(
         cause instanceof ApiRequestError && cause.statusCode === 409

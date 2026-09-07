@@ -1,12 +1,10 @@
 import * as Application from 'expo-application';
-import { useFeatureFlagWithPayload, usePostHog } from 'posthog-react-native';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { AppState, type AppStateStatus, Linking, Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
-import {
-  APP_UPDATE_FLAG_KEY,
-  type PlatformUpdate,
-} from '@/features/app-update/schemas/app-update.schema';
+import type { PlatformUpdate } from '@/features/app-update/schemas/app-update.schema';
+import { appVersionQueryOptions } from '@/features/app-update/hooks/app-update.query-options';
 import {
   getDismissedVersion,
   setDismissedVersion,
@@ -20,8 +18,7 @@ type AppUpdateCheck = {
 };
 
 export function useAppUpdateCheck(): AppUpdateCheck {
-  const posthog = usePostHog();
-  const [flagValue, rawPayload] = useFeatureFlagWithPayload(APP_UPDATE_FLAG_KEY);
+  const versionQuery = useQuery(appVersionQueryOptions(Platform.OS));
 
   const [dismissedVersion, setDismissedVersionState] = useState<string | null | undefined>(
     undefined,
@@ -31,42 +28,20 @@ export function useAppUpdateCheck(): AppUpdateCheck {
     void getDismissedVersion().then(setDismissedVersionState);
   }, []);
 
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (status: AppStateStatus) => {
-      if (status === 'active') {
-        posthog.reloadFeatureFlags();
-      }
-    });
-
-    return () => subscription.remove();
-  }, [posthog]);
-
   const currentVersion = Application.nativeApplicationVersion ?? '';
-  const update = flagValue ? resolvePlatformUpdate(rawPayload, Platform.OS, currentVersion) : null;
+  // Uma falha na consulta não pode bloquear o app com uma exigência antiga do cache.
+  const update = versionQuery.isError
+    ? null
+    : resolvePlatformUpdate(versionQuery.data, Platform.OS, currentVersion);
 
   const wasDismissed = !!update && !update.required && dismissedVersion === update.latestVersion;
   const visibleUpdate = update && dismissedVersion !== undefined && !wasDismissed ? update : null;
-
-  const shownVersion = visibleUpdate?.latestVersion;
-  const shownRequired = visibleUpdate?.required;
-
-  useEffect(() => {
-    if (shownVersion) {
-      posthog.capture('app_update_prompt_shown', {
-        latest_version: shownVersion,
-        required: shownRequired ?? false,
-      });
-    }
-  }, [posthog, shownVersion, shownRequired]);
 
   function openStore(): void {
     if (!visibleUpdate) {
       return;
     }
 
-    posthog.capture('app_update_prompt_accepted', {
-      latest_version: visibleUpdate.latestVersion,
-    });
     void Linking.openURL(visibleUpdate.storeUrl);
   }
 
@@ -75,9 +50,6 @@ export function useAppUpdateCheck(): AppUpdateCheck {
       return;
     }
 
-    posthog.capture('app_update_prompt_dismissed', {
-      latest_version: visibleUpdate.latestVersion,
-    });
     setDismissedVersionState(visibleUpdate.latestVersion);
     void setDismissedVersion(visibleUpdate.latestVersion);
   }
