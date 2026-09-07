@@ -32,8 +32,7 @@ yarn-error.*
 *.pem
 
 # local env files
-.env*.local
-.env.sentry-build-plugin
+.env*
 
 # typescript
 *.tsbuildinfo
