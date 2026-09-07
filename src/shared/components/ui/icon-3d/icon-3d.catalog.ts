@@ -20,6 +20,8 @@ export const ICON_3D_NAMES = [
   'etiqueta',
   'fone-de-ouvido',
   'galeria-de-imagens',
+  'lapis',
+  'lixeira',
   'livro',
   'localizacao',
   'mala-de-viagem',

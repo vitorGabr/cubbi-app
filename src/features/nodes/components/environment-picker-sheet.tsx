@@ -34,7 +34,7 @@ export function EnvironmentPickerSheet({
   onConfirm,
   onClose,
 }: EnvironmentPickerSheetProps) {
-  const { ref, present, dismiss } = useSheet();
+  const { ref, present, dismiss, onDismiss } = useSheet();
   const rootsQuery = useRootNodesQuery();
   const createMutation = useCreateNodeMutation();
   const [query, setQuery] = useState('');
@@ -44,7 +44,6 @@ export function EnvironmentPickerSheet({
   const [createError, setCreateError] = useState<string>();
 
   useEffect(() => {
-    console.log('[debug] EnvironmentPickerSheet visible =', visible);
     if (visible) {
       present();
     } else {
@@ -98,6 +97,7 @@ export function EnvironmentPickerSheet({
       snapPoints={SNAP_POINTS}
       title="Onde está?"
       onDismiss={() => {
+        onDismiss();
         setPendingId(selectedId);
         setCreating(false);
         setQuery('');

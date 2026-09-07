@@ -18,12 +18,9 @@ export type SheetHandle = BottomSheetModal;
 type SheetProps = PropsWithChildren<{
   ref?: Ref<SheetHandle>;
   title?: string;
-  /** Ação de texto à direita do título ("Cancelar" fecha por padrão). */
   actionLabel?: string;
   onAction?: () => void;
-  /** Rodapé fixo abaixo do conteúdo (CTA "Confirmar"). */
   footer?: ReactNode;
-  /** Conteúdo rolável dentro do sheet. Use com `snapPoints` para listas longas. */
   scrollable?: boolean;
   snapPoints?: BottomSheetModalProps['snapPoints'];
   onDismiss?: () => void;
@@ -46,10 +43,6 @@ function Backdrop(props: BottomSheetBackdropProps) {
   );
 }
 
-/**
- * Bottom sheet padrão do app sobre o `@gorhom/bottom-sheet`. Controle por ref:
- * `ref.current?.present()` / `dismiss()`. Sem `snapPoints` o tamanho segue o conteúdo.
- */
 export function Sheet({
   ref,
   title,
@@ -140,13 +133,22 @@ export function Sheet({
   );
 }
 
-/** Ref + atalhos para abrir/fechar um `Sheet`. */
 export function useSheet() {
   const ref = useRef<SheetHandle>(null);
+  const presented = useRef(false);
   const present = useCallback(() => {
-    console.log('[debug] useSheet.present, ref presente =', ref.current !== null);
-    ref.current?.present();
+    if (ref.current) {
+      presented.current = true;
+      ref.current.present();
+    }
   }, []);
-  const dismiss = useCallback(() => ref.current?.dismiss(), []);
-  return { ref, present, dismiss };
+  const dismiss = useCallback(() => {
+    if (!presented.current) return;
+    presented.current = false;
+    ref.current?.dismiss();
+  }, []);
+  const onDismiss = useCallback(() => {
+    presented.current = false;
+  }, []);
+  return { ref, present, dismiss, onDismiss };
 }

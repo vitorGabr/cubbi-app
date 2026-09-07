@@ -55,7 +55,7 @@ export function ReminderSheet({
   reminder,
   onClose,
 }: ReminderSheetProps) {
-  const { ref, present, dismiss } = useSheet();
+  const { ref, present, dismiss, onDismiss } = useSheet();
   const preferencesQuery = useReminderPreferencesQuery();
   const createMutation = useCreateReminderMutation(nodeId);
   const updateMutation = useUpdateReminderMutation(nodeId);
@@ -105,7 +105,15 @@ export function ReminderSheet({
   }
 
   return (
-    <Sheet actionLabel="" ref={ref} scrollable snapPoints={SNAP_POINTS} onDismiss={onClose}>
+    <Sheet
+      actionLabel=""
+      ref={ref}
+      scrollable
+      snapPoints={SNAP_POINTS}
+      onDismiss={() => {
+        onDismiss();
+        onClose();
+      }}>
       <View className="gap-6 pb-4">
         <View className="flex-row items-center gap-3.5 pt-1">
           <View className="h-[52px] w-[52px] items-center justify-center rounded-lg bg-tint-yellow">

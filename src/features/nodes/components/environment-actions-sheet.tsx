@@ -53,6 +53,7 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
           label: 'Editar ambiente',
           description: 'Mudar nome e ícone',
           icon: 'edit',
+          icon3D: 'lapis',
           onPress: () => {
             close();
             router.push(`/environments/${node.id}/edit`);
@@ -63,6 +64,7 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
           label: 'Excluir',
           description: 'Vai para a lixeira com tudo que está dentro',
           icon: 'delete',
+          icon3D: 'lixeira',
           destructive: true,
           pending: trashMutation.isPending,
           onPress: () => confirmTrash(node),

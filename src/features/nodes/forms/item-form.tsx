@@ -129,7 +129,6 @@ export function ItemForm({
                 }
                 value={environment?.title ?? ''}
                 onPress={() => {
-                  console.log('[debug] Onde está? pressionado');
                   setPickerVisible(true);
                 }}
               />

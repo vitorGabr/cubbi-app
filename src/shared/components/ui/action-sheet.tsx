@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
+import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
 import { Sheet, useSheet } from '@/shared/components/ui/sheet';
 import { Spinner } from '@/shared/components/ui/spinner';
 import { colors } from '@/shared/design/theme';
@@ -12,6 +13,7 @@ export type ActionSheetItem = {
   label: string;
   description?: string;
   icon: AppIconName;
+  icon3D?: Icon3DName;
   destructive?: boolean;
   pending?: boolean;
   disabled?: boolean;
@@ -28,7 +30,7 @@ type ActionSheetProps = {
 
 /** Menu de ações controlado por `visible` (menu ⋮ do item, escolher origem da foto). */
 export function ActionSheet({ visible, title, subtitle, items, onClose }: ActionSheetProps) {
-  const { ref, present, dismiss } = useSheet();
+  const { ref, present, dismiss, onDismiss } = useSheet();
 
   useEffect(() => {
     if (visible) {
@@ -39,7 +41,14 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
   }, [visible, present, dismiss]);
 
   return (
-    <Sheet actionLabel="" ref={ref} title={title} onDismiss={onClose}>
+    <Sheet
+      actionLabel=""
+      ref={ref}
+      title={title}
+      onDismiss={() => {
+        onDismiss();
+        onClose();
+      }}>
       {subtitle ? (
         <Text className="-mt-2 mb-2 font-sans text-[14px] text-muted-foreground">{subtitle}</Text>
       ) : null}
@@ -75,6 +84,10 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
                 )}>
                 {item.pending ? (
                   <Spinner color={tint} size="sm" />
+                ) : item.icon3D ? (
+                  <View className={cn(inactive && 'opacity-50')}>
+                    <Icon3D name={item.icon3D} size={40} />
+                  </View>
                 ) : (
                   <AppIcon color={tint} name={item.icon} size={21} />
                 )}

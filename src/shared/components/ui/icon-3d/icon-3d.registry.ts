@@ -68,6 +68,14 @@ const registry: Record<Icon3DName, Icon3DAssets> = {
     small: require('@/assets/icons-3d/256/livro.webp'),
     large: require('@/assets/icons-3d/768/livro.webp'),
   },
+  lapis: {
+    small: require('@/assets/icons-3d/256/lapis.webp'),
+    large: require('@/assets/icons-3d/768/lapis.webp'),
+  },
+  lixeira: {
+    small: require('@/assets/icons-3d/256/lixeira.webp'),
+    large: require('@/assets/icons-3d/768/lixeira.webp'),
+  },
   localizacao: {
     small: require('@/assets/icons-3d/256/localizacao.webp'),
     large: require('@/assets/icons-3d/768/localizacao.webp'),
