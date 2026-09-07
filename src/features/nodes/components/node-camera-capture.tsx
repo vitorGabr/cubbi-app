@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { useRef, useState } from 'react';
 import { Spinner } from 'panelui-native/components/spinner';
+import { useRef, useState } from 'react';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { withUniwind } from 'uniwind';
 
@@ -82,7 +82,7 @@ export function NodeCameraCapture({ title, onComplete, onSkip }: NodeCameraCaptu
         </Text>
       </View>
 
-      <View className="relative min-h-0 flex-1 overflow-hidden rounded-[28px] bg-foreground-muted">
+      <View className="relative min-h-0 flex-1 overflow-hidden rounded-sheet bg-foreground-muted">
         {permission?.granted ? (
           <StyledCameraView
             active
@@ -159,10 +159,10 @@ export function NodeCameraCapture({ title, onComplete, onSkip }: NodeCameraCaptu
           accessibilityLabel="Tirar foto"
           accessibilityRole="button"
           accessibilityState={{ disabled: !permission?.granted || !isCameraReady || isCapturing }}
-          className="h-[76px] w-[76px] items-center justify-center rounded-full border-[3px] border-white active:opacity-75"
+          className="h-19 w-19 items-center justify-center rounded-full border-[3px] border-white active:opacity-75"
           disabled={!permission?.granted || !isCameraReady || isCapturing}
           onPress={() => void capturePhoto()}>
-          <View className="h-[60px] w-[60px] items-center justify-center rounded-full bg-white">
+          <View className="h-15 w-15 items-center justify-center rounded-full bg-white">
             {isCapturing ? <Spinner /> : null}
           </View>
         </Pressable>

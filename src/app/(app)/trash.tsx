@@ -121,7 +121,7 @@ export default function TrashScreen() {
                     />
                   )}
                 </View>
-                <View className="min-w-0 flex-1 gap-[3px]">
+                <View className="min-w-0 flex-1 gap-0.75">
                   <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
                     {item.title}
                   </Text>
