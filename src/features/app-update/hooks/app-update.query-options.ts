@@ -8,7 +8,6 @@ export function appVersionQueryOptions(platform: string) {
     queryKey: appUpdateKeys.version(),
     queryFn: getAppVersion,
     enabled: platform === 'android' || platform === 'ios',
-    // O focusManager dos providers já acompanha a volta ao primeiro plano.
     staleTime: 0,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
