@@ -8,6 +8,7 @@ import { AppImage } from '@/shared/components/ui/app-image';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { Screen } from '@/shared/components/ui/screen';
 
 function goHome(): void {
@@ -52,7 +53,7 @@ export default function NodeSavedScreen() {
                 source={{ uri: photo.url, cacheKey: `image-${photo.id}` }}
               />
             ) : (
-              <Icon3D name="caixa-aberta" size={52} />
+              <Icon3D name={itemIconOf(node)} size={52} />
             )}
             <View className="min-w-0 flex-1">
               <Text className="font-sans-bold text-[16px] text-foreground" numberOfLines={1}>

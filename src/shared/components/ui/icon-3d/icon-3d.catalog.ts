@@ -5,6 +5,7 @@
  * Ícone novo: rode `bun run icons:optimize`, acrescente a chave aqui e no registro.
  */
 export const ICON_3D_NAMES = [
+  'adicionar',
   'banheiro',
   'bloco-de-notas',
   'cabide',

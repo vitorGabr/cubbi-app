@@ -18,7 +18,7 @@ export default function SignInScreen() {
     <Screen edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style="dark" />
       <View className="items-center gap-2 pt-14">
-        <AppIconTile size={110} />
+        <AppIconTile transparent size={110} />
         <Text className="mt-4 text-center font-sans-extrabold text-[28px] leading-8 tracking-[-0.8px] text-foreground">
           Bem-vindo de volta
         </Text>

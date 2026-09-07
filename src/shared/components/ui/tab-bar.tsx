@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
+import { Icon3D } from '@/shared/components/ui/icon-3d/icon-3d';
 import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
@@ -67,17 +68,30 @@ export function TabBar({ state, navigation }: TabBarProps) {
             className="w-20 items-center gap-0.5 py-1 active:opacity-70"
             key={item.label}
             onPress={onPress}>
-            <View className="h-9 items-center justify-center">
-              <AppIcon color={color} name={item.icon} size={26} strokeWidth={focused ? 2.4 : 2} />
-            </View>
-            <Text
-              className={cn(
-                'text-[12px] leading-4',
-                focused ? 'font-sans-bold' : 'font-sans-medium',
-              )}
-              style={{ color }}>
-              {item.label}
-            </Text>
+            {item.route === null ? (
+              <View className="h-[54px] items-center justify-center">
+                <Icon3D name="adicionar" size={54} />
+              </View>
+            ) : (
+              <>
+                <View className="h-9 items-center justify-center">
+                  <AppIcon
+                    color={color}
+                    name={item.icon}
+                    size={26}
+                    strokeWidth={focused ? 2.4 : 2}
+                  />
+                </View>
+                <Text
+                  className={cn(
+                    'text-[12px] leading-4',
+                    focused ? 'font-sans-bold' : 'font-sans-medium',
+                  )}
+                  style={{ color }}>
+                  {item.label}
+                </Text>
+              </>
+            )}
           </Pressable>
         );
       })}

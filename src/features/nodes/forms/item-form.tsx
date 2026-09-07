@@ -3,6 +3,9 @@ import { Text, View } from 'react-native';
 
 import { EnvironmentPickerSheet } from '@/features/nodes/components/environment-picker-sheet';
 import { ItemPhotoBox } from '@/features/nodes/components/item-photo-box';
+import { ItemIconPicker } from '@/features/nodes/components/item-icon-picker';
+import { itemIconOf, withItemIcon, type ItemIconName } from '@/features/nodes/services/item-icon';
+import { Chip } from '@/shared/components/ui/chip';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
 import { useSaveNodePhotoMutation } from '@/features/nodes/hooks/use-node-image-mutations';
 import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
@@ -42,6 +45,11 @@ export function ItemForm({
   onSuccess,
 }: ItemFormProps) {
   const [photoDraft, setPhotoDraft] = useState<NodePhotoDraft>();
+  const [iconDraft, setIconDraft] = useState<ItemIconName>();
+  const [visualMode, setVisualMode] = useState<'photo' | 'icon'>(
+    node?.metadata.icon && images.length === 0 ? 'icon' : 'photo',
+  );
+  const selectedIcon = iconDraft ?? itemIconOf(node ?? { metadata: {} });
   const [serverError, setServerError] = useState<string>();
   const createMutation = useCreateNodeMutation();
   const updateMutation = useUpdateNodeMutation(node?.id ?? '');
@@ -62,6 +70,7 @@ export function ItemForm({
       const input = {
         title: value.title.trim(),
         description: value.description.trim() || null,
+        ...(iconDraft ? { metadata: withItemIcon(node?.metadata, iconDraft) } : {}),
       };
 
       try {
@@ -92,13 +101,39 @@ export function ItemForm({
 
   return (
     <View className="gap-3">
-      <ItemPhotoBox
-        value={photoEdit.preview}
-        onChange={(image) => {
-          // Descartar a seleção nova volta para a foto salva; remover a salva é `null`.
-          setPhotoDraft(image ?? (photoDraft ? undefined : null));
-        }}
-      />
+      <View className="flex-row gap-2">
+        <Chip
+          label="Foto"
+          selected={visualMode === 'photo'}
+          onPress={() => setVisualMode('photo')}
+        />
+        <Chip
+          label="Ícone"
+          selected={visualMode === 'icon'}
+          onPress={() => {
+            setVisualMode('icon');
+            setIconDraft(selectedIcon);
+          }}
+        />
+      </View>
+      {visualMode === 'icon' ? (
+        <View className="gap-3">
+          <ItemIconPicker value={selectedIcon} onChange={setIconDraft} />
+          {photoEdit.preview ? (
+            <Text className="font-sans text-[13px] text-muted-foreground">
+              A foto será a capa do item. Para usar só o ícone, remova a foto na aba Foto.
+            </Text>
+          ) : null}
+        </View>
+      ) : (
+        <ItemPhotoBox
+          value={photoEdit.preview}
+          onChange={(image) => {
+            // Descartar a seleção nova volta para a foto salva; remover a salva é `null`.
+            setPhotoDraft(image ?? (photoDraft ? undefined : null));
+          }}
+        />
+      )}
 
       <View className="gap-3 pt-2">
         <form.AppField name="title">

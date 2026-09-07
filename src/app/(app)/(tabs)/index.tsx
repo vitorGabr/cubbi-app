@@ -167,7 +167,7 @@ function HomeHeader() {
   return (
     <View className="flex-row items-center justify-between py-2">
       <View className="flex-row items-center gap-2.5">
-        <AppIconTile size={40} />
+        <AppIconTile transparent size={40} />
         <BrandWordmark />
       </View>
       <IconButton

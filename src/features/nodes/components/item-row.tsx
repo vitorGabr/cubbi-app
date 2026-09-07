@@ -4,6 +4,7 @@ import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { colors } from '@/shared/design/theme';
 import { formatShortRelativeDate } from '@/shared/lib/date';
 
@@ -42,7 +43,7 @@ export function ItemRow({ node, subtitle, showDate = true, onPress, onLongPress 
           transition={150}
         />
       ) : (
-        <Icon3D name="caixa-aberta" size={THUMBNAIL_SIZE} />
+        <Icon3D name={itemIconOf(node)} size={THUMBNAIL_SIZE} />
       )}
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-[15px] leading-5 text-foreground" numberOfLines={1}>

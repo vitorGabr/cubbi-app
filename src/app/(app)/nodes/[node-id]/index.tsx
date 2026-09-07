@@ -18,6 +18,7 @@ import {
   useNodeQuery,
 } from '@/features/nodes/hooks/use-node-query';
 import { environmentIconOf } from '@/features/nodes/services/environment';
+import { itemIconOf, type ItemIconName } from '@/features/nodes/services/item-icon';
 import type { NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
 import { NodeRemindersSection } from '@/features/reminders/components/node-reminders-section';
 import { ErrorState } from '@/shared/components/feedback/error-state';
@@ -109,6 +110,7 @@ function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
       <StatusBar style="dark" />
       <ScrollView contentContainerClassName="grow pb-28" showsVerticalScrollIndicator={false}>
         <Hero
+          icon={itemIconOf(node)}
           photo={photo}
           photosCount={images.length}
           title={node.title}
@@ -248,6 +250,7 @@ function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
 }
 
 type HeroProps = {
+  icon: ItemIconName;
   title: string;
   photo?: NodeImage;
   photosCount: number;
@@ -256,7 +259,7 @@ type HeroProps = {
   onMore: () => void;
 };
 
-function Hero({ title, photo, photosCount, topInset, onBack, onMore }: HeroProps) {
+function Hero({ title, icon, photo, photosCount, topInset, onBack, onMore }: HeroProps) {
   return (
     <LinearGradient colors={[tints.teal, tints.mint]} style={{ height: 380 + topInset }}>
       <View className="flex-1 items-center justify-center" style={{ paddingTop: topInset }}>
@@ -274,7 +277,7 @@ function Hero({ title, photo, photosCount, topInset, onBack, onMore }: HeroProps
             />
           </Pressable>
         ) : (
-          <Icon3D name="caixa-aberta" size={200} />
+          <Icon3D name={icon} size={200} />
         )}
       </View>
 

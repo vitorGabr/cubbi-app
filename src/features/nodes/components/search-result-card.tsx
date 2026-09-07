@@ -5,6 +5,7 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { HighlightedText } from '@/shared/components/ui/highlighted-text';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { colors } from '@/shared/design/theme';
 
 type SearchResultCardProps = {
@@ -46,7 +47,7 @@ export function SearchResultCard({
         />
       ) : (
         <View className="h-[52px] w-[52px] items-center justify-center rounded-md bg-secondary">
-          <Icon3D name="caixa-aberta" size={40} />
+          <Icon3D name={itemIconOf(node)} size={40} />
         </View>
       )}
       <View className="min-w-0 flex-1">

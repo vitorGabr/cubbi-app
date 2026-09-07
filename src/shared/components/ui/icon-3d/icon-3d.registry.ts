@@ -4,6 +4,10 @@ type Icon3DAssets = Record<Icon3DVariant, number>;
 
 // `require` estático é obrigatório para o Metro empacotar cada variante.
 const registry: Record<Icon3DName, Icon3DAssets> = {
+  adicionar: {
+    small: require('@/assets/icons-3d/256/adicionar.webp'),
+    large: require('@/assets/icons-3d/768/adicionar.webp'),
+  },
   banheiro: {
     small: require('@/assets/icons-3d/256/banheiro.webp'),
     large: require('@/assets/icons-3d/768/banheiro.webp'),

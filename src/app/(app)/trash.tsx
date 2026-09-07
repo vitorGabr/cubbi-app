@@ -19,6 +19,7 @@ import { AppImage } from '@/shared/components/ui/app-image';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
@@ -101,7 +102,7 @@ export default function TrashScreen() {
                     />
                   ) : (
                     <Icon3D
-                      name={environment ? environmentIconOf(item) : 'caixa-aberta'}
+                      name={environment ? environmentIconOf(item) : itemIconOf(item)}
                       size={48}
                     />
                   )}
