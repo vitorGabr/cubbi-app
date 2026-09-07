@@ -28,7 +28,6 @@ type ActionSheetProps = {
   onClose: () => void;
 };
 
-/** Menu de ações controlado por `visible` (menu ⋮ do item, escolher origem da foto). */
 export function ActionSheet({ visible, title, subtitle, items, onClose }: ActionSheetProps) {
   const { ref, present, dismiss, onDismiss } = useSheet();
 
