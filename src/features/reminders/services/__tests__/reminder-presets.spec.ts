@@ -67,21 +67,14 @@ describe('buildReminderPresets', () => {
     expect(tomorrow?.hint).toBe('sab, 09:00');
   });
 
-  it('joga "Próxima semana" para a segunda-feira seguinte', () => {
-    const nextWeek = buildReminderPresets(friday, '09:00').find(
-      (preset) => preset.id === 'nextWeek',
+  it('agenda "Em 30 dias" trinta dias à frente, no horário preferido', () => {
+    const in30Days = buildReminderPresets(friday, '09:00').find(
+      (preset) => preset.id === 'in30Days',
     );
 
-    expect(nextWeek?.date.getDate()).toBe(18);
-    expect(nextWeek?.hint).toBe('seg, 18 ago');
-  });
-
-  it('pula a semana inteira quando hoje já é segunda-feira', () => {
-    const monday = new Date(2025, 7, 18, 10, 30, 0, 0);
-    const nextWeek = buildReminderPresets(monday, '09:00').find(
-      (preset) => preset.id === 'nextWeek',
-    );
-
-    expect(nextWeek?.date.getDate()).toBe(25);
+    expect(in30Days?.date.getMonth()).toBe(8);
+    expect(in30Days?.date.getDate()).toBe(14);
+    expect(in30Days?.date.getHours()).toBe(9);
+    expect(in30Days?.hint).toBe('dom, 14 set');
   });
 });

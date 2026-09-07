@@ -1,7 +1,9 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { reminderKindOption } from '@/features/reminders/services/reminder-kinds';
 import type { Reminder } from '@/features/reminders/types/reminder.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
+import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { colors } from '@/shared/design/theme';
 import { formatCompactDateTime } from '@/shared/lib/date';
 
@@ -22,27 +24,24 @@ export function ReminderCard({ reminder, cancelPending, onPress, onCancel }: Rem
   // `nextTriggerAt` é o que o servidor realmente vai disparar; nas recorrências
   // ele já aponta para a próxima ocorrência, e não para a data original.
   const triggerAt = reminder.nextTriggerAt ?? reminder.scheduledAt;
+  const kind = reminderKindOption(reminder.kind);
 
   return (
     <Pressable
       accessibilityHint="Toque para alterar este lembrete"
-      accessibilityLabel={`Lembrete em ${formatCompactDateTime(triggerAt)}`}
+      accessibilityLabel={`${kind.label}, ${formatCompactDateTime(triggerAt)}`}
       accessibilityRole="button"
-      className="flex-row items-center gap-3.5 rounded-xl bg-background px-4 py-3.5 active:opacity-70"
+      className="flex-row items-center gap-3 rounded-lg bg-inset px-3.5 py-3 active:opacity-70"
       onPress={onPress}>
-      <View className="h-10 w-10 items-center justify-center rounded-md bg-accent">
-        <AppIcon color={colors.primary} name="clock" size={19} />
-      </View>
-
+      <Icon3D name={kind.icon} size={32} />
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-[15px] text-foreground" numberOfLines={1}>
-          {formatCompactDateTime(triggerAt)}
+          {kind.label}
         </Text>
-        <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground-3">
-          {recurrenceLabels[reminder.recurrence]}
+        <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground">
+          {formatCompactDateTime(triggerAt)} · {recurrenceLabels[reminder.recurrence]}
         </Text>
       </View>
-
       <Pressable
         accessibilityLabel="Remover lembrete"
         accessibilityRole="button"

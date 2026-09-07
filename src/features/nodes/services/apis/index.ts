@@ -12,7 +12,6 @@ export { getTrashNodes } from '@/features/nodes/services/apis/get-trash-nodes';
 export { getUnfiledNodesCount } from '@/features/nodes/services/apis/get-unfiled-nodes-count';
 export { moveNode } from '@/features/nodes/services/apis/move-node';
 export { purgeNode } from '@/features/nodes/services/apis/purge-node';
-export { recordNodeVisit } from '@/features/nodes/services/apis/record-node-visit';
 export { restoreNode } from '@/features/nodes/services/apis/restore-node';
 export { searchNodes } from '@/features/nodes/services/apis/search-nodes';
 export { trashNode } from '@/features/nodes/services/apis/trash-node';

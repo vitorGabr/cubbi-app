@@ -1,4 +1,4 @@
-import { type Ref, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { CreateEnvironmentRow } from '@/features/nodes/components/create-environment-row';
@@ -12,14 +12,14 @@ import { DEFAULT_ENVIRONMENT_ICON } from '@/shared/components/ui/icon-3d';
 import { Input } from '@/shared/components/ui/input';
 import { Radio } from '@/shared/components/ui/radio';
 import { SearchBar } from '@/shared/components/ui/search-bar';
-import { Sheet, type SheetHandle } from '@/shared/components/ui/sheet';
+import { Sheet, useSheet } from '@/shared/components/ui/sheet';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type EnvironmentPickerSheetProps = {
-  ref: Ref<SheetHandle>;
+  visible: boolean;
   selectedId: string;
   onConfirm: (environment: NodeListItem) => void;
-  onDismiss?: () => void;
+  onClose: () => void;
 };
 
 const SNAP_POINTS = ['88%'];
@@ -29,11 +29,12 @@ const SNAP_POINTS = ['88%'];
  * (nome + ícone padrão; o ícone pode ser trocado depois na edição do ambiente).
  */
 export function EnvironmentPickerSheet({
-  ref,
+  visible,
   selectedId,
   onConfirm,
-  onDismiss,
+  onClose,
 }: EnvironmentPickerSheetProps) {
+  const { ref, present, dismiss } = useSheet();
   const rootsQuery = useRootNodesQuery();
   const createMutation = useCreateNodeMutation();
   const [query, setQuery] = useState('');
@@ -42,9 +43,17 @@ export function EnvironmentPickerSheet({
   const [newName, setNewName] = useState('');
   const [createError, setCreateError] = useState<string>();
 
+  useEffect(() => {
+    if (visible) {
+      present();
+    } else {
+      dismiss();
+    }
+  }, [visible, present, dismiss]);
+
   const environments = rootsQuery.data ?? [];
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const visible = normalizedQuery
+  const visibleEnvironments = normalizedQuery
     ? environments.filter((node) => node.title.toLocaleLowerCase().includes(normalizedQuery))
     : environments;
   const selected = environments.find((node) => node.id === pendingId);
@@ -91,7 +100,7 @@ export function EnvironmentPickerSheet({
         setPendingId(selectedId);
         setCreating(false);
         setQuery('');
-        onDismiss?.();
+        onClose();
       }}>
       <View className="gap-3 pb-2">
         <SearchBar
@@ -106,7 +115,7 @@ export function EnvironmentPickerSheet({
           <LoadingState label="Carregando ambientes..." />
         ) : (
           <View className="gap-1">
-            {visible.map((node) => (
+            {visibleEnvironments.map((node) => (
               <EnvironmentRow
                 key={node.id}
                 node={node}
@@ -115,7 +124,7 @@ export function EnvironmentPickerSheet({
                 onPress={() => setPendingId(node.id)}
               />
             ))}
-            {visible.length === 0 && normalizedQuery ? (
+            {visibleEnvironments.length === 0 && normalizedQuery ? (
               <Text className="px-3 py-4 text-center font-sans text-[14px] text-muted-foreground">
                 Nenhum ambiente com “{query.trim()}”.
               </Text>

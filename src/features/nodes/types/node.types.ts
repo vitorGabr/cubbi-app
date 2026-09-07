@@ -75,6 +75,14 @@ export type NodePathItem = {
   title: string;
 };
 
+/** Entrada do histórico de movimentação. Pai `null` significa o topo da árvore. */
+export type NodeMove = {
+  id: string;
+  fromParent: NodePathItem | null;
+  toParent: NodePathItem | null;
+  movedAt: string;
+};
+
 export const nodeImageMimeTypes = ['image/avif', 'image/jpeg', 'image/png', 'image/webp'] as const;
 
 export type NodeImageMimeType = (typeof nodeImageMimeTypes)[number];
@@ -115,4 +123,6 @@ export type NodeDetails = {
   path: NodePathItem[];
   images: NodeImage[];
   reminders: Reminder[];
+  /** Mais recente primeiro. Vazio quando o item nunca mudou de lugar. */
+  history: NodeMove[];
 };

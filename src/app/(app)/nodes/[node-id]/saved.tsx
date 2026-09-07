@@ -10,6 +10,10 @@ import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { Screen } from '@/shared/components/ui/screen';
 
+function goHome(): void {
+  router.dismissTo('/');
+}
+
 /** Confirmação depois de salvar um item: mostra o que foi salvo e em qual ambiente. */
 export default function NodeSavedScreen() {
   const { 'node-id': nodeId } = useLocalSearchParams<{ 'node-id': string }>();
@@ -22,10 +26,6 @@ export default function NodeSavedScreen() {
 
   function addAnother(): void {
     router.replace({ pathname: '/nodes/create', params: { parentId: node?.parentId ?? '' } });
-  }
-
-  function goHome(): void {
-    router.dismissTo('/');
   }
 
   return (

@@ -56,20 +56,11 @@ export function useNodeActions() {
         {
           key: 'edit',
           label: 'Editar',
-          description: 'Mudar nome, descrição e foto',
+          description: 'Nome, foto e observação',
           icon: 'edit',
           onPress: () => {
             close();
             router.push(`/nodes/${node.id}/edit`);
-          },
-        },
-        {
-          key: 'move',
-          label: 'Mover para outro local',
-          icon: 'move',
-          onPress: () => {
-            close();
-            router.push(`/nodes/${node.id}/move`);
           },
         },
         {

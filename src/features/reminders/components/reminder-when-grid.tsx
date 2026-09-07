@@ -27,46 +27,40 @@ export function ReminderWhenGrid({
   const customSelected = selection.kind === 'custom';
 
   return (
-    <View className="flex-row flex-wrap gap-3">
-      {presets.map((preset) => {
-        const selected = selection.kind === 'preset' && selection.presetId === preset.id;
-
-        return (
-          <PresetCard
-            disabled={preset.disabled}
-            hint={preset.hint}
-            key={preset.id}
-            label={preset.label}
-            selected={selected}
-            onPress={() => onSelectPreset(preset)}
-          />
-        );
-      })}
+    <View className="flex-row flex-wrap gap-2.5">
+      {presets.map((preset) => (
+        <PresetCard
+          disabled={preset.disabled}
+          hint={preset.hint}
+          key={preset.id}
+          label={preset.label}
+          selected={selection.kind === 'preset' && selection.presetId === preset.id}
+          onPress={() => onSelectPreset(preset)}
+        />
+      ))}
 
       <Pressable
         accessibilityLabel="Escolher data"
         accessibilityRole="button"
         accessibilityState={{ selected: customSelected }}
         className={cn(
-          'min-h-[86px] flex-1 basis-[45%] flex-row items-center justify-center gap-2.5 rounded-xl border px-4 py-4 active:opacity-70',
-          customSelected ? 'border-primary bg-accent' : 'border-transparent bg-background',
+          'min-h-[64px] flex-1 basis-[45%] flex-row items-center gap-2 rounded-lg border-[1.5px] px-3.5 py-3 active:opacity-70',
+          customSelected ? 'border-primary bg-accent' : 'border-transparent bg-secondary',
         )}
         onPress={onPickCustom}>
         <AppIcon
           color={customSelected ? colors.primary : colors.foreground}
           name="calendar"
-          size={19}
+          size={18}
         />
-        <View className="min-w-0 flex-1">
-          <Text
-            className={cn(
-              'font-sans-bold text-[16px]',
-              customSelected ? 'text-primary' : 'text-foreground',
-            )}
-            numberOfLines={2}>
-            {customSelected && customHint ? customHint : 'Escolher data'}
-          </Text>
-        </View>
+        <Text
+          className={cn(
+            'min-w-0 flex-1 font-sans-bold text-[15px]',
+            customSelected ? 'text-primary' : 'text-foreground',
+          )}
+          numberOfLines={2}>
+          {customSelected && customHint ? customHint : 'Escolher data'}
+        </Text>
       </Pressable>
     </View>
   );
@@ -87,20 +81,20 @@ function PresetCard({ label, hint, selected, disabled, onPress }: PresetCardProp
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
       className={cn(
-        'min-h-[86px] flex-1 basis-[45%] justify-center rounded-xl border px-4 py-4 active:opacity-70',
-        selected ? 'border-primary bg-accent' : 'border-transparent bg-background',
+        'min-h-[64px] flex-1 basis-[45%] justify-center gap-0.5 rounded-lg border-[1.5px] px-3.5 py-3 active:opacity-70',
+        selected ? 'border-primary bg-accent' : 'border-transparent bg-secondary',
         disabled && 'opacity-45',
       )}
       disabled={disabled}
       onPress={onPress}>
       <Text
-        className={cn('font-sans-bold text-[17px]', selected ? 'text-primary' : 'text-foreground')}>
+        className={cn('font-sans-bold text-[15px]', selected ? 'text-primary' : 'text-foreground')}>
         {label}
       </Text>
       <Text
         className={cn(
-          'mt-1 font-sans text-[14px]',
-          selected ? 'text-accent-foreground' : 'text-muted-foreground-3',
+          'font-sans text-[12px]',
+          selected ? 'text-primary' : 'text-muted-foreground',
         )}>
         {hint}
       </Text>

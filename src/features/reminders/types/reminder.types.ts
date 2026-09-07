@@ -3,6 +3,11 @@ export const reminderRecurrences = ['never', 'monthly', 'yearly'] as const;
 
 export type ReminderRecurrence = (typeof reminderRecurrences)[number];
 
+/** Motivo do lembrete; muda o texto da notificação e o ícone na tela. */
+export const reminderKinds = ['confirm', 'return', 'expiry'] as const;
+
+export type ReminderKind = (typeof reminderKinds)[number];
+
 /**
  * `cancelled` e `completed` continuam vindo no `GET` — a lista da tela filtra
  * por `active` para não mostrar lembrete já disparado ou desfeito.
@@ -17,6 +22,7 @@ export type Reminder = {
   /** Sempre UTC (`...Z`) na resposta, mesmo tendo sido criado com offset local. */
   scheduledAt: string;
   timezone: string;
+  kind: ReminderKind;
   recurrence: ReminderRecurrence;
   status: ReminderStatus;
   /** `null` quando o lembrete não vai mais disparar (cancelado ou único já enviado). */
@@ -35,6 +41,7 @@ export type ReminderInput = {
   scheduledAt: string;
   /** IANA (`America/Sao_Paulo`), máximo de 64 caracteres. */
   timezone: string;
+  kind: ReminderKind;
   recurrence: ReminderRecurrence;
 };
 

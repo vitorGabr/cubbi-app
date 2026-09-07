@@ -17,7 +17,6 @@ import { FormError, useAppForm } from '@/shared/components/form';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { Input } from '@/shared/components/ui/input';
-import { useSheet } from '@/shared/components/ui/sheet';
 import { colors } from '@/shared/design/theme';
 import { firstFormError } from '@/shared/lib/form-errors';
 import { getApiErrorMessage } from '@/shared/services/api-error';
@@ -46,7 +45,7 @@ export function ItemForm({
   const updateMutation = useUpdateNodeMutation(node?.id ?? '');
   const savePhotoMutation = useSaveNodePhotoMutation();
   const rootsQuery = useRootNodesQuery();
-  const picker = useSheet();
+  const [pickerVisible, setPickerVisible] = useState(false);
   const photoEdit = resolveNodePhotoEdit(images, photoDraft);
 
   const form = useAppForm({
@@ -127,7 +126,7 @@ export function ItemForm({
                   <AppIcon color={colors.mutedForeground3} name="chevron-right" size={18} />
                 }
                 value={environment?.title ?? ''}
-                onPress={picker.present}
+                onPress={() => setPickerVisible(true)}
               />
             );
           }}
@@ -160,11 +159,12 @@ export function ItemForm({
       <form.Subscribe selector={(state) => state.values.parentId}>
         {(parentId) => (
           <EnvironmentPickerSheet
-            ref={picker.ref}
             selectedId={parentId}
+            visible={pickerVisible}
+            onClose={() => setPickerVisible(false)}
             onConfirm={(environment) => {
               form.setFieldValue('parentId', environment.id);
-              picker.dismiss();
+              setPickerVisible(false);
             }}
           />
         )}

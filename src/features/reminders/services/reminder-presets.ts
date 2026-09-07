@@ -1,12 +1,11 @@
 import { addDays } from 'date-fns/addDays';
 import { format } from 'date-fns/format';
 import { isAfter } from 'date-fns/isAfter';
-import { nextMonday } from 'date-fns/nextMonday';
 import { set } from 'date-fns/set';
 import { startOfDay } from 'date-fns/startOfDay';
 import { ptBR } from 'date-fns/locale/pt-BR';
 
-export type ReminderPresetId = 'today' | 'tomorrow' | 'nextWeek';
+export type ReminderPresetId = 'today' | 'tomorrow' | 'in30Days';
 
 export type ReminderPreset = {
   id: ReminderPresetId;
@@ -39,7 +38,7 @@ export function applyReminderTime(day: Date, reminderTime: string): Date {
 export function buildReminderPresets(now: Date, reminderTime: string): ReminderPreset[] {
   const today = applyReminderTime(now, reminderTime);
   const tomorrow = applyReminderTime(addDays(now, 1), reminderTime);
-  const nextWeek = applyReminderTime(nextMonday(now), reminderTime);
+  const in30Days = applyReminderTime(addDays(now, 30), reminderTime);
 
   return [
     {
@@ -57,10 +56,10 @@ export function buildReminderPresets(now: Date, reminderTime: string): ReminderP
       disabled: false,
     },
     {
-      id: 'nextWeek',
-      label: 'Próxima semana',
-      hint: withoutAbbreviationDots(format(nextWeek, 'EEEEEE, dd MMM', { locale: ptBR })),
-      date: nextWeek,
+      id: 'in30Days',
+      label: 'Em 30 dias',
+      hint: withoutAbbreviationDots(format(in30Days, 'EEEEEE, d MMM', { locale: ptBR })),
+      date: in30Days,
       disabled: false,
     },
   ];
