@@ -91,7 +91,6 @@
     "*.{js,jsx,mjs,cjs,ts,tsx}": "oxlint"
   },
   "trustedDependencies": [
-    "@posthog/cli",
     "@sentry/cli"
   ]
 }
