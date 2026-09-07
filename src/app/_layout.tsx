@@ -15,14 +15,13 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
 
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
 import { AppProviders } from '@/shared/components/app-providers';
-import { BrandMark } from '@/shared/components/ui/brand-mark';
+import { SplashView } from '@/shared/components/ui/splash-view';
 import { colors } from '@/shared/design/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -93,13 +92,7 @@ function AppNavigator() {
           <Stack.Screen name="(app)" />
         </Stack.Protected>
       </Stack>
-      {isBooting ? (
-        <View className="absolute inset-0 items-center justify-center bg-primary">
-          <BrandMark inverted squiggle />
-        </View>
-      ) : (
-        <AppUpdateGate />
-      )}
+      {isBooting ? <SplashView /> : <AppUpdateGate />}
     </>
   );
 }

@@ -8,17 +8,13 @@ export const signInSchema = z.object({
   password: passwordSchema,
 });
 
-export const signUpSchema = z
-  .object({
-    name: z.string().trim().min(2, 'Informe seu nome.'),
-    email: emailSchema,
-    password: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((value) => value.password === value.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'As senhas não coincidem.',
-  });
+// Sem confirmação de senha: o design v2 troca o segundo campo pelo botão de mostrar senha
+// e pela régua de força.
+export const signUpSchema = z.object({
+  name: z.string().trim().min(2, 'Informe seu nome.'),
+  email: emailSchema,
+  password: passwordSchema,
+});
 
 export const updateUserSchema = z.object({
   name: z.string().trim().min(2, 'Informe seu nome.'),

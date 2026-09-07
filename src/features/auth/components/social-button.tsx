@@ -1,19 +1,28 @@
-import { Spinner } from 'panelui-native/components/spinner';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { Spinner } from '@/shared/components/ui/spinner';
+import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type SocialButtonProps = {
   label: string;
   provider: 'google';
+  /** `full` é a linha inteira do login; `compact` a metade da largura no cadastro. */
+  layout?: 'full' | 'compact';
   pending?: boolean;
   disabled?: boolean;
   onPress: () => void;
 };
 
-/** Botão de provedor: contorno escuro, ícone à esquerda, rótulo centralizado. */
-export function SocialButton({ label, provider, pending, disabled, onPress }: SocialButtonProps) {
+export function SocialButton({
+  label,
+  provider,
+  layout = 'full',
+  pending,
+  disabled,
+  onPress,
+}: SocialButtonProps) {
   const isDisabled = disabled || pending;
 
   return (
@@ -21,30 +30,32 @@ export function SocialButton({ label, provider, pending, disabled, onPress }: So
       accessibilityRole="button"
       accessibilityState={{ busy: pending, disabled: isDisabled }}
       className={cn(
-        'min-h-12.5 flex-row items-center justify-center rounded-md border-[1.5px] px-4 active:opacity-80',
-        isDisabled ? 'border-border bg-muted' : 'border-foreground bg-white',
+        'flex-row items-center justify-center gap-3 rounded-lg border-[1.5px] bg-card active:bg-secondary',
+        layout === 'full' ? 'h-14 border-border-strong px-4' : 'h-[54px] flex-1 border-border px-3',
+        isDisabled && 'opacity-50',
       )}
       disabled={isDisabled}
       onPress={onPress}>
-      <View className="absolute left-4">
-        {pending ? (
-          <Spinner className="border-border border-t-muted-foreground-3" />
-        ) : (
-          provider === 'google' && <GoogleGlyph />
-        )}
-      </View>
+      {pending ? (
+        <Spinner color={colors.mutedForeground} size="sm" />
+      ) : (
+        provider === 'google' && <GoogleGlyph />
+      )}
       <Text
         className={cn(
-          'font-sans-bold text-[15px]',
-          isDisabled ? 'text-muted-foreground-3' : 'text-foreground',
-        )}>
+          'font-sans-bold text-foreground',
+          layout === 'full' ? 'text-[16px]' : 'text-[15px]',
+        )}
+        numberOfLines={1}>
         {label}
       </Text>
+      {/* Compensa o glifo para o rótulo ficar centralizado. */}
+      <View className="w-0" />
     </Pressable>
   );
 }
 
-function GoogleGlyph({ size = 20 }: { size?: number }) {
+function GoogleGlyph({ size = 22 }: { size?: number }) {
   return (
     <Svg height={size} viewBox="0 0 24 24" width={size}>
       <Path

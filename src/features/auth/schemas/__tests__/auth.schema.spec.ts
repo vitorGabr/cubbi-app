@@ -13,15 +13,29 @@ describe('auth schemas', () => {
     expect(result.email).toBe('user@example.com');
   });
 
-  it('exige confirmação de senha igual no cadastro', () => {
-    const result = signUpSchema.safeParse({
-      name: 'Marina Souza',
-      email: 'marina@example.com',
-      password: '12345678',
-      confirmPassword: '87654321',
-    });
-
-    expect(result.success).toBeFalse();
+  it('exige nome, e-mail válido e senha de pelo menos 8 caracteres no cadastro', () => {
+    expect(
+      signUpSchema.safeParse({ name: 'M', email: 'marina@example.com', password: '12345678' })
+        .success,
+    ).toBeFalse();
+    expect(
+      signUpSchema.safeParse({ name: 'Marina Souza', email: 'marina', password: '12345678' })
+        .success,
+    ).toBeFalse();
+    expect(
+      signUpSchema.safeParse({
+        name: 'Marina Souza',
+        email: 'marina@example.com',
+        password: '1234567',
+      }).success,
+    ).toBeFalse();
+    expect(
+      signUpSchema.safeParse({
+        name: 'Marina Souza',
+        email: 'marina@example.com',
+        password: '12345678',
+      }).success,
+    ).toBeTrue();
   });
 
   it('remove espaços do nome ao editar o usuário', () => {

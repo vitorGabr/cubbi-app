@@ -1,75 +1,110 @@
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { withUniwind } from 'uniwind';
+import { useRef, useState } from 'react';
+import {
+  FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Pressable,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
+import { ONBOARDING_SLIDES } from '@/features/auth/components/onboarding-slides';
 import { hasSeenWelcome, markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
-import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
-import { BrandMark } from '@/shared/components/ui/brand-mark';
 import { Button } from '@/shared/components/ui/button';
+import { Screen } from '@/shared/components/ui/screen';
 import { cn } from '@/shared/lib/cn';
 
-const StyledSafeAreaView = withUniwind(SafeAreaView);
-
-type FloatingIcon = {
-  icon: AppIconName;
-  className: string;
-  size: number;
-};
-
-const floatingIcons: FloatingIcon[] = [
-  { icon: 'search', className: 'left-11 top-16 h-13 w-13 -rotate-[14deg]', size: 24 },
-  { icon: 'glasses', className: 'right-13 top-9 h-11 w-11 rotate-12', size: 22 },
-  { icon: 'bag', className: 'bottom-13 right-16 h-12 w-12 -rotate-9', size: 22 },
-  { icon: 'drop', className: 'bottom-22 left-13 h-10 w-10 rotate-8', size: 20 },
-];
+const HORIZONTAL_PADDING = 20;
 
 export default function WelcomeScreen() {
   const [seenWelcome] = useState(hasSeenWelcome);
-
-  useEffect(() => {
-    if (!seenWelcome) {
-      markWelcomeAsSeen();
-    }
-  }, [seenWelcome]);
+  const [index, setIndex] = useState(0);
+  const listRef = useRef<FlatList>(null);
+  const { width } = useWindowDimensions();
+  const slideWidth = width;
+  const isLast = index === ONBOARDING_SLIDES.length - 1;
 
   if (seenWelcome) {
     return <Redirect href="/sign-in" />;
   }
 
+  function finish(): void {
+    markWelcomeAsSeen();
+    router.replace('/sign-in');
+  }
+
+  function next(): void {
+    if (isLast) {
+      finish();
+      return;
+    }
+    listRef.current?.scrollToIndex({ index: index + 1, animated: true });
+  }
+
+  function onMomentumEnd(event: NativeSyntheticEvent<NativeScrollEvent>): void {
+    setIndex(Math.round(event.nativeEvent.contentOffset.x / slideWidth));
+  }
+
   return (
-    <StyledSafeAreaView className="flex-1 bg-primary" edges={['top', 'bottom', 'left', 'right']}>
-      <StatusBar style="light" />
-
-      <View className="flex-1 items-center justify-center gap-8 px-10">
-        {floatingIcons.map(({ icon, className, size }) => (
-          <View
-            key={icon}
-            className={cn(
-              'absolute items-center justify-center rounded-full bg-white/18',
-              className,
-            )}>
-            <AppIcon color="#FFFFFF" name={icon} size={size} strokeWidth={2.2} />
-          </View>
-        ))}
-
-        <BrandMark inverted squiggle />
-
-        <Text className="max-w-67.5 text-center font-sans text-[17px] leading-6.5 text-white/90">
-          Nunca mais esqueça onde guardou. Registre por foto ou texto e encontre em segundos.
-        </Text>
+    <Screen contentClassName="px-0" edges={['top', 'bottom', 'left', 'right']}>
+      <StatusBar style="dark" />
+      <View className="h-12 flex-row items-center justify-end px-5">
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={finish}>
+          <Text className="font-sans-medium text-[17px] text-muted-foreground">Pular</Text>
+        </Pressable>
       </View>
 
-      <View className="items-center px-8 pb-8">
-        <Button
-          className="w-full"
-          label="Começar"
-          variant="inverse"
-          onPress={() => router.push('/sign-in')}
-        />
+      <FlatList
+        bounces={false}
+        data={ONBOARDING_SLIDES}
+        getItemLayout={(_, itemIndex) => ({
+          length: slideWidth,
+          offset: slideWidth * itemIndex,
+          index: itemIndex,
+        })}
+        horizontal
+        keyExtractor={(slide) => slide.key}
+        pagingEnabled
+        ref={listRef}
+        renderItem={({ item }) => {
+          const Illustration = item.illustration;
+          return (
+            <View
+              className="gap-10"
+              style={{ width: slideWidth, paddingHorizontal: HORIZONTAL_PADDING }}>
+              <Illustration />
+              <View className="items-center gap-3 px-2">
+                <Text className="text-center font-sans-extrabold text-[30px] leading-9 tracking-[-0.8px] text-foreground">
+                  {item.title}
+                </Text>
+                <Text className="text-center font-sans text-[17px] leading-7 text-muted-foreground">
+                  {item.description}
+                </Text>
+              </View>
+            </View>
+          );
+        }}
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={onMomentumEnd}
+      />
+
+      <View className="gap-6 px-5 pb-4">
+        <View className="flex-row items-center justify-center gap-2">
+          {ONBOARDING_SLIDES.map((slide, slideIndex) => (
+            <View
+              key={slide.key}
+              className={cn(
+                'h-2 rounded-full',
+                slideIndex === index ? 'w-9 bg-primary' : 'w-2 bg-border-strong',
+              )}
+            />
+          ))}
+        </View>
+        <Button label={isLast ? 'Começar' : 'Continuar'} onPress={next} />
       </View>
-    </StyledSafeAreaView>
+    </Screen>
   );
 }
