@@ -17,16 +17,17 @@
     "test": "bun test ./src",
     "build:preview": "bunx eas build --profile preview --platform android",
     "update:staging": "bunx eas update --branch staging --message",
+    "sentry:upload-sourcemaps": "sentry-expo-upload-sourcemaps dist",
     "channel:list": "bunx eas channel:list",
     "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test && bunx expo-doctor"
   },
   "dependencies": {
     "@better-auth/expo": "1.7.2",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
-    "@gorhom/bottom-sheet": "^5.2.14",
     "@posthog/react-native-plugin": "^2.5.1",
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-native-masked-view/masked-view": "0.3.2",
+    "@sentry/react-native": "~7.11.0",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-query": "^5.102.8",
     "axios": "^1.20.0",
@@ -36,6 +37,7 @@
     "expo": "~57.0.20",
     "expo-apple-authentication": "~57.0.1",
     "expo-application": "~57.0.2",
+    "expo-build-properties": "~57.0.17",
     "expo-camera": "~57.0.4",
     "expo-constants": "~57.0.17",
     "expo-crypto": "~57.0.2",
@@ -92,6 +94,7 @@
     "*.{js,jsx,mjs,cjs,ts,tsx}": "oxlint"
   },
   "trustedDependencies": [
-    "@posthog/cli"
+    "@posthog/cli",
+    "@sentry/cli"
   ]
 }

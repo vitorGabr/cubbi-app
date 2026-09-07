@@ -1,4 +1,4 @@
-import { EmptyState as PanelEmptyState } from 'panelui-native';
+import { EmptyState as PanelEmptyState } from 'panelui-native/components/empty-state';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Button } from '@/shared/components/ui/button';

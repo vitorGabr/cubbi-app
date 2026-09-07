@@ -1,4 +1,5 @@
-import { Chip, Field } from 'panelui-native';
+import { Chip } from 'panelui-native/components/chip';
+import { Field } from 'panelui-native/components/field';
 import { View } from 'react-native';
 
 import { useFieldContext } from '@/shared/components/form/form-context';

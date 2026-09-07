@@ -1,4 +1,4 @@
-import { Separator } from 'panelui-native';
+import { Separator } from 'panelui-native/components/separator';
 
 export function Divider({ label, className }: { label?: string; className?: string }) {
   return (

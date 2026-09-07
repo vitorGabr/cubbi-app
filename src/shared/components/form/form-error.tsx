@@ -1,4 +1,4 @@
-import { Alert } from 'panelui-native';
+import { Alert } from 'panelui-native/components/alert';
 
 type FormErrorProps = {
   message?: string;

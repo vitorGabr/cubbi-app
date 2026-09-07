@@ -1,4 +1,5 @@
-import { Spinner, Text } from 'panelui-native';
+import { Spinner } from 'panelui-native/components/spinner';
+import { Text } from 'panelui-native/primitives/text';
 import { View } from 'react-native';
 
 export function LoadingState({ label = 'Carregando...' }: { label?: string }) {

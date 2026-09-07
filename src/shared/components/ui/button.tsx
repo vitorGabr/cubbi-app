@@ -1,4 +1,7 @@
-import { Button as PanelButton, type ButtonProps as PanelButtonProps } from 'panelui-native';
+import {
+  Button as PanelButton,
+  type ButtonProps as PanelButtonProps,
+} from 'panelui-native/components/button';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';

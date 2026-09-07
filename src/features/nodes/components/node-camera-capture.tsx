@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useRef, useState } from 'react';
-import { Spinner } from 'panelui-native';
+import { Spinner } from 'panelui-native/components/spinner';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { withUniwind } from 'uniwind';
 

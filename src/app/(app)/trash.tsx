@@ -1,4 +1,4 @@
-import { Spinner } from 'panelui-native';
+import { Spinner } from 'panelui-native/components/spinner';
 import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 
 import { nodeIconFor } from '@/features/nodes/components/node-icon';

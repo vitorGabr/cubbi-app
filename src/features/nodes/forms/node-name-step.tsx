@@ -1,4 +1,4 @@
-import { Input } from 'panelui-native';
+import { Input } from 'panelui-native/components/input';
 import { ScrollView, Text, View } from 'react-native';
 
 import { nodeCreateFormOptions } from '@/features/nodes/forms/node-create-form-options';

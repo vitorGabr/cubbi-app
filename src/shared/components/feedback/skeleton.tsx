@@ -1,1 +1,1 @@
-export { Skeleton, type SkeletonProps } from 'panelui-native';
+export { Skeleton, type SkeletonProps } from 'panelui-native/components/skeleton';

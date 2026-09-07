@@ -1,4 +1,6 @@
-import { BottomSheet, Item, Spinner } from 'panelui-native';
+import { BottomSheet } from 'panelui-native/components/bottom-sheet';
+import { Item } from 'panelui-native/components/item';
+import { Spinner } from 'panelui-native/components/spinner';
 import { View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';

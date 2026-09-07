@@ -1,4 +1,7 @@
-import { Chip as PanelChip, type ChipProps as PanelChipProps } from 'panelui-native';
+import {
+  Chip as PanelChip,
+  type ChipProps as PanelChipProps,
+} from 'panelui-native/components/chip';
 
 import { cn } from '@/shared/lib/cn';
 

@@ -1,4 +1,5 @@
-import { Field, Switch } from 'panelui-native';
+import { Field } from 'panelui-native/components/field';
+import { Switch } from 'panelui-native/components/switch';
 
 import { useFieldContext } from '@/shared/components/form/form-context';
 

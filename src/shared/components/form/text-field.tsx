@@ -1,4 +1,4 @@
-import { Input, type InputProps } from 'panelui-native';
+import { Input, type InputProps } from 'panelui-native/components/input';
 
 import { useFieldContext } from '@/shared/components/form/form-context';
 import { cn } from '@/shared/lib/cn';

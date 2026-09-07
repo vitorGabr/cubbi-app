@@ -1,6 +1,6 @@
 import { focusManager, onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import * as Network from 'expo-network';
-import { PanelUIProvider } from 'panelui-native';
+import { PanelUIProvider } from 'panelui-native/provider';
 import { PostHogProvider } from 'posthog-react-native';
 import { type PropsWithChildren, useEffect } from 'react';
 import { AppState, type AppStateStatus, Platform } from 'react-native';

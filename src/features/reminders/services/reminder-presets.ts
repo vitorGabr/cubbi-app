@@ -1,4 +1,9 @@
-import { addDays, format, isAfter, nextMonday, set, startOfDay } from 'date-fns';
+import { addDays } from 'date-fns/addDays';
+import { format } from 'date-fns/format';
+import { isAfter } from 'date-fns/isAfter';
+import { nextMonday } from 'date-fns/nextMonday';
+import { set } from 'date-fns/set';
+import { startOfDay } from 'date-fns/startOfDay';
 import { ptBR } from 'date-fns/locale/pt-BR';
 
 export type ReminderPresetId = 'today' | 'tomorrow' | 'nextWeek';

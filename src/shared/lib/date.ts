@@ -1,4 +1,8 @@
-import { format, formatDistanceStrict, isSameMinute, isValid, parseISO } from 'date-fns';
+import { format } from 'date-fns/format';
+import { formatDistanceStrict } from 'date-fns/formatDistanceStrict';
+import { isSameMinute } from 'date-fns/isSameMinute';
+import { isValid } from 'date-fns/isValid';
+import { parseISO } from 'date-fns/parseISO';
 import { ptBR } from 'date-fns/locale/pt-BR';
 
 export function formatDate(value: string): string {

@@ -1,4 +1,5 @@
-import { EmptyState, Text } from 'panelui-native';
+import { EmptyState } from 'panelui-native/components/empty-state';
+import { Text } from 'panelui-native/primitives/text';
 
 import { Button } from '@/shared/components/ui/button';
 import { getApiErrorMessage } from '@/shared/services/api-error';

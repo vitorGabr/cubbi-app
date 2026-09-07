@@ -1,4 +1,4 @@
-import { Input, type InputProps } from 'panelui-native';
+import { Input, type InputProps } from 'panelui-native/components/input';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 

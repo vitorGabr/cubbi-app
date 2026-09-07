@@ -1,4 +1,4 @@
-import { Spinner } from 'panelui-native';
+import { Spinner } from 'panelui-native/components/spinner';
 import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';

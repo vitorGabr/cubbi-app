@@ -1,4 +1,4 @@
-import { SearchBar } from 'panelui-native';
+import { SearchBar } from 'panelui-native/components/search-bar';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';

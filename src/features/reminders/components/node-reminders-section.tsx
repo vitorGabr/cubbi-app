@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Spinner } from 'panelui-native';
+import { Spinner } from 'panelui-native/components/spinner';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import { ReminderCard } from '@/features/reminders/components/reminder-card';

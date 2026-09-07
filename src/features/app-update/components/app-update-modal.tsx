@@ -1,4 +1,5 @@
-import { Dialog, Text } from 'panelui-native';
+import { Dialog } from 'panelui-native/components/dialog';
+import { Text } from 'panelui-native/primitives/text';
 import { View } from 'react-native';
 
 import type { PlatformUpdate } from '@/features/app-update/schemas/app-update.schema';

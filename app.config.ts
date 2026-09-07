@@ -39,6 +39,16 @@ export default (): ExpoConfig => {
       favicon: './assets/images/favicon.png',
     },
     plugins: [
+      [
+        'expo-build-properties',
+        {
+          android: {
+            // R8 remove código nativo sem uso; a remoção de recursos depende dele.
+            enableMinifyInReleaseBuilds: true,
+            enableShrinkResourcesInReleaseBuilds: true,
+          },
+        },
+      ],
       'expo-apple-authentication',
       'expo-dev-client',
       'expo-router',
@@ -88,6 +98,18 @@ export default (): ExpoConfig => {
       // Envia sourcemaps do bundle para o PostHog no build nativo, senão o stack trace
       // dos erros capturados chega minificado.
       'posthog-react-native/expo',
+      [
+        '@sentry/react-native/expo',
+        {
+          url: 'https://sentry.io/',
+          organization: 'vitor-gabr',
+          project: 'react-native',
+          // O Android usa R8; o mapping e os símbolos permitem ler os erros nativos.
+          experimental_android: {
+            enableAndroidGradlePlugin: true,
+          },
+        },
+      ],
     ],
     experiments: {
       typedRoutes: true,
