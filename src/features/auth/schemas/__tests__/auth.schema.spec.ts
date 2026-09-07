@@ -13,7 +13,7 @@ describe('auth schemas', () => {
     expect(result.email).toBe('user@example.com');
   });
 
-  it('exige nome, e-mail válido e senha de pelo menos 8 caracteres no cadastro', () => {
+  it('exige nome, e-mail válido e senha de pelo menos 6 caracteres no cadastro', () => {
     expect(
       signUpSchema.safeParse({ name: 'M', email: 'marina@example.com', password: '12345678' })
         .success,

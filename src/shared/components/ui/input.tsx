@@ -68,27 +68,40 @@ export function Input({
             {label}
           </Text>
         ) : null}
-        <TextInput
-          editable={isEditable}
-          multiline={multiline}
-          placeholderTextColor={colors.mutedForeground2}
-          pointerEvents={onPress ? 'none' : undefined}
-          style={multiline ? multilineStyle : singleLineStyle}
-          className={cn(
-            'p-0 font-sans-semibold text-[16px] leading-[22px] text-foreground',
-            multiline ? 'min-h-[66px]' : 'h-[22px]',
-            inputClassName,
-          )}
-          onFocus={(event) => {
-            setFocused(true);
-            onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setFocused(false);
-            onBlur?.(event);
-          }}
-          {...props}
-        />
+        {onPress ? (
+          // Campo que abre um seletor: um Text simples garante que o toque chega ao Pressable
+          // (um TextInput, mesmo não editável, pode engolir o toque no iOS).
+          <Text
+            className={cn(
+              'h-[22px] font-sans-semibold text-[16px] leading-[22px]',
+              props.value ? 'text-foreground' : 'text-muted-foreground-2',
+              inputClassName,
+            )}
+            numberOfLines={1}>
+            {props.value || props.placeholder}
+          </Text>
+        ) : (
+          <TextInput
+            editable={isEditable}
+            multiline={multiline}
+            placeholderTextColor={colors.mutedForeground2}
+            style={multiline ? multilineStyle : singleLineStyle}
+            className={cn(
+              'p-0 font-sans-semibold text-[16px] leading-[22px] text-foreground',
+              multiline ? 'min-h-[66px]' : 'h-[22px]',
+              inputClassName,
+            )}
+            onFocus={(event) => {
+              setFocused(true);
+              onFocus?.(event);
+            }}
+            onBlur={(event) => {
+              setFocused(false);
+              onBlur?.(event);
+            }}
+            {...props}
+          />
+        )}
       </View>
       {trailing}
     </View>

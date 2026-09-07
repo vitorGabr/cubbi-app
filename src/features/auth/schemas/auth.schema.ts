@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email('Informe um e-mail válido.'));
-const passwordSchema = z.string().min(8, 'A senha deve ter pelo menos 8 caracteres.');
+const passwordSchema = z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.');
 
 export const signInSchema = z.object({
   email: emailSchema,

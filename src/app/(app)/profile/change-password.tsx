@@ -27,7 +27,7 @@ export default function ChangePasswordScreen() {
           contentContainerClassName="grow pb-6"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <ScreenHeader subtitle="Use pelo menos 8 caracteres." title="Alterar senha" />
+          <ScreenHeader subtitle="Use pelo menos 6 caracteres." title="Alterar senha" />
           <ChangePasswordForm onSuccess={showSuccess} />
         </ScrollView>
       </KeyboardAvoidingView>

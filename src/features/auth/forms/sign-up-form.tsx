@@ -70,7 +70,7 @@ export function SignUpForm() {
           <field.PasswordField
             autoComplete="new-password"
             label="Senha"
-            placeholder="Mínimo 8 caracteres"
+            placeholder="Mínimo 6 caracteres"
             returnKeyType="done"
             strength
             onSubmitEditing={() => void form.handleSubmit()}

@@ -31,7 +31,7 @@ export function SocialButton({
       accessibilityState={{ busy: pending, disabled: isDisabled }}
       className={cn(
         'flex-row items-center justify-center gap-3 rounded-lg border-[1.5px] bg-card active:bg-secondary',
-        layout === 'full' ? 'h-14 border-border-strong px-4' : 'h-[54px] flex-1 border-border px-3',
+        layout === 'full' ? 'h-14 border-border-strong px-4' : 'h-13.5 flex-1 border-border px-3',
         isDisabled && 'opacity-50',
       )}
       disabled={isDisabled}

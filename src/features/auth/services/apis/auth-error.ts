@@ -15,7 +15,7 @@ export function authErrorMessage(message: string | undefined, code?: string): st
   }
 
   if (code === 'PASSWORD_TOO_SHORT') {
-    return 'A nova senha deve ter pelo menos 8 caracteres.';
+    return 'A nova senha deve ter pelo menos 6 caracteres.';
   }
 
   if (code === 'PASSWORD_TOO_LONG') {

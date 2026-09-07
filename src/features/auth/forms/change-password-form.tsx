@@ -56,7 +56,7 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
           <field.PasswordField
             autoComplete="new-password"
             label="Nova senha"
-            placeholder="Pelo menos 8 caracteres"
+            placeholder="Pelo menos 6 caracteres"
           />
         )}
       </form.AppField>
