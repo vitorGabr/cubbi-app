@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { AppImage } from '@/shared/components/ui/app-image';
+import { initialsFor } from '@/shared/components/ui/avatar-utils';
 import { cn } from '@/shared/lib/cn';
 
 type AvatarSize = 'md' | 'lg' | 'xl';
@@ -23,16 +24,6 @@ const textClasses: Record<AvatarSize, string> = {
   lg: 'text-[20px]',
   xl: 'text-[44px]',
 };
-
-export function initialsFor(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) {
-    return '?';
-  }
-  const first = parts[0]?.[0] ?? '';
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
-  return `${first}${last}`.toUpperCase();
-}
 
 export function Avatar({ name, imageUri, size = 'lg', className }: AvatarProps) {
   return (

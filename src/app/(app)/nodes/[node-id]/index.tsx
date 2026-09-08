@@ -69,7 +69,56 @@ type ItemDetailsProps = {
 };
 
 function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
-  const { node, images, history } = details;
+  const item = useItemDetails(details, onRefresh);
+  const {
+    images,
+    insets,
+    itemActionsSheet,
+    moveMutation,
+    moveTo,
+    node,
+    nodeActionsSheet,
+    openItemActions,
+    photo,
+    pickerVisible,
+    setPickerVisible,
+  } = item;
+
+  return (
+    <Screen contentClassName="px-0" edges={['left', 'right']}>
+      <StatusBar style="dark" />
+      <ScrollView contentContainerClassName="grow pb-28" showsVerticalScrollIndicator={false}>
+        <Hero
+          icon={itemIconOf(node)}
+          photo={photo}
+          photosCount={images.length}
+          title={node.title}
+          topInset={insets.top}
+          onBack={() => router.back()}
+          onMore={openItemActions}
+        />
+
+        <ItemDetailsBody {...item} />
+      </ScrollView>
+      <ItemDetailsActions
+        moveMutation={moveMutation}
+        node={node}
+        paddingBottom={Math.max(insets.bottom, 12)}
+        onMove={() => setPickerVisible(true)}
+      />
+      <EnvironmentPickerSheet
+        selectedId={node.parentId ?? ''}
+        visible={pickerVisible}
+        onClose={() => setPickerVisible(false)}
+        onConfirm={(target) => void moveTo(target.id)}
+      />
+      {itemActionsSheet}
+      {nodeActionsSheet}
+    </Screen>
+  );
+}
+
+function useItemDetails({ node, images, history }: NodeDetails, onRefresh: () => void) {
   const photo = images[0];
   const insets = useSafeAreaInsets();
   const environmentQuery = useNodeQuery(node.parentId ?? undefined);
@@ -104,147 +153,169 @@ function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
     }
   }
 
+  return {
+    children,
+    environment,
+    environmentTitle,
+    history,
+    images,
+    insets,
+    inlineNote,
+    itemActionsSheet,
+    moveMutation,
+    moveTo,
+    node,
+    nodeActionsSheet,
+    note,
+    openItemActions,
+    openNodeActions,
+    photo,
+    pickerVisible,
+    remindRequest,
+    setPickerVisible,
+  };
+}
+
+type ItemDetailsState = ReturnType<typeof useItemDetails>;
+
+function ItemDetailsBody({
+  children,
+  environment,
+  environmentTitle,
+  history,
+  inlineNote,
+  node,
+  note,
+  openNodeActions,
+  remindRequest,
+}: ItemDetailsState) {
   return (
-    <Screen contentClassName="px-0" edges={['left', 'right']}>
-      <StatusBar style="dark" />
-      <ScrollView contentContainerClassName="grow pb-28" showsVerticalScrollIndicator={false}>
-        <Hero
-          icon={itemIconOf(node)}
-          photo={photo}
-          photosCount={images.length}
-          title={node.title}
-          topInset={insets.top}
-          onBack={() => router.back()}
-          onMore={openItemActions}
-        />
-
-        <View className="-mt-7 gap-4 rounded-t-3xl bg-card px-5 pb-6 pt-6">
-          <View className="flex-row items-start justify-between gap-3">
-            <Text
-              className="min-w-0 flex-1 font-sans-extrabold text-[28px] leading-8 tracking-[-0.8px] text-foreground"
-              numberOfLines={3}>
-              {node.title}
-            </Text>
-            <Badge
-              className="mt-1"
-              label={`Salvo ${formatShortRelativeDate(node.createdAt).toLowerCase()}`}
-            />
-          </View>
-
-          <Card
-            accessibilityLabel={environmentTitle ? `Tá em ${environmentTitle}` : 'Sem ambiente'}
-            className="flex-row items-center gap-3.5 px-4 py-3.5"
-            variant="accent"
-            onPress={
-              node.parentId ? () => router.push(`/environments/${node.parentId}`) : undefined
-            }>
-            {environment ? (
-              <Icon3D name={environmentIconOf(environment)} size={52} />
-            ) : (
-              <Icon3D name="caixa-aberta" size={52} />
-            )}
-            <View className="min-w-0 flex-1">
-              <Text className="font-sans-bold text-[12px] uppercase tracking-[0.3px] text-primary">
-                Tá em
-              </Text>
-              <Text
-                className="mt-0.5 font-sans-extrabold text-[18px] tracking-[-0.3px] text-foreground"
-                numberOfLines={1}>
-                {environmentTitle ?? 'Sem ambiente'}
-              </Text>
-              {inlineNote ? (
-                <View className="mt-0.5 flex-row items-center gap-1">
-                  <Icon3D name="localizacao" size={16} />
-                  <Text
-                    className="min-w-0 flex-1 font-sans-semibold text-[13px] text-primary"
-                    numberOfLines={1}>
-                    {note}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-            {node.parentId ? <AppIcon color={colors.brand} name="chevron-right" size={16} /> : null}
-          </Card>
-
-          {note.length > 0 && !inlineNote ? (
-            <Card className="flex-row items-start gap-3 px-3.5 py-3" variant="filled">
-              <Icon3D name="bloco-de-notas" size={30} />
-              <Text className="min-w-0 flex-1 font-sans text-[14px] leading-[21px] text-foreground">
-                {note}
-              </Text>
-            </Card>
-          ) : null}
-
-          {node.childrenCount > 0 ? (
-            <View className="gap-2.5">
-              <SectionTitle
-                actionLabel="Adicionar"
-                title="Dentro deste item"
-                variant="overline"
-                onAction={() =>
-                  router.push({ pathname: '/nodes/create', params: { parentId: node.id } })
-                }
-              />
-              <Card variant="outlined">
-                {children.map((child, index) => (
-                  <View key={child.id}>
-                    {index > 0 ? <ListDivider /> : null}
-                    <ItemRow
-                      node={child}
-                      showDate={false}
-                      subtitle={child.description ?? undefined}
-                      onLongPress={() => openNodeActions(child)}
-                      onPress={() => router.push(`/nodes/${child.id}`)}
-                    />
-                  </View>
-                ))}
-              </Card>
-            </View>
-          ) : null}
-
-          <NodeRemindersSection
-            contextLabel={environmentTitle ?? undefined}
-            nodeId={node.id}
-            nodeTitle={node.title}
-            openRequest={remindRequest}
-          />
-
-          <ItemHistory
-            createdAt={node.createdAt}
-            currentParentTitle={environmentTitle}
-            history={history}
-          />
-        </View>
-      </ScrollView>
-
-      <View
-        className="absolute inset-x-0 bottom-0 flex-row gap-2.5 bg-card px-5 pt-3"
-        style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
-        <Button
-          className="flex-1"
-          label="Mudou de lugar"
-          leading={<Icon3D name="localizacao" size={22} />}
-          pending={moveMutation.isPending}
-          onPress={() => setPickerVisible(true)}
-        />
-        <IconButton
-          accessibilityLabel="Editar item"
-          icon="edit"
-          size="lg"
-          variant="primary"
-          onPress={() => router.push(`/nodes/${node.id}/edit`)}
+    <View className="-mt-7 gap-4 rounded-t-3xl bg-card px-5 pb-6 pt-6">
+      <View className="flex-row items-start justify-between gap-3">
+        <Text
+          className="min-w-0 flex-1 font-sans-extrabold text-[28px] leading-8 tracking-[-0.8px] text-foreground"
+          numberOfLines={3}>
+          {node.title}
+        </Text>
+        <Badge
+          className="mt-1"
+          label={`Salvo ${formatShortRelativeDate(node.createdAt).toLowerCase()}`}
         />
       </View>
 
-      <EnvironmentPickerSheet
-        selectedId={node.parentId ?? ''}
-        visible={pickerVisible}
-        onClose={() => setPickerVisible(false)}
-        onConfirm={(target) => void moveTo(target.id)}
+      <Card
+        accessibilityLabel={environmentTitle ? `Tá em ${environmentTitle}` : 'Sem ambiente'}
+        className="flex-row items-center gap-3.5 px-4 py-3.5"
+        variant="accent"
+        onPress={node.parentId ? () => router.push(`/environments/${node.parentId}`) : undefined}>
+        {environment ? (
+          <Icon3D name={environmentIconOf(environment)} size={52} />
+        ) : (
+          <Icon3D name="caixa-aberta" size={52} />
+        )}
+        <View className="min-w-0 flex-1">
+          <Text className="font-sans-bold text-[12px] uppercase tracking-[0.3px] text-primary">
+            Tá em
+          </Text>
+          <Text
+            className="mt-0.5 font-sans-extrabold text-[18px] tracking-[-0.3px] text-foreground"
+            numberOfLines={1}>
+            {environmentTitle ?? 'Sem ambiente'}
+          </Text>
+          {inlineNote ? (
+            <View className="mt-0.5 flex-row items-center gap-1">
+              <Icon3D name="localizacao" size={16} />
+              <Text
+                className="min-w-0 flex-1 font-sans-semibold text-[13px] text-primary"
+                numberOfLines={1}>
+                {note}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        {node.parentId ? <AppIcon color={colors.brand} name="chevron-right" size={16} /> : null}
+      </Card>
+
+      {note.length > 0 && !inlineNote ? (
+        <Card className="flex-row items-start gap-3 px-3.5 py-3" variant="filled">
+          <Icon3D name="bloco-de-notas" size={30} />
+          <Text className="min-w-0 flex-1 font-sans text-[14px] leading-[21px] text-foreground">
+            {note}
+          </Text>
+        </Card>
+      ) : null}
+
+      {node.childrenCount > 0 ? (
+        <View className="gap-2.5">
+          <SectionTitle
+            actionLabel="Adicionar"
+            title="Dentro deste item"
+            variant="overline"
+            onAction={() =>
+              router.push({ pathname: '/nodes/create', params: { parentId: node.id } })
+            }
+          />
+          <Card variant="outlined">
+            {children.map((child, index) => (
+              <View key={child.id}>
+                {index > 0 ? <ListDivider /> : null}
+                <ItemRow
+                  node={child}
+                  showDate={false}
+                  subtitle={child.description ?? undefined}
+                  onLongPress={() => openNodeActions(child)}
+                  onPress={() => router.push(`/nodes/${child.id}`)}
+                />
+              </View>
+            ))}
+          </Card>
+        </View>
+      ) : null}
+
+      <NodeRemindersSection
+        contextLabel={environmentTitle ?? undefined}
+        nodeId={node.id}
+        nodeTitle={node.title}
+        openRequest={remindRequest}
       />
-      {itemActionsSheet}
-      {nodeActionsSheet}
-    </Screen>
+
+      <ItemHistory
+        createdAt={node.createdAt}
+        currentParentTitle={environmentTitle}
+        history={history}
+      />
+    </View>
+  );
+}
+
+function ItemDetailsActions({
+  moveMutation,
+  node,
+  paddingBottom,
+  onMove,
+}: Pick<ItemDetailsState, 'moveMutation' | 'node'> & {
+  paddingBottom: number;
+  onMove: () => void;
+}) {
+  return (
+    <View
+      className="absolute inset-x-0 bottom-0 flex-row gap-2.5 bg-card px-5 pt-3"
+      style={{ paddingBottom }}>
+      <Button
+        className="flex-1"
+        label="Mudou de lugar"
+        leading={<Icon3D name="localizacao" size={22} />}
+        pending={moveMutation.isPending}
+        onPress={onMove}
+      />
+      <IconButton
+        accessibilityLabel="Editar item"
+        icon="edit"
+        size="lg"
+        variant="primary"
+        onPress={() => router.push(`/nodes/${node.id}/edit`)}
+      />
+    </View>
   );
 }
 

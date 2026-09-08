@@ -47,8 +47,55 @@ export function ListRow({
   accessibilityLabel,
 }: ListRowProps) {
   const showChevron = trailing === undefined && (chevron ?? onPress !== undefined);
+  const classes = cn(
+    'min-h-[56px] flex-row items-center gap-3 px-4 py-2',
+    disabled && 'opacity-50',
+    className,
+  );
 
-  const content = (
+  return (
+    <ListRowContainer
+      accessibilityLabel={accessibilityLabel ?? title}
+      classes={classes}
+      disabled={disabled}
+      onPress={onPress}>
+      <ListRowContent
+        destructive={destructive}
+        icon={icon}
+        icon3d={icon3d}
+        leading={leading}
+        showChevron={showChevron}
+        subtitle={subtitle}
+        title={title}
+        trailing={trailing}
+        value={value}
+        valueClassName={valueClassName}
+      />
+    </ListRowContainer>
+  );
+}
+
+type ListRowContentProps = Omit<
+  ListRowProps,
+  'chevron' | 'disabled' | 'onPress' | 'className' | 'accessibilityLabel'
+> & {
+  destructive: boolean;
+  showChevron: boolean;
+};
+
+function ListRowContent({
+  title,
+  subtitle,
+  icon3d,
+  icon,
+  leading,
+  value,
+  valueClassName,
+  trailing,
+  destructive,
+  showChevron,
+}: ListRowContentProps) {
+  return (
     <>
       {leading ??
         (icon3d ? (
@@ -90,28 +137,37 @@ export function ListRow({
       ) : null}
     </>
   );
+}
 
-  const classes = cn(
-    'min-h-[56px] flex-row items-center gap-3 px-4 py-2',
-    disabled && 'opacity-50',
-    className,
-  );
+type ListRowContainerProps = PropsWithChildren<{
+  accessibilityLabel: string;
+  classes: string;
+  disabled: boolean;
+  onPress?: () => void;
+}>;
 
+function ListRowContainer({
+  children,
+  accessibilityLabel,
+  classes,
+  disabled,
+  onPress,
+}: ListRowContainerProps) {
   if (onPress) {
     return (
       <Pressable
-        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
         className={cn(classes, 'active:bg-secondary')}
         disabled={disabled}
         onPress={onPress}>
-        {content}
+        {children}
       </Pressable>
     );
   }
 
-  return <View className={classes}>{content}</View>;
+  return <View className={classes}>{children}</View>;
 }
 
 type ListGroupProps = PropsWithChildren<{

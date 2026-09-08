@@ -35,6 +35,39 @@ import { SectionTitle } from '@/shared/components/ui/section-title';
 import { formatMemberSince } from '@/shared/lib/date';
 
 export default function ProfileScreen() {
+  const profile = useProfile();
+
+  return (
+    <Screen background="inset" edges={['top', 'left', 'right', 'bottom']}>
+      <StatusBar style="dark" />
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScreenHeader
+          icon="back"
+          right={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !profile.hasChanges }}
+              disabled={!profile.hasChanges || profile.updateMutation.isPending}
+              hitSlop={8}
+              onPress={() => void profile.save()}>
+              <Text
+                className={`font-sans-semibold text-[15px] ${profile.hasChanges ? 'text-primary' : 'text-muted-foreground-3'}`}>
+                {profile.updateMutation.isPending ? 'Salvando…' : 'Salvar'}
+              </Text>
+            </Pressable>
+          }
+          title="Perfil"
+          variant="modal"
+        />
+        <ProfileContent {...profile} />
+      </KeyboardAvoidingView>
+    </Screen>
+  );
+}
+
+function useProfile() {
   const { session } = useAuthSession();
   const meQuery = useMeQuery();
   const subscriptionQuery = useSubscriptionQuery();
@@ -79,124 +112,119 @@ export default function ProfileScreen() {
     : '';
   const memberSince = meQuery.data ? formatMemberSince(meQuery.data.createdAt) : '';
 
+  return {
+    confirmSignOut,
+    currentName,
+    email,
+    hasChanges,
+    isPro,
+    memberSince,
+    meQuery,
+    nameError,
+    planLine,
+    save,
+    serverError,
+    setName,
+    subscription,
+    updateMutation,
+  };
+}
+
+type ProfileContentProps = ReturnType<typeof useProfile>;
+
+function ProfileContent({
+  confirmSignOut,
+  currentName,
+  email,
+  isPro,
+  memberSince,
+  meQuery,
+  nameError,
+  planLine,
+  save,
+  serverError,
+  setName,
+}: ProfileContentProps) {
   return (
-    <Screen background="inset" edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar style="dark" />
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScreenHeader
-          icon="back"
-          right={
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !hasChanges }}
-              disabled={!hasChanges || updateMutation.isPending}
-              hitSlop={8}
-              onPress={() => void save()}>
-              <Text
-                className={`font-sans-semibold text-[15px] ${hasChanges ? 'text-primary' : 'text-muted-foreground-3'}`}>
-                {updateMutation.isPending ? 'Salvando…' : 'Salvar'}
-              </Text>
-            </Pressable>
-          }
-          title="Perfil"
-          variant="modal"
+    <ScrollView
+      contentContainerClassName="gap-5 pb-8"
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}>
+      <View className="items-center gap-2 pt-4">
+        <Avatar imageUri={meQuery.data?.image} name={currentName || 'Usuário'} size="xl" />
+      </View>
+
+      <View className="gap-3">
+        <Input
+          autoComplete="name"
+          className="border-border-soft bg-card"
+          errorMessage={nameError}
+          icon="person"
+          label="Nome"
+          placeholder="Como podemos chamar você?"
+          returnKeyType="done"
+          value={currentName}
+          onChangeText={setName}
+          onSubmitEditing={() => void save()}
         />
-        <ScrollView
-          contentContainerClassName="gap-5 pb-8"
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
-          <View className="items-center gap-2 pt-4">
-            <Avatar imageUri={meQuery.data?.image} name={currentName || 'Usuário'} size="xl" />
-          </View>
+        <Input
+          className="border-border-soft bg-card"
+          editable={false}
+          icon="email"
+          label="E-mail"
+          trailing={
+            meQuery.data?.emailVerified ? <Badge label="Verificado" variant="accent" /> : undefined
+          }
+          value={email}
+        />
+        <FormError message={serverError} />
+      </View>
 
-          <View className="gap-3">
-            <Input
-              autoComplete="name"
-              className="border-border-soft bg-card"
-              errorMessage={nameError}
-              icon="person"
-              label="Nome"
-              placeholder="Como podemos chamar você?"
-              returnKeyType="done"
-              value={currentName}
-              onChangeText={setName}
-              onSubmitEditing={() => void save()}
-            />
-            <Input
-              className="border-border-soft bg-card"
-              editable={false}
-              icon="email"
-              label="E-mail"
-              trailing={
-                meQuery.data?.emailVerified ? (
-                  <Badge label="Verificado" variant="accent" />
-                ) : undefined
-              }
-              value={email}
-            />
-            <FormError message={serverError} />
-          </View>
-
-          <View className="gap-2">
-            <SectionTitle title="Plano" variant="overline" />
-            <Card
-              accessibilityLabel="Abrir assinatura"
-              className="flex-row items-center gap-3 px-3.5 py-3"
-              variant="outlined"
-              onPress={() => router.push('/subscription')}>
-              <Icon3D name="caixa-aberta" size={40} />
-              <View className="min-w-0 flex-1">
-                <Text className="font-sans-bold text-[15px] text-foreground">
-                  {isPro ? 'Premium' : 'Plano gratuito'}
-                </Text>
-                <Text
-                  className="mt-0.5 font-sans text-[13px] text-muted-foreground"
-                  numberOfLines={1}>
-                  {[planLine, memberSince ? `membro desde ${memberSince}` : '']
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-              </View>
-              {!isPro ? (
-                <View className="rounded-xs bg-primary px-3 py-1.5">
-                  <Text className="font-sans-bold text-[13px] text-primary-foreground">
-                    Premium
-                  </Text>
-                </View>
-              ) : null}
-            </Card>
-          </View>
-
-          <View className="gap-2">
-            <SectionTitle title="Conta" variant="overline" />
-            <ListGroup>
-              <ListRow
-                icon="lock"
-                title="Alterar senha"
-                onPress={() => router.push('/profile/change-password')}
-              />
-              <ListDivider />
-              <ListRow
-                chevron={false}
-                icon="logout"
-                title="Sair da conta"
-                onPress={confirmSignOut}
-              />
-            </ListGroup>
-          </View>
-
-          <Pressable
-            accessibilityRole="button"
-            className="items-center py-3"
-            onPress={() => router.push('/profile/delete-account')}>
-            <Text className="font-sans-semibold text-[14px] text-destructive">
-              Excluir minha conta
+      <View className="gap-2">
+        <SectionTitle title="Plano" variant="overline" />
+        <Card
+          accessibilityLabel="Abrir assinatura"
+          className="flex-row items-center gap-3 px-3.5 py-3"
+          variant="outlined"
+          onPress={() => router.push('/subscription')}>
+          <Icon3D name="caixa-aberta" size={40} />
+          <View className="min-w-0 flex-1">
+            <Text className="font-sans-bold text-[15px] text-foreground">
+              {isPro ? 'Premium' : 'Plano gratuito'}
             </Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+            <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground" numberOfLines={1}>
+              {[planLine, memberSince ? `membro desde ${memberSince}` : '']
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+          </View>
+          {!isPro ? (
+            <View className="rounded-xs bg-primary px-3 py-1.5">
+              <Text className="font-sans-bold text-[13px] text-primary-foreground">Premium</Text>
+            </View>
+          ) : null}
+        </Card>
+      </View>
+
+      <View className="gap-2">
+        <SectionTitle title="Conta" variant="overline" />
+        <ListGroup>
+          <ListRow
+            icon="lock"
+            title="Alterar senha"
+            onPress={() => router.push('/profile/change-password')}
+          />
+          <ListDivider />
+          <ListRow chevron={false} icon="logout" title="Sair da conta" onPress={confirmSignOut} />
+        </ListGroup>
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        className="items-center py-3"
+        onPress={() => router.push('/profile/delete-account')}>
+        <Text className="font-sans-semibold text-[14px] text-destructive">Excluir minha conta</Text>
+      </Pressable>
+    </ScrollView>
   );
 }

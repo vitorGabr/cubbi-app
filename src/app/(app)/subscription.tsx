@@ -38,6 +38,39 @@ const GRADIENT = [colors.primaryGradientFrom, colors.primaryGradientTo] as const
 const BENEFITS = ['Itens ilimitados', 'Ambientes ilimitados', 'Cancele quando quiser'];
 
 export default function SubscriptionScreen() {
+  const subscriptionScreen = useSubscriptionScreen();
+  const {
+    chosenPackage,
+    entitlement,
+    errorMessage,
+    freeLimitLabel,
+    isActive,
+    plans,
+    pullToRefresh,
+    selectedPlan,
+    server,
+    setChosenPackage,
+    subscription,
+  } = subscriptionScreen;
+
+  return (
+    <SubscriptionContent
+      chosenPackage={chosenPackage}
+      entitlement={entitlement}
+      errorMessage={errorMessage}
+      freeLimitLabel={freeLimitLabel}
+      isActive={isActive}
+      plans={plans}
+      pullToRefresh={pullToRefresh}
+      selectedPlan={selectedPlan}
+      server={server}
+      setChosenPackage={setChosenPackage}
+      subscription={subscription}
+    />
+  );
+}
+
+function useSubscriptionScreen() {
   const subscription = useRevenueCatSubscription();
   const pullToRefresh = usePullToRefresh(subscription.refetchAll);
   const [chosenPackage, setChosenPackage] = useState<string | null>(null);
@@ -54,6 +87,35 @@ export default function SubscriptionScreen() {
   const freeLimitLabel =
     freeLimit !== undefined && !isUnlimited(freeLimit) ? formatUsageLimit(freeLimit) : null;
 
+  return {
+    chosenPackage,
+    entitlement,
+    errorMessage,
+    freeLimitLabel,
+    isActive,
+    plans,
+    pullToRefresh,
+    selectedPlan,
+    server,
+    setChosenPackage,
+    subscription,
+  };
+}
+
+type SubscriptionScreenState = ReturnType<typeof useSubscriptionScreen>;
+
+function SubscriptionContent({
+  entitlement,
+  errorMessage,
+  freeLimitLabel,
+  isActive,
+  plans,
+  pullToRefresh,
+  selectedPlan,
+  server,
+  setChosenPackage,
+  subscription,
+}: SubscriptionScreenState) {
   return (
     <Screen contentClassName="px-0" edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar style="dark" />
@@ -68,126 +130,219 @@ export default function SubscriptionScreen() {
           />
         }
         showsVerticalScrollIndicator={false}>
-        <View className="flex-row items-center justify-between py-3">
-          <IconButton accessibilityLabel="Fechar" icon="close" onPress={() => router.back()} />
-          {subscription.isSupported && subscription.hasApiKey ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ busy: subscription.isRestoring }}
-              disabled={subscription.isRestoring}
-              hitSlop={8}
-              onPress={() => subscription.restore()}>
-              <Text className="font-sans-semibold text-[15px] text-muted-foreground">
-                {subscription.isRestoring ? 'Restaurando…' : 'Restaurar compra'}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-
+        <SubscriptionHeader subscription={subscription} />
         <PremiumHero />
-
-        {isActive ? (
-          <ActivePlan
-            billingLine={formatBillingLine(
-              entitlement,
-              subscription.packages.find(
-                (item) => item.productIdentifier === entitlement?.productIdentifier,
-              ),
-            )}
-            canManage={subscription.isSupported && subscription.hasApiKey}
-            storeName={getStoreName(entitlement?.store ?? null)}
-            usedLabel={
-              server
-                ? `${server.usage.nodes} ${server.usage.nodes === 1 ? 'item' : 'itens'} cadastrados`
-                : null
-            }
-            onManage={subscription.openManagement}
-          />
-        ) : (
-          <>
-            <View className="items-center gap-2 px-1">
-              <Text className="text-center font-sans-extrabold text-[26px] leading-[30px] tracking-[-0.8px] text-foreground">
-                Guarde tudo, sem limite
-              </Text>
-              <Text className="text-center font-sans text-[15px] leading-[22px] text-muted-foreground">
-                {freeLimitLabel
-                  ? `O plano gratuito vai até ${freeLimitLabel} itens. Com o Premium você cadastra quantos quiser.`
-                  : 'Com o Premium você cadastra quantos itens quiser.'}
-              </Text>
-            </View>
-
-            <View className="gap-3.5">
-              {BENEFITS.map((benefit) => (
-                <View className="flex-row items-center gap-3" key={benefit}>
-                  <View className="h-[26px] w-[26px] items-center justify-center rounded-full bg-accent">
-                    <AppIcon color={colors.primary} name="check" size={14} strokeWidth={3} />
-                  </View>
-                  <Text className="font-sans-semibold text-[15px] text-foreground">{benefit}</Text>
-                </View>
-              ))}
-            </View>
-
-            {!subscription.isSupported ? (
-              <Notice text="As compras estão disponíveis nos aplicativos Android e iOS." />
-            ) : !subscription.hasApiKey ? (
-              <Notice text="As assinaturas estão indisponíveis no momento. Tente novamente mais tarde." />
-            ) : subscription.isLoading ? (
-              <View className="items-center py-6">
-                <Spinner />
-              </View>
-            ) : plans.length === 0 ? (
-              <View className="gap-3">
-                <Notice text="Não foi possível carregar as opções da loja. Verifique sua conexão e tente novamente." />
-                <Button
-                  label="Tentar novamente"
-                  size="md"
-                  variant="secondary"
-                  onPress={() => void subscription.refresh()}
-                />
-              </View>
-            ) : (
-              <View className="gap-2.5">
-                {plans.map((plan) => (
-                  <PlanOption
-                    key={plan.packageIdentifier}
-                    plan={plan}
-                    selected={plan.packageIdentifier === selectedPlan?.packageIdentifier}
-                    onSelect={setChosenPackage}
-                  />
-                ))}
-              </View>
-            )}
-          </>
-        )}
-
-        {errorMessage ? (
-          <Text className="text-center font-sans text-[14px] leading-5 text-destructive-foreground">
-            {errorMessage}
-          </Text>
-        ) : null}
-
+        <SubscriptionPlan
+          {...{
+            entitlement,
+            freeLimitLabel,
+            isActive,
+            plans,
+            selectedPlan,
+            server,
+            setChosenPackage,
+            subscription,
+          }}
+        />
+        <SubscriptionError message={errorMessage} />
         <View className="flex-1" />
-
-        {!isActive &&
-        selectedPlan &&
-        plans.length > 0 &&
-        subscription.isSupported &&
-        subscription.hasApiKey ? (
-          <View className="gap-3">
-            <Button
-              label={ctaLabel(selectedPlan)}
-              pending={subscription.pendingPackage !== null}
-              onPress={() => subscription.purchase(selectedPlan.packageIdentifier)}
-            />
-            <Text className="text-center font-sans text-[12px] leading-[19px] text-muted-foreground-3">
-              {getPaywallFootnote(selectedPlan)} Cobrança recorrente via App Store ou Google Play.
-            </Text>
-          </View>
-        ) : null}
-
+        <SubscriptionCta {...{ isActive, plans, selectedPlan, subscription }} />
         <LegalFooter action="Ao assinar" />
       </ScrollView>
     </Screen>
+  );
+}
+
+function SubscriptionHeader({ subscription }: Pick<SubscriptionScreenState, 'subscription'>) {
+  return (
+    <View className="flex-row items-center justify-between py-3">
+      <IconButton accessibilityLabel="Fechar" icon="close" onPress={() => router.back()} />
+      {subscription.isSupported && subscription.hasApiKey ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ busy: subscription.isRestoring }}
+          disabled={subscription.isRestoring}
+          hitSlop={8}
+          onPress={() => subscription.restore()}>
+          <Text className="font-sans-semibold text-[15px] text-muted-foreground">
+            {subscription.isRestoring ? 'Restaurando…' : 'Restaurar compra'}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+function SubscriptionPlan({
+  entitlement,
+  freeLimitLabel,
+  isActive,
+  plans,
+  selectedPlan,
+  server,
+  setChosenPackage,
+  subscription,
+}: Pick<
+  SubscriptionScreenState,
+  | 'entitlement'
+  | 'freeLimitLabel'
+  | 'isActive'
+  | 'plans'
+  | 'selectedPlan'
+  | 'server'
+  | 'setChosenPackage'
+  | 'subscription'
+>) {
+  if (isActive)
+    return (
+      <ActivePlan
+        billingLine={formatBillingLine(
+          entitlement,
+          subscription.packages.find(
+            (item) => item.productIdentifier === entitlement?.productIdentifier,
+          ),
+        )}
+        canManage={subscription.isSupported && subscription.hasApiKey}
+        storeName={getStoreName(entitlement?.store ?? null)}
+        usedLabel={
+          server
+            ? `${server.usage.nodes} ${server.usage.nodes === 1 ? 'item' : 'itens'} cadastrados`
+            : null
+        }
+        onManage={subscription.openManagement}
+      />
+    );
+  return (
+    <InactivePlan
+      freeLimitLabel={freeLimitLabel}
+      plans={plans}
+      selectedPlan={selectedPlan}
+      setChosenPackage={setChosenPackage}
+      subscription={subscription}
+    />
+  );
+}
+
+function InactivePlan({
+  freeLimitLabel,
+  plans,
+  selectedPlan,
+  setChosenPackage,
+  subscription,
+}: Pick<
+  SubscriptionScreenState,
+  'freeLimitLabel' | 'plans' | 'selectedPlan' | 'setChosenPackage' | 'subscription'
+>) {
+  return (
+    <>
+      <View className="items-center gap-2 px-1">
+        <Text className="text-center font-sans-extrabold text-[26px] leading-[30px] tracking-[-0.8px] text-foreground">
+          Guarde tudo, sem limite
+        </Text>
+        <Text className="text-center font-sans text-[15px] leading-[22px] text-muted-foreground">
+          {freeLimitLabel
+            ? `O plano gratuito vai até ${freeLimitLabel} itens. Com o Premium você cadastra quantos quiser.`
+            : 'Com o Premium você cadastra quantos itens quiser.'}
+        </Text>
+      </View>
+      <View className="gap-3.5">
+        {BENEFITS.map((benefit) => (
+          <View className="flex-row items-center gap-3" key={benefit}>
+            <View className="h-[26px] w-[26px] items-center justify-center rounded-full bg-accent">
+              <AppIcon color={colors.primary} name="check" size={14} strokeWidth={3} />
+            </View>
+            <Text className="font-sans-semibold text-[15px] text-foreground">{benefit}</Text>
+          </View>
+        ))}
+      </View>
+      <PlanAvailability
+        plans={plans}
+        selectedPlan={selectedPlan}
+        setChosenPackage={setChosenPackage}
+        subscription={subscription}
+      />
+    </>
+  );
+}
+
+function PlanAvailability({
+  plans,
+  selectedPlan,
+  setChosenPackage,
+  subscription,
+}: Pick<SubscriptionScreenState, 'plans' | 'selectedPlan' | 'setChosenPackage' | 'subscription'>) {
+  if (!subscription.isSupported)
+    return <Notice text="As compras estão disponíveis nos aplicativos Android e iOS." />;
+  if (!subscription.hasApiKey)
+    return (
+      <Notice text="As assinaturas estão indisponíveis no momento. Tente novamente mais tarde." />
+    );
+  if (subscription.isLoading)
+    return (
+      <View className="items-center py-6">
+        <Spinner />
+      </View>
+    );
+  if (plans.length === 0)
+    return (
+      <View className="gap-3">
+        <Notice text="Não foi possível carregar as opções da loja. Verifique sua conexão e tente novamente." />
+        <Button
+          label="Tentar novamente"
+          size="md"
+          variant="secondary"
+          onPress={() => void subscription.refresh()}
+        />
+      </View>
+    );
+  return (
+    <View className="gap-2.5">
+      {plans.map((plan) => (
+        <PlanOption
+          key={plan.packageIdentifier}
+          plan={plan}
+          selected={plan.packageIdentifier === selectedPlan?.packageIdentifier}
+          onSelect={setChosenPackage}
+        />
+      ))}
+    </View>
+  );
+}
+
+function SubscriptionError({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <Text className="text-center font-sans text-[14px] leading-5 text-destructive-foreground">
+      {message}
+    </Text>
+  );
+}
+
+function SubscriptionCta({
+  isActive,
+  plans,
+  selectedPlan,
+  subscription,
+}: Pick<SubscriptionScreenState, 'isActive' | 'plans' | 'selectedPlan' | 'subscription'>) {
+  if (
+    isActive ||
+    !selectedPlan ||
+    plans.length === 0 ||
+    !subscription.isSupported ||
+    !subscription.hasApiKey
+  )
+    return null;
+  return (
+    <View className="gap-3">
+      <Button
+        label={ctaLabel(selectedPlan)}
+        pending={subscription.pendingPackage !== null}
+        onPress={() => subscription.purchase(selectedPlan.packageIdentifier)}
+      />
+      <Text className="text-center font-sans text-[12px] leading-[19px] text-muted-foreground-3">
+        {getPaywallFootnote(selectedPlan)} Cobrança recorrente via App Store ou Google Play.
+      </Text>
+    </View>
   );
 }
 

@@ -73,29 +73,6 @@ export function Sheet({
   const handleAction = onAction ?? (() => innerRef.current?.dismiss());
   const paddingBottom = Math.max(insets.bottom, 16);
 
-  const header = title ? (
-    <View className="flex-row items-center justify-between px-5 pb-3 pt-1">
-      <Text className="font-sans-extrabold text-[20px] text-foreground">{title}</Text>
-      {actionLabel ? (
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={handleAction}>
-          <Text className="font-sans-semibold text-[15px] text-primary">{actionLabel}</Text>
-        </Pressable>
-      ) : null}
-    </View>
-  ) : null;
-
-  const body = scrollable ? (
-    <BottomSheetScrollView
-      contentContainerStyle={{ paddingBottom: footer ? 8 : paddingBottom }}
-      keyboardShouldPersistTaps="handled">
-      <View className={cn('px-5', contentClassName)}>{children}</View>
-    </BottomSheetScrollView>
-  ) : (
-    <BottomSheetView style={{ paddingBottom: footer ? 8 : paddingBottom }}>
-      <View className={cn('px-5', contentClassName)}>{children}</View>
-    </BottomSheetView>
-  );
-
   return (
     <BottomSheetModal
       android_keyboardInputMode="adjustResize"
@@ -108,28 +85,104 @@ export function Sheet({
       ref={assignRef}
       snapPoints={snapPoints}
       onDismiss={onDismiss}>
-      {scrollable ? (
-        <View style={{ flex: 1 }}>
-          {header}
-          {body}
-          {footer ? (
-            <View className="px-5 pt-2" style={{ paddingBottom }}>
-              {footer}
-            </View>
-          ) : null}
-        </View>
-      ) : (
-        <BottomSheetView style={{ paddingBottom: footer ? paddingBottom : 0 }}>
-          {header}
-          <View
-            className={cn('px-5', contentClassName)}
-            style={{ paddingBottom: footer ? 8 : paddingBottom }}>
-            {children}
-          </View>
-          {footer ? <View className="px-5 pt-2">{footer}</View> : null}
-        </BottomSheetView>
-      )}
+      <SheetBody
+        contentClassName={contentClassName}
+        footer={footer}
+        paddingBottom={paddingBottom}
+        scrollable={scrollable}
+        title={title}
+        onAction={handleAction}
+        actionLabel={actionLabel}>
+        {children}
+      </SheetBody>
     </BottomSheetModal>
+  );
+}
+
+type SheetBodyProps = Pick<
+  SheetProps,
+  'actionLabel' | 'contentClassName' | 'footer' | 'scrollable' | 'title'
+> &
+  PropsWithChildren<{
+    paddingBottom: number;
+    onAction: () => void;
+  }>;
+
+function SheetBody({
+  actionLabel,
+  children,
+  contentClassName,
+  footer,
+  paddingBottom,
+  scrollable,
+  title,
+  onAction,
+}: SheetBodyProps) {
+  if (scrollable) {
+    return (
+      <View style={{ flex: 1 }}>
+        <SheetHeader actionLabel={actionLabel} title={title} onAction={onAction} />
+        <BottomSheetScrollView
+          contentContainerStyle={{ paddingBottom: footer ? 8 : paddingBottom }}
+          keyboardShouldPersistTaps="handled">
+          <SheetContent className={contentClassName}>{children}</SheetContent>
+        </BottomSheetScrollView>
+        <SheetFooter footer={footer} paddingBottom={paddingBottom} />
+      </View>
+    );
+  }
+  return (
+    <BottomSheetView style={{ paddingBottom: footer ? paddingBottom : 0 }}>
+      <SheetHeader actionLabel={actionLabel} title={title} onAction={onAction} />
+      <SheetContent className={contentClassName} paddingBottom={footer ? 8 : paddingBottom}>
+        {children}
+      </SheetContent>
+      <SheetFooter footer={footer} />
+    </BottomSheetView>
+  );
+}
+
+function SheetHeader({
+  actionLabel,
+  title,
+  onAction,
+}: Pick<SheetProps, 'actionLabel' | 'title'> & { onAction: () => void }) {
+  if (!title) return null;
+  return (
+    <View className="flex-row items-center justify-between px-5 pb-3 pt-1">
+      <Text className="font-sans-extrabold text-[20px] text-foreground">{title}</Text>
+      {actionLabel ? (
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={onAction}>
+          <Text className="font-sans-semibold text-[15px] text-primary">{actionLabel}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+function SheetContent({
+  children,
+  className,
+  paddingBottom,
+}: PropsWithChildren<{ className?: string; paddingBottom?: number }>) {
+  return (
+    <View
+      className={cn('px-5', className)}
+      style={paddingBottom === undefined ? undefined : { paddingBottom }}>
+      {children}
+    </View>
+  );
+}
+
+function SheetFooter({
+  footer,
+  paddingBottom,
+}: Pick<SheetProps, 'footer'> & { paddingBottom?: number }) {
+  if (!footer) return null;
+  return (
+    <View className="px-5 pt-2" style={paddingBottom === undefined ? undefined : { paddingBottom }}>
+      {footer}
+    </View>
   );
 }
 

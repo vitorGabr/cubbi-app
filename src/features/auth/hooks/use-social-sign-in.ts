@@ -24,19 +24,17 @@ export function useSocialSignIn() {
 
     try {
       const signedIn = provider === 'google' ? await signInWithGoogle() : await signInWithApple();
-      if (!signedIn) {
-        return;
+      if (signedIn) {
+        await refreshSession();
       }
-      await refreshSession();
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
           : `Não foi possível entrar com ${providerLabel[provider]}. Tente novamente.`,
       );
-    } finally {
-      setPending(null);
     }
+    setPending(null);
   }
 
   return {

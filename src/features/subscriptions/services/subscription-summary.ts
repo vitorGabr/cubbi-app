@@ -13,6 +13,7 @@ import type {
 } from '@/features/subscriptions/types/subscription.types';
 
 const warningRatio = 0.8;
+const usageLimitFormatter = new Intl.NumberFormat('pt-BR');
 
 export type UsageTone = 'normal' | 'warning' | 'full';
 
@@ -60,7 +61,7 @@ export function isUnlimited(limit: number): boolean {
 }
 
 export function formatUsageLimit(limit: number): string {
-  return isUnlimited(limit) ? 'ilimitado' : new Intl.NumberFormat('pt-BR').format(limit);
+  return isUnlimited(limit) ? 'ilimitado' : usageLimitFormatter.format(limit);
 }
 
 export function getUsageMeters(subscription: Subscription): UsageMeter[] {

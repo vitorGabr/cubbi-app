@@ -50,10 +50,9 @@ export function ItemCamera({ onClose, onCapture, onOpenLibrary }: ItemCameraProp
       if (mounted.current) setPhoto({ uri: picture.uri, mimeType: 'image/jpeg' });
     } catch {
       if (mounted.current) setError('Não foi possível tirar a foto. Tente novamente.');
-    } finally {
-      capturing.current = false;
-      if (mounted.current) setPending(false);
     }
+    capturing.current = false;
+    if (mounted.current) setPending(false);
   }
 
   return (

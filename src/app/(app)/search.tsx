@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { SearchResultCard } from '@/features/nodes/components/search-result-card';
@@ -28,6 +28,21 @@ const SEARCH_DEBOUNCE_MS = 300;
 const MAX_QUERY_LENGTH = 200;
 
 export default function SearchScreen() {
+  const search = useSearch();
+  const { environments, nodeActionsSheet, scopeId } = search;
+
+  return (
+    <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
+      <StatusBar style="dark" />
+      <SearchHeader {...search} />
+      <SearchScopes environments={environments} scopeId={scopeId} onSelect={search.setScopeId} />
+      <SearchResults {...search} />
+      {nodeActionsSheet}
+    </Screen>
+  );
+}
+
+function useSearch() {
   const params = useLocalSearchParams<{ 'root-id'?: string }>();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -89,131 +104,209 @@ export default function SearchScreen() {
     router.push({ pathname: '/nodes/create', params: { parentId: scopeId, title: query } });
   }
 
-  const recentList =
-    recent.length > 0 ? (
-      <View className="gap-1 pt-4">
-        <View className="flex-row items-baseline justify-between">
-          <Text className="font-sans-bold text-[15px] text-foreground">Buscas recentes</Text>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={clearRecent}>
-            <Text className="font-sans-semibold text-[13px] text-muted-foreground">Limpar</Text>
-          </Pressable>
-        </View>
-        {recent.map((term, index) => (
-          <View
-            className={`flex-row items-center gap-3 py-3 ${index < recent.length - 1 ? 'border-b border-border-soft' : ''}`}
-            key={term}>
-            <AppIcon color={colors.mutedForeground3} name="clock" size={18} />
-            <Pressable
-              accessibilityLabel={`Buscar ${term}`}
-              accessibilityRole="button"
-              className="flex-1 py-0.5"
-              onPress={() => {
-                setText(term);
-                setQuery(term);
-              }}>
-              <Text className="font-sans text-[15px] text-foreground">{term}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityLabel={`Remover ${term} das buscas recentes`}
-              accessibilityRole="button"
-              hitSlop={8}
-              onPress={() => forgetSearch(term)}>
-              <AppIcon color={colors.mutedForeground3} name="close" size={18} />
-            </Pressable>
-          </View>
-        ))}
-      </View>
-    ) : null;
+  return {
+    clearRecent,
+    createFromQuery,
+    environments,
+    forgetSearch,
+    isSearching,
+    nodeActionsSheet,
+    nodeIndex,
+    openNodeActions,
+    openResult,
+    query,
+    recent,
+    rememberSearch,
+    results,
+    scopeId,
+    searchQuery,
+    setQuery,
+    setScopeId,
+    setText,
+    text,
+    total,
+  };
+}
 
+type SearchState = ReturnType<typeof useSearch>;
+
+function SearchHeader({
+  rememberSearch,
+  setQuery,
+  setText,
+  text,
+}: Pick<SearchState, 'rememberSearch' | 'setQuery' | 'setText' | 'text'>) {
   return (
-    <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
-      <View className="flex-row items-center gap-2.5 px-5 pb-3 pt-2">
-        <SearchBar
-          autoFocus
-          className="flex-1"
-          maxLength={MAX_QUERY_LENGTH}
-          placeholder="Buscar um item..."
-          value={text}
-          onChangeText={setText}
-          onClear={() => setText('')}
-          onSubmitEditing={() => {
-            const term = text.trim();
-            setQuery(term);
-            if (term) {
-              rememberSearch(term);
-            }
-          }}
+    <View className="flex-row items-center gap-2.5 px-5 pb-3 pt-2">
+      <SearchBar
+        autoFocus
+        className="flex-1"
+        maxLength={MAX_QUERY_LENGTH}
+        placeholder="Buscar um item..."
+        value={text}
+        onChangeText={setText}
+        onClear={() => setText('')}
+        onSubmitEditing={() => {
+          const term = text.trim();
+          setQuery(term);
+          if (term) {
+            rememberSearch(term);
+          }
+        }}
+      />
+      <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()}>
+        <Text className="font-sans-semibold text-[15px] text-primary">Cancelar</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function SearchScopes({
+  environments,
+  scopeId,
+  onSelect,
+}: {
+  environments: NodeListItem[];
+  scopeId: string;
+  onSelect: (id: string) => void;
+}) {
+  if (environments.length === 0) return null;
+  return (
+    <FlatList
+      className="max-h-12"
+      contentContainerClassName="gap-2 px-5"
+      data={environments}
+      extraData={scopeId}
+      horizontal
+      keyboardShouldPersistTaps="handled"
+      keyExtractor={(environment) => environment.id}
+      showsHorizontalScrollIndicator={false}
+      ListHeaderComponent={
+        <Chip label="Todos" selected={scopeId === ''} size="sm" onPress={() => onSelect('')} />
+      }
+      renderItem={({ item: environment }) => (
+        <Chip
+          label={environment.title}
+          selected={scopeId === environment.id}
+          size="sm"
+          onPress={() => onSelect(environment.id)}
         />
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()}>
-          <Text className="font-sans-semibold text-[15px] text-primary">Cancelar</Text>
+      )}
+    />
+  );
+}
+
+function SearchResults({
+  clearRecent,
+  createFromQuery,
+  forgetSearch,
+  isSearching,
+  nodeIndex,
+  openNodeActions,
+  openResult,
+  query,
+  recent,
+  results,
+  searchQuery,
+  setQuery,
+  setText,
+  total,
+}: SearchState) {
+  const recentList = (
+    <RecentSearches
+      clearRecent={clearRecent}
+      forgetSearch={forgetSearch}
+      recent={recent}
+      setQuery={setQuery}
+      setText={setText}
+    />
+  );
+  return (
+    <FlatList
+      contentContainerClassName="grow gap-2.5 px-5 pb-10 pt-4"
+      data={isSearching ? [] : results}
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
+      keyExtractor={(node) => node.id}
+      renderItem={({ item }) => (
+        <SearchResultCard
+          highlight={query}
+          location={[nodeLocationLabel(item, nodeIndex), item.description]
+            .filter(Boolean)
+            .join(' · ')}
+          node={item}
+          onLongPress={() => openNodeActions(item)}
+          onPress={() => openResult(item)}
+        />
+      )}
+      ListHeaderComponent={
+        query.length > 0 && !isSearching && !searchQuery.isError && results.length > 0 ? (
+          <Text className="font-sans-semibold text-[13px] text-muted-foreground">
+            {total} {total === 1 ? 'resultado' : 'resultados'}
+          </Text>
+        ) : null
+      }
+      ListFooterComponent={query.length === 0 || results.length > 0 ? recentList : null}
+      ListEmptyComponent={
+        isSearching ? (
+          <LoadingState label="Procurando..." />
+        ) : query.length === 0 ? null : searchQuery.isError ? (
+          <ErrorState error={searchQuery.error} onRetry={() => void searchQuery.refetch()} />
+        ) : (
+          <EmptyState
+            actionIcon="add"
+            actionLabel={`Cadastrar “${query}”`}
+            description={`Nenhum item com “${query}”. Confira a escrita ou cadastre agora para não perder de novo.`}
+            icon3d="caixa-com-lupa"
+            title="Nada encontrado"
+            onAction={createFromQuery}
+          />
+        )
+      }
+    />
+  );
+}
+
+function RecentSearches({
+  clearRecent,
+  forgetSearch,
+  recent,
+  setQuery,
+  setText,
+}: Pick<SearchState, 'clearRecent' | 'forgetSearch' | 'recent' | 'setQuery' | 'setText'>) {
+  if (recent.length === 0) return null;
+  return (
+    <View className="gap-1 pt-4">
+      <View className="flex-row items-baseline justify-between">
+        <Text className="font-sans-bold text-[15px] text-foreground">Buscas recentes</Text>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={clearRecent}>
+          <Text className="font-sans-semibold text-[13px] text-muted-foreground">Limpar</Text>
         </Pressable>
       </View>
-
-      {environments.length > 0 ? (
-        <ScrollView
-          className="max-h-12"
-          contentContainerClassName="gap-2 px-5"
-          horizontal
-          keyboardShouldPersistTaps="handled"
-          showsHorizontalScrollIndicator={false}>
-          <Chip label="Todos" selected={scopeId === ''} size="sm" onPress={() => setScopeId('')} />
-          {environments.map((environment) => (
-            <Chip
-              key={environment.id}
-              label={environment.title}
-              selected={scopeId === environment.id}
-              size="sm"
-              onPress={() => setScopeId(environment.id)}
-            />
-          ))}
-        </ScrollView>
-      ) : null}
-
-      <FlatList
-        contentContainerClassName="grow gap-2.5 px-5 pb-10 pt-4"
-        data={isSearching ? [] : results}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        keyExtractor={(node) => node.id}
-        renderItem={({ item }) => (
-          <SearchResultCard
-            highlight={query}
-            location={[nodeLocationLabel(item, nodeIndex), item.description]
-              .filter(Boolean)
-              .join(' · ')}
-            node={item}
-            onLongPress={() => openNodeActions(item)}
-            onPress={() => openResult(item)}
-          />
-        )}
-        ListHeaderComponent={
-          query.length > 0 && !isSearching && !searchQuery.isError && results.length > 0 ? (
-            <Text className="font-sans-semibold text-[13px] text-muted-foreground">
-              {total} {total === 1 ? 'resultado' : 'resultados'}
-            </Text>
-          ) : null
-        }
-        ListFooterComponent={query.length === 0 || results.length > 0 ? recentList : null}
-        ListEmptyComponent={
-          isSearching ? (
-            <LoadingState label="Procurando..." />
-          ) : query.length === 0 ? null : searchQuery.isError ? (
-            <ErrorState error={searchQuery.error} onRetry={() => void searchQuery.refetch()} />
-          ) : (
-            <EmptyState
-              actionIcon="add"
-              actionLabel={`Cadastrar “${query}”`}
-              description={`Nenhum item com “${query}”. Confira a escrita ou cadastre agora para não perder de novo.`}
-              icon3d="caixa-com-lupa"
-              title="Nada encontrado"
-              onAction={createFromQuery}
-            />
-          )
-        }
-      />
-
-      {nodeActionsSheet}
-    </Screen>
+      {recent.map((term, index) => (
+        <View
+          className={`flex-row items-center gap-3 py-3 ${index < recent.length - 1 ? 'border-b border-border-soft' : ''}`}
+          key={term}>
+          <AppIcon color={colors.mutedForeground3} name="clock" size={18} />
+          <Pressable
+            accessibilityLabel={`Buscar ${term}`}
+            accessibilityRole="button"
+            className="flex-1 py-0.5"
+            onPress={() => {
+              setText(term);
+              setQuery(term);
+            }}>
+            <Text className="font-sans text-[15px] text-foreground">{term}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityLabel={`Remover ${term} das buscas recentes`}
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => forgetSearch(term)}>
+            <AppIcon color={colors.mutedForeground3} name="close" size={18} />
+          </Pressable>
+        </View>
+      ))}
+    </View>
   );
 }
