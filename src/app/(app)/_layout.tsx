@@ -8,8 +8,8 @@ export const unstable_settings = {
 };
 
 export default function AppLayout() {
-  const { status } = useAuthSession();
-  useRegisterPushDevice(status === 'authenticated');
+  const { session } = useAuthSession();
+  useRegisterPushDevice(session?.user.id);
 
   return (
     <Stack initialRouteName="(tabs)" screenOptions={{ headerShown: false }}>

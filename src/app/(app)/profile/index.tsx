@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { registeredPushDevice } from '@/features/reminders/services/registered-push-device';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 import { useUpdateUserMutation } from '@/features/auth/hooks/use-update-user-mutation';
 import { updateUserSchema } from '@/features/auth/schemas/auth.schema';
@@ -38,7 +39,9 @@ export default function ProfileScreen() {
   const meQuery = useMeQuery();
   const subscriptionQuery = useSubscriptionQuery();
   const updateMutation = useUpdateUserMutation();
-  const confirmSignOut = useSignOut();
+  const confirmSignOut = useSignOut(async () => {
+    if (session) await registeredPushDevice.remove(session.user.id);
+  });
 
   const savedName = session?.user.name || meQuery.data?.name || '';
   const [name, setName] = useState<string | null>(null);

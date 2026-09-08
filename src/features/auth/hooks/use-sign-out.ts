@@ -5,7 +5,7 @@ import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signOut } from '@/features/auth/services/apis';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
-export function useSignOut() {
+export function useSignOut(beforeSignOut: () => Promise<void>) {
   const queryClient = useQueryClient();
   const { refreshSession } = useAuthSession();
 
@@ -16,7 +16,8 @@ export function useSignOut() {
         text: 'Sair',
         style: 'destructive',
         onPress: () => {
-          void signOut()
+          void beforeSignOut()
+            .then(() => signOut())
             .then(async () => {
               queryClient.clear();
               await refreshSession();

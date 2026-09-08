@@ -9,43 +9,39 @@ import {
   getPushPlatform,
   supportsPushNotifications,
 } from '@/features/reminders/services/push-notifications';
-import {
-  getRegisteredPushToken,
-  setRegisteredPushToken,
-} from '@/features/reminders/services/push-token-storage';
+import { registeredPushDevice } from '@/features/reminders/services/registered-push-device';
 import { registerPushDevice } from '@/features/reminders/services/apis';
 
-async function syncPushDevice(): Promise<void> {
+async function syncPushDevice(): Promise<string | null> {
   const platform = getPushPlatform();
 
   if (!supportsPushNotifications() || !platform) {
-    return;
+    return null;
   }
 
   await ensureAndroidChannel();
 
   if (!(await ensurePushPermission())) {
-    return;
+    return null;
   }
 
   const token = await getExpoPushToken();
 
-  if (!token || token === getRegisteredPushToken()) {
-    return;
+  if (!token) {
+    return null;
   }
 
-  await registerPushDevice({ token, platform });
-
-  setRegisteredPushToken(token);
+  const device = await registerPushDevice({ token, platform });
+  return device.id;
 }
 
-export function useRegisterPushDevice(isAuthenticated: boolean): void {
+export function useRegisterPushDevice(userId: string | undefined): void {
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!userId) {
       return;
     }
 
-    void syncPushDevice().catch(() => undefined);
+    void registeredPushDevice.register(userId, syncPushDevice).catch(() => undefined);
 
     let isCancelled = false;
     let removeSubscription: (() => void) | undefined;
@@ -65,5 +61,5 @@ export function useRegisterPushDevice(isAuthenticated: boolean): void {
       isCancelled = true;
       removeSubscription?.();
     };
-  }, [isAuthenticated]);
+  }, [userId]);
 }
