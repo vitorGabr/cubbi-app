@@ -12,12 +12,6 @@ type ReminderDatePickerProps = {
   onCancel: () => void;
 };
 
-/**
- * Um seletor com duas caras porque a lib nativa não oferece um modo só: no
- * Android o diálogo é imperativo e separa data de hora; no iOS o spinner fica
- * inline no formSheet atual, pois um portal React seria desenhado atrás desse
- * modal nativo.
- */
 export function ReminderDatePicker({
   visible,
   value,
@@ -25,8 +19,7 @@ export function ReminderDatePicker({
   onCancel,
 }: ReminderDatePickerProps) {
   const [draft, setDraft] = useState(value);
-  // As callbacks e o valor inicial mudam a cada render da tela; guardar em ref
-  // deixa o efeito depender só de `visible`, que é o que abre o diálogo.
+
   const latest = useRef({ value, onConfirm, onCancel });
 
   useEffect(() => {

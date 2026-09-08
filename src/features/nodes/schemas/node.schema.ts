@@ -21,7 +21,7 @@ export const nodePhotoStepSchema = z.object({
 
 export const nodeLocationStepSchema = z.object({
   description: z.string().trim().max(2000, 'Use no máximo 2.000 caracteres.'),
-  /** Vazio é válido: o item nasce no topo da árvore e entra na lista de "sem local". */
+
   parentId: z.string(),
 });
 
@@ -47,7 +47,6 @@ export const environmentFormSchema = z.object({
   icon: z.enum(environmentIconNames, 'Escolha um ícone.'),
 });
 
-/** Formulário único de item da v2: nome, ambiente obrigatório e observação livre. */
 export const itemFormSchema = z.object({
   title: nodeNameStepSchema.shape.title,
   parentId: z.string().min(1, 'Escolha em qual ambiente o item está.'),

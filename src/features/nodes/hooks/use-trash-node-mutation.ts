@@ -9,7 +9,6 @@ function settleTrashedNode(
   nodeId: string,
   parentId: string | null,
 ): Promise<unknown> {
-  // Remove detalhe, filhos e fotos do node de uma vez (mesmo prefixo).
   queryClient.removeQueries({ queryKey: nodeKeys.detail(nodeId) });
 
   return Promise.all([
@@ -19,7 +18,6 @@ function settleTrashedNode(
   ]);
 }
 
-/** Exclusão reversível: o node e o conteúdo dele vão para a lixeira. */
 export function useTrashNodeMutation(nodeId: string, parentId: string | null) {
   const queryClient = useQueryClient();
 
@@ -29,10 +27,6 @@ export function useTrashNodeMutation(nodeId: string, parentId: string | null) {
   });
 }
 
-/**
- * Mesma exclusão, mas com o node escolhido só na hora do disparo — usada nas
- * listagens, onde o alvo só é conhecido depois do toque longo.
- */
 export function useTrashNodeItemMutation() {
   const queryClient = useQueryClient();
 

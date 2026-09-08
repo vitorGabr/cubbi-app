@@ -35,23 +35,16 @@ async function syncPushDevice(): Promise<void> {
   }
 
   await registerPushDevice({ token, platform });
-  // Só marca depois do 201: se a chamada falhar, a próxima abertura tenta de novo.
+
   setRegisteredPushToken(token);
 }
 
-/**
- * Registra o aparelho para receber os lembretes e leva o usuário ao item quando
- * ele toca na notificação. Roda uma vez por sessão logada, no layout do grupo
- * `(app)`.
- */
 export function useRegisterPushDevice(isAuthenticated: boolean): void {
   useEffect(() => {
     if (!isAuthenticated) {
       return;
     }
 
-    // Falha de permissão ou de rede não pode derrubar a navegação: o app segue
-    // funcionando sem push e tenta de novo na próxima abertura.
     void syncPushDevice().catch(() => undefined);
 
     let isCancelled = false;

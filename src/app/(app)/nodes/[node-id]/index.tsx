@@ -37,7 +37,6 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { formatShortRelativeDate } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
-// Observação curta cabe na linha do pin dentro do card "TÁ EM"; longa vira o bloco de nota.
 const INLINE_NOTE_MAX_LENGTH = 48;
 
 export default function NodeDetailsScreen() {

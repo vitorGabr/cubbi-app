@@ -7,7 +7,6 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
 
 type ReminderTimeFieldProps = {
-  /** `HH:mm`, o mesmo formato que a API guarda. */
   value: string;
   disabled?: boolean;
   onChange: (value: string) => void;
@@ -19,7 +18,6 @@ function toReminderTime(date: Date): string {
   return `${hours}:${minutes}`;
 }
 
-/** Linha tocável que abre o relógio nativo e devolve o horário como `HH:mm`. */
 export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFieldProps) {
   const [iosPickerVisible, setIosPickerVisible] = useState(false);
   const date = applyReminderTime(new Date(), value);

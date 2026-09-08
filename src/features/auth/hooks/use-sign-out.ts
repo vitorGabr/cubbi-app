@@ -5,7 +5,6 @@ import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signOut } from '@/features/auth/services/apis';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
-/** Confirmação + logout + limpeza do cache. O `Stack.Protected` da raiz troca para o login sozinho. */
 export function useSignOut() {
   const queryClient = useQueryClient();
   const { refreshSession } = useAuthSession();

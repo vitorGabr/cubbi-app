@@ -3,9 +3,8 @@ import { View } from 'react-native';
 import { cn } from '@/shared/lib/cn';
 
 type ProgressBarProps = {
-  /** Entre 0 e 1. Valores fora do intervalo são limitados. */
   value: number;
-  /** `inverse` é a barra branca translúcida sobre o card verde do plano. */
+
   variant?: 'primary' | 'inverse';
   className?: string;
 };

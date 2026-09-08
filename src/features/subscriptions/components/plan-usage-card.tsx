@@ -18,7 +18,6 @@ type PlanUsageCardProps = {
 
 const GRADIENT = [colors.primaryGradientFrom, colors.primaryGradientTo] as const;
 
-/** Card verde do "Mais": plano atual, uso do teto e o convite para o Premium. */
 export function PlanUsageCard({ subscription, onPress }: PlanUsageCardProps) {
   const isPro = subscription?.plan === 'pro';
   const used = subscription?.usage.nodes ?? 0;

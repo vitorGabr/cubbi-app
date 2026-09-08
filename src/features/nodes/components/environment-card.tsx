@@ -18,7 +18,6 @@ type EnvironmentCardProps = {
   onLongPress?: () => void;
 };
 
-/** Card pastel da grade "Meus ambientes" da Home. */
 export function EnvironmentCard({ node, onPress, onLongPress }: EnvironmentCardProps) {
   return (
     <Pressable

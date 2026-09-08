@@ -2,12 +2,11 @@ import { Text, type TextProps } from 'react-native';
 
 type HighlightedTextProps = TextProps & {
   text: string;
-  /** Trecho a destacar; a comparação ignora maiúsculas. */
+
   highlight?: string;
   highlightClassName?: string;
 };
 
-/** Texto com o termo buscado marcado, como nos resultados da busca. */
 export function HighlightedText({
   text,
   highlight,

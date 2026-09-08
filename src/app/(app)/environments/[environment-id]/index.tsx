@@ -167,7 +167,6 @@ function EnvironmentHeader({ environment, onMore, onSearch }: EnvironmentHeaderP
   );
 }
 
-/** O menu de ações trabalha com o formato das listas; o detalhe só tem o `Node` puro. */
 function toListItem(node: Node): NodeListItem {
   return { ...node, thumbnailUrl: null };
 }

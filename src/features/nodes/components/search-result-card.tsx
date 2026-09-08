@@ -11,7 +11,7 @@ import { colors } from '@/shared/design/theme';
 type SearchResultCardProps = {
   node: NodeListItem;
   highlight: string;
-  /** "Quarto · gaveta da mesa": ambiente e observação, quando existem. */
+
   location: string;
   onPress: () => void;
   onLongPress?: () => void;

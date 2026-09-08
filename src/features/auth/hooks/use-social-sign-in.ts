@@ -10,10 +10,6 @@ const providerLabel: Record<SocialProvider, string> = {
   apple: 'Apple',
 };
 
-/**
- * Estado compartilhado dos botões sociais (login e cadastro usam os mesmos dois provedores).
- * O erro fica aqui para a tela exibir num único `FormError`.
- */
 export function useSocialSignIn() {
   const { refreshSession } = useAuthSession();
   const [pending, setPending] = useState<SocialProvider | null>(null);
@@ -29,7 +25,6 @@ export function useSocialSignIn() {
     try {
       const signedIn = provider === 'google' ? await signInWithGoogle() : await signInWithApple();
       if (!signedIn) {
-        // Cancelado pelo usuário: sem mensagem de erro.
         return;
       }
       await refreshSession();

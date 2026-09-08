@@ -6,7 +6,6 @@ import {
   parseReminderTime,
 } from '@/features/reminders/services/reminder-presets';
 
-/** Sexta-feira, 15 de agosto de 2025, 10:30 no fuso local do runner. */
 const friday = new Date(2025, 7, 15, 10, 30, 0, 0);
 
 describe('parseReminderTime', () => {

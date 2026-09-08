@@ -51,8 +51,7 @@ src/
 
 ### Fluxo de dados (siga essa cadeia inteira)
 
-1. `types/<x>.types.ts` — tipos do contrato da API, com comentários explicando armadilhas do
-   contrato (ex.: "`thumbnailUrl` só vem nas listas").
+1. `types/<x>.types.ts` — tipos do contrato da API.
 2. `services/apis/<verbo>-<recurso>.ts` — uma função `async` por endpoint, tipo de retorno
    explícito, usa `apiClient`, devolve `response.data`. Reexporte no `index.ts`.
 3. `hooks/<x>.keys.ts` — árvore de query keys hierárquica com `as const`. Chaves aninhadas de
@@ -60,7 +59,7 @@ src/
 4. `hooks/<x>.query-options.ts` — `queryOptions()` por consulta, com `enabled` guardando ids
    vazios. Componentes chamam `useQuery(xQueryOptions(id))`, não montam options inline.
 5. `hooks/use-*-mutation.ts` — `useMutation` com `onSuccess` que faz `setQueryData` do resultado e
-   invalida exatamente o que mudou. Comente _por que_ cada invalidação existe.
+   invalida exatamente o que mudou.
 6. `app/<rota>.tsx` — consome os hooks e compõe a página; erro de API vira mensagem via
    `getApiErrorMessage(error)`. Blocos reutilizáveis continuam em `features/<x>/components/`.
 
@@ -125,8 +124,9 @@ travado até o usuário tocar na tela.
     `scrollable` e `snapPoints`. O `BottomSheetModalProvider` já está em `app-providers`.
 - Ícones: 3D via `Icon3D` (catálogo em pt-BR, assets em `assets/icons-3d`, `bun run icons:optimize`
   gera as variantes); flat via `AppIcon` (lucide) só para UI: chevrons, lupa, olho, X, etc.
-- **Comentários explicam o porquê, não o quê** — e em português, como o resto do código. O padrão da
-  casa é comentar decisões não óbvias de contrato e cache. Não comente o óbvio.
+- **Não adicione comentários ao código.** Não use comentários de linha, de bloco, JSX ou JSDoc
+  em fontes, testes, scripts e configurações. Expresse a intenção com nomes claros e estrutura
+  do código; explicações adicionais ficam na documentação Markdown.
 - Toda string voltada ao usuário é em pt-BR.
 
 ## Verificação
@@ -134,7 +134,7 @@ travado até o usuário tocar na tela.
 Rode antes de dar qualquer tarefa por concluída:
 
 ```bash
-bun run verify   # oxlint + oxfmt --check + tsc --noEmit + bun test + expo-doctor
+bun run verify
 ```
 
 Nunca adicione dependência sem checar compatibilidade com o SDK 57 (`bunx expo install <pkg>`).

@@ -10,14 +10,13 @@ import { cn } from '@/shared/lib/cn';
 
 type EnvironmentRowProps = {
   node: NodeListItem;
-  /** Substitui o chevron (radio no seletor de ambiente). */
+
   trailing?: ReactNode;
   selected?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
 };
 
-/** Linha de ambiente: ícone 3D, nome e contagem. Usada na lista e no sheet "Onde está?". */
 export function EnvironmentRow({
   node,
   trailing,

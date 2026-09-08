@@ -8,7 +8,6 @@ export type ReminderKindOption = {
   icon: Icon3DName;
 };
 
-/** As três opções do bloco "PARA QUE?" do sheet de lembrete, na ordem do design. */
 export const REMINDER_KIND_OPTIONS: ReminderKindOption[] = [
   {
     kind: 'confirm',

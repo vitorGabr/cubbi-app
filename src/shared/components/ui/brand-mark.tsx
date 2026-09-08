@@ -6,12 +6,11 @@ import { cn } from '@/shared/lib/cn';
 const appIcon = require('@/assets/images/app-icon-3d-ui.png');
 const transparentAppIcon = require('@/assets/images/splash-icon.png');
 
-// Proporção de canto do ícone do iOS (≈ 22,4% do lado), para o tile parecer o ícone real.
 const CORNER_RATIO = 0.224;
 
 type AppIconTileProps = {
   size: number;
-  /** Moldura branca ao redor (splash). */
+
   framed?: boolean;
   transparent?: boolean;
   className?: string;

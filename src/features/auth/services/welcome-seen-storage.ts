@@ -3,9 +3,6 @@ import { Platform } from 'react-native';
 
 const WELCOME_SEEN_KEY = 'onde-ta.welcome-seen';
 
-// Leitura síncrona: a tela de apresentação precisa decidir se redireciona já no
-// primeiro render. Resolver isso em `useEffect` pintava um frame azul vazio a
-// cada logout, antes do `replace` para o login.
 export function hasSeenWelcome(): boolean {
   try {
     const value =

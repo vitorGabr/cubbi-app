@@ -32,7 +32,7 @@ export default function MoreScreen() {
   const name = session?.user.name || meQuery.data?.name || 'Usuário';
   const email = meQuery.data?.email ?? session?.user.email ?? '';
   const environmentsCount = rootsQuery.data?.length;
-  // Total real vem do uso do plano; a lista recente é só o teto do endpoint.
+
   const itemsCount =
     subscriptionQuery.data !== undefined && environmentsCount !== undefined
       ? Math.max(subscriptionQuery.data.usage.nodes - environmentsCount, 0)

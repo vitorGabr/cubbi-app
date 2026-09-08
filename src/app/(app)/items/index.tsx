@@ -18,7 +18,6 @@ import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { colors } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
-/** Teto do endpoint de recentes; acima disso a busca é o caminho. */
 const FETCH_LIMIT = 100;
 
 export default function AllItemsScreen() {

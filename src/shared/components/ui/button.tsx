@@ -20,9 +20,9 @@ type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** Ícone flat à esquerda do rótulo. */
+
   icon?: AppIconName;
-  /** Qualquer conteúdo à esquerda (ícone 3D, logo do Google...). Tem prioridade sobre `icon`. */
+
   leading?: ReactNode;
   pending?: boolean;
   className?: string;
@@ -118,7 +118,7 @@ export function Button({
         numberOfLines={1}>
         {label}
       </Text>
-      {/* Mantém o rótulo centralizado quando há conteúdo à esquerda. */}
+
       {!pending && (leading || icon) ? <View className="w-0" /> : null}
     </Pressable>
   );

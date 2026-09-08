@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn';
 
 type RadioProps = {
   selected: boolean;
-  /** `check` é o círculo verde com ✓ (escolher ambiente); `dot` é o anel com ponto (planos). */
+
   variant?: 'check' | 'dot';
   className?: string;
 };

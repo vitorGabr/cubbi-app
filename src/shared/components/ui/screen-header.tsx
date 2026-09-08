@@ -9,11 +9,7 @@ import { cn } from '@/shared/lib/cn';
 type ScreenHeaderProps = {
   title: string;
   subtitle?: string;
-  /**
-   * `page`: botão voltar numa linha, título grande abaixo (Criar conta).
-   * `modal`: botão fechar à esquerda e título centralizado (Novo item, Perfil).
-   * `plain`: só o título grande, sem botão (Mais).
-   */
+
   variant?: 'page' | 'modal' | 'plain';
   icon?: AppIconName;
   showBack?: boolean;

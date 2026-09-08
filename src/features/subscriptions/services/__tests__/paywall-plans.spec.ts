@@ -53,7 +53,6 @@ describe('planos da paywall', () => {
   it('calcula a economia do anual contra doze mensais, arredondando para baixo', () => {
     const [plan] = getPaywallPlans([annual, monthly]);
 
-    // 299 / (29,90 × 12) = 0,8333… → 16% de economia
     expect(plan?.badge).toBe('ECONOMIZE 16%');
   });
 

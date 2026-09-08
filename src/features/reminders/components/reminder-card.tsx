@@ -21,8 +21,6 @@ type ReminderCardProps = {
 };
 
 export function ReminderCard({ reminder, cancelPending, onPress, onCancel }: ReminderCardProps) {
-  // `nextTriggerAt` é o que o servidor realmente vai disparar; nas recorrências
-  // ele já aponta para a próxima ocorrência, e não para a data original.
   const triggerAt = reminder.nextTriggerAt ?? reminder.scheduledAt;
   const kind = reminderKindOption(reminder.kind);
 

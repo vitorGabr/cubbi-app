@@ -37,11 +37,6 @@ export function isIcon3DName(value: unknown): value is Icon3DName {
   return typeof value === 'string' && (ICON_3D_NAMES as readonly string[]).includes(value);
 }
 
-/**
- * Ícones que o usuário pode escolher para um ambiente, cada um com a cor pastel do card.
- * Os demais ícones do catálogo são de interface (câmera, etiqueta, confirmação...) e não
- * aparecem no seletor. Ambiente sem ícone (dados anteriores à v2) usa `caixa-aberta`.
- */
 export const ENVIRONMENT_ICONS = [
   { name: 'cama', tint: 'blue' },
   { name: 'panela', tint: 'peach' },

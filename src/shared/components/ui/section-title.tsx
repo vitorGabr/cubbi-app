@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib/cn';
 
 type SectionTitleProps = {
   title: string;
-  /** `heading` é o título grande da Home; `overline` é o rótulo em caixa alta das listas. */
+
   variant?: 'heading' | 'overline';
   actionLabel?: string;
   onAction?: () => void;

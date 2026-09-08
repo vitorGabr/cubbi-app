@@ -8,8 +8,6 @@ export const signInSchema = z.object({
   password: passwordSchema,
 });
 
-// Sem confirmação de senha: o design v2 troca o segundo campo pelo botão de mostrar senha
-// e pela régua de força.
 export const signUpSchema = z.object({
   name: z.string().trim().min(2, 'Informe seu nome.'),
   email: emailSchema,

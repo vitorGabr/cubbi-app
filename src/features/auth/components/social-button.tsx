@@ -48,7 +48,7 @@ export function SocialButton({
         numberOfLines={1}>
         {label}
       </Text>
-      {/* Compensa o glifo para o rótulo ficar centralizado. */}
+
       <View className="w-0" />
     </Pressable>
   );

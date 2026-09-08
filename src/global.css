@@ -14,17 +14,10 @@
 
   --radius-sheet: 28px;
 
-  /* Única sombra permitida: cards e botões flutuantes do design v2. O resto é borda. */
   --shadow-card: 0 2px 10px rgba(17, 24, 39, 0.05);
   --shadow-float: 0 4px 14px rgba(17, 24, 39, 0.08);
 }
 
-/*
-  Vocabulário shadcn (background/foreground, primary, secondary, muted, accent, destructive,
-  border/input/ring) mais os degraus que o app já usava. Valores extraídos do design
-  "Onde Tá — V2". O bloco `dark` repete o `light`: o app é light-only na v2, mas o Uniwind
-  exige o mesmo conjunto de variáveis em todos os temas.
-*/
 @layer theme {
   :root {
     @variant light {
@@ -38,19 +31,17 @@
       --color-popover-foreground: #111827;
       --color-overlay: #ffffff;
       --color-overlay-foreground: #111827;
-      /* Fundo das telas de lista (Mais, Perfil) e da caixa de observação. */
+
       --color-inset: #f7f8f8;
 
-      /* Marca */
       --color-primary: #0e8a6f;
       --color-primary-foreground: #ffffff;
       --color-primary-strong: #0a6b57;
       --color-primary-gradient-from: #12b08a;
       --color-primary-gradient-to: #0b7a66;
-      /* Verde-escuro do logotipo e dos chevrons dentro dos cards pastel. */
+
       --color-brand: #0f3d3a;
 
-      /* Cinza de preenchimento: inputs, botão secundário, círculo do botão voltar. */
       --color-secondary: #f2f4f5;
       --color-secondary-foreground: #111827;
       --color-muted: #f7f8f8;
@@ -59,7 +50,6 @@
       --color-muted-foreground-2: #8a929b;
       --color-muted-foreground-3: #9aa1aa;
 
-      /* Realce da marca: fundo lavado (linha selecionada, "TÁ EM"). */
       --color-accent: #e3f3ee;
       --color-accent-foreground: #0e8a6f;
       --color-accent-border: #0e8a6f;
@@ -103,7 +93,6 @@
       --color-surface-tertiary: #f2f4f5;
       --color-skeleton: #eef0f2;
 
-      /* Pastéis dos cards de ambiente; cada ícone do catálogo aponta para um destes. */
       --color-tint-blue: #e6f1fc;
       --color-tint-peach: #fcede6;
       --color-tint-mint: #e3f3ee;

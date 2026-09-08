@@ -6,7 +6,6 @@ import { colors } from '@/shared/design/theme';
 
 const GRADIENT = [colors.primaryGradientFrom, colors.primaryGradientTo] as const;
 
-/** Tela de boot em JS, desenhada sobre a splash nativa enquanto fontes e sessão resolvem. */
 export function SplashView() {
   return (
     <LinearGradient

@@ -10,7 +10,6 @@ type CreateEnvironmentRowProps = {
   className?: string;
 };
 
-/** Linha tracejada "Criar novo ambiente", usada na lista de ambientes e no sheet "Onde está?". */
 export function CreateEnvironmentRow({ onPress, className }: CreateEnvironmentRowProps) {
   return (
     <Pressable

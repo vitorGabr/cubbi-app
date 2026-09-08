@@ -16,18 +16,17 @@ type NodeRemindersSectionProps = {
   nodeId: string;
   nodeTitle: string;
   contextLabel?: string;
-  /** Contador: cada incremento abre o sheet de novo lembrete (menu ⋮ do item). */
+
   openRequest?: number;
 };
 
 type SheetState = {
   visible: boolean;
   reminder?: Reminder;
-  /** Remonta o sheet a cada abertura para o estado interno nascer do lembrete escolhido. */
+
   key: number;
 };
 
-/** Bloco "LEMBRETES" do detalhe do item, com o sheet de criar/editar. */
 export function NodeRemindersSection({
   nodeId,
   nodeTitle,
@@ -37,7 +36,7 @@ export function NodeRemindersSection({
   const remindersQuery = useNodeRemindersQuery(nodeId);
   const cancelMutation = useCancelReminderMutation(nodeId);
   const [sheet, setSheet] = useState<SheetState>({ visible: false, key: 0 });
-  // Estado derivado durante o render: cada novo `openRequest` abre o sheet uma única vez.
+
   const [handledRequest, setHandledRequest] = useState(openRequest);
 
   if (openRequest !== handledRequest) {
@@ -45,7 +44,6 @@ export function NodeRemindersSection({
     setSheet((current) => ({ visible: true, key: current.key + 1 }));
   }
 
-  // Cancelado e concluído continuam vindo na resposta; a tela mostra só o que ainda vai disparar.
   const reminders = (remindersQuery.data ?? []).filter((reminder) => reminder.status === 'active');
 
   function open(reminder?: Reminder): void {

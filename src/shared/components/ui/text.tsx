@@ -17,8 +17,6 @@ type TextProps = NativeTextProps & {
   variant?: TextVariant;
 };
 
-// Escala tipográfica do design v2 (Plus Jakarta Sans). Cor padrão por variante; sobrescreva
-// com `className` quando o contexto pedir (ex.: texto sobre fundo primário).
 const variantClasses: Record<TextVariant, string> = {
   display: 'font-sans-extrabold text-[34px] leading-[38px] tracking-[-1.2px] text-brand',
   title: 'font-sans-extrabold text-[28px] leading-[32px] tracking-[-0.8px] text-foreground',

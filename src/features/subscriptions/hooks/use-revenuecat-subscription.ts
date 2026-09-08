@@ -42,7 +42,7 @@ export function useRevenueCatSubscription() {
     refetchAll: () => Promise.all([revenueCatQuery.refetch(), subscriptionQuery.refetch()]),
     refresh: revenueCatQuery.refetch,
     restore: restoreMutation.mutate,
-    // Cancelar, trocar de cartão e gerenciar caem todos no mesmo lugar: a loja é dona do recibo.
+
     openManagement: () => void openStoreManagement(revenueCatQuery.data?.managementUrl ?? null),
     serverSubscription: subscriptionQuery.data,
     serverError: subscriptionQuery.error,
@@ -52,9 +52,7 @@ export function useRevenueCatSubscription() {
   };
 }
 
-/** Comprar e restaurar mudam a mesma coisa: o recibo na loja e o plano que o servidor conhece. */
 async function settleStoreChange(queryClient: QueryClient): Promise<void> {
-  // O servidor revalida o recibo e devolve limites e uso já atualizados.
   queryClient.setQueryData(subscriptionKeys.current(), await syncSubscription());
   await queryClient.invalidateQueries({ queryKey: subscriptionKeys.revenueCat() });
 }

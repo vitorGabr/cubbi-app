@@ -71,8 +71,7 @@ function AppNavigator() {
   return (
     <>
       <StatusBar style={isBooting ? 'light' : 'dark'} />
-      {/* Botões de navegação do Android escondidos: o plugin cobre o boot nativo, o componente
-          reaplica quando o JS assume. */}
+
       <NavigationBar hidden />
       <Stack
         screenOptions={{

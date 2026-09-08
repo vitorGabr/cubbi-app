@@ -1,7 +1,6 @@
 import type { Node, NodeMetadata } from '@/features/nodes/types/node.types';
 import type { Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
 
-// Ícones de ações e de navegação não representam objetos guardados.
 export const ITEM_ICONS = [
   { name: 'caixa-aberta', label: 'Caixa' },
   { name: 'chave', label: 'Chave' },
@@ -27,6 +26,5 @@ export function itemIconOf(node: Pick<Node, 'metadata'>): ItemIconName {
 }
 
 export function withItemIcon(metadata: NodeMetadata | undefined, icon: ItemIconName): NodeMetadata {
-  // O PATCH substitui metadata inteiro; preservar as outras chaves evita perda de dados.
   return { ...metadata, icon };
 }

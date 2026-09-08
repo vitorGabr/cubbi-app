@@ -15,7 +15,6 @@ type ItemActionsOptions = {
   onRemind: () => void;
 };
 
-/** Menu ⋮ do detalhe do item: editar, mudar de lugar, lembrete, excluir foto e excluir item. */
 export function useItemActions({ node, photo, onMove, onRemind }: ItemActionsOptions) {
   const [visible, setVisible] = useState(false);
   const trashMutation = useTrashNodeMutation(node.id, node.parentId);

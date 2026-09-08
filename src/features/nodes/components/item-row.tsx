@@ -10,9 +10,9 @@ import { formatShortRelativeDate } from '@/shared/lib/date';
 
 type ItemRowProps = {
   node: NodeListItem;
-  /** Linha secundária: nome do ambiente na Home, observação no detalhe do ambiente. */
+
   subtitle?: string;
-  /** Mostra a data relativa curta à direita ("Hoje", "Ontem", "2 dias"). */
+
   showDate?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
@@ -20,7 +20,6 @@ type ItemRowProps = {
 
 const THUMBNAIL_SIZE = 40;
 
-/** Linha de item nas listas: foto (ou caixa 3D), nome, ambiente e data. */
 export function ItemRow({ node, subtitle, showDate = true, onPress, onLongPress }: ItemRowProps) {
   return (
     <Pressable

@@ -9,7 +9,6 @@ export type HistoryEntry = {
 
 const TOP_LEVEL_LABEL = 'fora de um ambiente';
 
-/** Entradas da linha do tempo: mudanças (mais recente primeiro) e, por último, o cadastro. */
 export function buildHistoryEntries(
   history: NodeMove[],
   createdAt: string,
@@ -20,7 +19,7 @@ export function buildHistoryEntries(
     title: `Movido para ${move.toParent?.title ?? TOP_LEVEL_LABEL}`,
     date: historyDate(move.movedAt),
   }));
-  // O ambiente de origem é o `fromParent` da mudança mais antiga; sem mudanças, é o atual.
+
   const oldest = history.at(-1);
   const origin = oldest ? (oldest.fromParent?.title ?? null) : currentParentTitle;
 

@@ -6,9 +6,9 @@ type SubmitButtonProps = {
   label: string;
   size?: 'md' | 'lg';
   icon?: AppIconName;
-  /** Bloqueia o envio por um motivo externo (ex.: outra ação em andamento). */
+
   disabled?: boolean;
-  /** Mantém o estado de carregando por uma etapa extra (ex.: upload de imagem). */
+
   pending?: boolean;
 };
 

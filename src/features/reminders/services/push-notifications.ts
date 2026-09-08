@@ -10,10 +10,6 @@ type NotificationsModule = typeof import('expo-notifications');
 
 let notificationsPromise: Promise<NotificationsModule> | undefined;
 
-/**
- * Lembrete chegando com o app aberto ainda aparece como banner: o usuário pode
- * estar em outra tela do app e o aviso é sobre um item que não está à vista.
- */
 async function loadNotifications(): Promise<NotificationsModule | null> {
   if (!supportsPushNotifications()) {
     return null;
@@ -35,10 +31,7 @@ async function loadNotifications(): Promise<NotificationsModule | null> {
   return notificationsPromise;
 }
 
-/** Só faz sentido no aparelho: Expo Go, emulador e web não recebem push remoto. */
 export function supportsPushNotifications(): boolean {
-  // `StoreClient` também inclui development builds; `appOwnership` é a única
-  // constante do SDK 57 que distingue especificamente o Expo Go.
   const isExpoGo = Constants.appOwnership === AppOwnership.Expo;
   return !isExpoGo && isDevice && (Platform.OS === 'ios' || Platform.OS === 'android');
 }
@@ -47,10 +40,6 @@ export function getPushPlatform(): PushDevicePlatform | null {
   return Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : null;
 }
 
-/**
- * Pede a permissão só quando ela ainda não foi decidida. Reperguntar depois de
- * um "não" não abre diálogo nenhum e ainda gastaria a única chance no iOS.
- */
 export async function ensurePushPermission(): Promise<boolean> {
   const Notifications = await loadNotifications();
 
@@ -75,7 +64,6 @@ export async function ensurePushPermission(): Promise<boolean> {
   return requested.granted;
 }
 
-/** No Android 8+ a notificação só toca se o canal existir antes do primeiro envio. */
 export async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') {
     return;
@@ -94,10 +82,6 @@ export async function ensureAndroidChannel(): Promise<void> {
   });
 }
 
-/**
- * O `projectId` do EAS é obrigatório no SDK 57 — sem ele o Expo não sabe para
- * qual projeto emitir o token.
- */
 export async function getExpoPushToken(): Promise<string | null> {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
 

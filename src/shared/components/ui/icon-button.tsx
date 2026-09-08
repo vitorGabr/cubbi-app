@@ -4,7 +4,7 @@ import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
-type IconButtonVariant = 'secondary' | 'floating' | 'ghost' | 'primary';
+type IconButtonVariant = 'secondary' | 'floating' | 'ghost' | 'primary' | 'camera';
 type IconButtonSize = 'sm' | 'md' | 'lg';
 
 type IconButtonProps = Omit<PressableProps, 'children' | 'style'> & {
@@ -16,9 +16,9 @@ type IconButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   className?: string;
 };
 
-// `secondary` é o círculo cinza do voltar/fechar; `floating` é o branco com sombra sobre
-// o hero do detalhe do item; `primary` é o quadrado verde de ação (lápis ao lado do CTA).
 const variantClasses: Record<IconButtonVariant, string> = {
+  camera:
+    'rounded-full border border-primary-foreground/20 bg-foreground/60 active:bg-foreground/80',
   secondary: 'rounded-full bg-secondary active:bg-surface-tertiary',
   floating: 'rounded-full bg-card shadow-float active:bg-secondary',
   ghost: 'rounded-full bg-transparent active:bg-secondary',

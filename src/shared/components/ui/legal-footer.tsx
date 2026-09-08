@@ -4,7 +4,6 @@ import { links } from '@/config/links';
 import { openUrl } from '@/shared/lib/open-url';
 
 type LegalFooterProps = {
-  /** Verbo da frase: "Ao criar a conta" ou "Ao continuar". */
   action?: string;
 };
 

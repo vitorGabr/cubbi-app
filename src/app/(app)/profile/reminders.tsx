@@ -32,7 +32,7 @@ export default function ReminderPreferencesScreen() {
 
   function save(): void {
     setServerError(undefined);
-    // O fuso vai junto porque o usuário pode ter viajado desde o último salvamento.
+
     void updateMutation
       .mutateAsync({ reminderTime: currentTime, timezone: deviceTimezone })
       .then(() => {

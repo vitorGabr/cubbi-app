@@ -11,7 +11,6 @@ type SearchBarProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
   className?: string;
 };
 
-// `lg` é a barra da Home (52pt); `md` a de dentro dos sheets (48pt).
 export function SearchBar({
   value,
   onClear,

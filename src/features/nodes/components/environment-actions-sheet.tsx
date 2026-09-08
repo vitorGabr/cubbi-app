@@ -8,11 +8,9 @@ import { ActionSheet, type ActionSheetItem } from '@/shared/components/ui/action
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type EnvironmentActionsOptions = {
-  /** Chamado depois de excluir, para a tela de detalhe sair de um node que não existe mais. */
   onTrashed?: (node: NodeListItem) => void;
 };
 
-/** Menu ⋮ de um ambiente: editar ou mandar para a lixeira. */
 export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions = {}) {
   const [node, setNode] = useState<NodeListItem | null>(null);
   const trashMutation = useTrashNodeItemMutation();

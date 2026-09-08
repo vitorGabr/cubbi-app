@@ -13,7 +13,6 @@ import { firstFormError } from '@/shared/lib/form-errors';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type EnvironmentFormProps = {
-  /** Presente na edição; ausente na criação (o node nasce no topo da árvore). */
   node?: Node;
   onSuccess: (node: Node) => void;
 };
@@ -32,7 +31,7 @@ export function EnvironmentForm({ node, onSuccess }: EnvironmentFormProps) {
       setServerError(undefined);
       const input = {
         title: value.title.trim(),
-        // Preserva outras chaves livres de metadata que a v1 possa ter gravado.
+
         metadata: { ...node?.metadata, icon: value.icon },
       };
 

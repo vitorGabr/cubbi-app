@@ -11,7 +11,7 @@ type ScreenProps = PropsWithChildren<{
   className?: string;
   contentClassName?: string;
   edges?: Edge[];
-  /** `inset` é o cinza das telas de lista (Mais, Perfil); o padrão é branco. */
+
   background?: 'default' | 'inset';
 }>;
 

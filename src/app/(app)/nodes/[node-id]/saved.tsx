@@ -15,7 +15,6 @@ function goHome(): void {
   router.dismissTo('/');
 }
 
-/** Confirmação depois de salvar um item: mostra o que foi salvo e em qual ambiente. */
 export default function NodeSavedScreen() {
   const { 'node-id': nodeId } = useLocalSearchParams<{ 'node-id': string }>();
   const nodeQuery = useNodeQuery(nodeId);

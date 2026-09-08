@@ -12,7 +12,7 @@ export function useCreateNodeMutation() {
     mutationFn: (input: CreateNodeInput) => createNode(input),
     onSuccess: async (node) => {
       queryClient.setQueryData(nodeKeys.detail(node.id), node);
-      // O pai ganhou um filho, então `childrenCount` dele também mudou.
+
       await Promise.all([
         invalidateNodeLists(queryClient, [node.parentId]),
         queryClient.invalidateQueries({

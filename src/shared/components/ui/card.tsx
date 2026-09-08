@@ -12,8 +12,6 @@ type CardProps = PropsWithChildren<{
   accessibilityLabel?: string;
 }>;
 
-// `elevated` é o card branco com borda suave e sombra (listas da Home e do Mais);
-// `filled` é o bloco cinza (observação); `accent` o verde lavado ("TÁ EM", item salvo).
 const variantClasses: Record<CardVariant, string> = {
   elevated: 'rounded-xl border border-border-soft bg-card shadow-card',
   outlined: 'rounded-xl border border-border bg-card',

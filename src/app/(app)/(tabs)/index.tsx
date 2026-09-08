@@ -22,10 +22,9 @@ import { SectionTitle } from '@/shared/components/ui/section-title';
 import { colors } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
-// A grade da Home mostra só os primeiros ambientes; "Ver todos" abre a lista completa.
 const HOME_ENVIRONMENTS_LIMIT = 4;
 const HOME_RECENT_ITEMS_LIMIT = 5;
-/** Teto do endpoint: traz a árvore inteira, que também alimenta o nome do ambiente de cada item. */
+
 const RECENT_FETCH_LIMIT = 100;
 
 export default function HomeScreen() {
@@ -53,7 +52,7 @@ export default function HomeScreen() {
 
   const environments = rootsQuery.data ?? [];
   const recentNodes = recentQuery.data ?? [];
-  // A v2 só lista itens (filhos); os nodes do topo são os ambientes da grade acima.
+
   const recentItems = recentNodes.filter((node) => !isEnvironment(node));
   const nodeIndex = buildNodeIndex(environments, recentNodes);
 

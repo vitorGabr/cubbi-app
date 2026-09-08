@@ -6,14 +6,12 @@ import { SectionTitle } from '@/shared/components/ui/section-title';
 import { cn } from '@/shared/lib/cn';
 
 type ItemHistoryProps = {
-  /** Mais recente primeiro, como vem da API. */
   history: NodeMove[];
   createdAt: string;
-  /** Nome do ambiente atual, usado como origem quando o item nunca mudou de lugar. */
+
   currentParentTitle: string | null;
 };
 
-/** Linha do tempo "HISTÓRICO": cada mudança de lugar e, por último, o cadastro. */
 export function ItemHistory({ history, createdAt, currentParentTitle }: ItemHistoryProps) {
   const entries = buildHistoryEntries(history, createdAt, currentParentTitle);
 

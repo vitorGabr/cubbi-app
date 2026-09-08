@@ -26,7 +26,6 @@ const labelClasses: Record<BadgeVariant, string> = {
   inverse: 'text-primary',
 };
 
-// "Salvo hoje", "Verificado", contador laranja, selo PREMIUM.
 export function Badge({ label, variant = 'neutral', className }: BadgeProps) {
   return (
     <View

@@ -10,13 +10,12 @@ export type ReminderWhenSelection = { kind: 'preset'; presetId: string } | { kin
 type ReminderWhenGridProps = {
   presets: ReminderPreset[];
   selection: ReminderWhenSelection;
-  /** Rótulo da data escolhida à mão; sem ela o cartão mostra "Escolher data". */
+
   customHint?: string;
   onSelectPreset: (preset: ReminderPreset) => void;
   onPickCustom: () => void;
 };
 
-/** Grade 2×2 do bloco "QUANDO": três atalhos + o cartão que abre o calendário. */
 export function ReminderWhenGrid({
   presets,
   selection,

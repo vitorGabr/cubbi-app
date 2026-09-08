@@ -12,7 +12,6 @@ import type {
   SubscriptionPlan,
 } from '@/features/subscriptions/types/subscription.types';
 
-/** A partir daqui o plano gratuito está perto de acabar e a barra muda de cor. */
 const warningRatio = 0.8;
 
 export type UsageTone = 'normal' | 'warning' | 'full';
@@ -20,9 +19,9 @@ export type UsageTone = 'normal' | 'warning' | 'full';
 export type UsageMeter = {
   label: string;
   used: number;
-  /** Texto à direita do contador: "100" ou "ilimitado". */
+
   limitLabel: string;
-  /** Quanto da barra preencher, de 0 a 1. Sempre 0 quando não há teto. */
+
   ratio: number;
   tone: UsageTone;
 };
@@ -36,10 +35,6 @@ export function getPlanName(plan: SubscriptionPlan): string {
   return planNames[plan];
 }
 
-/**
- * O recibo local ganha do servidor: ele reflete a compra no instante em que ela acontece, enquanto
- * o `/me/subscription` só muda depois do sync. Sem SDK (web) o servidor preenche a mesma forma.
- */
 export function resolveEntitlement(
   local: RevenueCatEntitlement | null,
   server: Subscription | undefined,
@@ -60,23 +55,14 @@ export function resolveEntitlement(
   };
 }
 
-/**
- * Nenhum plano é ilimitado hoje (`PRO_PLAN_LIMITS` no servidor tem teto), mas o contrato aceita
- * zero e o zero fica reservado para "sem limite".
- */
 export function isUnlimited(limit: number): boolean {
   return !Number.isFinite(limit) || limit <= 0;
 }
 
-/** "10.000" em vez de "10000": o número aparece colado no rótulo, precisa ler rápido. */
 export function formatUsageLimit(limit: number): string {
   return isUnlimited(limit) ? 'ilimitado' : new Intl.NumberFormat('pt-BR').format(limit);
 }
 
-/**
- * O único limite que o usuário sente no dia a dia. No plano gratuito ele é o argumento de venda,
- * por isso vira barra em vez de número solto.
- */
 export function getUsageMeters(subscription: Subscription): UsageMeter[] {
   return [toMeter('itens', subscription.usage.nodes, subscription.limits.nodes)];
 }
@@ -97,17 +83,12 @@ function toMeter(label: string, used: number, limit: number): UsageMeter {
   };
 }
 
-/** "21 de agosto" — a data da próxima cobrança no cartão do plano. */
 export function formatBillingDay(value: string | null): string | null {
   const date = validDate(value);
 
   return date === null ? null : format(date, "d 'de' MMMM", { locale: ptBR });
 }
 
-/**
- * A linha de cobrança do cartão do plano. Sem renovação a loja não vai cobrar nada de novo, então
- * o preço some e sobra só até quando o acesso vale.
- */
 export function formatBillingLine(
   entitlement: RevenueCatEntitlement | null,
   activePackage: RevenueCatPackage | undefined,
@@ -155,10 +136,6 @@ const storeNames: Record<string, string> = {
   TEST_STORE: 'loja de testes',
 };
 
-/**
- * O SDK devolve `APP_STORE` e a API REST que o servidor consome devolve `app_store` — o mesmo
- * campo chega nos dois formatos dependendo de quem respondeu primeiro.
- */
 function normalizeStore(store: string | null): string | null {
   return store === null ? null : store.toUpperCase();
 }
@@ -169,7 +146,6 @@ export function getStoreName(store: string | null): string {
   return (key === null ? undefined : storeNames[key]) ?? 'loja do aplicativo';
 }
 
-/** A loja da Apple é a única com identidade visual própria entre os ícones do app. */
 export function isAppleStore(store: string | null): boolean {
   const key = normalizeStore(store);
 

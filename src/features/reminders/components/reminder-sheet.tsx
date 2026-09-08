@@ -37,16 +37,15 @@ type ReminderSheetProps = {
   visible: boolean;
   nodeId: string;
   nodeTitle: string;
-  /** Nome do ambiente, para o subtítulo "Chaves de casa · Guarda-roupa". */
+
   contextLabel?: string;
-  /** Presente ao editar um lembrete existente. */
+
   reminder?: Reminder;
   onClose: () => void;
 };
 
 const SNAP_POINTS = ['92%'];
 
-/** Sheet "Lembrar deste item": para quê, quando e com que frequência. */
 export function ReminderSheet({
   visible,
   nodeId,

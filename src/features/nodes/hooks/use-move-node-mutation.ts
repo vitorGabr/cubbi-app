@@ -15,7 +15,7 @@ export function useMoveNodeMutation(nodeId: string, oldParentId: string | null) 
     mutationFn: (input: MoveNodeInput) => moveNode(nodeId, input),
     onSuccess: async (node) => {
       queryClient.setQueryData(nodeKeys.detail(nodeId), node);
-      // Mover troca o caminho do node e de tudo que está guardado dentro dele.
+
       await Promise.all([
         invalidateNodeLists(queryClient, [oldParentId, node.parentId]),
         queryClient.invalidateQueries({ queryKey: nodeKeys.paths() }),

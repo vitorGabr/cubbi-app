@@ -12,7 +12,6 @@ type ChipProps = Omit<PressableProps, 'children' | 'style'> & {
   className?: string;
 };
 
-// Filtro da busca: selecionado é verde sólido, o resto cinza claro.
 export function Chip({
   label,
   selected = false,

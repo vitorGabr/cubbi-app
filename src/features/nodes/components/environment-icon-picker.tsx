@@ -16,7 +16,6 @@ type EnvironmentIconPickerProps = {
   errorMessage?: string;
 };
 
-/** Grade de ícones 3D para o ambiente. A cor do card vem junto com o ícone. */
 export function EnvironmentIconPicker({
   value,
   onChange,

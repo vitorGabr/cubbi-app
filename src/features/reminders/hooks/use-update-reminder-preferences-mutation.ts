@@ -9,8 +9,7 @@ export function useUpdateReminderPreferencesMutation() {
 
   return useMutation({
     mutationFn: (input: UpdateReminderPreferencesInput) => updateReminderPreferences(input),
-    // A resposta já é o estado completo das preferências; escrever direto evita
-    // um refetch e mantém os atalhos do sheet certos assim que a tela fecha.
+
     onSuccess: (preferences) => queryClient.setQueryData(reminderKeys.preferences(), preferences),
   });
 }

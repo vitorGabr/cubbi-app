@@ -1,9 +1,5 @@
 export const MAX_RECENT_SEARCHES = 8;
 
-/**
- * Buscas recentes vivem só no aparelho, num JSON no diretório de documentos.
- * Sem API de propósito: é conveniência local, não dado do usuário.
- */
 export function pushRecentSearch(list: string[], term: string): string[] {
   const normalized = term.trim();
   if (!normalized) {

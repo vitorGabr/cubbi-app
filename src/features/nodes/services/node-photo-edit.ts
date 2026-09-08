@@ -23,8 +23,7 @@ export function resolveNodePhotoEdit(images: NodeImage[], draft: NodePhotoDraft)
     return {
       preview: draft,
       upload: draft,
-      // Versões anteriores enviavam toda foto na posição zero. Remover o empate
-      // evita que uma dessas imagens antigas continue vencendo como miniatura.
+
       removeImageIds: primaryImageIds(images),
     };
   }

@@ -6,20 +6,19 @@ import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 export type InputProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
-  /** Rótulo pequeno acima do valor, dentro do campo (padrão do design v2). */
   label?: string;
-  /** Ícone flat à esquerda. */
+
   icon?: AppIconName;
-  /** Conteúdo à esquerda que substitui `icon` (ex.: ícone 3D). */
+
   leading?: ReactNode;
-  /** Conteúdo à direita (olho da senha, chevron, botão limpar). */
+
   trailing?: ReactNode;
   hint?: string;
   errorMessage?: string;
   disabled?: boolean;
   className?: string;
   inputClassName?: string;
-  /** Torna o campo inteiro clicável (campos que abrem um seletor). */
+
   onPress?: () => void;
 };
 
@@ -69,8 +68,6 @@ export function Input({
           </Text>
         ) : null}
         {onPress ? (
-          // Campo que abre um seletor: um Text simples garante que o toque chega ao Pressable
-          // (um TextInput, mesmo não editável, pode engolir o toque no iOS).
           <Text
             className={cn(
               'h-[22px] font-sans-semibold text-[16px] leading-[22px]',

@@ -9,7 +9,6 @@ import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type TabItem = {
-  /** Nome da rota da aba, ou `null` para o botão central que só empurra uma tela. */
   route: string | null;
   label: string;
   icon: AppIconName;
@@ -18,7 +17,6 @@ type TabItem = {
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-// Três abas fixas do design v2. "Adicionar" não é uma tela: abre "Novo item" como modal.
 const TAB_ITEMS: TabItem[] = [
   { route: 'index', label: 'Início', icon: 'home' },
   { route: null, label: 'Adicionar', icon: 'add-circle', href: '/nodes/create' },
@@ -68,30 +66,21 @@ export function TabBar({ state, navigation }: TabBarProps) {
             className="w-20 items-center gap-0.5 py-1 active:opacity-70"
             key={item.label}
             onPress={onPress}>
-            {item.route === null ? (
-              <View className="h-13.5 items-center justify-center">
-                <Icon3D name="adicionar" size={54} />
-              </View>
-            ) : (
-              <>
-                <View className="h-9 items-center justify-center">
-                  <AppIcon
-                    color={color}
-                    name={item.icon}
-                    size={26}
-                    strokeWidth={focused ? 2.4 : 2}
-                  />
-                </View>
-                <Text
-                  className={cn(
-                    'text-[12px] leading-4',
-                    focused ? 'font-sans-bold' : 'font-sans-medium',
-                  )}
-                  style={{ color }}>
-                  {item.label}
-                </Text>
-              </>
-            )}
+            <View className="h-9 items-center justify-center">
+              {item.route === null ? (
+                <Icon3D name="adicionar" size={36} />
+              ) : (
+                <AppIcon color={color} name={item.icon} size={26} strokeWidth={focused ? 2.4 : 2} />
+              )}
+            </View>
+            <Text
+              className={cn(
+                'text-[12px] leading-4',
+                focused ? 'font-sans-bold' : 'font-sans-medium',
+              )}
+              style={{ color }}>
+              {item.label}
+            </Text>
           </Pressable>
         );
       })}

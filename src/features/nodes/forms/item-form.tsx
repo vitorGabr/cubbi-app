@@ -25,17 +25,15 @@ import { firstFormError } from '@/shared/lib/form-errors';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type ItemFormProps = {
-  /** Ambiente pré-selecionado (vindo do detalhe do ambiente). Ignorado na edição. */
   initialParentId?: string;
   initialTitle?: string;
   node?: Node;
   images?: NodeImage[];
   submitLabel?: string;
-  /** `photoFailed` avisa quando o item foi salvo mas a foto não subiu. */
+
   onSuccess: (node: Node, result: { photoFailed: boolean }) => void;
 };
 
-/** Formulário único de item (criação e edição): foto, nome, ambiente e observação. */
 export function ItemForm({
   initialParentId = '',
   initialTitle = '',
@@ -129,7 +127,6 @@ export function ItemForm({
         <ItemPhotoBox
           value={photoEdit.preview}
           onChange={(image) => {
-            // Descartar a seleção nova volta para a foto salva; remover a salva é `null`.
             setPhotoDraft(image ?? (photoDraft ? undefined : null));
           }}
         />

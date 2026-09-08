@@ -43,7 +43,6 @@ export default (): ExpoConfig => {
         'expo-build-properties',
         {
           android: {
-            // R8 remove código nativo sem uso; a remoção de recursos depende dele.
             enableMinifyInReleaseBuilds: true,
             enableShrinkResourcesInReleaseBuilds: true,
           },
@@ -54,9 +53,7 @@ export default (): ExpoConfig => {
       'expo-router',
       [
         'expo-splash-screen',
-        // O plugin desenha o logo centralizado num canvas de 288dp (padrão da splash do
-        // Android 12+). A arte precisa caber no círculo de 192dp desse canvas, e o badge é um
-        // quadrado arredondado: 150dp é o maior lado que ainda cabe sem risco de corte.
+
         {
           backgroundColor: '#0E8A6F',
           image: './assets/images/splash-icon.png',
@@ -101,7 +98,7 @@ export default (): ExpoConfig => {
           url: 'https://sentry.io/',
           organization: 'vitor-gabr',
           project: 'react-native',
-          // O Android usa R8; o mapping e os símbolos permitem ler os erros nativos.
+
           experimental_android: {
             enableAndroidGradlePlugin: true,
           },

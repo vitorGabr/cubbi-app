@@ -9,16 +9,16 @@ import { cn } from '@/shared/lib/cn';
 type ListRowProps = {
   title: string;
   subtitle?: string;
-  /** Ícone 3D à esquerda (linhas de item/ambiente). */
+
   icon3d?: Icon3DName;
-  /** Ícone flat dentro de um quadrado cinza (linhas de preferência). */
+
   icon?: AppIconName;
-  /** Substitui qualquer ícone (avatar, thumbnail). */
+
   leading?: ReactNode;
-  /** Texto curto à direita, antes do chevron ("Hoje", "7", "Claro"). */
+
   value?: string;
   valueClassName?: string;
-  /** Conteúdo à direita que substitui `value` e o chevron (switch, radio, badge). */
+
   trailing?: ReactNode;
   chevron?: boolean;
   destructive?: boolean;
@@ -46,7 +46,6 @@ export function ListRow({
   className,
   accessibilityLabel,
 }: ListRowProps) {
-  // Sem `trailing`, o chevron aparece por padrão em linhas clicáveis.
   const showChevron = trailing === undefined && (chevron ?? onPress !== undefined);
 
   const content = (
@@ -119,7 +118,6 @@ type ListGroupProps = PropsWithChildren<{
   className?: string;
 }>;
 
-/** Agrupa `ListRow`s num card branco com divisórias entre as linhas. */
 export function ListGroup({ children, className }: ListGroupProps) {
   return (
     <View className={cn('overflow-hidden rounded-xl border border-border-soft bg-card', className)}>

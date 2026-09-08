@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { Skeleton } from '@/shared/components/feedback/skeleton';
 import { Screen } from '@/shared/components/ui/screen';
 
-/** Esqueleto da Home v2: cabeçalho, busca, grade de ambientes e lista de itens. */
 export function NodesHomeSkeleton() {
   return (
     <Screen edges={['top', 'left', 'right']}>

@@ -3,11 +3,6 @@ import { Platform } from 'react-native';
 
 const PUSH_TOKEN_KEY = 'onde-ta.push-token';
 
-/**
- * Guarda o último token já enviado para a API. O token do Expo é estável entre
- * aberturas, então sem isso o app faria um `POST /me/push-devices` a cada boot
- * só para reescrever a mesma linha.
- */
 export function getRegisteredPushToken(): string | null {
   try {
     const value =

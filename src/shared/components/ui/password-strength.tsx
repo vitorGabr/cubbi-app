@@ -4,10 +4,6 @@ import { cn } from '@/shared/lib/cn';
 
 const SEGMENTS = 4;
 
-/**
- * Pontuação simples e previsível: comprimento, letras + números, caractere especial,
- * 12+ caracteres. Não é validação — o schema Zod continua sendo a regra.
- */
 export function passwordStrength(password: string): number {
   if (password.length === 0) {
     return 0;

@@ -8,8 +8,7 @@ export function useUpdateUserMutation() {
 
   return useMutation({
     mutationFn: updateUser,
-    // O nome também vive no cookie de sessão usado pela Início; a revalidação
-    // evita que essa tela continue exibindo o valor anterior após salvar.
+
     onSuccess: refreshSession,
   });
 }

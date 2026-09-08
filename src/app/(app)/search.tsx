@@ -31,7 +31,7 @@ export default function SearchScreen() {
   const params = useLocalSearchParams<{ 'root-id'?: string }>();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
-  // `''` é "Todos"; qualquer outro valor restringe a busca à subárvore daquele ambiente.
+
   const [scopeId, setScopeId] = useState(params['root-id'] ?? '');
   const [recent, setRecent] = useState<string[]>([]);
 
@@ -51,7 +51,6 @@ export default function SearchScreen() {
     };
   }, []);
 
-  // Debounce: a consulta só dispara depois de uma pausa na digitação.
   useEffect(() => {
     const handle = setTimeout(() => setQuery(text.trim()), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(handle);

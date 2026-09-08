@@ -24,10 +24,6 @@ type EnvironmentPickerSheetProps = {
 
 const SNAP_POINTS = ['88%'];
 
-/**
- * Sheet "Onde está?": lista de ambientes com busca local, seleção por radio e criação rápida
- * (nome + ícone padrão; o ícone pode ser trocado depois na edição do ambiente).
- */
 export function EnvironmentPickerSheet({
   visible,
   selectedId,

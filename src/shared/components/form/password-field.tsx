@@ -13,7 +13,7 @@ type PasswordFieldProps = Omit<
   'value' | 'onChangeText' | 'errorMessage' | 'secureTextEntry' | 'multiline' | 'trailing'
 > & {
   label: string;
-  /** Mostra a régua de força abaixo do campo (criar conta, nova senha). */
+
   strength?: boolean;
 };
 

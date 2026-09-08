@@ -1,10 +1,3 @@
-/**
- * Gera as variantes otimizadas dos ícones 3D a partir dos originais em
- * `assets/icons-3d/source/*.webp` (1254px). Cada ícone vira `256/<nome>.webp`
- * (listas, cards, sheets) e `768/<nome>.webp` (heros: onboarding, detalhe,
- * estados vazios). Rode `bun run icons:optimize` ao adicionar um ícone novo e
- * registre a chave em `src/shared/components/ui/icon-3d/icon-3d.registry.ts`.
- */
 import { readdirSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import sharp from 'sharp';

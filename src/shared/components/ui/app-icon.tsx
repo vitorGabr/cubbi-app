@@ -34,10 +34,6 @@ import type { LucideIcon } from 'lucide-react-native';
 
 import { colors } from '@/shared/design/theme';
 
-/**
- * Ícones flat de interface (lucide). Tudo que é "objeto" (ambiente, item, foto...) é
- * ícone 3D via `Icon3D`; aqui ficam só setas, ações e estados.
- */
 export type AppIconName =
   | 'add'
   | 'add-circle'

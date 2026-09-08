@@ -14,7 +14,6 @@ type ReminderRecurrencePickerProps = {
   onChange: (value: ReminderRecurrence) => void;
 };
 
-/** Controle segmentado: trilho cinza com a opção ativa em branco. */
 export function ReminderRecurrencePicker({ value, onChange }: ReminderRecurrencePickerProps) {
   return (
     <View className="flex-row gap-1 rounded-md bg-secondary p-1">
