@@ -14,6 +14,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { View } from 'react-native';
 
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
@@ -69,7 +70,7 @@ function AppNavigator() {
   const isBooting = status === 'loading';
 
   return (
-    <>
+    <View className="flex-1" onLayout={() => void SplashScreen.hideAsync()}>
       <StatusBar style={isBooting ? 'light' : 'dark'} />
 
       <NavigationBar hidden />
@@ -86,7 +87,7 @@ function AppNavigator() {
         </Stack.Protected>
       </Stack>
       {isBooting ? <SplashView /> : <AppUpdateGate />}
-    </>
+    </View>
   );
 }
 
