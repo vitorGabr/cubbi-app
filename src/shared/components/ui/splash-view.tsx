@@ -45,7 +45,7 @@ export function SplashView() {
         <AppIconTile transparent size={iconSize} />
         <View className="mt-6 items-center gap-2">
           <BrandWordmark inverted size={compact ? 38 : 46} />
-          <Text className="text-center font-sans-medium text-[17px] leading-[23px] text-white/85">
+          <Text className="text-center font-sans-medium text-[17px] leading-5.75 text-white/85">
             {'Nunca mais esqueça\nonde guardou'}
           </Text>
         </View>
@@ -53,7 +53,7 @@ export function SplashView() {
       <View
         className="items-center gap-4 px-6"
         style={{ paddingBottom: insets.bottom + (compact ? 24 : 52) }}>
-        <ProgressBar variant="inverse" className="h-1 w-[120px]" />
+        <ProgressBar variant="inverse" className="h-1 w-30" />
         <Text className="text-center font-sans-semibold text-xs tracking-[1.5px] text-white/70">
           CARREGANDO
         </Text>
