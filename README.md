@@ -86,35 +86,6 @@ bunx eas-cli@latest observe:versions --days 7
 O envio em builds de debug permanece desativado por padrão. O Observe não funciona no Expo Go e
 coleta métricas nativas em Android e iOS; o app web continua disponível sem essa coleta.
 
-## Monitoramento de erros (Sentry)
-
-O SDK está configurado para a organização `vitor-gabr`, projeto `react-native`, com o DSN
-público do projeto. Captura erros em produção e envolve o layout raiz junto ao Observe.
-O envio fica desativado em desenvolvimento (`__DEV__`), e `sendDefaultPii` fica desativado.
-
-Antes do próximo build, crie um Organization Auth Token no Sentry e cadastre
-`SENTRY_AUTH_TOKEN` nos ambientes EAS usados (`development`, `preview` e `production`),
-com visibilidade Sensitive ou Secret. O token autoriza uploads; o DSN não o substitui.
-Para uploads locais, defina o token em `.env.local`, que já é ignorado pelo Git.
-Nunca use o prefixo `EXPO_PUBLIC_` nesse token.
-
-O plugin envia source maps nos builds nativos, dSYMs no iOS e símbolos/mapping R8 no Android.
-O Metro mantém a integração Uniwind e adiciona os identificadores usados pelo Sentry.
-É necessário gerar e instalar um novo build nativo; OTA não adiciona o SDK a builds antigos.
-
-Após cada EAS Update, envie os source maps do mesmo `dist` gerado pela publicação:
-
-```bash
-bun run update:staging "Descrição da atualização"
-bun run sentry:upload-sourcemaps
-```
-
-Para validar de ponta a ponta, use um build de release interno, capture temporariamente
-`Sentry.captureException(new Error('Teste de integração do Onde Tá'))` e confira o evento
-com stack trace legível no painel. Remova a chamada de teste depois da validação.
-
-Referência: [Sentry com Expo e EAS](https://docs.expo.dev/guides/using-sentry/).
-
 ## Qualidade
 
 ```bash

@@ -92,18 +92,6 @@ export default (): ExpoConfig => {
           defaultChannel: 'reminders',
         },
       ],
-      [
-        '@sentry/react-native/expo',
-        {
-          url: 'https://sentry.io/',
-          organization: 'vitor-gabr',
-          project: 'react-native',
-
-          experimental_android: {
-            enableAndroidGradlePlugin: true,
-          },
-        },
-      ],
     ],
     experiments: {
       typedRoutes: true,
