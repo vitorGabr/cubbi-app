@@ -15,9 +15,17 @@ const paddedIcon = await sharp(artwork)
   .png()
   .toBuffer();
 
-const icon = await sharp(paddedIcon).flatten({ background: '#0E8A6F' }).png().toBuffer();
+// iOS light: Apple exige ícone opaco, então usamos fundo branco neutro.
+const icon = await sharp(paddedIcon).flatten({ background: '#FFFFFF' }).png().toBuffer();
 await sharp(icon).toFile(out('icon.png'));
 
+// iOS dark: fundo transparente, o sistema aplica o fundo escuro.
+await sharp(paddedIcon).toFile(out('icon-dark.png'));
+
+// iOS tinted: glifo em escala de cinza com alpha, o sistema aplica a cor.
+await sharp(paddedIcon).grayscale().png().toFile(out('icon-tinted.png'));
+
+// Tile usado dentro do app: espelha o ícone light.
 await sharp(icon).resize(512, 512).png().toFile(out('app-icon-3d-ui.png'));
 
 await sharp(artwork)
@@ -32,5 +40,5 @@ await sharp(artwork)
   .resize(512, 512, { fit: 'contain', background: '#00000000' })
   .png()
   .toFile(out('splash-icon.png'));
-await sharp(icon).resize(96, 96).png().toFile(out('favicon.png'));
+await sharp(paddedIcon).resize(96, 96).png().toFile(out('favicon.png'));
 console.log('assets de marca gerados em assets/images');

@@ -21,12 +21,16 @@ export default (): ExpoConfig => {
     ios: {
       usesAppleSignIn: true,
       infoPlist: { CFBundleAllowMixedLocalizations: true, ITSAppUsesNonExemptEncryption: false },
-      icon: './assets/images/icon.png',
+      icon: {
+        light: './assets/images/icon.png',
+        dark: './assets/images/icon-dark.png',
+        tinted: './assets/images/icon-tinted.png',
+      },
       bundleIdentifier: 'com.ondeta',
     },
     android: {
       adaptiveIcon: {
-        backgroundColor: '#0E8A6F',
+        backgroundColor: '#FFFFFF',
         foregroundImage: './assets/images/android-icon-foreground.png',
         monochromeImage: './assets/images/android-icon-monochrome.png',
       },

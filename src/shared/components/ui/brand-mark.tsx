@@ -28,7 +28,12 @@ export function AppIconTile({
 
   return (
     <View
-      className={cn('items-center justify-center', showFrame && 'bg-white', className)}
+      className={cn(
+        'items-center justify-center',
+        showFrame && 'bg-card',
+        !transparent && 'border border-border-soft',
+        className,
+      )}
       style={{ width: outer, height: outer, borderRadius: outer * CORNER_RATIO }}>
       <Image
         accessibilityIgnoresInvertColors
