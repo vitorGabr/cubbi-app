@@ -1,6 +1,6 @@
 # Ícone de adicionar
 
-Criado com a ferramenta integrada de geração de imagens. Fonte em `assets/icons-3d/source/adicionar.webp`; variantes geradas por `bun run icons:optimize`.
+Criado com a ferramenta integrada de geração de imagens. Variantes em `assets/icons-3d/{256,768}/adicionar.webp`, geradas por `bun run icons:optimize <arte>`.
 
 ## Prompt
 

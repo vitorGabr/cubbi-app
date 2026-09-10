@@ -22,8 +22,8 @@ Salve novos prompts nesta pasta de referências e a arte final nas pastas de ass
 
 ## Ícones de objetos e ações
 
-- Fonte em `assets/icons-3d/source/<nome-em-pt-br>.webp`. Ao converter PNG gerado para fonte WebP, preserve alpha e prefira conversão sem perdas.
-- Execute `bun run icons:optimize`: gera variantes WebP de 256 e 768 pixels, preservando a fonte. O script não gera desenhos nem registra ícones.
+- A arte original (PNG ou WebP com alpha) não é versionada. Nomeie o arquivo em pt-br sem acentos, pois o nome vira a chave do ícone.
+- Execute `bun run icons:optimize <caminho-da-arte>`: gera `assets/icons-3d/256/<nome>.webp` e `assets/icons-3d/768/<nome>.webp`. O script não gera desenhos nem registra ícones. Para reprocessar um ícone existente sem a arte original, use a variante de 768 px como entrada.
 - Registre a chave em `src/shared/components/ui/icon-3d/icon-3d.catalog.ts` e os dois `require` estáticos em `icon-3d.registry.ts`, na mesma pasta. Use `Icon3D` na interface.
 - Só inclua no seletor de ambientes quando fizer sentido para um ambiente: `ENVIRONMENT_ICONS` no catálogo. Cada entrada também exige um tint existente.
 - Só inclua no seletor de itens quando representar um objeto guardado: `ITEM_ICONS` em `src/features/nodes/services/item-icon.ts`. Ícones de ação não entram nesse seletor.
