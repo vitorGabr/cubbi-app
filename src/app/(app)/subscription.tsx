@@ -28,12 +28,10 @@ import { Radio } from '@/shared/components/ui/radio';
 import { Screen } from '@/shared/components/ui/screen';
 import { Spinner } from '@/shared/components/ui/spinner';
 import { LegalFooter } from '@/shared/components/ui/legal-footer';
-import { colors } from '@/shared/design/theme';
+import { usePrimaryGradient } from '@/shared/design/use-colors';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 import { getApiErrorMessage } from '@/shared/services/api-error';
-
-const GRADIENT = [colors.primaryGradientFrom, colors.primaryGradientTo] as const;
 
 const BENEFITS = ['Itens ilimitados', 'Ambientes ilimitados', 'Cancele quando quiser'];
 
@@ -118,14 +116,14 @@ function SubscriptionContent({
 }: SubscriptionScreenState) {
   return (
     <Screen contentClassName="px-0" edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         contentContainerClassName="grow gap-6 px-5 pb-4"
         refreshControl={
           <RefreshControl
-            colors={[colors.primary]}
+            colorsClassName="accent-primary"
             refreshing={pullToRefresh.refreshing}
-            tintColor={colors.primary}
+            tintColorClassName="accent-primary"
             onRefresh={pullToRefresh.onRefresh}
           />
         }
@@ -249,7 +247,7 @@ function InactivePlan({
         {BENEFITS.map((benefit) => (
           <View className="flex-row items-center gap-3" key={benefit}>
             <View className="h-[26px] w-[26px] items-center justify-center rounded-full bg-accent">
-              <AppIcon color={colors.primary} name="check" size={14} strokeWidth={3} />
+              <AppIcon colorClassName="accent-primary" name="check" size={14} strokeWidth={3} />
             </View>
             <Text className="font-sans-semibold text-[15px] text-foreground">{benefit}</Text>
           </View>
@@ -347,9 +345,11 @@ function SubscriptionCta({
 }
 
 function PremiumHero() {
+  const gradient = usePrimaryGradient();
+
   return (
     <LinearGradient
-      colors={GRADIENT}
+      colors={gradient}
       end={{ x: 1, y: 1 }}
       start={{ x: 0, y: 0 }}
       style={{ borderRadius: 28 }}>

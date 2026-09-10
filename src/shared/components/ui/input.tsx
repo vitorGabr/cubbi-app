@@ -2,7 +2,6 @@ import { type PropsWithChildren, type ReactNode, useState } from 'react';
 import { Pressable, Text, TextInput, type TextInputProps, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 export type InputProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
@@ -157,7 +156,7 @@ function InputLeading({
   if (!icon) return null;
   return (
     <View className={cn(multiline && 'pt-0.5')}>
-      <AppIcon color={colors.mutedForeground} name={icon} size={22} />
+      <AppIcon colorClassName="accent-muted-foreground" name={icon} size={22} />
     </View>
   );
 }
@@ -208,7 +207,7 @@ function InputControl({
     <TextInput
       editable={isEditable}
       multiline={multiline}
-      placeholderTextColor={colors.mutedForeground2}
+      placeholderTextColorClassName="accent-muted-foreground-2"
       style={multiline ? multilineStyle : singleLineStyle}
       className={cn(
         'p-0 font-sans-semibold text-[16px] leading-[22px] text-foreground',

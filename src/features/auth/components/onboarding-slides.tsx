@@ -2,7 +2,6 @@ import { Text, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 export type OnboardingSlide = {
@@ -93,7 +92,7 @@ function SearchIllustration() {
   return (
     <Frame className="bg-tint-blue justify-center gap-4 p-6">
       <View className="h-14 flex-row items-center gap-3 rounded-2xl bg-card px-5 shadow-card">
-        <AppIcon color={colors.foreground} name="search" size={20} />
+        <AppIcon colorClassName="accent-foreground" name="search" size={20} />
         <Text className="font-sans-semibold text-[16px] text-foreground">fone de ouvido</Text>
       </View>
       <View className="flex-row items-center gap-4 rounded-2xl bg-card p-4 shadow-card">

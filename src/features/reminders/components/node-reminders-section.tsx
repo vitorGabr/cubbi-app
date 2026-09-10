@@ -9,7 +9,6 @@ import type { Reminder } from '@/features/reminders/types/reminder.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { Spinner } from '@/shared/components/ui/spinner';
-import { colors } from '@/shared/design/theme';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type NodeRemindersSectionProps = {
@@ -75,7 +74,9 @@ export function NodeRemindersSection({
     <View className="gap-2.5">
       <View className="flex-row items-center gap-2">
         <SectionTitle title="Lembretes" variant="overline" />
-        {remindersQuery.isLoading ? <Spinner color={colors.mutedForeground3} size="sm" /> : null}
+        {remindersQuery.isLoading ? (
+          <Spinner colorClassName="accent-muted-foreground-3" size="sm" />
+        ) : null}
       </View>
 
       {reminders.length > 0 ? (
@@ -97,7 +98,7 @@ export function NodeRemindersSection({
         accessibilityRole="button"
         className="flex-row items-center justify-center gap-2 rounded-lg border-[1.5px] border-dashed border-border-strong px-4 py-3.5 active:bg-secondary"
         onPress={() => open()}>
-        <AppIcon color={colors.primary} name="bell" size={18} strokeWidth={2.4} />
+        <AppIcon colorClassName="accent-primary" name="bell" size={18} strokeWidth={2.4} />
         <Text className="font-sans-bold text-[15px] text-primary">Lembrar deste item</Text>
       </Pressable>
 

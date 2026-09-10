@@ -5,7 +5,6 @@ import { useFieldContext } from '@/shared/components/form/form-context';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Input, type InputProps } from '@/shared/components/ui/input';
 import { PasswordStrength } from '@/shared/components/ui/password-strength';
-import { colors } from '@/shared/design/theme';
 import { firstFormError } from '@/shared/lib/form-errors';
 
 type PasswordFieldProps = Omit<
@@ -47,7 +46,11 @@ export function PasswordField({
             disabled={disabled}
             hitSlop={8}
             onPress={() => setVisible((current) => !current)}>
-            <AppIcon color={colors.mutedForeground} name={visible ? 'eye-off' : 'eye'} size={22} />
+            <AppIcon
+              colorClassName="accent-muted-foreground"
+              name={visible ? 'eye-off' : 'eye'}
+              size={22}
+            />
           </Pressable>
         }
         onChangeText={field.handleChange}

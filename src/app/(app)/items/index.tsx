@@ -15,7 +15,6 @@ import { Card } from '@/shared/components/ui/card';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
-import { colors } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
 const FETCH_LIMIT = 100;
@@ -33,7 +32,7 @@ export default function AllItemsScreen() {
 
   return (
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View className="px-5">
         <ScreenHeader
           subtitle={
@@ -82,7 +81,7 @@ export default function AllItemsScreen() {
                 accessibilityRole="search"
                 className="mb-4 h-12 flex-row items-center gap-3 rounded-md bg-input px-4 active:bg-surface-tertiary"
                 onPress={() => router.push('/search')}>
-                <AppIcon color={colors.mutedForeground2} name="search" size={20} />
+                <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={20} />
                 <Text className="font-sans-medium text-[15px] text-muted-foreground-2">
                   Buscar um item...
                 </Text>

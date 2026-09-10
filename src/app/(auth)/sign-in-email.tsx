@@ -9,7 +9,7 @@ import { ScreenHeader } from '@/shared/components/ui/screen-header';
 export default function SignInEmailScreen() {
   return (
     <Screen edges={['top', 'bottom', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

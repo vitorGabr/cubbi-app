@@ -1,77 +1,87 @@
-export const colors = {
-  background: '#FFFFFF',
-  foreground: '#111827',
-  foregroundMuted: '#374151',
+/**
+ * Design tokens.
+ *
+ * Colors live in `global.css` (light and dark variants). This module only maps
+ * the JS-side names to their CSS variables so that `useColors()` / `useTints()`
+ * can resolve the value for the active theme at runtime.
+ */
 
-  card: '#FFFFFF',
-  cardForeground: '#111827',
-  popover: '#FFFFFF',
-  popoverForeground: '#111827',
-  overlay: '#FFFFFF',
-  inset: '#F7F8F8',
+export const colorVariables = {
+  background: '--color-background',
+  foreground: '--color-foreground',
+  foregroundMuted: '--color-foreground-muted',
 
-  primary: '#0E8A6F',
-  primaryForeground: '#FFFFFF',
-  primaryStrong: '#0A6B57',
-  primaryGradientFrom: '#12B08A',
-  primaryGradientTo: '#0B7A66',
-  brand: '#0F3D3A',
+  card: '--color-card',
+  cardForeground: '--color-card-foreground',
+  popover: '--color-popover',
+  popoverForeground: '--color-popover-foreground',
+  overlay: '--color-overlay',
+  inset: '--color-inset',
 
-  secondary: '#F2F4F5',
-  secondaryForeground: '#111827',
-  muted: '#F7F8F8',
+  primary: '--color-primary',
+  primaryForeground: '--color-primary-foreground',
+  primaryStrong: '--color-primary-strong',
+  primaryGradientFrom: '--color-primary-gradient-from',
+  primaryGradientTo: '--color-primary-gradient-to',
+  brand: '--color-brand',
 
-  mutedForeground: '#6B7280',
-  mutedForeground2: '#8A929B',
-  mutedForeground3: '#9AA1AA',
+  secondary: '--color-secondary',
+  secondaryForeground: '--color-secondary-foreground',
+  muted: '--color-muted',
 
-  accent: '#E3F3EE',
-  accentForeground: '#0E8A6F',
-  accentBorder: '#0E8A6F',
+  mutedForeground: '--color-muted-foreground',
+  mutedForeground2: '--color-muted-foreground-2',
+  mutedForeground3: '--color-muted-foreground-3',
 
-  destructive: '#E0704B',
-  destructiveForeground: '#B8532F',
-  destructiveSolidForeground: '#FFFFFF',
-  destructiveMuted: '#FCEDE6',
-  destructiveBorder: '#F3C9B7',
+  accent: '--color-accent',
+  accentForeground: '--color-accent-foreground',
+  accentBorder: '--color-accent-border',
 
-  warning: '#B8730A',
-  warningForeground: '#8F5907',
-  warningMuted: '#FBF3DF',
+  destructive: '--color-destructive',
+  destructiveForeground: '--color-destructive-foreground',
+  destructiveSolidForeground: '--color-destructive-solid-foreground',
+  destructiveMuted: '--color-destructive-muted',
+  destructiveBorder: '--color-destructive-border',
 
-  success: '#0E8A6F',
-  successForeground: '#0A6B57',
+  warning: '--color-warning',
+  warningForeground: '--color-warning-foreground',
+  warningMuted: '--color-warning-muted',
 
-  info: '#4285F4',
-  infoForeground: '#2B62C2',
+  success: '--color-success',
+  successForeground: '--color-success-foreground',
 
-  border: '#E3E8E6',
-  borderSoft: '#EEF0F2',
-  borderStrong: '#D5DBD9',
-  input: '#F2F4F5',
-  ring: '#0E8A6F',
-  backdrop: 'rgba(17, 24, 39, 0.55)',
+  info: '--color-info',
+  infoForeground: '--color-info-foreground',
 
-  surface: '#FFFFFF',
-  surfaceSecondary: '#F7F8F8',
-  surfaceTertiary: '#F2F4F5',
-  skeleton: '#EEF0F2',
+  border: '--color-border',
+  borderSoft: '--color-border-soft',
+  borderStrong: '--color-border-strong',
+  input: '--color-input',
+  ring: '--color-ring',
+  backdrop: '--color-backdrop',
+
+  surface: '--color-surface',
+  surfaceSecondary: '--color-surface-secondary',
+  surfaceTertiary: '--color-surface-tertiary',
+  skeleton: '--color-skeleton',
 } as const;
 
-export const tints = {
-  blue: '#E6F1FC',
-  peach: '#FCEDE6',
-  mint: '#E3F3EE',
-  yellow: '#FBF3DF',
-  teal: '#DDF3EA',
-  slate: '#EEF0F2',
-  sand: '#F6EEDF',
-  orange: '#FDE8DA',
-  sky: '#E4F2F9',
-  rose: '#FCE8EC',
+export type ColorName = keyof typeof colorVariables;
+
+export const tintVariables = {
+  blue: '--color-tint-blue',
+  peach: '--color-tint-peach',
+  mint: '--color-tint-mint',
+  yellow: '--color-tint-yellow',
+  teal: '--color-tint-teal',
+  slate: '--color-tint-slate',
+  sand: '--color-tint-sand',
+  orange: '--color-tint-orange',
+  sky: '--color-tint-sky',
+  rose: '--color-tint-rose',
 } as const;
 
-export type TintName = keyof typeof tints;
+export type TintName = keyof typeof tintVariables;
 
 export const fonts = {
   regular: 'PlusJakartaSans_400Regular',

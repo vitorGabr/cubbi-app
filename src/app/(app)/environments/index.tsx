@@ -23,7 +23,7 @@ export default function EnvironmentsScreen() {
 
   return (
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View className="px-5">
         <ScreenHeader
           subtitle={

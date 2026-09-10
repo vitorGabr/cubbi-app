@@ -9,7 +9,6 @@ import type { LocalNodeImage } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
-import { colors } from '@/shared/design/theme';
 
 type ItemPhotoBoxProps = {
   value?: { uri: string } | null;
@@ -109,7 +108,7 @@ export function ItemPhotoBox({ value, onChange }: ItemPhotoBoxProps) {
               accessibilityRole="button"
               className="h-10 flex-row items-center gap-2 rounded-full bg-card px-4 shadow-float active:bg-secondary"
               onPress={() => void openCamera()}>
-              <AppIcon color={colors.foreground} name="camera" size={18} />
+              <AppIcon colorClassName="accent-foreground" name="camera" size={18} />
               <Text className="font-sans-bold text-[14px] text-foreground">Trocar foto</Text>
             </Pressable>
             <Pressable
@@ -117,7 +116,7 @@ export function ItemPhotoBox({ value, onChange }: ItemPhotoBoxProps) {
               accessibilityRole="button"
               className="h-10 w-10 items-center justify-center rounded-full bg-card shadow-float active:bg-secondary"
               onPress={() => onChange(null)}>
-              <AppIcon color={colors.destructive} name="delete" size={18} />
+              <AppIcon colorClassName="accent-destructive" name="delete" size={18} />
             </Pressable>
           </View>
         </View>

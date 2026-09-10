@@ -9,16 +9,15 @@ import {
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
-import { colors } from '@/shared/design/theme';
+import { usePrimaryGradient } from '@/shared/design/use-colors';
 
 type PlanUsageCardProps = {
   subscription: Subscription | undefined;
   onPress: () => void;
 };
 
-const GRADIENT = [colors.primaryGradientFrom, colors.primaryGradientTo] as const;
-
 export function PlanUsageCard({ subscription, onPress }: PlanUsageCardProps) {
+  const gradient = usePrimaryGradient();
   const isPro = subscription?.plan === 'pro';
   const used = subscription?.usage.nodes ?? 0;
   const limit = subscription?.limits.nodes ?? 0;
@@ -34,7 +33,7 @@ export function PlanUsageCard({ subscription, onPress }: PlanUsageCardProps) {
       className="active:opacity-90"
       onPress={onPress}>
       <LinearGradient
-        colors={GRADIENT}
+        colors={gradient}
         end={{ x: 1, y: 1 }}
         start={{ x: 0, y: 0 }}
         style={{ borderRadius: 20 }}>
@@ -55,7 +54,7 @@ export function PlanUsageCard({ subscription, onPress }: PlanUsageCardProps) {
               {isPro ? 'Itens e ambientes ilimitados' : 'Assine o Premium para itens ilimitados'}
             </Text>
           </View>
-          <AppIcon color={colors.card} name="chevron-right" size={16} />
+          <AppIcon colorClassName="accent-card" name="chevron-right" size={16} />
         </View>
       </LinearGradient>
     </Pressable>

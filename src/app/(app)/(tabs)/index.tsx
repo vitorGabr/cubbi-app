@@ -19,7 +19,6 @@ import { IconButton } from '@/shared/components/ui/icon-button';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
 import { SectionTitle } from '@/shared/components/ui/section-title';
-import { colors } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
 const HOME_ENVIRONMENTS_LIMIT = 4;
@@ -43,7 +42,7 @@ export default function HomeScreen() {
   if (rootsQuery.isError) {
     return (
       <Screen edges={['top', 'left', 'right']}>
-        <StatusBar style="dark" />
+        <StatusBar style="auto" />
         <HomeHeader />
         <ErrorState error={rootsQuery.error} onRetry={() => void rootsQuery.refetch()} />
       </Screen>
@@ -59,7 +58,7 @@ export default function HomeScreen() {
   if (environments.length === 0) {
     return (
       <Screen edges={['top', 'left', 'right']}>
-        <StatusBar style="dark" />
+        <StatusBar style="auto" />
         <HomeHeader />
         <EmptyState
           actionIcon="add"
@@ -75,14 +74,14 @@ export default function HomeScreen() {
 
   return (
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         contentContainerClassName="gap-6 px-5 pb-8"
         refreshControl={
           <RefreshControl
-            colors={[colors.primary]}
+            colorsClassName="accent-primary"
             refreshing={pullToRefresh.refreshing}
-            tintColor={colors.primary}
+            tintColorClassName="accent-primary"
             onRefresh={pullToRefresh.onRefresh}
           />
         }
@@ -94,7 +93,7 @@ export default function HomeScreen() {
           accessibilityRole="search"
           className="h-[52px] flex-row items-center gap-3 rounded-lg bg-input px-4 active:bg-surface-tertiary"
           onPress={openSearch}>
-          <AppIcon color={colors.mutedForeground2} name="search" size={22} />
+          <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={22} />
           <Text className="font-sans-medium text-[17px] text-muted-foreground-2">
             Buscar um item...
           </Text>
@@ -171,7 +170,7 @@ function HomeHeader() {
       </View>
       <IconButton
         accessibilityLabel="Configurações"
-        color={colors.primary}
+        colorClassName="accent-primary"
         icon="settings"
         variant="ghost"
         onPress={() => router.navigate('/settings')}

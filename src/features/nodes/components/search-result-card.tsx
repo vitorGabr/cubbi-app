@@ -6,7 +6,6 @@ import { AppImage } from '@/shared/components/ui/app-image';
 import { HighlightedText } from '@/shared/components/ui/highlighted-text';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { itemIconOf } from '@/features/nodes/services/item-icon';
-import { colors } from '@/shared/design/theme';
 
 type SearchResultCardProps = {
   node: NodeListItem;
@@ -68,7 +67,7 @@ export function SearchResultCard({
           </View>
         ) : null}
       </View>
-      <AppIcon color={colors.mutedForeground3} name="chevron-right" size={16} />
+      <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
     </Pressable>
   );
 }

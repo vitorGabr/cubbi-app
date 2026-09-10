@@ -8,7 +8,6 @@ import {
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
-import { colors } from '@/shared/design/theme';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
 
@@ -34,7 +33,7 @@ export function EnvironmentCard({ node, onPress, onLongPress }: EnvironmentCardP
       <View className="flex-row items-start justify-between">
         <Icon3D name={environmentIconOf(node)} size={56} />
         <View className="pt-5">
-          <AppIcon color={colors.brand} name="chevron-right" size={14} strokeWidth={2.4} />
+          <AppIcon colorClassName="accent-brand" name="chevron-right" size={14} strokeWidth={2.4} />
         </View>
       </View>
       <View>

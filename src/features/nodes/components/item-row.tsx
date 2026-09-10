@@ -5,7 +5,6 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { itemIconOf } from '@/features/nodes/services/item-icon';
-import { colors } from '@/shared/design/theme';
 import { formatShortRelativeDate } from '@/shared/lib/date';
 
 type ItemRowProps = {
@@ -61,7 +60,7 @@ export function ItemRow({ node, subtitle, showDate = true, onPress, onLongPress 
           {formatShortRelativeDate(node.updatedAt)}
         </Text>
       ) : null}
-      <AppIcon color={colors.mutedForeground3} name="chevron-right" size={16} />
+      <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
     </Pressable>
   );
 }

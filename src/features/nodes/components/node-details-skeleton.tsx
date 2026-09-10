@@ -7,7 +7,7 @@ export function NodeDetailsSkeleton() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View accessible accessibilityLabel="Carregando este item" className="bg-white">
+    <View accessible accessibilityLabel="Carregando este item" className="bg-background">
       <View className="h-92.5 w-full bg-accent">
         <View className="absolute left-6" style={{ top: insets.top + 12 }}>
           <Skeleton className="h-10 w-10 rounded-full" />
@@ -18,7 +18,7 @@ export function NodeDetailsSkeleton() {
         </View>
       </View>
 
-      <View className="-mt-8 gap-5 rounded-t-4xl bg-white px-6 pb-10 pt-6">
+      <View className="-mt-8 gap-5 rounded-t-4xl bg-background px-6 pb-10 pt-6">
         <Skeleton className="h-3.5 w-1/2 rounded-full" />
 
         <Skeleton className="h-9 w-3/4 rounded-full" />

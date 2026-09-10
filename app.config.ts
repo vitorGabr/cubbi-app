@@ -11,7 +11,7 @@ export default (): ExpoConfig => {
     orientation: 'portrait',
     icon: './assets/images/icon.png',
     scheme: 'ondetaapp',
-    userInterfaceStyle: 'light',
+    userInterfaceStyle: 'automatic',
     owner: 'vitor-org',
     runtimeVersion: { policy: 'fingerprint' },
     updates: {

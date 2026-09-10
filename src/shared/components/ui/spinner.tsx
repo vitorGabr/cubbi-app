@@ -1,10 +1,9 @@
 import { ActivityIndicator, type ActivityIndicatorProps } from 'react-native';
 
-import { colors } from '@/shared/design/theme';
-
 type SpinnerProps = Omit<ActivityIndicatorProps, 'size' | 'color'> & {
   size?: 'sm' | 'md' | 'lg';
   color?: string;
+  colorClassName?: string;
 };
 
 const sizes: Record<NonNullable<SpinnerProps['size']>, number> = {
@@ -13,6 +12,13 @@ const sizes: Record<NonNullable<SpinnerProps['size']>, number> = {
   lg: 32,
 };
 
-export function Spinner({ size = 'md', color = colors.primary, ...props }: SpinnerProps) {
-  return <ActivityIndicator color={color} size={sizes[size]} {...props} />;
+export function Spinner({ size = 'md', color, colorClassName, ...props }: SpinnerProps) {
+  return (
+    <ActivityIndicator
+      color={color}
+      colorClassName={color === undefined ? (colorClassName ?? 'accent-primary') : undefined}
+      size={sizes[size]}
+      {...props}
+    />
+  );
 }

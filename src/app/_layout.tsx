@@ -15,14 +15,16 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
+import { initializeThemePreference } from '@/features/appearance/services/theme-preference';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
 import { AppProviders } from '@/shared/components/app-providers';
 import { SplashView } from '@/shared/components/ui/splash-view';
-import { colors } from '@/shared/design/theme';
+import { useColors } from '@/shared/design/use-colors';
 
 void SplashScreen.preventAutoHideAsync();
+initializeThemePreference();
 
 function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -45,6 +47,7 @@ function RootLayout() {
 }
 
 function AppNavigator() {
+  const colors = useColors();
   const { session, status } = useAuthSession();
 
   useRevenueCatSession(
@@ -69,7 +72,7 @@ function AppNavigator() {
 
   return (
     <View className="flex-1" onLayout={() => void SplashScreen.hideAsync()}>
-      <StatusBar style={isBooting ? 'light' : 'dark'} />
+      <StatusBar style={isBooting ? 'light' : 'auto'} />
 
       <NavigationBar hidden />
       <Stack

@@ -32,7 +32,7 @@ import { IconButton } from '@/shared/components/ui/icon-button';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
 import { SectionTitle } from '@/shared/components/ui/section-title';
-import { colors, tints } from '@/shared/design/theme';
+import { useTints } from '@/shared/design/use-colors';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { formatShortRelativeDate } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
@@ -86,7 +86,7 @@ function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
 
   return (
     <Screen contentClassName="px-0" edges={['left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerClassName="grow pb-28" showsVerticalScrollIndicator={false}>
         <Hero
           icon={itemIconOf(node)}
@@ -233,7 +233,9 @@ function ItemDetailsBody({
             </View>
           ) : null}
         </View>
-        {node.parentId ? <AppIcon color={colors.brand} name="chevron-right" size={16} /> : null}
+        {node.parentId ? (
+          <AppIcon colorClassName="accent-brand" name="chevron-right" size={16} />
+        ) : null}
       </Card>
 
       {note.length > 0 && !inlineNote ? (
@@ -330,11 +332,12 @@ type HeroProps = {
 };
 
 function Hero({ title, icon, photo, photosCount, topInset, onBack, onMore }: HeroProps) {
+  const tints = useTints();
   return (
     <LinearGradient colors={[tints.teal, tints.mint]} style={{ height: 380 + topInset }}>
       <View className="flex-1 items-center justify-center" style={{ paddingTop: topInset }}>
-        <View className="absolute h-[300px] w-[300px] rounded-full bg-white/45" />
-        <View className="absolute h-[200px] w-[200px] rounded-full bg-white/60" />
+        <View className="absolute h-[300px] w-[300px] rounded-full bg-white/45 dark:bg-white/5" />
+        <View className="absolute h-[200px] w-[200px] rounded-full bg-white/60 dark:bg-white/8" />
         {photo ? (
           <Pressable accessibilityLabel={`Foto de ${title}`} accessibilityRole="image">
             <AppImage

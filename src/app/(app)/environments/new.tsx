@@ -9,7 +9,7 @@ import { ScreenHeader } from '@/shared/components/ui/screen-header';
 export default function NewEnvironmentScreen() {
   return (
     <Screen edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

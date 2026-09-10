@@ -22,7 +22,6 @@ import { IconButton } from '@/shared/components/ui/icon-button';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
 import { SectionTitle } from '@/shared/components/ui/section-title';
-import { colors } from '@/shared/design/theme';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
@@ -68,7 +67,7 @@ export default function EnvironmentScreen() {
 
   return (
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <FlatList
         contentContainerClassName="grow px-5 pb-32"
         data={items}
@@ -155,7 +154,7 @@ function EnvironmentHeader({ environment, onMore, onSearch }: EnvironmentHeaderP
           accessibilityRole="search"
           className="h-12 flex-row items-center gap-3 rounded-md bg-input px-4 active:bg-surface-tertiary"
           onPress={onSearch}>
-          <AppIcon color={colors.mutedForeground2} name="search" size={20} />
+          <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={20} />
           <Text className="font-sans-medium text-[15px] text-muted-foreground-2">
             Buscar neste ambiente
           </Text>

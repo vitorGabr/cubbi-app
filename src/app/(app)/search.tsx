@@ -22,7 +22,6 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { Screen } from '@/shared/components/ui/screen';
 import { SearchBar } from '@/shared/components/ui/search-bar';
-import { colors } from '@/shared/design/theme';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MAX_QUERY_LENGTH = 200;
@@ -33,7 +32,7 @@ export default function SearchScreen() {
 
   return (
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <SearchHeader {...search} />
       <SearchScopes environments={environments} scopeId={scopeId} onSelect={search.setScopeId} />
       <SearchResults {...search} />
@@ -287,7 +286,7 @@ function RecentSearches({
         <View
           className={`flex-row items-center gap-3 py-3 ${index < recent.length - 1 ? 'border-b border-border-soft' : ''}`}
           key={term}>
-          <AppIcon color={colors.mutedForeground3} name="clock" size={18} />
+          <AppIcon colorClassName="accent-muted-foreground-3" name="clock" size={18} />
           <Pressable
             accessibilityLabel={`Buscar ${term}`}
             accessibilityRole="button"
@@ -303,7 +302,7 @@ function RecentSearches({
             accessibilityRole="button"
             hitSlop={8}
             onPress={() => forgetSearch(term)}>
-            <AppIcon color={colors.mutedForeground3} name="close" size={18} />
+            <AppIcon colorClassName="accent-muted-foreground-3" name="close" size={18} />
           </Pressable>
         </View>
       ))}

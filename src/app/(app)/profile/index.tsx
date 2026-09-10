@@ -39,7 +39,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen background="inset" edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

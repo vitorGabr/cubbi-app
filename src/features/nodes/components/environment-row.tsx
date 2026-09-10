@@ -5,7 +5,6 @@ import { environmentIconOf, itemCountLabel } from '@/features/nodes/services/env
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type EnvironmentRowProps = {
@@ -45,7 +44,9 @@ export function EnvironmentRow({
           {itemCountLabel(node.childrenCount)}
         </Text>
       </View>
-      {trailing ?? <AppIcon color={colors.mutedForeground3} name="chevron-right" size={16} />}
+      {trailing ?? (
+        <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
+      )}
     </Pressable>
   );
 }

@@ -1,7 +1,11 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
+import { AppearanceSheet } from '@/features/appearance/components/appearance-sheet';
+import { useThemePreference } from '@/features/appearance/hooks/use-theme-preference';
+import { themePreferenceLabels } from '@/features/appearance/services/theme-preference';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { links } from '@/config/links';
 import { useRecentNodesQuery, useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
@@ -28,6 +32,8 @@ export default function MoreScreen() {
   const recentQuery = useRecentNodesQuery(RECENT_FETCH_LIMIT);
   const subscriptionQuery = useSubscriptionQuery();
   const preferencesQuery = useReminderPreferencesQuery();
+  const [themePreference] = useThemePreference();
+  const [appearanceVisible, setAppearanceVisible] = useState(false);
 
   const name = session?.user.name || meQuery.data?.name || 'Usuário';
   const email = meQuery.data?.email ?? session?.user.email ?? '';
@@ -40,7 +46,7 @@ export default function MoreScreen() {
 
   return (
     <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerClassName="gap-5 px-5 pb-10" showsVerticalScrollIndicator={false}>
         <ScreenHeader title="Mais" variant="plain" />
 
@@ -94,6 +100,13 @@ export default function MoreScreen() {
               onPress={() => router.push('/profile/reminders')}
             />
             <ListDivider />
+            <ListRow
+              icon="moon"
+              title="Aparência"
+              value={themePreferenceLabels[themePreference]}
+              onPress={() => setAppearanceVisible(true)}
+            />
+            <ListDivider />
             <ListRow icon="delete" title="Lixeira" onPress={() => router.push('/trash')} />
           </ListGroup>
         </View>
@@ -121,6 +134,8 @@ export default function MoreScreen() {
           {appVersionLabel()}
         </Text>
       </ScrollView>
+
+      <AppearanceSheet visible={appearanceVisible} onClose={() => setAppearanceVisible(false)} />
     </Screen>
   );
 }

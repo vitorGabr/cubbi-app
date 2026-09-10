@@ -4,7 +4,6 @@ import { reminderKindOption } from '@/features/reminders/services/reminder-kinds
 import type { Reminder } from '@/features/reminders/types/reminder.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
-import { colors } from '@/shared/design/theme';
 import { formatCompactDateTime } from '@/shared/lib/date';
 
 const recurrenceLabels: Record<Reminder['recurrence'], string> = {
@@ -48,7 +47,7 @@ export function ReminderCard({ reminder, cancelPending, onPress, onCancel }: Rem
         disabled={cancelPending}
         hitSlop={8}
         onPress={onCancel}>
-        <AppIcon color={colors.mutedForeground3} name="close" size={18} />
+        <AppIcon colorClassName="accent-muted-foreground-3" name="close" size={18} />
       </Pressable>
     </Pressable>
   );

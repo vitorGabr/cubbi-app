@@ -4,7 +4,6 @@ import { Platform, Pressable, Text, View } from 'react-native';
 
 import { applyReminderTime } from '@/features/reminders/services/reminder-presets';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { colors } from '@/shared/design/theme';
 
 type ReminderTimeFieldProps = {
   value: string;
@@ -50,7 +49,7 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
         disabled={disabled}
         onPress={open}>
         <View className="h-10 w-10 items-center justify-center rounded-md bg-accent">
-          <AppIcon color={colors.primary} name="clock" size={19} />
+          <AppIcon colorClassName="accent-primary" name="clock" size={19} />
         </View>
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-[15px] text-foreground">Horário padrão</Text>

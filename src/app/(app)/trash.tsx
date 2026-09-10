@@ -69,7 +69,7 @@ export default function TrashScreen() {
 
   return (
     <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View className="px-5">
         <ScreenHeader
           subtitle="O que está aqui pode ser restaurado ou apagado de vez."

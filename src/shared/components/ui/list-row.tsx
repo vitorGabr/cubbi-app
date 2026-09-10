@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type ListRowProps = {
@@ -103,7 +102,7 @@ function ListRowContent({
         ) : icon ? (
           <View className="h-8 w-8 items-center justify-center rounded-xs bg-secondary">
             <AppIcon
-              color={destructive ? colors.destructive : colors.foreground}
+              colorClassName={destructive ? 'accent-destructive' : 'accent-foreground'}
               name={icon}
               size={18}
             />
@@ -120,7 +119,7 @@ function ListRowContent({
         </Text>
         {subtitle ? (
           <Text
-            className="mt-0.5 font-sans text-[13px] leading-[18px] text-muted-foreground"
+            className="mt-0.5 font-sans text-[13px] leading-4.5 text-muted-foreground"
             numberOfLines={1}>
             {subtitle}
           </Text>
@@ -133,7 +132,7 @@ function ListRowContent({
           </Text>
         ) : null)}
       {showChevron ? (
-        <AppIcon color={colors.mutedForeground3} name="chevron-right" size={16} />
+        <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
       ) : null}
     </>
   );

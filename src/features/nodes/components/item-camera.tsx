@@ -8,7 +8,6 @@ import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { Spinner } from '@/shared/components/ui/spinner';
 import { Text } from '@/shared/components/ui/text';
-import { colors } from '@/shared/design/theme';
 
 type ItemCameraProps = {
   onClose: () => void;
@@ -80,7 +79,7 @@ export function ItemCamera({ onClose, onCapture, onOpenLibrary }: ItemCameraProp
       ) : null}
       {!photo && !ready && !error ? (
         <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
-          <Spinner color={colors.primaryForeground} size="lg" />
+          <Spinner colorClassName="accent-primary-foreground" size="lg" />
         </View>
       ) : null}
       {error ? (
@@ -122,7 +121,7 @@ export function ItemCamera({ onClose, onCapture, onOpenLibrary }: ItemCameraProp
           icon="back"
           variant="camera"
           size="lg"
-          color={colors.primaryForeground}
+          colorClassName="accent-primary-foreground"
           onPress={() => {
             if (photo) {
               setPhoto(undefined);
@@ -141,7 +140,7 @@ export function ItemCamera({ onClose, onCapture, onOpenLibrary }: ItemCameraProp
             className="h-20 w-20 items-center justify-center rounded-full border-4 border-primary-foreground/40 bg-foreground/30 p-1 active:opacity-70 disabled:opacity-50"
             onPress={() => void takePhoto()}>
             <View className="h-full w-full items-center justify-center rounded-full bg-primary-foreground">
-              {pending ? <Spinner color={colors.foreground} /> : null}
+              {pending ? <Spinner colorClassName="accent-foreground" /> : null}
             </View>
           </Pressable>
         )}
@@ -151,7 +150,7 @@ export function ItemCamera({ onClose, onCapture, onOpenLibrary }: ItemCameraProp
           icon="more"
           variant="camera"
           size="lg"
-          color={colors.primaryForeground}
+          colorClassName="accent-primary-foreground"
           disabled={pending || !!photo}
           onPress={() => setMenuOpen((current) => !current)}
         />

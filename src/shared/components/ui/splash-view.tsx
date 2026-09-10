@@ -4,20 +4,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIconTile, BrandWordmark } from '@/shared/components/ui/brand-mark';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
-import { colors } from '@/shared/design/theme';
-
-const GRADIENT = [colors.primaryGradientFrom, colors.primaryGradientTo] as const;
+import { usePrimaryGradient } from '@/shared/design/use-colors';
 
 export function SplashView() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const gradient = usePrimaryGradient();
   const compact = height < 650;
   const iconSize = compact ? 120 : 156;
   const ringSize = Math.min(width * 0.93, 440);
 
   return (
     <LinearGradient
-      colors={GRADIENT}
+      colors={gradient}
       end={{ x: 1, y: 1 }}
       start={{ x: 0, y: 0 }}
       style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden' }}>

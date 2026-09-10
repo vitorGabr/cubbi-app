@@ -3,7 +3,6 @@ import { Text, View } from 'react-native';
 import { useFieldContext } from '@/shared/components/form/form-context';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
-import { colors } from '@/shared/design/theme';
 import { firstFormError } from '@/shared/lib/form-errors';
 
 export type ChipSelectOption<TValue extends string> = {
@@ -43,7 +42,7 @@ export function ChipSelectField<TValue extends string>({
               start={
                 option.icon ? (
                   <AppIcon
-                    color={selected ? colors.primaryForeground : colors.foreground}
+                    colorClassName={selected ? 'accent-primary-foreground' : 'accent-foreground'}
                     name={option.icon}
                     size={16}
                   />

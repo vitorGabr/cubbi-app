@@ -50,7 +50,7 @@ export default function WelcomeScreen() {
 
   return (
     <Screen contentClassName="px-0" edges={['top', 'bottom', 'left', 'right']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View className="h-12 flex-row items-center justify-end px-5">
         <Pressable accessibilityRole="button" hitSlop={8} onPress={finish}>
           <Text className="font-sans-medium text-[17px] text-muted-foreground">Pular</Text>

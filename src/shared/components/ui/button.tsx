@@ -3,7 +3,6 @@ import { Pressable, type PressableProps, Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Spinner } from '@/shared/components/ui/spinner';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 export type ButtonVariant =
@@ -49,14 +48,14 @@ const labelClasses: Record<ButtonVariant, string> = {
   link: 'text-primary',
 };
 
-const iconColors: Record<ButtonVariant, string> = {
-  primary: colors.primaryForeground,
-  secondary: colors.foreground,
-  outline: colors.foreground,
-  ghost: colors.foreground,
-  danger: colors.destructiveSolidForeground,
-  inverse: colors.primary,
-  link: colors.primary,
+const iconColorClasses: Record<ButtonVariant, string> = {
+  primary: 'accent-primary-foreground',
+  secondary: 'accent-foreground',
+  outline: 'accent-foreground',
+  ghost: 'accent-foreground',
+  danger: 'accent-destructive-solid-foreground',
+  inverse: 'accent-primary',
+  link: 'accent-primary',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -85,6 +84,7 @@ export function Button({
   labelClassName,
   ...props
 }: ButtonProps) {
+  const iconColorClassName = iconColorClasses[variant];
   const isDisabled = disabled || pending;
   const isLink = variant === 'link';
 
@@ -102,10 +102,12 @@ export function Button({
       )}
       {...props}>
       {pending ? (
-        <Spinner color={iconColors[variant]} size="sm" />
+        <Spinner colorClassName={iconColorClassName} size="sm" />
       ) : (
         (leading ??
-        (icon ? <AppIcon color={iconColors[variant]} name={icon} size={iconSizes[size]} /> : null))
+        (icon ? (
+          <AppIcon colorClassName={iconColorClassName} name={icon} size={iconSizes[size]} />
+        ) : null))
       )}
       <Text
         className={cn(

@@ -20,7 +20,6 @@ import { FormError, useAppForm } from '@/shared/components/form';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { Input } from '@/shared/components/ui/input';
-import { colors } from '@/shared/design/theme';
 import { firstFormError } from '@/shared/lib/form-errors';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
@@ -157,7 +156,11 @@ export function ItemForm({
                 leading={<Icon3D name="localizacao" size={36} />}
                 placeholder="Escolher ambiente"
                 trailing={
-                  <AppIcon color={colors.mutedForeground3} name="chevron-right" size={18} />
+                  <AppIcon
+                    colorClassName="accent-muted-foreground-3"
+                    name="chevron-right"
+                    size={18}
+                  />
                 }
                 value={environment?.title ?? ''}
                 onPress={() => {

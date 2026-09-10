@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d/icon-3d';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type TabItem = {
@@ -35,7 +34,6 @@ export function TabBar({ state, navigation }: TabBarProps) {
       style={{ paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING) }}>
       {TAB_ITEMS.map((item) => {
         const focused = item.route !== null && item.route === activeRoute;
-        const color = focused ? colors.primary : colors.mutedForeground;
 
         function onPress(): void {
           if (item.route === null) {
@@ -70,15 +68,19 @@ export function TabBar({ state, navigation }: TabBarProps) {
               {item.route === null ? (
                 <Icon3D name="adicionar" size={36} />
               ) : (
-                <AppIcon color={color} name={item.icon} size={26} strokeWidth={focused ? 2.4 : 2} />
+                <AppIcon
+                  colorClassName={focused ? 'accent-primary' : 'accent-muted-foreground'}
+                  name={item.icon}
+                  size={26}
+                  strokeWidth={focused ? 2.4 : 2}
+                />
               )}
             </View>
             <Text
               className={cn(
                 'text-[12px] leading-4',
-                focused ? 'font-sans-bold' : 'font-sans-medium',
-              )}
-              style={{ color }}>
+                focused ? 'font-sans-bold text-primary' : 'font-sans-medium text-muted-foreground',
+              )}>
               {item.label}
             </Text>
           </Pressable>

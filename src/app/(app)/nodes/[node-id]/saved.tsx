@@ -30,7 +30,7 @@ export default function NodeSavedScreen() {
 
   return (
     <Screen edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View className="flex-1 items-center justify-center gap-6 px-3">
         <Icon3D name="confirmacao" size={120} />
         <View className="items-center gap-2">

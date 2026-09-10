@@ -6,11 +6,18 @@ import {
   BottomSheetScrollView,
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
-import { type PropsWithChildren, type ReactNode, type Ref, useCallback, useRef } from 'react';
+import {
+  type PropsWithChildren,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useMemo,
+  useRef,
+} from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors } from '@/shared/design/theme';
+import { useColors } from '@/shared/design/use-colors';
 import { cn } from '@/shared/lib/cn';
 
 export type SheetHandle = BottomSheetModal;
@@ -27,10 +34,8 @@ type SheetProps = PropsWithChildren<{
   contentClassName?: string;
 }>;
 
-const HANDLE_STYLE = { width: 40, height: 5, backgroundColor: colors.borderStrong } as const;
-const BACKGROUND_STYLE = { backgroundColor: colors.card, borderRadius: 28 } as const;
-
 function Backdrop(props: BottomSheetBackdropProps) {
+  const colors = useColors();
   return (
     <BottomSheetBackdrop
       {...props}
@@ -56,7 +61,17 @@ export function Sheet({
   children,
 }: SheetProps) {
   const insets = useSafeAreaInsets();
+  const colors = useColors();
   const innerRef = useRef<BottomSheetModal>(null);
+
+  const handleStyle = useMemo(
+    () => ({ width: 40, height: 5, backgroundColor: colors.borderStrong }),
+    [colors.borderStrong],
+  );
+  const backgroundStyle = useMemo(
+    () => ({ backgroundColor: colors.card, borderRadius: 28 }),
+    [colors.card],
+  );
 
   const assignRef = useCallback(
     (instance: BottomSheetModal | null) => {
@@ -77,9 +92,9 @@ export function Sheet({
     <BottomSheetModal
       android_keyboardInputMode="adjustResize"
       backdropComponent={Backdrop}
-      backgroundStyle={BACKGROUND_STYLE}
+      backgroundStyle={backgroundStyle}
       enableDynamicSizing={snapPoints === undefined}
-      handleIndicatorStyle={HANDLE_STYLE}
+      handleIndicatorStyle={handleStyle}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       ref={assignRef}

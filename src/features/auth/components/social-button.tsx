@@ -2,7 +2,6 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Spinner } from '@/shared/components/ui/spinner';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type SocialButtonProps = {
@@ -36,7 +35,7 @@ export function SocialButton({
       disabled={isDisabled}
       onPress={onPress}>
       {pending ? (
-        <Spinner color={colors.mutedForeground} size="sm" />
+        <Spinner colorClassName="accent-muted-foreground" size="sm" />
       ) : (
         provider === 'google' && <GoogleGlyph />
       )}

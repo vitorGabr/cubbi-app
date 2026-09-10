@@ -6,7 +6,6 @@ import {
   type EnvironmentIconName,
   Icon3D,
 } from '@/shared/components/ui/icon-3d';
-import { colors } from '@/shared/design/theme';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
 
@@ -45,7 +44,7 @@ export function EnvironmentIconPicker({
               {selected ? (
                 <View className="absolute right-1.5 top-1.5 h-5 w-5 items-center justify-center rounded-full bg-primary">
                   <AppIcon
-                    color={colors.primaryForeground}
+                    colorClassName="accent-primary-foreground"
                     name="check"
                     size={12}
                     strokeWidth={3}

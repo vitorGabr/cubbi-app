@@ -2,7 +2,6 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { ReminderPreset } from '@/features/reminders/services/reminder-presets';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 export type ReminderWhenSelection = { kind: 'preset'; presetId: string } | { kind: 'custom' };
@@ -48,7 +47,7 @@ export function ReminderWhenGrid({
         )}
         onPress={onPickCustom}>
         <AppIcon
-          color={customSelected ? colors.primary : colors.foreground}
+          colorClassName={customSelected ? 'accent-primary' : 'accent-foreground'}
           name="calendar"
           size={18}
         />

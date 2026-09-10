@@ -3,7 +3,6 @@ import { Text, View } from 'react-native';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Button } from '@/shared/components/ui/button';
 import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
-import { colors } from '@/shared/design/theme';
 
 type EmptyStateProps = {
   icon3d?: Icon3DName;
@@ -28,7 +27,7 @@ export function EmptyState({
     <View className="flex-1 items-center justify-center gap-2 px-8 py-12">
       {icon ? (
         <View className="mb-2 h-16 w-16 items-center justify-center rounded-xl bg-accent">
-          <AppIcon color={colors.accentForeground} name={icon} size={30} />
+          <AppIcon colorClassName="accent-accent-foreground" name={icon} size={30} />
         </View>
       ) : (
         <Icon3D name={icon3d} size={180} />

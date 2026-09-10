@@ -5,7 +5,6 @@ import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
 import { Sheet, useSheet } from '@/shared/components/ui/sheet';
 import { Spinner } from '@/shared/components/ui/spinner';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 export type ActionSheetItem = {
@@ -55,10 +54,10 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
         {items.map((item) => {
           const inactive = item.disabled || item.pending;
           const tint = inactive
-            ? colors.mutedForeground3
+            ? 'accent-muted-foreground-3'
             : item.destructive
-              ? colors.destructive
-              : colors.accentForeground;
+              ? 'accent-destructive'
+              : 'accent-accent-foreground';
 
           return (
             <Pressable
@@ -82,13 +81,13 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
                       : 'bg-accent',
                 )}>
                 {item.pending ? (
-                  <Spinner color={tint} size="sm" />
+                  <Spinner colorClassName={tint} size="sm" />
                 ) : item.icon3D ? (
                   <View className={cn(inactive && 'opacity-50')}>
                     <Icon3D name={item.icon3D} size={40} />
                   </View>
                 ) : (
-                  <AppIcon color={tint} name={item.icon} size={21} />
+                  <AppIcon colorClassName={tint} name={item.icon} size={21} />
                 )}
               </View>
               <View className="min-w-0 flex-1">

@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type RadioProps = {
@@ -28,12 +27,17 @@ export function Radio({ selected, variant = 'check', className }: RadioProps) {
   return (
     <View
       className={cn(
-        'h-[22px] w-[22px] items-center justify-center rounded-full',
+        'h-5.5 w-5.5 items-center justify-center rounded-full',
         selected ? 'bg-primary' : 'border-[1.5px] border-border-strong bg-card',
         className,
       )}>
       {selected ? (
-        <AppIcon color={colors.primaryForeground} name="check" size={13} strokeWidth={3} />
+        <AppIcon
+          colorClassName="accent-primary-foreground"
+          name="check"
+          size={13}
+          strokeWidth={3}
+        />
       ) : null}
     </View>
   );

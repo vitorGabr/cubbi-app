@@ -1,7 +1,6 @@
 import { Pressable, type PressableProps } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
-import { colors } from '@/shared/design/theme';
 import { cn } from '@/shared/lib/cn';
 
 type IconButtonVariant = 'secondary' | 'floating' | 'ghost' | 'primary' | 'camera';
@@ -13,6 +12,7 @@ type IconButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   variant?: IconButtonVariant;
   size?: IconButtonSize;
   color?: string;
+  colorClassName?: string;
   className?: string;
 };
 
@@ -37,7 +37,8 @@ export function IconButton({
   icon,
   variant = 'secondary',
   size = 'md',
-  color = colors.foreground,
+  color,
+  colorClassName,
   className,
   disabled,
   ...props
@@ -56,7 +57,7 @@ export function IconButton({
         className,
       )}
       {...props}>
-      <AppIcon color={color} name={icon} size={iconSizes[size]} />
+      <AppIcon color={color} colorClassName={colorClassName} name={icon} size={iconSizes[size]} />
     </Pressable>
   );
 }

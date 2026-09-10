@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 import Bell from 'lucide-react-native/icons/bell';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
@@ -21,18 +22,20 @@ import LogOut from 'lucide-react-native/icons/log-out';
 import Mail from 'lucide-react-native/icons/mail';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import MapPinXInside from 'lucide-react-native/icons/map-pin-x-inside';
+import Moon from 'lucide-react-native/icons/moon';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Plus from 'lucide-react-native/icons/plus';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
 import Search from 'lucide-react-native/icons/search';
 import Settings from 'lucide-react-native/icons/settings';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import Sun from 'lucide-react-native/icons/sun';
 import Trash2 from 'lucide-react-native/icons/trash';
 import User from 'lucide-react-native/icons/user';
 import X from 'lucide-react-native/icons/x';
 import type { LucideIcon } from 'lucide-react-native';
-
-import { colors } from '@/shared/design/theme';
+import { withUniwind } from 'uniwind';
 
 export type AppIconName =
   | 'add'
@@ -47,6 +50,7 @@ export type AppIconName =
   | 'clock'
   | 'close'
   | 'delete'
+  | 'device'
   | 'edit'
   | 'email'
   | 'eye'
@@ -60,12 +64,14 @@ export type AppIconName =
   | 'lock'
   | 'logout'
   | 'more'
+  | 'moon'
   | 'more-vertical'
   | 'person'
   | 'refresh'
   | 'restore'
   | 'search'
-  | 'settings';
+  | 'settings'
+  | 'sun';
 
 type AppIconProps = {
   name: AppIconName;
@@ -87,6 +93,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   clock: Clock,
   close: X,
   delete: Trash2,
+  device: Smartphone,
   edit: Pencil,
   email: Mail,
   eye: Eye,
@@ -100,18 +107,36 @@ const icons: Record<AppIconName, LucideIcon> = {
   lock: Lock,
   logout: LogOut,
   more: Ellipsis,
+  moon: Moon,
   'more-vertical': EllipsisVertical,
   person: User,
   refresh: RefreshCw,
   restore: RotateCcw,
   search: Search,
   settings: Settings,
+  sun: Sun,
 };
 
-export function AppIcon({ name, color, size = 22, strokeWidth = 2 }: AppIconProps) {
+function AppIconBase({ name, color, size = 22, strokeWidth = 2 }: AppIconProps) {
   const Icon = icons[name];
 
+  return <Icon color={color as string} size={size} strokeWidth={strokeWidth} />;
+}
+
+const StyledAppIcon = withUniwind(AppIconBase);
+
+type StyledAppIconProps = ComponentProps<typeof StyledAppIcon>;
+
+/**
+ * Prefer `colorClassName="accent-*"` so the icon follows the active theme.
+ * A raw `color` still wins when provided.
+ */
+export function AppIcon({ colorClassName, color, ...props }: StyledAppIconProps) {
   return (
-    <Icon color={(color ?? colors.foreground) as string} size={size} strokeWidth={strokeWidth} />
+    <StyledAppIcon
+      color={color}
+      colorClassName={color === undefined ? (colorClassName ?? 'accent-foreground') : undefined}
+      {...props}
+    />
   );
 }
