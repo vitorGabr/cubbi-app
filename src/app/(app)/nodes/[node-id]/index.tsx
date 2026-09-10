@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
@@ -241,7 +241,7 @@ function ItemDetailsBody({
       {note.length > 0 && !inlineNote ? (
         <Card className="flex-row items-start gap-3 px-3.5 py-3" variant="filled">
           <Icon3D name="bloco-de-notas" size={30} />
-          <Text className="min-w-0 flex-1 font-sans text-[14px] leading-[21px] text-foreground">
+          <Text className="min-w-0 flex-1 font-sans text-[14px] leading-5.25 text-foreground">
             {note}
           </Text>
         </Card>
@@ -266,7 +266,7 @@ function ItemDetailsBody({
                   showDate={false}
                   subtitle={child.description ?? undefined}
                   onLongPress={() => openNodeActions(child)}
-                  onPress={() => router.push(`/nodes/${child.id}`)}
+                  href={`/nodes/${child.id}`}
                 />
               </View>
             ))}
@@ -336,22 +336,24 @@ function Hero({ title, icon, photo, photosCount, topInset, onBack, onMore }: Her
   return (
     <LinearGradient colors={[tints.teal, tints.mint]} style={{ height: 380 + topInset }}>
       <View className="flex-1 items-center justify-center" style={{ paddingTop: topInset }}>
-        <View className="absolute h-[300px] w-[300px] rounded-full bg-white/45 dark:bg-white/5" />
-        <View className="absolute h-[200px] w-[200px] rounded-full bg-white/60 dark:bg-white/8" />
-        {photo ? (
-          <Pressable accessibilityLabel={`Foto de ${title}`} accessibilityRole="image">
-            <AppImage
-              cachePolicy="disk"
-              className="h-[240px] w-[240px] rounded-full"
-              contentFit="cover"
-              recyclingKey={photo.id}
-              source={{ uri: photo.url, cacheKey: `image-${photo.id}` }}
-              transition={200}
-            />
-          </Pressable>
-        ) : (
-          <Icon3D name={icon} size={200} />
-        )}
+        <View className="absolute h-75 w-75 rounded-full bg-white/45 dark:bg-white/5" />
+        <View className="absolute h-50 w-50 rounded-full bg-white/60 dark:bg-white/8" />
+        <Link.AppleZoomTarget>
+          {photo ? (
+            <Pressable accessibilityLabel={`Foto de ${title}`} accessibilityRole="image">
+              <AppImage
+                cachePolicy="disk"
+                className="h-60 w-60 rounded-full"
+                contentFit="cover"
+                recyclingKey={photo.id}
+                source={{ uri: photo.url, cacheKey: `image-${photo.id}` }}
+                transition={200}
+              />
+            </Pressable>
+          ) : (
+            <Icon3D name={icon} size={200} />
+          )}
+        </Link.AppleZoomTarget>
       </View>
 
       <View

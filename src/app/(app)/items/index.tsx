@@ -68,7 +68,7 @@ export default function AllItemsScreen() {
                 node={item}
                 subtitle={nodeLocationLabel(item, nodeIndex)}
                 onLongPress={() => openNodeActions(item)}
-                onPress={() => router.push(`/nodes/${item.id}`)}
+                href={`/nodes/${item.id}`}
               />
             </Card>
           )}

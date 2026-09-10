@@ -79,7 +79,7 @@ export default function EnvironmentScreen() {
             node={item}
             subtitle={item.description ?? undefined}
             onLongPress={() => openNodeActions(item)}
-            onPress={() => router.push(`/nodes/${item.id}`)}
+            href={`/nodes/${item.id}`}
           />
         )}
         showsVerticalScrollIndicator={false}

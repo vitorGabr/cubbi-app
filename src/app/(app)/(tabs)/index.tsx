@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
-import { EnvironmentCard } from '@/features/nodes/components/environment-card';
 import { useEnvironmentActions } from '@/features/nodes/components/environment-actions-sheet';
+import { EnvironmentCard } from '@/features/nodes/components/environment-card';
 import { ItemRow } from '@/features/nodes/components/item-row';
 import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodesHomeSkeleton } from '@/features/nodes/components/nodes-home-skeleton';
@@ -95,7 +95,7 @@ export default function HomeScreen() {
         <Pressable
           accessibilityLabel="Buscar um item"
           accessibilityRole="search"
-          className="h-[52px] flex-row items-center gap-3 rounded-lg bg-input px-4 active:bg-surface-tertiary"
+          className="h-13 flex-row items-center gap-3 rounded-lg bg-input px-4 active:bg-surface-tertiary"
           onPress={openSearch}>
           <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={22} />
           <Text className="font-sans-medium text-[17px] text-muted-foreground-2">
@@ -152,7 +152,7 @@ export default function HomeScreen() {
                     node={item}
                     subtitle={nodeLocationLabel(item, nodeIndex)}
                     onLongPress={() => openNodeActions(item)}
-                    onPress={() => router.push(`/nodes/${item.id}`)}
+                    href={`/nodes/${item.id}`}
                   />
                 </View>
               ))}
