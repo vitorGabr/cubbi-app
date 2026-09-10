@@ -3,6 +3,54 @@ import type { Icon3DName, Icon3DVariant } from '@/shared/components/ui/icon-3d/i
 type Icon3DAssets = Record<Icon3DVariant, number>;
 
 const registry: Record<Icon3DName, Icon3DAssets> = {
+  remedios: {
+    small: require('@/assets/icons-3d/256/remedios.webp'),
+    large: require('@/assets/icons-3d/768/remedios.webp'),
+  },
+  documentos: {
+    small: require('@/assets/icons-3d/256/documentos.webp'),
+    large: require('@/assets/icons-3d/768/documentos.webp'),
+  },
+  carregador: {
+    small: require('@/assets/icons-3d/256/carregador.webp'),
+    large: require('@/assets/icons-3d/768/carregador.webp'),
+  },
+  oculos: {
+    small: require('@/assets/icons-3d/256/oculos.webp'),
+    large: require('@/assets/icons-3d/768/oculos.webp'),
+  },
+  pilhas: {
+    small: require('@/assets/icons-3d/256/pilhas.webp'),
+    large: require('@/assets/icons-3d/768/pilhas.webp'),
+  },
+  'controle-remoto': {
+    small: require('@/assets/icons-3d/256/controle-remoto.webp'),
+    large: require('@/assets/icons-3d/768/controle-remoto.webp'),
+  },
+  'guarda-chuva': {
+    small: require('@/assets/icons-3d/256/guarda-chuva.webp'),
+    large: require('@/assets/icons-3d/768/guarda-chuva.webp'),
+  },
+  mochila: {
+    small: require('@/assets/icons-3d/256/mochila.webp'),
+    large: require('@/assets/icons-3d/768/mochila.webp'),
+  },
+  tenis: {
+    small: require('@/assets/icons-3d/256/tenis.webp'),
+    large: require('@/assets/icons-3d/768/tenis.webp'),
+  },
+  tesoura: {
+    small: require('@/assets/icons-3d/256/tesoura.webp'),
+    large: require('@/assets/icons-3d/768/tesoura.webp'),
+  },
+  lanterna: {
+    small: require('@/assets/icons-3d/256/lanterna.webp'),
+    large: require('@/assets/icons-3d/768/lanterna.webp'),
+  },
+  'kit-de-costura': {
+    small: require('@/assets/icons-3d/256/kit-de-costura.webp'),
+    large: require('@/assets/icons-3d/768/kit-de-costura.webp'),
+  },
   adicionar: {
     small: require('@/assets/icons-3d/256/adicionar.webp'),
     large: require('@/assets/icons-3d/768/adicionar.webp'),

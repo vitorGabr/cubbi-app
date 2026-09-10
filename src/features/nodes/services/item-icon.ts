@@ -2,6 +2,18 @@ import type { Node, NodeMetadata } from '@/features/nodes/types/node.types';
 import type { Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
 
 export const ITEM_ICONS = [
+  { name: 'pilhas', label: 'Pilhas' },
+  { name: 'controle-remoto', label: 'Controle remoto' },
+  { name: 'guarda-chuva', label: 'Guarda-chuva' },
+  { name: 'mochila', label: 'Mochila' },
+  { name: 'tenis', label: 'Tênis' },
+  { name: 'tesoura', label: 'Tesoura' },
+  { name: 'lanterna', label: 'Lanterna' },
+  { name: 'kit-de-costura', label: 'Kit de costura' },
+  { name: 'remedios', label: 'Remédios' },
+  { name: 'documentos', label: 'Documentos' },
+  { name: 'carregador', label: 'Carregador' },
+  { name: 'oculos', label: 'Óculos' },
   { name: 'caixa-aberta', label: 'Caixa' },
   { name: 'chave', label: 'Chave' },
   { name: 'livro', label: 'Livro' },
