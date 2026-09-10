@@ -10,6 +10,8 @@ import { NodesHomeSkeleton } from '@/features/nodes/components/nodes-home-skelet
 import { useRecentNodesQuery, useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { isEnvironment } from '@/features/nodes/services/environment';
 import { buildNodeIndex, nodeLocationLabel } from '@/features/nodes/services/node-location';
+import { HomeRemindersSection } from '@/features/reminders/components/home-reminders-section';
+import { useUpcomingRemindersQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
@@ -29,13 +31,14 @@ const RECENT_FETCH_LIMIT = 100;
 export default function HomeScreen() {
   const rootsQuery = useRootNodesQuery();
   const recentQuery = useRecentNodesQuery(RECENT_FETCH_LIMIT);
+  const remindersQuery = useUpcomingRemindersQuery();
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
   const { openEnvironmentActions, environmentActionsSheet } = useEnvironmentActions();
   const pullToRefresh = usePullToRefresh(() =>
-    Promise.all([rootsQuery.refetch(), recentQuery.refetch()]),
+    Promise.all([rootsQuery.refetch(), recentQuery.refetch(), remindersQuery.refetch()]),
   );
 
-  if (rootsQuery.isLoading || recentQuery.isLoading) {
+  if (rootsQuery.isLoading || recentQuery.isLoading || remindersQuery.isLoading) {
     return <NodesHomeSkeleton />;
   }
 
@@ -54,6 +57,7 @@ export default function HomeScreen() {
 
   const recentItems = recentNodes.filter((node) => !isEnvironment(node));
   const nodeIndex = buildNodeIndex(environments, recentNodes);
+  const upcomingReminders = remindersQuery.data ?? [];
 
   if (environments.length === 0) {
     return (
@@ -121,6 +125,8 @@ export default function HomeScreen() {
             ))}
           </View>
         </View>
+
+        {recentItems.length > 0 ? <HomeRemindersSection reminders={upcomingReminders} /> : null}
 
         <View className="gap-3">
           <SectionTitle

@@ -27,6 +27,13 @@ export function NodesHomeSkeleton() {
           </View>
         </View>
         <View className="gap-3">
+          <Skeleton className="h-6 w-28" />
+          <View className="flex-row gap-3 overflow-hidden">
+            <Skeleton className="h-[128px] w-[200px] rounded-xl" />
+            <Skeleton className="h-[128px] w-[200px] rounded-xl" />
+          </View>
+        </View>
+        <View className="gap-3">
           <Skeleton className="h-6 w-40" />
           <Skeleton className="h-[236px] rounded-xl" />
         </View>

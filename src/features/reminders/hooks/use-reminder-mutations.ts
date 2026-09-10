@@ -1,8 +1,15 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
 import { cancelReminder, createReminder, updateReminder } from '@/features/reminders/services/apis';
 import type { ReminderInput } from '@/features/reminders/types/reminder.types';
+
+function invalidateReminders(queryClient: QueryClient, nodeId: string): Promise<void> {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: reminderKeys.list(nodeId) }),
+    queryClient.invalidateQueries({ queryKey: reminderKeys.upcoming() }),
+  ]).then(() => undefined);
+}
 
 export function useCreateReminderMutation(nodeId: string) {
   const queryClient = useQueryClient();
@@ -10,7 +17,7 @@ export function useCreateReminderMutation(nodeId: string) {
   return useMutation({
     mutationFn: (input: ReminderInput) => createReminder(nodeId, input),
 
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: reminderKeys.list(nodeId) }),
+    onSuccess: () => invalidateReminders(queryClient, nodeId),
   });
 }
 
@@ -25,7 +32,7 @@ export function useUpdateReminderMutation(nodeId: string) {
   return useMutation({
     mutationFn: ({ reminderId, input }: UpdateReminderVariables) =>
       updateReminder(nodeId, reminderId, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: reminderKeys.list(nodeId) }),
+    onSuccess: () => invalidateReminders(queryClient, nodeId),
   });
 }
 
@@ -34,6 +41,6 @@ export function useCancelReminderMutation(nodeId: string) {
 
   return useMutation({
     mutationFn: (reminderId: string) => cancelReminder(nodeId, reminderId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: reminderKeys.list(nodeId) }),
+    onSuccess: () => invalidateReminders(queryClient, nodeId),
   });
 }

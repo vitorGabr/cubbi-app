@@ -143,6 +143,10 @@ const registry: Record<Icon3DName, Icon3DAssets> = {
     small: require('@/assets/icons-3d/256/sofa.webp'),
     large: require('@/assets/icons-3d/768/sofa.webp'),
   },
+  lembrete: {
+    small: require('@/assets/icons-3d/256/lembrete.webp'),
+    large: require('@/assets/icons-3d/768/lembrete.webp'),
+  },
 };
 
 export function icon3DSource(name: Icon3DName, variant: Icon3DVariant): number {
