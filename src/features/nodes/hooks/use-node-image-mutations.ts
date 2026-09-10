@@ -5,10 +5,6 @@ import { deleteNodeImage, uploadNodeImage } from '@/features/nodes/services/apis
 import { settleNodePhotoImages } from '@/features/nodes/services/node-photo-edit';
 import type { LocalNodeImage, NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
 
-/**
- * As listagens carregam `thumbnailUrl`, então mexer nas fotos também derruba a
- * lista onde o node aparece.
- */
 function invalidateImagesAndList(
   queryClient: QueryClient,
   nodeId: string,
@@ -16,10 +12,10 @@ function invalidateImagesAndList(
 ): Promise<void[]> {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: nodeKeys.images(nodeId) }),
-    // A tela de detalhe lê as fotos do payload agregado, não desta chave.
+
     queryClient.invalidateQueries({ queryKey: nodeKeys.bundle(nodeId) }),
     queryClient.invalidateQueries({ queryKey: nodeListKey(parentId) }),
-    // A miniatura também aparece entre os itens recentes da Home.
+
     queryClient.invalidateQueries({ queryKey: nodeKeys.recents() }),
     queryClient.invalidateQueries({ queryKey: nodeKeys.searches() }),
   ]);
@@ -95,8 +91,6 @@ export function useSaveNodePhotoMutation() {
       upload,
       removeImageIds,
     }: SaveNodePhotoVariables): Promise<SaveNodePhotoResult> => {
-      // A foto antiga só sai depois que a nova terminou de enviar; assim uma
-      // falha de rede nunca deixa o item sem a imagem que já estava salva.
       const uploadedImage = upload ? await uploadNodeImage(nodeId, upload) : undefined;
       await Promise.all(removeImageIds.map((imageId) => deleteNodeImage(nodeId, imageId)));
 
@@ -111,8 +105,7 @@ export function useSaveNodePhotoMutation() {
       );
       return invalidateImagesAndList(queryClient, variables.nodeId, variables.parentId);
     },
-    // Um DELETE pode falhar depois do upload já ter sido concluído. A
-    // invalidação faz a interface refletir o estado real mesmo nessa falha parcial.
+
     onError: (_, variables) =>
       invalidateImagesAndList(queryClient, variables.nodeId, variables.parentId),
   });

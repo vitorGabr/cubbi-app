@@ -9,8 +9,7 @@ export function useCreateReminderMutation(nodeId: string) {
 
   return useMutation({
     mutationFn: (input: ReminderInput) => createReminder(nodeId, input),
-    // O servidor calcula `nextTriggerAt` e `status`, então a lista é refeita em
-    // vez de receber o item por `setQueryData` — a ordem também vem de lá.
+
     onSuccess: () => queryClient.invalidateQueries({ queryKey: reminderKeys.list(nodeId) }),
   });
 }
@@ -30,7 +29,6 @@ export function useUpdateReminderMutation(nodeId: string) {
   });
 }
 
-/** O lembrete some da tela porque vira `cancelled` — a lista filtra por `active`. */
 export function useCancelReminderMutation(nodeId: string) {
   const queryClient = useQueryClient();
 

@@ -4,7 +4,6 @@ import { Linking, Platform } from 'react-native';
 import { env } from '@/config/env';
 import { resolveRevenueCatApiKey } from '@/features/subscriptions/services/revenuecat-api-key';
 
-/** A oferta tem mensal e anual; `other` existe só para não mentir sobre o que a loja devolveu. */
 export type RevenueCatPackagePeriod = 'monthly' | 'annual' | 'other';
 
 export type RevenueCatPackage = {
@@ -13,40 +12,29 @@ export type RevenueCatPackage = {
   period: RevenueCatPackagePeriod;
   title: string;
   description: string;
-  /** Preço do ciclo inteiro, já formatado pela loja ("R$ 299,00"). */
+
   priceString: string;
-  /** Preço do ciclo inteiro em número, para calcular a economia do anual contra o mensal. */
+
   price: number;
   currencyCode: string;
-  /**
-   * Preço rateado por mês, formatado pela loja. A loja de testes e o StoreKit 1 podem não
-   * preencher: a paywall calcula a partir de `price` quando vem nulo.
-   */
+
   pricePerMonthString: string | null;
-  /** Dias de teste grátis antes da primeira cobrança. Nulo quando o produto não tem trial. */
+
   freeTrialDays: number | null;
 };
 
-/**
- * O recibo do ciclo atual, achatado. Vem do SDK quando ele existe; na web o `/me/subscription`
- * preenche a mesma forma, e é por isso que os campos são anuláveis aqui.
- */
 export type RevenueCatEntitlement = {
   productIdentifier: string | null;
-  /** Fim do ciclo atual — a data da próxima cobrança. Nulo em vitalício. */
+
   expirationDate: string | null;
   willRenew: boolean;
   store: string | null;
 };
 
-/**
- * Leitura local do SDK. É só um atalho enquanto o `/me/subscription` não revalida o recibo —
- * o plano de verdade sempre vem do servidor.
- */
 export type RevenueCatSnapshot = {
   hasActiveEntitlement: boolean;
   entitlement: RevenueCatEntitlement | null;
-  /** Link de gerenciamento da loja. Só existe quando há assinatura ativa nesta conta. */
+
   managementUrl: string | null;
   packages: RevenueCatPackage[];
 };
@@ -63,7 +51,6 @@ export function hasRevenueCatApiKey(): boolean {
 }
 
 export function configureRevenueCat(userId: string | null): Promise<void> {
-  // O layout pode trocar de `loading` para autenticado antes da primeira configuração terminar.
   const operation = configurationQueue.then(() => configureRevenueCatNow(userId));
   configurationQueue = operation.catch(() => undefined);
 
@@ -92,7 +79,6 @@ async function configureRevenueCatNow(userId: string | null): Promise<void> {
     return;
   }
 
-  // Trocar de conta não reconfigura o SDK: `logIn`/`logOut` migram as compras para o novo usuário.
   await (userId === null ? Purchases.logOut() : Purchases.logIn(userId));
   configuredUserId = userId;
 }
@@ -131,10 +117,6 @@ export async function getRevenueCatSnapshot(): Promise<RevenueCatSnapshot> {
   };
 }
 
-/**
- * O trial chega por dois caminhos: `introPrice` (iOS e loja de testes) e, no Google Play, a
- * fase gratuita do plano base. Os dois viram dias porque é assim que a paywall fala com o usuário.
- */
 function toFreeTrialDays(product: PurchasesStoreProduct): number | null {
   const intro = product.introPrice;
 
@@ -164,10 +146,6 @@ function periodToDays(unit: string, value: number): number | null {
   return days === undefined || value <= 0 ? null : days * value;
 }
 
-/**
- * Abre a gestão da assinatura na loja. O `managementURL` do SDK é o caminho certo (leva direto à
- * assinatura), mas ele só existe com compra ativa — sem ele resta a tela geral de assinaturas.
- */
 export async function openStoreManagement(managementUrl: string | null): Promise<void> {
   await Linking.openURL(managementUrl ?? storeFallbackUrl());
 }
@@ -199,7 +177,6 @@ export async function purchaseRevenueCatPackage(packageIdentifier: string): Prom
   try {
     await Purchases.purchasePackage(packageToPurchase);
   } catch (error: unknown) {
-    // Fechar a folha de pagamento vira erro no SDK, mas para a tela é só desistência: sai calado.
     if (!isUserCancelled(error)) {
       throw error;
     }

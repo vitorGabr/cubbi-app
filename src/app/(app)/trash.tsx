@@ -1,21 +1,27 @@
-import { Spinner } from 'panelui-native/components/spinner';
-import { Alert, FlatList, Pressable, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Alert, FlatList, Text, View } from 'react-native';
 
-import { nodeIconFor } from '@/features/nodes/components/node-icon';
 import { useTrashNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import {
   usePurgeNodeMutation,
   useRestoreNodeMutation,
 } from '@/features/nodes/hooks/use-trash-mutations';
+import {
+  environmentIconOf,
+  isEnvironment,
+  itemCountLabel,
+} from '@/features/nodes/services/environment';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
-import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
+import { Button } from '@/shared/components/ui/button';
+import { Card } from '@/shared/components/ui/card';
+import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
-import { colors } from '@/shared/design/theme';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 import { formatRelativeDate } from '@/shared/lib/date';
@@ -56,138 +62,98 @@ export default function TrashScreen() {
     );
   }
 
-  if (trashQuery.isLoading) {
-    return (
-      <Screen>
-        <ScreenHeader title="Lixeira" />
-        <LoadingState label="Abrindo a lixeira..." />
-      </Screen>
-    );
-  }
-
-  if (trashQuery.isError) {
-    return (
-      <Screen>
-        <ScreenHeader title="Lixeira" />
-        <ErrorState error={trashQuery.error} onRetry={() => void trashQuery.refetch()} />
-      </Screen>
-    );
-  }
-
   const nodes = trashQuery.data ?? [];
   const isBusy = restoreMutation.isPending || purgeMutation.isPending;
-  /** Enquanto pendente, `variables` guarda o id do node que está sendo processado. */
   const restoringId = restoreMutation.isPending ? restoreMutation.variables : undefined;
   const purgingId = purgeMutation.isPending ? purgeMutation.variables : undefined;
 
   return (
-    <Screen contentClassName="px-0">
-      <View className="px-6">
-        <ScreenHeader title="Lixeira" />
+    <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
+      <StatusBar style="auto" />
+      <View className="px-5">
+        <ScreenHeader
+          subtitle="O que está aqui pode ser restaurado ou apagado de vez."
+          title="Lixeira"
+        />
       </View>
-      <FlatList
-        data={nodes}
-        keyExtractor={(node) => node.id}
-        contentContainerClassName="grow gap-3 px-6 pb-8"
-        refreshing={pullToRefresh.refreshing}
-        onRefresh={pullToRefresh.onRefresh}
-        renderItem={({ item }) => {
-          const isRestoring = restoringId === item.id;
-          const isPurging = purgingId === item.id;
-
-          return (
-            <View
-              className={cn(
-                'gap-3 rounded-lg border border-border-soft bg-white p-3',
-                (isRestoring || isPurging) && 'opacity-60',
-              )}>
-              <View className="flex-row items-center gap-3.5">
-                <View className="h-15 w-15 items-center justify-center overflow-hidden rounded-sm bg-muted">
+      {trashQuery.isLoading ? (
+        <LoadingState label="Abrindo a lixeira..." />
+      ) : trashQuery.isError ? (
+        <ErrorState error={trashQuery.error} onRetry={() => void trashQuery.refetch()} />
+      ) : (
+        <FlatList
+          contentContainerClassName="grow gap-3 px-5 pb-10 pt-2"
+          data={nodes}
+          keyExtractor={(node) => node.id}
+          refreshing={pullToRefresh.refreshing}
+          renderItem={({ item }) => {
+            const busyHere = restoringId === item.id || purgingId === item.id;
+            const environment = isEnvironment(item);
+            return (
+              <Card className={cn('gap-3 p-3.5', busyHere && 'opacity-60')} variant="outlined">
+                <View className="flex-row items-center gap-3">
                   {item.thumbnailUrl ? (
                     <AppImage
-                      accessibilityLabel={`Foto de ${item.title}`}
-                      cachePolicy="memory-disk"
-                      className="h-full w-full"
+                      cachePolicy="disk"
+                      className="h-12 w-12 rounded-md bg-secondary"
                       contentFit="cover"
                       recyclingKey={item.id}
-                      source={item.thumbnailUrl}
-                      transition={180}
+                      source={{ uri: item.thumbnailUrl, cacheKey: `thumb-${item.id}` }}
                     />
                   ) : (
-                    <AppIcon
-                      color={colors.mutedForeground3}
-                      name={nodeIconFor(item.childrenCount)}
-                      size={26}
+                    <Icon3D
+                      name={environment ? environmentIconOf(item) : itemIconOf(item)}
+                      size={48}
                     />
                   )}
+                  <View className="min-w-0 flex-1">
+                    <Text className="font-sans-bold text-[15px] text-foreground" numberOfLines={1}>
+                      {item.title}
+                    </Text>
+                    <Text
+                      className="mt-0.5 font-sans text-[13px] text-muted-foreground"
+                      numberOfLines={1}>
+                      {environment ? `Ambiente · ${itemCountLabel(item.childrenCount)}` : 'Item'}
+                      {item.archivedAt ? ` · excluído ${formatRelativeDate(item.archivedAt)}` : ''}
+                    </Text>
+                  </View>
                 </View>
-                <View className="min-w-0 flex-1 gap-0.75">
-                  <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
-                    {item.title}
-                  </Text>
-                  <Text className="font-sans text-[13px] text-muted-foreground-2" numberOfLines={1}>
-                    {item.childrenCount > 0
-                      ? `com ${item.childrenCount === 1 ? '1 item' : `${item.childrenCount} itens`} dentro`
-                      : 'sem itens dentro'}
-                  </Text>
-                  <Text className="font-sans text-xs text-muted-foreground-3">
-                    excluído {item.archivedAt ? formatRelativeDate(item.archivedAt) : ''}
-                  </Text>
+                <View className="flex-row gap-2">
+                  <Button
+                    className="flex-1"
+                    disabled={isBusy}
+                    icon="restore"
+                    label="Restaurar"
+                    pending={restoringId === item.id}
+                    size="sm"
+                    variant="secondary"
+                    onPress={() => restore(item)}
+                  />
+                  <Button
+                    className="flex-1"
+                    disabled={isBusy}
+                    icon="delete"
+                    label="Excluir de vez"
+                    pending={purgingId === item.id}
+                    size="sm"
+                    variant="outline"
+                    onPress={() => confirmPurge(item)}
+                  />
                 </View>
-              </View>
-              <View className="flex-row gap-2">
-                <Pressable
-                  accessibilityLabel={`Restaurar ${item.title}`}
-                  accessibilityRole="button"
-                  accessibilityState={{ busy: isRestoring, disabled: isBusy }}
-                  className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-sm bg-accent active:opacity-70"
-                  disabled={isBusy}
-                  onPress={() => restore(item)}>
-                  {isRestoring ? (
-                    <Spinner
-                      className="border-accent-border/40 border-t-accent-foreground"
-                      size="sm"
-                    />
-                  ) : (
-                    <AppIcon color={colors.accentForeground} name="restore" size={16} />
-                  )}
-                  <Text className="font-sans-bold text-[15px] text-accent-foreground">
-                    {isRestoring ? 'Restaurando...' : 'Restaurar'}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  accessibilityLabel={`Excluir ${item.title} de vez`}
-                  accessibilityRole="button"
-                  accessibilityState={{ busy: isPurging, disabled: isBusy }}
-                  className="h-11 w-11 items-center justify-center rounded-sm bg-destructive-muted active:opacity-70"
-                  disabled={isBusy}
-                  onPress={() => confirmPurge(item)}>
-                  {isPurging ? (
-                    <Spinner className="border-destructive/24 border-t-destructive" size="sm" />
-                  ) : (
-                    <AppIcon color={colors.destructive} name="delete" size={20} />
-                  )}
-                </Pressable>
-              </View>
-            </View>
-          );
-        }}
-        ListHeaderComponent={
-          nodes.length > 0 ? (
-            <Text className="pb-1 pt-2 font-sans text-[13px] leading-5 text-muted-foreground-2">
-              Itens excluídos ficam aqui com todo o conteúdo que tinham dentro. Restaure para
-              devolvê-los ao lugar de origem.
-            </Text>
-          ) : null
-        }
-        ListEmptyComponent={
-          <EmptyState
-            description="Tudo o que você excluir aparece aqui antes de sumir de vez."
-            icon="delete"
-            title="Lixeira vazia"
-          />
-        }
-      />
+              </Card>
+            );
+          }}
+          showsVerticalScrollIndicator={false}
+          onRefresh={pullToRefresh.onRefresh}
+          ListEmptyComponent={
+            <EmptyState
+              description="Itens e ambientes excluídos aparecem aqui até você apagá-los de vez."
+              icon3d="caixa-aberta"
+              title="Lixeira vazia"
+            />
+          }
+        />
+      )}
     </Screen>
   );
 }

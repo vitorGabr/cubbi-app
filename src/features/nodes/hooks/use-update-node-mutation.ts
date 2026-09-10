@@ -15,7 +15,7 @@ export function useUpdateNodeMutation(nodeId: string) {
     mutationFn: (input: UpdateNodeInput) => updateNode(nodeId, input),
     onSuccess: async (node) => {
       queryClient.setQueryData(nodeKeys.detail(nodeId), node);
-      // O título aparece no breadcrumb de todos os descendentes.
+
       await Promise.all([
         invalidateNodeLists(queryClient, [node.parentId]),
         queryClient.invalidateQueries({ queryKey: nodeKeys.paths() }),

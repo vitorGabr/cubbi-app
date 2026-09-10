@@ -17,23 +17,24 @@
     "test": "bun test ./src",
     "build:preview": "bunx eas build --profile preview --platform android",
     "update:staging": "bunx eas update --branch staging --message",
-    "sentry:upload-sourcemaps": "sentry-expo-upload-sourcemaps dist",
     "channel:list": "bunx eas channel:list",
-    "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test && bunx expo-doctor"
+    "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test && bunx expo-doctor",
+    "icons:optimize": "bun scripts/optimize-3d-icons.ts",
+    "brand:generate": "bun scripts/generate-brand-assets.ts"
   },
   "dependencies": {
-    "@better-auth/expo": "1.7.2",
+    "@better-auth/expo": "1.7.3",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@gorhom/bottom-sheet": "^5",
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-native-masked-view/masked-view": "0.3.2",
-    "@sentry/react-native": "~7.11.0",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-query": "^5.102.8",
     "axios": "^1.20.0",
-    "better-auth": "1.7.2",
-    "cnfast": "^0.2.0",
+    "better-auth": "1.7.3",
+    "cn": "^0.2.6",
     "date-fns": "^4.4.0",
-    "expo": "~57.0.20",
+    "expo": "~57.0.21",
     "expo-apple-authentication": "~57.0.1",
     "expo-application": "~57.0.2",
     "expo-build-properties": "~57.0.17",
@@ -53,15 +54,13 @@
     "expo-navigation-bar": "~57.0.2",
     "expo-network": "~57.0.1",
     "expo-notifications": "~57.0.17",
-    "expo-observe": "~57.0.19",
-    "expo-router": "~57.0.19",
+    "expo-router": "~57.0.20",
     "expo-secure-store": "~57.0.3",
     "expo-splash-screen": "~57.0.8",
     "expo-status-bar": "~57.0.1",
     "expo-updates": "~57.0.21",
     "expo-web-browser": "~57.0.2",
-    "lucide-react-native": "^1.41.0",
-    "panelui-native": "^0.92.0",
+    "lucide-react-native": "^1.43.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
@@ -79,18 +78,16 @@
     "zod": "^4"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.1",
+    "@types/bun": "^1.4.2",
     "@types/react": "~19.2.18",
     "babel-plugin-react-compiler": "1.0.0",
-    "oxfmt": "^0.66.0",
-    "oxlint": "^1.81.0",
-    "typescript": "^6.0.3"
+    "oxfmt": "^0.67.0",
+    "oxlint": "^1.82.0",
+    "sharp": "^0.35.4",
+    "typescript": "~6.0.3"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,cjs,ts,tsx,json,jsonc,yaml,yml,md,css}": "oxfmt --check",
     "*.{js,jsx,mjs,cjs,ts,tsx}": "oxlint"
-  },
-  "trustedDependencies": [
-    "@sentry/cli"
-  ]
+  }
 }

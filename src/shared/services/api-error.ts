@@ -97,10 +97,6 @@ export function getApiErrorMessage(error: unknown): string {
   return messages[normalized.code] ?? normalized.message;
 }
 
-/**
- * O `message` do servidor vem em inglês e cru ("The current plan allows up to 100 nodes"), então a
- * tradução sai do `details[].field`. Hoje o único teto é `nodes`; o genérico cobre um campo novo.
- */
 function planLimitMessage(details: readonly ApiErrorDetail[] | undefined): string {
   const messages: Record<string, string> = {
     nodes: 'Você atingiu o limite de itens do seu plano.',

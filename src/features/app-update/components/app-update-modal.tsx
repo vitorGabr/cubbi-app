@@ -1,11 +1,8 @@
-import { Dialog } from 'panelui-native/components/dialog';
-import { Text } from 'panelui-native/primitives/text';
-import { View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 
 import type { PlatformUpdate } from '@/features/app-update/schemas/app-update.schema';
-import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Button } from '@/shared/components/ui/button';
-import { colors } from '@/shared/design/theme';
+import { Icon3D } from '@/shared/components/ui/icon-3d';
 
 type AppUpdateModalProps = {
   update: PlatformUpdate | null;
@@ -17,29 +14,36 @@ export function AppUpdateModal({ update, onUpdate, onDismiss }: AppUpdateModalPr
   const isRequired = update?.required ?? false;
 
   return (
-    <Dialog
-      open={update !== null}
-      onOpenChange={(open) => {
-        if (!open) {
-          onDismiss();
-        }
-      }}>
-      <Dialog.Content className="items-center shadow-none" dismissible={!isRequired}>
-        <View className="h-16 w-16 items-center justify-center rounded-sm bg-accent">
-          <AppIcon color={colors.accentForeground} name="bell" size={28} />
+    <Modal
+      animationType="fade"
+      statusBarTranslucent
+      transparent
+      visible={update !== null}
+      onRequestClose={isRequired ? undefined : onDismiss}>
+      <View className="flex-1 items-center justify-center bg-backdrop px-6">
+        <Pressable
+          accessibilityLabel="Fechar"
+          className="absolute inset-0"
+          disabled={isRequired}
+          onPress={onDismiss}
+        />
+        <View className="w-full max-w-sm items-center gap-2 rounded-3xl bg-card px-6 pb-6 pt-7">
+          <Icon3D name="confirmacao" size={96} />
+          <Text className="mt-2 text-center font-sans-extrabold text-[22px] tracking-[-0.5px] text-foreground">
+            {update?.title}
+          </Text>
+          <Text className="text-center font-sans text-[15px] leading-5.5 text-muted-foreground">
+            {update?.message}
+          </Text>
+          <Text className="font-sans-semibold text-[13px] text-muted-foreground-3">
+            Versão {update?.latestVersion}
+          </Text>
+          <View className="mt-5 w-full gap-1.5">
+            <Button label="Atualizar agora" onPress={onUpdate} />
+            {!isRequired ? <Button label="Agora não" variant="ghost" onPress={onDismiss} /> : null}
+          </View>
         </View>
-
-        <Dialog.Title className="mt-4 text-center">{update?.title}</Dialog.Title>
-        <Dialog.Description className="text-center">{update?.message}</Dialog.Description>
-        <Text className="mt-3 text-center" size="sm" weight="semibold" muted>
-          Versão {update?.latestVersion}
-        </Text>
-
-        <Button className="mt-6 w-full" label="Atualizar agora" onPress={onUpdate} />
-        {!isRequired && (
-          <Button className="mt-1.5 w-full" label="Agora não" variant="ghost" onPress={onDismiss} />
-        )}
-      </Dialog.Content>
-    </Dialog>
+      </View>
+    </Modal>
   );
 }

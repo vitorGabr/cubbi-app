@@ -5,6 +5,7 @@ import {
   formatCompactDateTime,
   formatDate,
   formatRelativeDate,
+  formatShortRelativeDate,
 } from '@/shared/lib/date';
 
 describe('formatação de datas', () => {
@@ -27,6 +28,15 @@ describe('formatação de datas', () => {
 
     expect(formatRelativeDate('2026-07-10T12:00:00.000Z', now)).toBe('há 2 dias');
     expect(formatRelativeDate('2026-07-14T12:00:00.000Z', now)).toBe('em 2 dias');
+  });
+
+  it('resume a data das listas em Hoje, Ontem, dias e data compacta', () => {
+    const now = new Date('2026-07-12T12:00:00.000Z');
+
+    expect(formatShortRelativeDate('2026-07-12T08:00:00.000Z', now)).toBe('Hoje');
+    expect(formatShortRelativeDate('2026-07-11T23:00:00.000Z', now)).toBe('Ontem');
+    expect(formatShortRelativeDate('2026-07-09T12:00:00.000Z', now)).toBe('3 dias');
+    expect(formatShortRelativeDate('2026-07-01T12:00:00.000Z', now)).toBe('01 jul 2026');
   });
 
   it('mantém o texto imediato dentro do mesmo minuto', () => {

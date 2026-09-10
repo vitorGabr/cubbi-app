@@ -4,10 +4,8 @@ import { Platform, Pressable, Text, View } from 'react-native';
 
 import { applyReminderTime } from '@/features/reminders/services/reminder-presets';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { colors } from '@/shared/design/theme';
 
 type ReminderTimeFieldProps = {
-  /** `HH:mm`, o mesmo formato que a API guarda. */
   value: string;
   disabled?: boolean;
   onChange: (value: string) => void;
@@ -19,7 +17,6 @@ function toReminderTime(date: Date): string {
   return `${hours}:${minutes}`;
 }
 
-/** Linha tocável que abre o relógio nativo e devolve o horário como `HH:mm`. */
 export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFieldProps) {
   const [iosPickerVisible, setIosPickerVisible] = useState(false);
   const date = applyReminderTime(new Date(), value);
@@ -44,7 +41,7 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
   }
 
   return (
-    <View className="rounded-xl border border-border-soft bg-white">
+    <View className="rounded-xl border border-border-soft bg-card">
       <Pressable
         accessibilityLabel={`Horário padrão dos lembretes: ${value}`}
         accessibilityRole="button"
@@ -52,12 +49,12 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
         disabled={disabled}
         onPress={open}>
         <View className="h-10 w-10 items-center justify-center rounded-md bg-accent">
-          <AppIcon color={colors.primary} name="clock" size={19} />
+          <AppIcon colorClassName="accent-primary" name="clock" size={19} />
         </View>
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-[15px] text-foreground">Horário padrão</Text>
           <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground-3">
-            usado nos atalhos "Hoje", "Amanhã" e "Próxima semana"
+            usado nos atalhos "Hoje", "Amanhã" e "Em 30 dias"
           </Text>
         </View>
         <Text className="font-sans-extrabold text-[18px] text-primary">{value}</Text>

@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 
@@ -11,6 +12,7 @@ import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { FormError } from '@/shared/components/form/form-error';
 import { Button } from '@/shared/components/ui/button';
+import { Card } from '@/shared/components/ui/card';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { getApiErrorMessage } from '@/shared/services/api-error';
@@ -19,7 +21,7 @@ export default function ReminderPreferencesScreen() {
   const preferencesQuery = useReminderPreferencesQuery();
   const updateMutation = useUpdateReminderPreferencesMutation();
   const [reminderTime, setReminderTime] = useState<string | null>(null);
-  const [serverError, setServerError] = useState<string | undefined>(undefined);
+  const [serverError, setServerError] = useState<string>();
 
   const deviceTimezone = getDeviceTimezone();
   const savedTime = preferencesQuery.data?.reminderTime ?? defaultReminderTime;
@@ -31,8 +33,6 @@ export default function ReminderPreferencesScreen() {
   function save(): void {
     setServerError(undefined);
 
-    // O fuso vai junto porque o usuário pode ter viajado desde o último
-    // salvamento; o servidor agenda o disparo no fuso que receber.
     void updateMutation
       .mutateAsync({ reminderTime: currentTime, timezone: deviceTimezone })
       .then(() => {
@@ -43,12 +43,10 @@ export default function ReminderPreferencesScreen() {
   }
 
   return (
-    <Screen contentClassName="px-0">
-      <View className="px-6">
-        <ScreenHeader subtitle="quando avisar sobre seus itens" title="Lembretes" />
-      </View>
-
-      <ScrollView contentContainerClassName="grow gap-5 px-6 pb-8 pt-4">
+    <Screen background="inset" edges={['top', 'left', 'right', 'bottom']}>
+      <StatusBar style="auto" />
+      <ScrollView contentContainerClassName="grow gap-4 pb-6" showsVerticalScrollIndicator={false}>
+        <ScreenHeader subtitle="Quando avisar sobre seus itens." title="Lembretes" />
         {preferencesQuery.isLoading ? (
           <LoadingState />
         ) : preferencesQuery.isError ? (
@@ -63,21 +61,19 @@ export default function ReminderPreferencesScreen() {
               value={currentTime}
               onChange={setReminderTime}
             />
-
-            <View className="gap-1 rounded-xl bg-background px-4 py-4">
-              <Text className="font-sans-bold text-[11px] uppercase text-muted-foreground-3">
+            <Card className="gap-1 px-4 py-3.5" variant="outlined">
+              <Text className="font-sans-bold text-[12px] uppercase tracking-[0.3px] text-muted-foreground">
                 Fuso horário
               </Text>
               <Text className="font-sans-bold text-[15px] text-foreground">{deviceTimezone}</Text>
-              <Text className="mt-1 font-sans text-[13px] leading-5 text-muted-foreground-2">
+              <Text className="mt-1 font-sans text-[13px] leading-5 text-muted-foreground">
                 {timezoneChanged
                   ? `Salvo como ${savedTimezone}. Salve para passar a usar o fuso deste aparelho.`
                   : 'Detectado a partir deste aparelho.'}
               </Text>
-            </View>
-
+            </Card>
             <FormError message={serverError} />
-
+            <View className="flex-1" />
             <Button
               disabled={!hasChanges}
               label="Salvar"

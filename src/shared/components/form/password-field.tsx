@@ -1,64 +1,66 @@
-import { Input, type InputProps } from 'panelui-native/components/input';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 
 import { useFieldContext } from '@/shared/components/form/form-context';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { cn } from '@/shared/lib/cn';
+import { Input, type InputProps } from '@/shared/components/ui/input';
+import { PasswordStrength } from '@/shared/components/ui/password-strength';
 import { firstFormError } from '@/shared/lib/form-errors';
 
 type PasswordFieldProps = Omit<
   InputProps,
-  | 'value'
-  | 'onChangeText'
-  | 'label'
-  | 'description'
-  | 'errorMessage'
-  | 'secureTextEntry'
-  | 'multiline'
-  | 'endContent'
+  'value' | 'onChangeText' | 'errorMessage' | 'secureTextEntry' | 'multiline' | 'trailing'
 > & {
   label: string;
-  hint?: string;
+
+  strength?: boolean;
 };
 
-const singleLineText = { includeFontPadding: false, textAlignVertical: 'center' } as const;
-
-export function PasswordField({ label, hint, className, onBlur, ...props }: PasswordFieldProps) {
+export function PasswordField({
+  label,
+  strength = false,
+  onBlur,
+  disabled,
+  ...props
+}: PasswordFieldProps) {
   const field = useFieldContext<string>();
   const [visible, setVisible] = useState(false);
   const error = firstFormError(field.state.meta.errors);
-  const disabled = props.disabled ?? props.editable === false;
 
   return (
-    <Input
-      autoCapitalize="none"
-      autoCorrect={false}
-      description={hint}
-      errorMessage={error}
-      label={label}
-      secureTextEntry={!visible}
-      size="lg"
-      value={field.state.value}
-      className={cn('bg-card', className)}
-      style={singleLineText}
-      endContent={
-        <Pressable
-          accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
-          accessibilityRole="button"
-          accessibilityState={{ disabled }}
-          disabled={disabled}
-          hitSlop={8}
-          onPress={() => setVisible((current) => !current)}>
-          <AppIcon name={visible ? 'eye-off' : 'eye'} size={20} />
-        </Pressable>
-      }
-      onChangeText={field.handleChange}
-      onBlur={(event) => {
-        field.handleBlur();
-        onBlur?.(event);
-      }}
-      {...props}
-    />
+    <>
+      <Input
+        autoCapitalize="none"
+        autoCorrect={false}
+        disabled={disabled}
+        errorMessage={error}
+        icon="lock"
+        label={label}
+        secureTextEntry={!visible}
+        value={field.state.value}
+        trailing={
+          <Pressable
+            accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
+            accessibilityRole="button"
+            accessibilityState={{ disabled }}
+            disabled={disabled}
+            hitSlop={8}
+            onPress={() => setVisible((current) => !current)}>
+            <AppIcon
+              colorClassName="accent-muted-foreground"
+              name={visible ? 'eye-off' : 'eye'}
+              size={22}
+            />
+          </Pressable>
+        }
+        onChangeText={field.handleChange}
+        onBlur={(event) => {
+          field.handleBlur();
+          onBlur?.(event);
+        }}
+        {...props}
+      />
+      {strength ? <PasswordStrength password={field.state.value} /> : null}
+    </>
   );
 }

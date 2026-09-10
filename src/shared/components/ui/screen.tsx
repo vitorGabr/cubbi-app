@@ -11,6 +11,8 @@ type ScreenProps = PropsWithChildren<{
   className?: string;
   contentClassName?: string;
   edges?: Edge[];
+
+  background?: 'default' | 'inset';
 }>;
 
 export function Screen({
@@ -18,10 +20,13 @@ export function Screen({
   className,
   contentClassName,
   edges = ['top', 'left', 'right'],
+  background = 'default',
 }: ScreenProps) {
   return (
-    <StyledSafeAreaView className={cn('flex-1 bg-background', className)} edges={edges}>
-      <View className={cn('mx-auto w-full max-w-2xl flex-1 px-6', contentClassName)}>
+    <StyledSafeAreaView
+      className={cn('flex-1', background === 'inset' ? 'bg-inset' : 'bg-background', className)}
+      edges={edges}>
+      <View className={cn('mx-auto w-full max-w-2xl flex-1 px-5', contentClassName)}>
         {children}
       </View>
     </StyledSafeAreaView>

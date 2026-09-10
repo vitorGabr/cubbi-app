@@ -1,21 +1,25 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { AppleSignInButton } from '@/features/auth/components/apple-sign-in-button';
+import { SocialButton } from '@/features/auth/components/social-button';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { useSocialSignIn } from '@/features/auth/hooks/use-social-sign-in';
 import { signUpSchema } from '@/features/auth/schemas/auth.schema';
 import { signUpWithEmail } from '@/features/auth/services/apis';
 import { FormError, useAppForm } from '@/shared/components/form';
+import { Divider } from '@/shared/components/ui/divider';
 
 export function SignUpForm() {
   const { refreshSession } = useAuthSession();
+  const social = useSocialSignIn();
   const [serverError, setServerError] = useState<string>();
   const form = useAppForm({
     defaultValues: {
       name: '',
       email: '',
       password: '',
-      confirmPassword: '',
     },
     validators: {
       onSubmit: signUpSchema,
@@ -33,65 +37,72 @@ export function SignUpForm() {
     },
   });
 
+  const socialBusy = social.pending !== null;
+
   return (
-    <View className="gap-5">
-      <View className="gap-1.5">
-        <Text className="font-sans-extrabold text-[22px] leading-7 text-foreground">
-          Crie sua conta
-        </Text>
-        <Text className="font-sans text-xs leading-[18px] text-muted-foreground-2">
-          Comece a organizar sua casa e encontre qualquer item em segundos.
-        </Text>
-      </View>
+    <View className="gap-3 pt-2">
+      <form.AppField name="name">
+        {(field) => (
+          <field.TextField
+            autoComplete="name"
+            icon="person"
+            label="Nome"
+            placeholder="Como podemos chamar você?"
+            returnKeyType="next"
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="email">
+        {(field) => (
+          <field.TextField
+            autoCapitalize="none"
+            autoComplete="email"
+            icon="email"
+            keyboardType="email-address"
+            label="E-mail"
+            placeholder="voce@exemplo.com"
+            returnKeyType="next"
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="password">
+        {(field) => (
+          <field.PasswordField
+            autoComplete="new-password"
+            label="Senha"
+            placeholder="Mínimo 6 caracteres"
+            returnKeyType="done"
+            strength
+            onSubmitEditing={() => void form.handleSubmit()}
+          />
+        )}
+      </form.AppField>
 
-      <View className="gap-4">
-        <form.AppField name="name">
-          {(field) => (
-            <field.TextField
-              autoComplete="name"
-              label="Nome"
-              placeholder="Como podemos chamar você?"
-            />
-          )}
-        </form.AppField>
-        <form.AppField name="email">
-          {(field) => (
-            <field.TextField
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              label="E-mail"
-              placeholder="voce@exemplo.com"
-            />
-          )}
-        </form.AppField>
-        <form.AppField name="password">
-          {(field) => (
-            <field.PasswordField
-              autoComplete="new-password"
-              label="Senha"
-              placeholder="Pelo menos 8 caracteres"
-            />
-          )}
-        </form.AppField>
-        <form.AppField name="confirmPassword">
-          {(field) => (
-            <field.PasswordField
-              autoComplete="new-password"
-              label="Confirme a senha"
-              placeholder="Digite a senha novamente"
-              returnKeyType="done"
-              onSubmitEditing={() => void form.handleSubmit()}
-            />
-          )}
-        </form.AppField>
-      </View>
-
-      <FormError message={serverError} />
+      <FormError message={serverError ?? social.error} />
 
       <form.AppForm>
-        <form.SubmitButton label="Criar conta" size="md" />
+        <View className="pt-2">
+          <form.SubmitButton disabled={socialBusy} label="Criar conta" />
+        </View>
       </form.AppForm>
+
+      <Divider className="py-2" label="ou continue com" />
+
+      <View className="flex-row gap-3">
+        <SocialButton
+          disabled={social.pending === 'apple' || form.state.isSubmitting}
+          label="Google"
+          layout="compact"
+          pending={social.pending === 'google'}
+          provider="google"
+          onPress={social.signInWithGoogle}
+        />
+        <AppleSignInButton
+          disabled={socialBusy || form.state.isSubmitting}
+          layout="compact"
+          onPress={social.signInWithApple}
+        />
+      </View>
     </View>
   );
 }

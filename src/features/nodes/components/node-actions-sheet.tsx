@@ -7,11 +7,6 @@ import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { ActionSheet, type ActionSheetItem } from '@/shared/components/ui/action-sheet';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
-/**
- * Menu de "segurar para ver opções" das listagens de nodes. Devolve o gatilho
- * para o `onLongPress` do card e o elemento do sheet, que a tela renderiza no
- * fim da árvore (fora da `FlatList`, para não remontar a cada scroll).
- */
 export function useNodeActions() {
   const [node, setNode] = useState<NodeListItem | null>(null);
   const trashMutation = useTrashNodeItemMutation();
@@ -56,20 +51,11 @@ export function useNodeActions() {
         {
           key: 'edit',
           label: 'Editar',
-          description: 'Mudar nome, descrição e foto',
+          description: 'Nome, foto e observação',
           icon: 'edit',
           onPress: () => {
             close();
             router.push(`/nodes/${node.id}/edit`);
-          },
-        },
-        {
-          key: 'move',
-          label: 'Mover para outro local',
-          icon: 'move',
-          onPress: () => {
-            close();
-            router.push(`/nodes/${node.id}/move`);
           },
         },
         {

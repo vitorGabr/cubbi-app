@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
 const PROJECT_ID = '8bbad51b-65e6-4f3f-9212-019d0e81a167';
-const VERSION = '1.1.3';
+const VERSION = '2.0.0';
 
 export default (): ExpoConfig => {
   return {
@@ -11,7 +11,7 @@ export default (): ExpoConfig => {
     orientation: 'portrait',
     icon: './assets/images/icon.png',
     scheme: 'ondetaapp',
-    userInterfaceStyle: 'light',
+    userInterfaceStyle: 'automatic',
     owner: 'vitor-org',
     runtimeVersion: { policy: 'fingerprint' },
     updates: {
@@ -21,12 +21,16 @@ export default (): ExpoConfig => {
     ios: {
       usesAppleSignIn: true,
       infoPlist: { CFBundleAllowMixedLocalizations: true, ITSAppUsesNonExemptEncryption: false },
-      icon: './assets/images/icon.png',
+      icon: {
+        light: './assets/images/icon.png',
+        dark: './assets/images/icon-dark.png',
+        tinted: './assets/images/icon-tinted.png',
+      },
       bundleIdentifier: 'com.ondeta',
     },
     android: {
       adaptiveIcon: {
-        backgroundColor: '#12A594',
+        backgroundColor: '#FFFFFF',
         foregroundImage: './assets/images/android-icon-foreground.png',
         monochromeImage: './assets/images/android-icon-monochrome.png',
       },
@@ -43,7 +47,6 @@ export default (): ExpoConfig => {
         'expo-build-properties',
         {
           android: {
-            // R8 remove código nativo sem uso; a remoção de recursos depende dele.
             enableMinifyInReleaseBuilds: true,
             enableShrinkResourcesInReleaseBuilds: true,
           },
@@ -54,11 +57,9 @@ export default (): ExpoConfig => {
       'expo-router',
       [
         'expo-splash-screen',
-        // O plugin desenha o logo centralizado num canvas de 288dp (padrão da splash do
-        // Android 12+). A arte precisa caber no círculo de 192dp desse canvas, e o badge é um
-        // quadrado arredondado: 150dp é o maior lado que ainda cabe sem risco de corte.
+
         {
-          backgroundColor: '#12A594',
+          backgroundColor: '#0E8A6F',
           image: './assets/images/splash-icon.png',
           imageWidth: 150,
         },
@@ -91,20 +92,8 @@ export default (): ExpoConfig => {
         'expo-notifications',
         {
           icon: './assets/images/android-icon-monochrome.png',
-          color: '#12A594',
+          color: '#0E8A6F',
           defaultChannel: 'reminders',
-        },
-      ],
-      [
-        '@sentry/react-native/expo',
-        {
-          url: 'https://sentry.io/',
-          organization: 'vitor-gabr',
-          project: 'react-native',
-          // O Android usa R8; o mapping e os símbolos permitem ler os erros nativos.
-          experimental_android: {
-            enableAndroidGradlePlugin: true,
-          },
         },
       ],
     ],

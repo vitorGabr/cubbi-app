@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
-  mostVisitedNodesQueryOptions,
   nodeChildrenQueryOptions,
   nodeDetailsQueryOptions,
   nodeImagesQueryOptions,
@@ -10,7 +9,6 @@ import {
   recentNodesQueryOptions,
   rootNodesQueryOptions,
   trashNodesQueryOptions,
-  unfiledNodesCountQueryOptions,
 } from '@/features/nodes/hooks/node.query-options';
 
 export function useNodeQuery(nodeId: string | undefined) {
@@ -45,12 +43,4 @@ export function useTrashNodesQuery() {
 
 export function useRecentNodesQuery(limit: number) {
   return useQuery(recentNodesQueryOptions(limit));
-}
-
-export function useMostVisitedNodesQuery(limit: number) {
-  return useQuery(mostVisitedNodesQueryOptions(limit));
-}
-
-export function useUnfiledNodesCountQuery() {
-  return useQuery(unfiledNodesCountQueryOptions());
 }

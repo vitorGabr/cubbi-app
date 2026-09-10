@@ -1,9 +1,10 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
+import { useUniwind } from 'uniwind';
 
 import { Button } from '@/shared/components/ui/button';
-import { colors } from '@/shared/design/theme';
+import { useColors } from '@/shared/design/use-colors';
 
 type ReminderDatePickerProps = {
   visible: boolean;
@@ -12,21 +13,16 @@ type ReminderDatePickerProps = {
   onCancel: () => void;
 };
 
-/**
- * Um seletor com duas caras porque a lib nativa não oferece um modo só: no
- * Android o diálogo é imperativo e separa data de hora; no iOS o spinner fica
- * inline no formSheet atual, pois um portal React seria desenhado atrás desse
- * modal nativo.
- */
 export function ReminderDatePicker({
   visible,
   value,
   onConfirm,
   onCancel,
 }: ReminderDatePickerProps) {
+  const colors = useColors();
   const [draft, setDraft] = useState(value);
-  // As callbacks e o valor inicial mudam a cada render da tela; guardar em ref
-  // deixa o efeito depender só de `visible`, que é o que abre o diálogo.
+  const { theme } = useUniwind();
+
   const latest = useRef({ value, onConfirm, onCancel });
 
   useEffect(() => {
@@ -91,7 +87,7 @@ export function ReminderDatePicker({
         minimumDate={new Date()}
         mode="datetime"
         textColor={colors.foreground}
-        themeVariant="light"
+        themeVariant={theme}
         value={draft}
         onDismiss={onCancel}
         onValueChange={(_dateEvent, pickedDate) => {

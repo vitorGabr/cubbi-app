@@ -22,7 +22,6 @@ describe('resolvePlatformUpdate', () => {
   });
 
   it('respeita a versão de cada plataforma de forma independente', () => {
-    // A 1.3.0 já está em dia no Android, mas está atrasada no iOS.
     expect(resolvePlatformUpdate(payload, 'android', '1.3.0')).toBeNull();
     expect(resolvePlatformUpdate(payload, 'ios', '1.3.0')).not.toBeNull();
   });
