@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
+  itemWizardSchema,
   nodeCreateFormSchema,
   nodeFormSchema,
   nodeLocationStepSchema,
@@ -53,5 +54,37 @@ describe('etapas do cadastro de item', () => {
       photo: { image: null },
       location: { description: '', parentId: 'room-1' },
     });
+  });
+});
+
+describe('itemWizardSchema', () => {
+  it('valida as quatro etapas do cadastro em um único contrato', () => {
+    expect(
+      itemWizardSchema.parse({
+        visual: { icon: 'chave', photo: null },
+        name: { title: '  Chaves de casa ' },
+        location: { parentId: 'room-1' },
+        note: { description: ' gaveta de cima ' },
+      }),
+    ).toEqual({
+      visual: { icon: 'chave', photo: null },
+      name: { title: 'Chaves de casa' },
+      location: { parentId: 'room-1' },
+      note: { description: 'gaveta de cima' },
+    });
+  });
+
+  it('exige ambiente, nome e um ícone conhecido', () => {
+    const base = {
+      visual: { icon: 'chave', photo: null },
+      name: { title: 'Chaves' },
+      location: { parentId: 'room-1' },
+      note: { description: '' },
+    };
+    expect(itemWizardSchema.safeParse({ ...base, location: { parentId: '' } }).success).toBeFalse();
+    expect(itemWizardSchema.safeParse({ ...base, name: { title: '  ' } }).success).toBeFalse();
+    expect(
+      itemWizardSchema.safeParse({ ...base, visual: { icon: 'inexistente', photo: null } }).success,
+    ).toBeFalse();
   });
 });

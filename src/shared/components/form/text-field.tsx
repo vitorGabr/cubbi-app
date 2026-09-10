@@ -3,7 +3,7 @@ import { Input, type InputProps } from '@/shared/components/ui/input';
 import { firstFormError } from '@/shared/lib/form-errors';
 
 type TextFieldProps = Omit<InputProps, 'value' | 'onChangeText' | 'errorMessage'> & {
-  label: string;
+  label?: string;
 };
 
 export function TextField({ label, onBlur, ...props }: TextFieldProps) {

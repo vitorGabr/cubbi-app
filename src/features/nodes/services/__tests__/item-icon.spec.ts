@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
-import { ITEM_ICONS, itemIconOf, withItemIcon } from '@/features/nodes/services/item-icon';
+import {
+  FEATURED_ITEM_ICONS,
+  ITEM_ICONS,
+  isItemIconName,
+  itemIconOf,
+  itemNameSuggestions,
+  searchItemIcons,
+  withItemIcon,
+} from '@/features/nodes/services/item-icon';
 import { isIcon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
 
 describe('ícones dos itens', () => {
@@ -21,5 +29,19 @@ describe('ícones dos itens', () => {
   it('oferece apenas ícones existentes sem duplicatas', () => {
     expect(ITEM_ICONS.every((icon) => isIcon3DName(icon.name))).toBeTrue();
     expect(new Set(ITEM_ICONS.map((icon) => icon.name)).size).toBe(ITEM_ICONS.length);
+  });
+});
+
+describe('catálogo de ícones do cadastro', () => {
+  it('busca ícones por rótulo ou sugestão ignorando acentos', () => {
+    expect(searchItemIcons('camera')).toEqual(['camera']);
+    expect(searchItemIcons('chaves do carro')).toContain('chave');
+    expect(searchItemIcons('chave', 'ferramentas')).toEqual(['chave-de-boca']);
+    expect(searchItemIcons('xyz')).toEqual([]);
+  });
+
+  it('lista ícones em destaque válidos e sugere nomes por ícone', () => {
+    expect(FEATURED_ITEM_ICONS.every(isItemIconName)).toBeTrue();
+    expect(itemNameSuggestions('chave')).toContain('Chaves de casa');
   });
 });

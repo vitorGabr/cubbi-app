@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { ItemIconGrid, ItemIconSheet } from '@/features/nodes/components/item-icon-sheet';
+import { ItemPhotoBox } from '@/features/nodes/components/item-photo-box';
+import { ITEM_VISUAL_DEFAULTS } from '@/features/nodes/forms/item-wizard/item-wizard.types';
+import { StepHeading } from '@/features/nodes/forms/item-wizard/step-heading';
+import { FEATURED_ITEM_ICONS, type ItemIconName } from '@/features/nodes/services/item-icon';
+import { withFieldGroup } from '@/shared/components/form';
+
+/** Etapa 1 · foto ou ícone do item. */
+export const ItemVisualGroup = withFieldGroup({
+  defaultValues: ITEM_VISUAL_DEFAULTS,
+  render: function Render({ group }) {
+    const [sheetVisible, setSheetVisible] = useState(false);
+
+    return (
+      <View className="gap-5">
+        <StepHeading subtitle="Tire uma foto ou escolha um ícone." title="Como é o item?" />
+
+        <group.Field name="photo">
+          {(field) => (
+            <ItemPhotoBox value={field.state.value ?? undefined} onChange={field.handleChange} />
+          )}
+        </group.Field>
+
+        <View className="flex-row items-center gap-3">
+          <View className="h-px flex-1 bg-border" />
+          <Text className="font-sans-semibold text-[13px] text-muted-foreground-3">
+            ou um ícone
+          </Text>
+          <View className="h-px flex-1 bg-border" />
+        </View>
+
+        <group.Field name="icon">
+          {(field) => (
+            <>
+              <ItemIconGrid
+                icons={featuredIcons(field.state.value)}
+                trailing={(size) => (
+                  <Pressable
+                    accessibilityLabel="Ver mais ícones"
+                    accessibilityRole="button"
+                    className="items-center justify-center rounded-xl bg-secondary active:bg-surface-tertiary"
+                    style={{ width: size, height: size }}
+                    onPress={() => setSheetVisible(true)}>
+                    <Text className="font-sans-bold text-[13px] text-primary">Mais</Text>
+                  </Pressable>
+                )}
+                value={field.state.value}
+                onChange={field.handleChange}
+              />
+              <ItemIconSheet
+                value={field.state.value}
+                visible={sheetVisible}
+                onClose={() => setSheetVisible(false)}
+                onConfirm={(icon) => {
+                  field.handleChange(icon);
+                  setSheetVisible(false);
+                }}
+              />
+            </>
+          )}
+        </group.Field>
+      </View>
+    );
+  },
+});
+
+/** Ícones em destaque; o selecionado entra no início se não estiver na lista. */
+function featuredIcons(selected: ItemIconName): ItemIconName[] {
+  if (FEATURED_ITEM_ICONS.includes(selected)) {
+    return [...FEATURED_ITEM_ICONS];
+  }
+  return [selected, ...FEATURED_ITEM_ICONS.slice(0, FEATURED_ITEM_ICONS.length - 1)];
+}

@@ -7,7 +7,7 @@ import { SubmitButton } from '@/shared/components/form/submit-button';
 import { SwitchField } from '@/shared/components/form/switch-field';
 import { TextField } from '@/shared/components/form/text-field';
 
-export const { useAppForm, withForm } = createFormHook({
+export const { useAppForm, withForm, withFieldGroup } = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: {

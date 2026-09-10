@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { ITEM_ICONS } from '@/features/nodes/services/item-icon';
 import { ENVIRONMENT_ICONS } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
 
 export const nodeNameStepSchema = z.object({
@@ -57,3 +58,31 @@ export type ItemFormValues = z.infer<typeof itemFormSchema>;
 export type EnvironmentFormValues = z.infer<typeof environmentFormSchema>;
 export type NodeFormValues = z.infer<typeof nodeFormSchema>;
 export type NodeCreateFormValues = z.infer<typeof nodeCreateFormSchema>;
+
+const itemIconNames = ITEM_ICONS.map((icon) => icon.name);
+
+export const itemVisualStepSchema = z.object({
+  icon: z.enum(itemIconNames, 'Escolha um ícone.'),
+  photo: nodePhotoStepSchema.shape.image,
+});
+
+export const itemNameStepSchema = z.object({
+  title: nodeNameStepSchema.shape.title,
+});
+
+export const itemLocationStepSchema = z.object({
+  parentId: itemFormSchema.shape.parentId,
+});
+
+export const itemNoteStepSchema = z.object({
+  description: nodeLocationStepSchema.shape.description,
+});
+
+export const itemWizardSchema = z.object({
+  visual: itemVisualStepSchema,
+  name: itemNameStepSchema,
+  location: itemLocationStepSchema,
+  note: itemNoteStepSchema,
+});
+
+export type ItemWizardValues = z.infer<typeof itemWizardSchema>;
