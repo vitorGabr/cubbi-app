@@ -36,7 +36,8 @@ Também estão disponíveis `bun run android`, `bun run ios` e `bun run web`.
 
 Importe ícones do Lucide por `lucide-react-native/icons/<icone>` (só os registrados em
 `shared/components/ui/app-icon.tsx`) e fontes pelo subdiretório de cada peso. Os ícones 3D são
-WebP locais em `assets/icons-3d`, em duas variantes geradas por `bun run icons:optimize`. Os imports da
+WebP locais em `assets/icons-3d`, em duas variantes geradas por `bun run icons:optimize <arte>` a partir
+da arte original, que não é versionada. Os imports da
 raiz dessas bibliotecas trazem módulos e assets que o app não usa. Imports apenas de tipos podem
 continuar na raiz, pois são removidos na compilação.
 
