@@ -1,21 +1,20 @@
-import { z } from 'zod';
+import * as v from 'valibot';
 
-const platformUpdateSchema = z.object({
-  latestVersion: z.string().trim().min(1),
-  required: z.boolean().default(false),
-  title: z.string().trim().min(1).default('Nova versão disponível'),
-  message: z
-    .string()
-    .trim()
-    .min(1)
-    .default('Atualize o Onde Tá para continuar com tudo funcionando redondo.'),
-  storeUrl: z.url(),
+const platformUpdateSchema = v.object({
+  latestVersion: v.pipe(v.string(), v.trim(), v.minLength(1)),
+  required: v.optional(v.boolean(), false),
+  title: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1)), 'Nova versão disponível'),
+  message: v.optional(
+    v.pipe(v.string(), v.trim(), v.minLength(1)),
+    'Atualize o Onde Tá para continuar com tudo funcionando redondo.',
+  ),
+  storeUrl: v.pipe(v.string(), v.url()),
 });
 
-export const appUpdatePayloadSchema = z.object({
-  ios: platformUpdateSchema.optional(),
-  android: platformUpdateSchema.optional(),
+export const appUpdatePayloadSchema = v.object({
+  ios: v.optional(platformUpdateSchema),
+  android: v.optional(platformUpdateSchema),
 });
 
-export type PlatformUpdate = z.infer<typeof platformUpdateSchema>;
-export type AppUpdatePayload = z.infer<typeof appUpdatePayloadSchema>;
+export type PlatformUpdate = v.InferOutput<typeof platformUpdateSchema>;
+export type AppUpdatePayload = v.InferOutput<typeof appUpdatePayloadSchema>;

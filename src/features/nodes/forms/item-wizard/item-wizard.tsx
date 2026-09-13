@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
+import * as v from 'valibot';
 
 import { ItemLocationGroup } from '@/features/nodes/forms/item-wizard/item-location-group';
 import { ItemNameGroup } from '@/features/nodes/forms/item-wizard/item-name-group';
@@ -68,7 +69,7 @@ export function ItemWizard({
       setServerError(undefined);
       try {
         // Cada etapa valida seus próprios campos; aqui o contrato completo é a última barreira.
-        const data = itemWizardSchema.parse(value);
+        const data = v.parse(itemWizardSchema, value);
         const saved = await createMutation.mutateAsync({
           title: data.name.title,
           description: data.note.description || null,

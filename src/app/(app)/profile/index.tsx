@@ -10,6 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import * as v from 'valibot';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { registeredPushDevice } from '@/features/reminders/services/registered-push-device';
@@ -89,13 +90,13 @@ function useProfile() {
   async function save(): Promise<void> {
     setNameError(undefined);
     setServerError(undefined);
-    const parsed = updateUserSchema.safeParse({ name: currentName });
+    const parsed = v.safeParse(updateUserSchema, { name: currentName });
     if (!parsed.success) {
-      setNameError(parsed.error.issues[0]?.message ?? 'Informe seu nome.');
+      setNameError(parsed.issues[0]?.message ?? 'Informe seu nome.');
       return;
     }
     try {
-      await updateMutation.mutateAsync(parsed.data);
+      await updateMutation.mutateAsync(parsed.output);
       setName(null);
       Alert.alert('Perfil atualizado', 'Seu nome foi salvo.');
     } catch (error) {

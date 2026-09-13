@@ -50,10 +50,10 @@ function RemindersEmptyCard() {
   return (
     <Card className="flex-row items-center gap-3 py-4 pl-5 pr-3" variant="accent">
       <View className="min-w-0 flex-1 gap-1">
-        <Text className="font-sans-extrabold text-[17px] leading-[22px] tracking-[-0.3px] text-foreground">
+        <Text className="font-sans-extrabold text-[17px] leading-5.5 tracking-[-0.3px] text-foreground">
           Nada pra lembrar por enquanto
         </Text>
-        <Text className="font-sans text-[13px] leading-[18px] text-muted-foreground">
+        <Text className="font-sans text-[13px] leading-4.5 text-muted-foreground">
           Marque um item pra confirmar onde ele está, devolver ou não perder a validade.
         </Text>
         <Button

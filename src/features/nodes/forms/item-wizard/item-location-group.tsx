@@ -51,7 +51,7 @@ export const ItemLocationGroup = withFieldGroup({
 
         <group.Field
           name="parentId"
-          validators={{ onSubmit: itemLocationStepSchema.shape.parentId }}>
+          validators={{ onSubmit: itemLocationStepSchema.entries.parentId }}>
           {(field) => {
             const error = firstFormError(field.state.meta.errors);
             return (

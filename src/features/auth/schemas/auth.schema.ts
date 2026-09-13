@@ -1,36 +1,50 @@
-import { z } from 'zod';
+import * as v from 'valibot';
 
-const emailSchema = z.string().trim().toLowerCase().pipe(z.email('Informe um e-mail válido.'));
-const passwordSchema = z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.');
+const emailSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.toLowerCase(),
+  v.email('Informe um e-mail válido.'),
+);
+const passwordSchema = v.pipe(
+  v.string(),
+  v.minLength(6, 'A senha deve ter pelo menos 6 caracteres.'),
+);
+const nameSchema = v.pipe(v.string(), v.trim(), v.minLength(2, 'Informe seu nome.'));
 
-export const signInSchema = z.object({
+export const signInSchema = v.object({
   email: emailSchema,
   password: passwordSchema,
 });
 
-export const signUpSchema = z.object({
-  name: z.string().trim().min(2, 'Informe seu nome.'),
+export const signUpSchema = v.object({
+  name: nameSchema,
   email: emailSchema,
   password: passwordSchema,
 });
 
-export const updateUserSchema = z.object({
-  name: z.string().trim().min(2, 'Informe seu nome.'),
+export const updateUserSchema = v.object({
+  name: nameSchema,
 });
 
-export const changePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1, 'Informe sua senha atual.'),
+export const changePasswordSchema = v.pipe(
+  v.object({
+    currentPassword: v.pipe(v.string(), v.minLength(1, 'Informe sua senha atual.')),
     newPassword: passwordSchema,
-    confirmPassword: z.string(),
-    revokeOtherSessions: z.boolean(),
-  })
-  .refine((value) => value.newPassword === value.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'As senhas não coincidem.',
-  });
+    confirmPassword: v.string(),
+    revokeOtherSessions: v.boolean(),
+  }),
+  v.forward(
+    v.partialCheck(
+      [['newPassword'], ['confirmPassword']],
+      (value) => value.newPassword === value.confirmPassword,
+      'As senhas não coincidem.',
+    ),
+    ['confirmPassword'],
+  ),
+);
 
-export type SignInInput = z.infer<typeof signInSchema>;
-export type SignUpInput = z.infer<typeof signUpSchema>;
-export type UpdateUserInput = z.infer<typeof updateUserSchema>;
-export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type SignInInput = v.InferOutput<typeof signInSchema>;
+export type SignUpInput = v.InferOutput<typeof signUpSchema>;
+export type UpdateUserInput = v.InferOutput<typeof updateUserSchema>;
+export type ChangePasswordInput = v.InferOutput<typeof changePasswordSchema>;

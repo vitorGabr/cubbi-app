@@ -34,7 +34,7 @@ export const ItemNoteGroup = withFieldGroup({
 
         <group.AppField
           name="description"
-          validators={{ onSubmit: itemNoteStepSchema.shape.description }}>
+          validators={{ onSubmit: itemNoteStepSchema.entries.description }}>
           {(field) => (
             <View className="gap-3.5">
               <field.TextField

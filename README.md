@@ -119,4 +119,4 @@ prompts de cada etapa.
 - `src/shared`: cliente HTTP, cache, feedback e componentes reutilizáveis.
 - `src/config`: validação centralizada de ambiente.
 
-Dados remotos são gerenciados pelo TanStack Query, formulários pelo TanStack Form com Zod, requisições pelo Axios e cookies nativos pelo Better Auth com Secure Store.
+Dados remotos são gerenciados pelo TanStack Query, formulários pelo TanStack Form com Valibot, requisições pelo Axios e cookies nativos pelo Better Auth com Secure Store.

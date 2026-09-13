@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import * as v from 'valibot';
 
 import { appUpdatePayloadSchema } from '@/features/app-update/schemas/app-update.schema';
 
@@ -6,7 +7,7 @@ const storeUrl = 'https://play.google.com/store/apps/details?id=app';
 
 describe('appUpdatePayloadSchema', () => {
   it('aceita o bloco mínimo de uma plataforma e preenche os defaults', () => {
-    const parsed = appUpdatePayloadSchema.parse({
+    const parsed = v.parse(appUpdatePayloadSchema, {
       android: { latestVersion: '1.4.0', storeUrl },
     });
 
@@ -17,7 +18,7 @@ describe('appUpdatePayloadSchema', () => {
   });
 
   it('mantém textos e modo bloqueante próprios por plataforma', () => {
-    const parsed = appUpdatePayloadSchema.parse({
+    const parsed = v.parse(appUpdatePayloadSchema, {
       ios: {
         latestVersion: '1.4.0',
         required: true,
@@ -35,14 +36,14 @@ describe('appUpdatePayloadSchema', () => {
   });
 
   it('rejeita bloco sem versão ou sem loja', () => {
-    expect(appUpdatePayloadSchema.safeParse({ android: { storeUrl } }).success).toBe(false);
-    expect(appUpdatePayloadSchema.safeParse({ android: { latestVersion: '1.4.0' } }).success).toBe(
-      false,
-    );
+    expect(v.safeParse(appUpdatePayloadSchema, { android: { storeUrl } }).success).toBe(false);
+    expect(
+      v.safeParse(appUpdatePayloadSchema, { android: { latestVersion: '1.4.0' } }).success,
+    ).toBe(false);
   });
 
   it('rejeita URL de loja inválida', () => {
-    const result = appUpdatePayloadSchema.safeParse({
+    const result = v.safeParse(appUpdatePayloadSchema, {
       android: { latestVersion: '1.4.0', storeUrl: 'nao-e-url' },
     });
 

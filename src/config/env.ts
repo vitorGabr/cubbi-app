@@ -1,16 +1,20 @@
-import { z } from 'zod';
+import * as v from 'valibot';
 
-const envSchema = z.object({
-  apiUrl: z.url('EXPO_PUBLIC_API_URL deve ser uma URL válida.'),
-  revenueCatAndroidApiKey: z.string().min(1).optional(),
-  revenueCatEntitlementId: z.string().min(1).default('pro'),
-  revenueCatIosApiKey: z.string().min(1).optional(),
-  revenueCatTestStoreApiKey: z.string().min(1).optional(),
+const apiUrlMessage = 'EXPO_PUBLIC_API_URL deve ser uma URL válida.';
+
+const optionalApiKey = v.optional(v.pipe(v.string(), v.minLength(1)));
+
+const envSchema = v.object({
+  apiUrl: v.pipe(v.string(apiUrlMessage), v.url(apiUrlMessage)),
+  revenueCatAndroidApiKey: optionalApiKey,
+  revenueCatEntitlementId: v.optional(v.pipe(v.string(), v.minLength(1)), 'pro'),
+  revenueCatIosApiKey: optionalApiKey,
+  revenueCatTestStoreApiKey: optionalApiKey,
 });
 
-export type AppEnv = z.infer<typeof envSchema>;
+export type AppEnv = v.InferOutput<typeof envSchema>;
 
-export const env = envSchema.parse({
+export const env = v.parse(envSchema, {
   apiUrl: process.env.EXPO_PUBLIC_API_URL,
   revenueCatAndroidApiKey: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY,
   revenueCatEntitlementId: process.env.EXPO_PUBLIC_REVENUECAT_ENTITLEMENT_ID,

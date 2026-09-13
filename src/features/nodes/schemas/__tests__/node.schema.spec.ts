@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import * as v from 'valibot';
 
 import {
   itemWizardSchema,
@@ -10,41 +11,44 @@ import {
 
 describe('nodeFormSchema', () => {
   it('remove espaços do título e aceita descrição vazia', () => {
-    expect(nodeFormSchema.parse({ title: '  Óculos de sol  ', description: '' })).toEqual({
+    expect(v.parse(nodeFormSchema, { title: '  Óculos de sol  ', description: '' })).toEqual({
       title: 'Óculos de sol',
       description: '',
     });
   });
 
   it('rejeita título vazio e descrição acima do limite da API', () => {
-    expect(nodeFormSchema.safeParse({ title: ' ', description: '' }).success).toBeFalse();
+    expect(v.safeParse(nodeFormSchema, { title: ' ', description: '' }).success).toBeFalse();
     expect(
-      nodeFormSchema.safeParse({ title: 'Relógio', description: 'a'.repeat(2001) }).success,
+      v.safeParse(nodeFormSchema, { title: 'Relógio', description: 'a'.repeat(2001) }).success,
     ).toBeFalse();
   });
 });
 
 describe('etapas do cadastro de item', () => {
   it('valida o nome antes de liberar a etapa da foto', () => {
-    expect(nodeNameStepSchema.safeParse({ title: '  ' }).success).toBeFalse();
-    expect(nodeNameStepSchema.parse({ title: '  Passaporte  ' })).toEqual({
+    expect(v.safeParse(nodeNameStepSchema, { title: '  ' }).success).toBeFalse();
+    expect(v.parse(nodeNameStepSchema, { title: '  Passaporte  ' })).toEqual({
       title: 'Passaporte',
     });
   });
 
   it('aceita local sem descrição e sem espaço escolhido', () => {
-    expect(nodeLocationStepSchema.parse({ description: '', parentId: '' })).toEqual({
+    expect(v.parse(nodeLocationStepSchema, { description: '', parentId: '' })).toEqual({
       description: '',
       parentId: '',
     });
     expect(
-      nodeLocationStepSchema.parse({ description: '  Atrás das toalhas  ', parentId: 'space-1' }),
+      v.parse(nodeLocationStepSchema, {
+        description: '  Atrás das toalhas  ',
+        parentId: 'space-1',
+      }),
     ).toEqual({ description: 'Atrás das toalhas', parentId: 'space-1' });
   });
 
   it('mantém as três etapas sob um único contrato de formulário', () => {
     expect(
-      nodeCreateFormSchema.parse({
+      v.parse(nodeCreateFormSchema, {
         identification: { title: 'Chave reserva' },
         photo: { image: null },
         location: { description: '', parentId: 'room-1' },
@@ -60,7 +64,7 @@ describe('etapas do cadastro de item', () => {
 describe('itemWizardSchema', () => {
   it('valida as quatro etapas do cadastro em um único contrato', () => {
     expect(
-      itemWizardSchema.parse({
+      v.parse(itemWizardSchema, {
         visual: { icon: 'chave', photo: null },
         name: { title: '  Chaves de casa ' },
         location: { parentId: 'room-1' },
@@ -81,10 +85,13 @@ describe('itemWizardSchema', () => {
       location: { parentId: 'room-1' },
       note: { description: '' },
     };
-    expect(itemWizardSchema.safeParse({ ...base, location: { parentId: '' } }).success).toBeFalse();
-    expect(itemWizardSchema.safeParse({ ...base, name: { title: '  ' } }).success).toBeFalse();
     expect(
-      itemWizardSchema.safeParse({ ...base, visual: { icon: 'inexistente', photo: null } }).success,
+      v.safeParse(itemWizardSchema, { ...base, location: { parentId: '' } }).success,
+    ).toBeFalse();
+    expect(v.safeParse(itemWizardSchema, { ...base, name: { title: '  ' } }).success).toBeFalse();
+    expect(
+      v.safeParse(itemWizardSchema, { ...base, visual: { icon: 'inexistente', photo: null } })
+        .success,
     ).toBeFalse();
   });
 });

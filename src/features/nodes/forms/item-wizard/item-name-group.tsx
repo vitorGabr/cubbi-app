@@ -32,7 +32,7 @@ export const ItemNameGroup = withFieldGroup({
           title="Qual o nome do item?"
         />
 
-        <group.AppField name="title" validators={{ onSubmit: itemNameStepSchema.shape.title }}>
+        <group.AppField name="title" validators={{ onSubmit: itemNameStepSchema.entries.title }}>
           {(field) => (
             <View className="gap-3.5">
               <field.TextField

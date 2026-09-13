@@ -1,3 +1,5 @@
+import * as v from 'valibot';
+
 import {
   appUpdatePayloadSchema,
   type PlatformUpdate,
@@ -9,14 +11,14 @@ export function resolvePlatformUpdate(
   os: string,
   currentVersion: string,
 ): PlatformUpdate | null {
-  const parsed = appUpdatePayloadSchema.safeParse(rawPayload);
+  const parsed = v.safeParse(appUpdatePayloadSchema, rawPayload);
 
   if (!parsed.success) {
     return null;
   }
 
   const update =
-    os === 'ios' ? parsed.data.ios : os === 'android' ? parsed.data.android : undefined;
+    os === 'ios' ? parsed.output.ios : os === 'android' ? parsed.output.android : undefined;
 
   if (!update || !isNewerVersion(update.latestVersion, currentVersion)) {
     return null;
