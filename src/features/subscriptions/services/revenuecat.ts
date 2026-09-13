@@ -1,8 +1,8 @@
-import Purchases, { LOG_LEVEL, type PurchasesStoreProduct } from 'react-native-purchases';
 import { Linking, Platform } from 'react-native';
+import Purchases, { LOG_LEVEL, type PurchasesStoreProduct } from 'react-native-purchases';
 
-import { env } from '@/config/env';
 import { resolveRevenueCatApiKey } from '@/features/subscriptions/services/revenuecat-api-key';
+import { env } from '@/shared/config/env';
 
 export type RevenueCatPackagePeriod = 'monthly' | 'annual' | 'other';
 
@@ -96,11 +96,11 @@ export async function getRevenueCatSnapshot(): Promise<RevenueCatSnapshot> {
       entitlement === undefined
         ? null
         : {
-            productIdentifier: entitlement.productIdentifier,
-            expirationDate: entitlement.expirationDate,
-            willRenew: entitlement.willRenew,
-            store: entitlement.store,
-          },
+          productIdentifier: entitlement.productIdentifier,
+          expirationDate: entitlement.expirationDate,
+          willRenew: entitlement.willRenew,
+          store: entitlement.store,
+        },
     managementUrl: customerInfo.managementURL,
     packages: (offerings.current?.availablePackages ?? []).map((item) => ({
       identifier: item.identifier,

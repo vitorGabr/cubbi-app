@@ -1,6 +1,6 @@
 import { Text } from 'react-native';
 
-import { links } from '@/config/links';
+import { links } from '@/shared/config/links';
 import { openUrl } from '@/shared/lib/open-url';
 
 type LegalFooterProps = {

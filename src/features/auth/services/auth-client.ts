@@ -2,7 +2,7 @@ import { expoClient } from '@better-auth/expo/client';
 import { createAuthClient } from 'better-auth/react';
 import * as SecureStore from 'expo-secure-store';
 
-import { env } from '@/config/env';
+import { env } from '@/shared/config/env';
 import { registerApiCookieProvider } from '@/shared/services/api-auth-cookie';
 
 export const authClient = createAuthClient({

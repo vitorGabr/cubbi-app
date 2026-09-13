@@ -7,7 +7,6 @@ import { AppearanceSheet } from '@/features/appearance/components/appearance-she
 import { useThemePreference } from '@/features/appearance/hooks/use-theme-preference';
 import { themePreferenceLabels } from '@/features/appearance/services/theme-preference';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
-import { links } from '@/config/links';
 import { useRecentNodesQuery, useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { isEnvironment } from '@/features/nodes/services/environment';
 import { useReminderPreferencesQuery } from '@/features/reminders/hooks/use-reminder-query';
@@ -20,6 +19,7 @@ import { ListDivider, ListGroup, ListRow } from '@/shared/components/ui/list-row
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { SectionTitle } from '@/shared/components/ui/section-title';
+import { links } from '@/shared/config/links';
 import { appVersionLabel } from '@/shared/lib/app-version';
 import { openUrl } from '@/shared/lib/open-url';
 

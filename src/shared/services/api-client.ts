@@ -1,6 +1,6 @@
 import { create } from 'axios';
 
-import { env } from '@/config/env';
+import { env } from '@/shared/config/env';
 import { getApiAuthCookie } from '@/shared/services/api-auth-cookie';
 import { normalizeApiError } from '@/shared/services/api-error';
 
