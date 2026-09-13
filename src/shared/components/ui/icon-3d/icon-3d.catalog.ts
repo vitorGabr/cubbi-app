@@ -39,12 +39,14 @@ export const ICON_3D_NAMES = [
 
 export type Icon3DName = (typeof ICON_3D_NAMES)[number];
 
-export const ICON_3D_VARIANTS = {
-  small: 256,
-  large: 768,
-} as const;
+/**
+ * Resoluções disponíveis de cada ícone, em pixels. O expo-image decodifica
+ * assets locais na resolução intrínseca do arquivo, então a variante escolhida
+ * é o tamanho real do bitmap em memória (largura × altura × 4 bytes).
+ */
+export const ICON_3D_VARIANTS = [96, 256, 384, 768] as const;
 
-export type Icon3DVariant = keyof typeof ICON_3D_VARIANTS;
+export type Icon3DVariant = (typeof ICON_3D_VARIANTS)[number];
 
 export function isIcon3DName(value: unknown): value is Icon3DName {
   return typeof value === 'string' && (ICON_3D_NAMES as readonly string[]).includes(value);

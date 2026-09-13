@@ -36,8 +36,11 @@ Também estão disponíveis `bun run android`, `bun run ios` e `bun run web`.
 
 Importe ícones do Lucide por `lucide-react-native/icons/<icone>` (só os registrados em
 `shared/components/ui/app-icon.tsx`) e fontes pelo subdiretório de cada peso. Os ícones 3D são
-WebP locais em `assets/icons-3d`, em duas variantes geradas por `bun run icons:optimize <arte>` a partir
-da arte original, que não é versionada. Os imports da
+WebP locais em `assets/icons-3d`, em quatro variantes (96, 256, 384 e 768 px) geradas por
+`bun run icons:optimize <arte>` a partir da arte original, que não é versionada. O `Icon3D` escolhe
+a variante pela densidade da tela porque o expo-image decodifica assets locais na resolução
+intrínseca do arquivo — um ícone de 768 px vira um bitmap de 2,25 MB mesmo dentro de uma view de
+20 dp. Os imports da
 raiz dessas bibliotecas trazem módulos e assets que o app não usa. Imports apenas de tipos podem
 continuar na raiz, pois são removidos na compilação.
 
@@ -55,12 +58,16 @@ bunx expo export --platform android --no-bytecode --source-maps --output-dir .ex
 Compare separadamente o JavaScript e os assets; os sourcemaps não contam como código executado.
 O comando de medição desabilita o bytecode apenas nessa exportação. Os builds normais continuam
 usando Hermes. No Android, `expo-build-properties` habilita R8 e remoção de recursos sem uso em
-release. Essas otimizações nativas exigem um novo APK/AAB; uma atualização OTA não as aplica.
+release, e `plugins/with-android-optimizations.ts` troca `proguard-android.txt` por
+`proguard-android-optimize.txt` (o primeiro contém `-dontoptimize` e zera a fase de otimização do
+R8) e remove do tema os atributos de barra de sistema descontinuados no Android 15.
+Essas otimizações nativas exigem um novo APK/AAB; uma atualização OTA não as aplica.
 
-Os ícones de aplicativo e splash podem ser regenerados de forma determinística no Windows com:
+Os ícones de aplicativo, a marca usada dentro do app e o splash são regenerados de forma
+determinística a partir de `assets/brand` com:
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/generate-app-assets.ps1 -OutputDirectory assets/images
+```bash
+bun run brand:generate
 ```
 
 ## Métricas de inicialização

@@ -25,8 +25,27 @@ await sharp(paddedIcon).toFile(out('icon-dark.png'));
 // iOS tinted: glifo em escala de cinza com alpha, o sistema aplica a cor.
 await sharp(paddedIcon).grayscale().png().toFile(out('icon-tinted.png'));
 
-// Tile usado dentro do app: espelha o ícone light.
-await sharp(icon).resize(512, 512).png().toFile(out('app-icon-3d-ui.png'));
+// Marca sem moldura, mesma arte do splash.
+const mark = await sharp(artwork)
+  .resize(512, 512, { fit: 'contain', background: '#00000000' })
+  .png()
+  .toBuffer();
+await sharp(mark).toFile(out('splash-icon.png'));
+
+// Tiers usados dentro do app. WebP em duas resoluções para que o expo-image,
+// que decodifica assets locais no tamanho intrínseco do arquivo, nunca aloque
+// um bitmap de 512×512 (1 MB) para um logo de 40 dp.
+for (const tier of [128, 512] as const) {
+  await sharp(icon)
+    .resize(tier, tier)
+    .webp({ quality: 88, alphaQuality: 90, effort: 6 })
+    .toFile(out(`app-icon-tile-${tier}.webp`));
+
+  await sharp(mark)
+    .resize(tier, tier)
+    .webp({ quality: 88, alphaQuality: 90, effort: 6 })
+    .toFile(out(`app-icon-mark-${tier}.webp`));
+}
 
 await sharp(artwork)
   .resize(600, 600, { fit: 'contain', background: '#00000000' })
@@ -36,9 +55,5 @@ await sharp(artwork)
 
 await sharp(glyph).png().toFile(out('android-icon-monochrome.png'));
 
-await sharp(artwork)
-  .resize(512, 512, { fit: 'contain', background: '#00000000' })
-  .png()
-  .toFile(out('splash-icon.png'));
 await sharp(paddedIcon).resize(96, 96).png().toFile(out('favicon.png'));
 console.log('assets de marca gerados em assets/images');

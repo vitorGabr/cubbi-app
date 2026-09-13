@@ -6,6 +6,7 @@ import {
   DEFAULT_ENVIRONMENT_ICON,
   ENVIRONMENT_ICONS,
   ICON_3D_NAMES,
+  ICON_3D_VARIANTS,
   environmentIconFor,
   isIcon3DName,
 } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
@@ -13,10 +14,11 @@ import {
 const ASSETS_DIR = join(import.meta.dir, '..', '..', '..', '..', '..', '..', 'assets', 'icons-3d');
 
 describe('registro de ícones 3D', () => {
-  it('todo ícone registrado tem as duas variantes geradas em disco', () => {
+  it('todo ícone registrado tem todas as variantes geradas em disco', () => {
     for (const name of ICON_3D_NAMES) {
-      expect(existsSync(join(ASSETS_DIR, '256', `${name}.webp`))).toBe(true);
-      expect(existsSync(join(ASSETS_DIR, '768', `${name}.webp`))).toBe(true);
+      for (const variant of ICON_3D_VARIANTS) {
+        expect(existsSync(join(ASSETS_DIR, String(variant), `${name}.webp`))).toBe(true);
+      }
     }
   });
 

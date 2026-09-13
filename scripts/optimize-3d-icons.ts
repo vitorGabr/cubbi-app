@@ -1,5 +1,5 @@
 /**
- * Gera as variantes WebP (256 e 768 px) de um ou mais ícones 3D.
+ * Gera as variantes WebP (96, 256, 384 e 768 px) de um ou mais ícones 3D.
  *
  * Uso: bun run icons:optimize <arquivo.png|webp> [...outros]
  *
@@ -12,7 +12,7 @@ import { basename, extname, join, resolve } from 'node:path';
 import sharp from 'sharp';
 
 const ROOT = join(import.meta.dir, '..', 'assets', 'icons-3d');
-const VARIANTS = [256, 768] as const;
+const VARIANTS = [96, 256, 384, 768] as const;
 const WEBP_QUALITY = 82;
 
 const inputs = process.argv.slice(2).map((file) => resolve(file));
