@@ -23,7 +23,6 @@ import { useTints } from '@/shared/design/use-colors';
 import { cn } from '@/shared/lib/cn';
 
 const HERO_HEIGHT = 380;
-const PHOTO_SIZE = 240;
 
 type ItemPhotoHeroProps = {
   title: string;
@@ -65,45 +64,45 @@ export function ItemPhotoHero({
     setSelected(Math.round(event.nativeEvent.contentOffset.x / width));
   }
 
+  const heroHeight = HERO_HEIGHT + topInset;
+
   return (
-    <LinearGradient colors={[tints.teal, tints.mint]} style={{ height: HERO_HEIGHT + topInset }}>
-      <View className="flex-1 items-center justify-center" style={{ paddingTop: topInset }}>
-        <View className="absolute h-75 w-75 rounded-full bg-white/45 dark:bg-white/5" />
-        <View className="absolute h-50 w-50 rounded-full bg-white/60 dark:bg-white/8" />
+    <LinearGradient colors={[tints.teal, tints.mint]} style={{ height: heroHeight }}>
+      {images.length > 0 ? (
         <Link.AppleZoomTarget>
-          {images.length > 0 ? (
-            <View style={{ width, height: PHOTO_SIZE }}>
-              <FlatList
-                ref={listRef}
-                data={images}
-                getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-                horizontal
-                keyExtractor={(image) => image.id}
-                pagingEnabled
-                renderItem={({ item, index }) => (
-                  <View
-                    className="items-center justify-center"
-                    style={{ width, height: PHOTO_SIZE }}>
-                    <AppImage
-                      accessibilityLabel={`Foto ${index + 1} de ${images.length} de ${title}`}
-                      cachePolicy="disk"
-                      className="h-60 w-60 rounded-full"
-                      contentFit="cover"
-                      recyclingKey={item.id}
-                      source={{ uri: item.url, cacheKey: `image-${item.id}` }}
-                      transition={200}
-                    />
-                  </View>
-                )}
-                showsHorizontalScrollIndicator={false}
-                onMomentumScrollEnd={settlePage}
-              />
-            </View>
-          ) : (
-            <Icon3D name={icon} size={200} />
-          )}
+          <View style={{ width, height: heroHeight }}>
+            <FlatList
+              ref={listRef}
+              data={images}
+              getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+              horizontal
+              keyExtractor={(image) => image.id}
+              pagingEnabled
+              renderItem={({ item, index }) => (
+                <AppImage
+                  accessibilityLabel={`Foto ${index + 1} de ${images.length} de ${title}`}
+                  cachePolicy="disk"
+                  contentFit="cover"
+                  recyclingKey={item.id}
+                  source={{ uri: item.url, cacheKey: `image-${item.id}` }}
+                  style={{ width, height: heroHeight }}
+                  transition={200}
+                />
+              )}
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={settlePage}
+            />
+          </View>
         </Link.AppleZoomTarget>
-      </View>
+      ) : (
+        <View className="flex-1 items-center justify-center" style={{ paddingTop: topInset }}>
+          <View className="absolute h-75 w-75 rounded-full bg-white/45 dark:bg-white/5" />
+          <View className="absolute h-50 w-50 rounded-full bg-white/60 dark:bg-white/8" />
+          <Link.AppleZoomTarget>
+            <Icon3D name={icon} size={200} />
+          </Link.AppleZoomTarget>
+        </View>
+      )}
 
       <View
         className="absolute inset-x-5 flex-row items-center justify-between"
