@@ -4,15 +4,15 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { usePlanAccess } from '@/features/subscriptions/hooks/use-plan-access';
+import { useRevenueCatSubscription } from '@/features/subscriptions/hooks/use-revenuecat-subscription';
 import { getPaywallCopy } from '@/features/subscriptions/services/paywall-copy';
-import { PREMIUM_IMAGES_PER_NODE } from '@/features/subscriptions/services/plan-access';
 import {
   getPaywallFootnote,
   getPaywallPlans,
   type PaywallPlan,
 } from '@/features/subscriptions/services/paywall-plans';
-import { usePlanAccess } from '@/features/subscriptions/hooks/use-plan-access';
-import { useRevenueCatSubscription } from '@/features/subscriptions/hooks/use-revenuecat-subscription';
+import { PREMIUM_IMAGES_PER_NODE } from '@/features/subscriptions/services/plan-access';
 import {
   formatBillingLine,
   formatUsageLimit,
@@ -27,11 +27,11 @@ import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
+import { LegalFooter } from '@/shared/components/ui/legal-footer';
 import { ListDivider, ListGroup, ListRow } from '@/shared/components/ui/list-row';
 import { Radio } from '@/shared/components/ui/radio';
 import { Screen } from '@/shared/components/ui/screen';
 import { Spinner } from '@/shared/components/ui/spinner';
-import { LegalFooter } from '@/shared/components/ui/legal-footer';
 import { usePrimaryGradient } from '@/shared/design/use-colors';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
@@ -246,17 +246,17 @@ function InactivePlan({
   return (
     <>
       <View className="items-center gap-2 px-1">
-        <Text className="text-center font-sans-extrabold text-[26px] leading-[30px] tracking-[-0.8px] text-foreground">
+        <Text className="text-center font-sans-extrabold text-[26px] leading-7.5 tracking-[-0.8px] text-foreground">
           {copy.title}
         </Text>
-        <Text className="text-center font-sans text-[15px] leading-[22px] text-muted-foreground">
+        <Text className="text-center font-sans text-[15px] leading-5.5 text-muted-foreground">
           {copy.subtitle}
         </Text>
       </View>
       <View className="gap-3.5">
         {copy.benefits.map((benefit) => (
           <View className="flex-row items-center gap-3" key={benefit}>
-            <View className="h-[26px] w-[26px] items-center justify-center rounded-full bg-accent">
+            <View className="h-6.5 w-6.5 items-center justify-center rounded-full bg-accent">
               <AppIcon colorClassName="accent-primary" name="check" size={14} strokeWidth={3} />
             </View>
             <Text className="font-sans-semibold text-[15px] text-foreground">{benefit}</Text>
@@ -347,7 +347,7 @@ function SubscriptionCta({
         pending={subscription.pendingPackage !== null}
         onPress={() => subscription.purchase(selectedPlan.packageIdentifier)}
       />
-      <Text className="text-center font-sans text-[12px] leading-[19px] text-muted-foreground-3">
+      <Text className="text-center font-sans text-[12px] leading-4.75 text-muted-foreground-3">
         {getPaywallFootnote(selectedPlan)} Cobrança recorrente via App Store ou Google Play.
       </Text>
     </View>
@@ -363,7 +363,7 @@ function PremiumHero() {
       end={{ x: 1, y: 1 }}
       start={{ x: 0, y: 0 }}
       style={{ borderRadius: 28 }}>
-      <View className="h-[220px] items-center justify-center gap-2.5 overflow-hidden">
+      <View className="h-55 items-center justify-center gap-2.5 overflow-hidden">
         <View className="absolute left-4 top-6 -rotate-12 opacity-90">
           <Icon3D name="chave" size={64} />
         </View>
@@ -440,10 +440,10 @@ function ActivePlan({ billingLine, usedLabel, storeName, canManage, onManage }: 
   return (
     <View className="gap-5">
       <View className="items-center gap-2 px-1">
-        <Text className="text-center font-sans-extrabold text-[26px] leading-[30px] tracking-[-0.8px] text-foreground">
+        <Text className="text-center font-sans-extrabold text-[26px] leading-7.5 tracking-[-0.8px] text-foreground">
           Você é Premium
         </Text>
-        <Text className="text-center font-sans text-[15px] leading-[22px] text-muted-foreground">
+        <Text className="text-center font-sans text-[15px] leading-5.5 text-muted-foreground">
           {[usedLabel, billingLine].filter(Boolean).join(' · ') || 'Itens e ambientes ilimitados.'}
         </Text>
       </View>
