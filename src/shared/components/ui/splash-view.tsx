@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIconTile, BrandWordmark } from '@/shared/components/ui/brand-mark';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
-import { usePrimaryGradient } from '@/shared/design/use-colors';
+import { usePrimaryGradient } from '@/shared/hooks/use-colors';
 
 export function SplashView() {
   const { width, height } = useWindowDimensions();

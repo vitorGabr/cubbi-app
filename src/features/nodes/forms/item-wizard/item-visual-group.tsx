@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { ItemIconGrid, ItemIconSheet } from '@/features/nodes/components/item-icon-sheet';
+import { ItemIconGrid } from '@/features/nodes/components/item-icon-grid';
+import { ItemIconSheet } from '@/features/nodes/components/item-icon-sheet';
 import { ItemPhotosField } from '@/features/nodes/components/photos/item-photos-field';
 import { ITEM_VISUAL_DEFAULTS } from '@/features/nodes/forms/item-wizard/item-wizard.types';
 import { StepHeading } from '@/features/nodes/forms/item-wizard/step-heading';

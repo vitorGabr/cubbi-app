@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { FlatList, View } from 'react-native';
 
 import { CreateEnvironmentRow } from '@/features/nodes/components/create-environment-row';
-import { useEnvironmentActions } from '@/features/nodes/components/environment-actions-sheet';
+import { useEnvironmentActions } from '@/features/nodes/hooks/use-environment-actions';
 import { EnvironmentRow } from '@/features/nodes/components/environment-row';
 import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { itemCountLabel } from '@/features/nodes/services/environment';

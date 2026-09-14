@@ -17,7 +17,7 @@ import {
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useColors } from '@/shared/design/use-colors';
+import { useColors } from '@/shared/hooks/use-colors';
 import { cn } from '@/shared/lib/cn';
 
 export type SheetHandle = BottomSheetModal;
@@ -199,24 +199,4 @@ function SheetFooter({
       {footer}
     </View>
   );
-}
-
-export function useSheet() {
-  const ref = useRef<SheetHandle>(null);
-  const presented = useRef(false);
-  const present = useCallback(() => {
-    if (ref.current) {
-      presented.current = true;
-      ref.current.present();
-    }
-  }, []);
-  const dismiss = useCallback(() => {
-    if (!presented.current) return;
-    presented.current = false;
-    ref.current?.dismiss();
-  }, []);
-  const onDismiss = useCallback(() => {
-    presented.current = false;
-  }, []);
-  return { ref, present, dismiss, onDismiss };
 }

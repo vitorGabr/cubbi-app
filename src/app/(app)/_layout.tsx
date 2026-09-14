@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { useRegisterPushDevice } from '@/features/reminders/hooks/use-register-push-device';
-import { useColors } from '@/shared/design/use-colors';
+import { useColors } from '@/shared/hooks/use-colors';
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',

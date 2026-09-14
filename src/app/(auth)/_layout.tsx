@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { useColors } from '@/shared/design/use-colors';
+import { useColors } from '@/shared/hooks/use-colors';
 
 export default function AuthLayout() {
   const colors = useColors();

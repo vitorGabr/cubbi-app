@@ -19,7 +19,7 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
-import { useTints } from '@/shared/design/use-colors';
+import { useTints } from '@/shared/hooks/use-colors';
 import { cn } from '@/shared/lib/cn';
 
 const HERO_HEIGHT = 380;

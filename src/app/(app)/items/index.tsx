@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { ItemRow } from '@/features/nodes/components/item-row';
-import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
+import { useNodeActions } from '@/features/nodes/hooks/use-node-actions';
 import { useRecentNodesQuery, useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { isEnvironment } from '@/features/nodes/services/environment';
 import { buildNodeIndex, nodeLocationLabel } from '@/features/nodes/services/node-location';

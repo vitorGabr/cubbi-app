@@ -51,7 +51,7 @@ export function useNodeActions() {
         {
           key: 'edit',
           label: 'Editar',
-          description: 'Nome, foto e observação',
+          description: 'Nome, ícone e observação',
           icon: 'edit',
           onPress: () => {
             close();

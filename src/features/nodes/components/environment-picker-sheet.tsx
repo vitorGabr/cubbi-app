@@ -12,7 +12,8 @@ import { DEFAULT_ENVIRONMENT_ICON } from '@/shared/components/ui/icon-3d';
 import { Input } from '@/shared/components/ui/input';
 import { Radio } from '@/shared/components/ui/radio';
 import { SearchBar } from '@/shared/components/ui/search-bar';
-import { Sheet, useSheet } from '@/shared/components/ui/sheet';
+import { Sheet } from '@/shared/components/ui/sheet';
+import { useSheet } from '@/shared/hooks/use-sheet';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type EnvironmentPickerSheetProps = {

@@ -9,7 +9,7 @@ import {
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
-import { usePrimaryGradient } from '@/shared/design/use-colors';
+import { usePrimaryGradient } from '@/shared/hooks/use-colors';
 
 type PlanUsageCardProps = {
   subscription: Subscription | undefined;

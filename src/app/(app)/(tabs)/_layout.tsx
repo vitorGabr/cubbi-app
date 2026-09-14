@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 
 import { TabBar } from '@/shared/components/ui/tab-bar';
-import { useColors } from '@/shared/design/use-colors';
+import { useColors } from '@/shared/hooks/use-colors';
 
 export default function TabsLayout() {
   const colors = useColors();

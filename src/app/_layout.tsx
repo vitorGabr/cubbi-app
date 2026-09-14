@@ -21,7 +21,7 @@ import { markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
 import { AppProviders } from '@/shared/components/app-providers';
 import { SplashView } from '@/shared/components/ui/splash-view';
-import { useColors } from '@/shared/design/use-colors';
+import { useColors } from '@/shared/hooks/use-colors';
 
 void SplashScreen.preventAutoHideAsync();
 initializeThemePreference();

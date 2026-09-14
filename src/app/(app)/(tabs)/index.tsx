@@ -2,11 +2,12 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
-import { useEnvironmentActions } from '@/features/nodes/components/environment-actions-sheet';
 import { EnvironmentCard } from '@/features/nodes/components/environment-card';
+import { HomeHeader } from '@/features/nodes/components/home-header';
 import { ItemRow } from '@/features/nodes/components/item-row';
-import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodesHomeSkeleton } from '@/features/nodes/components/nodes-home-skeleton';
+import { useEnvironmentActions } from '@/features/nodes/hooks/use-environment-actions';
+import { useNodeActions } from '@/features/nodes/hooks/use-node-actions';
 import { useRecentNodesQuery, useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { isEnvironment } from '@/features/nodes/services/environment';
 import { buildNodeIndex, nodeLocationLabel } from '@/features/nodes/services/node-location';
@@ -15,9 +16,7 @@ import { useUpcomingRemindersQuery } from '@/features/reminders/hooks/use-remind
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { AppIconTile, BrandWordmark } from '@/shared/components/ui/brand-mark';
 import { Card } from '@/shared/components/ui/card';
-import { IconButton } from '@/shared/components/ui/icon-button';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
 import { SectionTitle } from '@/shared/components/ui/section-title';
@@ -164,24 +163,6 @@ export default function HomeScreen() {
       {nodeActionsSheet}
       {environmentActionsSheet}
     </Screen>
-  );
-}
-
-function HomeHeader() {
-  return (
-    <View className="flex-row items-center justify-between py-2">
-      <View className="flex-row items-center gap-2.5">
-        <AppIconTile transparent size={40} />
-        <BrandWordmark />
-      </View>
-      <IconButton
-        accessibilityLabel="Configurações"
-        colorClassName="accent-primary"
-        icon="settings"
-        variant="ghost"
-        onPress={() => router.navigate('/settings')}
-      />
-    </View>
   );
 }
 
