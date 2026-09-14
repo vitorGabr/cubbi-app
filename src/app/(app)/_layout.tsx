@@ -16,6 +16,8 @@ export default function AppLayout() {
       <Stack.Screen name="nodes/create" options={{ presentation: 'fullScreenModal' }} />
       <Stack.Screen name="nodes/[node-id]/saved" options={{ gestureEnabled: false }} />
       <Stack.Screen name="subscription" options={{ presentation: 'fullScreenModal' }} />
+      <Stack.Screen name="photos/camera" options={{ presentation: 'fullScreenModal' }} />
+      <Stack.Screen name="photos/manage" options={{ presentation: 'fullScreenModal' }} />
     </Stack>
   );
 }

@@ -5,6 +5,7 @@ import {
   makeCover,
   movePhoto,
   photosFromImages,
+  removePhoto,
   type DraftPhoto,
 } from '@/features/nodes/services/photo-draft';
 import type { NodeImage } from '@/features/nodes/types/node.types';
@@ -53,5 +54,11 @@ describe('rascunho de fotos', () => {
 
     expect(describePhotos(movePhoto(photos, 0, 2))).toEqual(['b', 'c', 'a', 'd']);
     expect(describePhotos(movePhoto(photos, 3, 1))).toEqual(['a', 'd', 'b', 'c']);
+  });
+
+  it('remover a capa passa a vez para a próxima foto', () => {
+    const photos = photosFromImages([image('a', 0), image('b', 1), image('c', 2)]);
+
+    expect(describePhotos(removePhoto(photos, 'a'))).toEqual(['b', 'c']);
   });
 });

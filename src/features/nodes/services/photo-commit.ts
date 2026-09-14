@@ -15,6 +15,8 @@ export type PhotoCommitFailure = {
 
 export type PhotoCommitResult = {
   photos: DraftPhoto[];
+  /** Fotos que ficaram no servidor, na ordem do rascunho; é a base da próxima tentativa. */
+  savedImages: NodeImage[];
   failures: PhotoCommitFailure[];
 };
 
@@ -45,7 +47,7 @@ export async function commitPhotos({
   const deleteFailures = await deleteRemovedImages(savedImages, photos, api);
 
   if (deleteFailures.length > 0) {
-    return { photos, failures: deleteFailures };
+    return { photos, savedImages, failures: deleteFailures };
   }
 
   const uploaded = await uploadNewPhotos(photos, api, onProgress);
@@ -53,7 +55,11 @@ export async function commitPhotos({
     ? await saveOrder(savedIds(uploaded.photos), api)
     : [];
 
-  return { photos: uploaded.photos, failures: [...uploaded.failures, ...orderFailures] };
+  return {
+    photos: uploaded.photos,
+    savedImages: savedImagesOf(uploaded.photos),
+    failures: [...uploaded.failures, ...orderFailures],
+  };
 }
 
 async function deleteRemovedImages(
@@ -82,7 +88,7 @@ async function uploadNewPhotos(
   photos: DraftPhoto[],
   api: PhotoCommitApi,
   onProgress: ProgressListener | undefined,
-): Promise<PhotoCommitResult> {
+): Promise<Pick<PhotoCommitResult, 'photos' | 'failures'>> {
   const uploads = new Map<string, NodeImage>();
   const failures: PhotoCommitFailure[] = [];
   const newPhotos = photos.flatMap((photo) => (photo.source === 'new' ? [photo] : []));
@@ -146,6 +152,12 @@ async function runWithConcurrency<T>(
   });
 
   await Promise.all(workers);
+}
+
+function savedImagesOf(photos: DraftPhoto[]): NodeImage[] {
+  return photos
+    .flatMap((photo) => (photo.source === 'saved' ? [photo.image] : []))
+    .map((image, position) => ({ ...image, position }));
 }
 
 function savedIds(photos: DraftPhoto[]): string[] {

@@ -20,6 +20,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { itemIconOf } from '@/features/nodes/services/item-icon';
+import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
@@ -98,7 +99,10 @@ export default function TrashScreen() {
                       className="h-12 w-12 rounded-md bg-secondary"
                       contentFit="cover"
                       recyclingKey={item.id}
-                      source={{ uri: item.thumbnailUrl, cacheKey: `thumb-${item.id}` }}
+                      source={{
+                        uri: item.thumbnailUrl,
+                        cacheKey: thumbnailCacheKey(item.thumbnailUrl),
+                      }}
                     />
                   ) : (
                     <Icon3D

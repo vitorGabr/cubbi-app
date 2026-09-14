@@ -154,10 +154,15 @@ describe('salvar as fotos de um item', () => {
       'enviada-file:///p3.jpg',
     ]);
     expect(flaky.calls.at(-1)).toBe('ordena a,enviada-file:///p1.jpg,enviada-file:///p3.jpg');
+    expect(first.savedImages.map((saved) => saved.id)).toEqual([
+      'a',
+      'enviada-file:///p1.jpg',
+      'enviada-file:///p3.jpg',
+    ]);
 
     const stable = fakeApi();
     const retry = await commitPhotos({
-      savedImages: first.photos.flatMap((photo) => (photo.source === 'saved' ? [photo.image] : [])),
+      savedImages: first.savedImages,
       photos: first.photos,
       api: stable.api,
     });
@@ -193,15 +198,13 @@ describe('salvar as fotos de um item', () => {
     const { api, calls } = fakeApi({ deleteError: offline });
     const photos = withNewPhotos(photosFromImages([image('a', 0)]), ['x']);
 
-    const result = await commitPhotos({
-      savedImages: [image('a', 0), image('b', 1)],
-      photos,
-      api,
-    });
+    const savedImages = [image('a', 0), image('b', 1)];
+    const result = await commitPhotos({ savedImages, photos, api });
 
     expect(calls).toEqual(['apaga b']);
     expect(result.failures).toEqual([{ key: 'b', error: offline }]);
     expect(result.photos).toEqual(photos);
+    expect(result.savedImages).toEqual(savedImages);
   });
 
   it('devolve as fotos já enviadas mesmo quando a ordem não é gravada', async () => {

@@ -35,6 +35,10 @@ export function movePhoto(photos: DraftPhoto[], fromIndex: number, toIndex: numb
   return [...rest.slice(0, toIndex), moved, ...rest.slice(toIndex)];
 }
 
+export function removePhoto(photos: DraftPhoto[], key: string): DraftPhoto[] {
+  return photos.filter((photo) => photo.key !== key);
+}
+
 export function makeCover(photos: DraftPhoto[], key: string): DraftPhoto[] {
   const cover = photos.find((photo) => photo.key === key);
 

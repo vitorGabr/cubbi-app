@@ -2,23 +2,28 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-import { useDeleteNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
 import { useTrashNodeMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
-import type { Node, NodeImage } from '@/features/nodes/types/node.types';
+import type { Node } from '@/features/nodes/types/node.types';
 import { ActionSheet, type ActionSheetItem } from '@/shared/components/ui/action-sheet';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type ItemActionsOptions = {
   node: Node;
-  photo?: NodeImage;
+  photoCount: number;
+  onManagePhotos: () => void;
   onMove: () => void;
   onRemind: () => void;
 };
 
-export function useItemActions({ node, photo, onMove, onRemind }: ItemActionsOptions) {
+export function useItemActions({
+  node,
+  photoCount,
+  onManagePhotos,
+  onMove,
+  onRemind,
+}: ItemActionsOptions) {
   const [visible, setVisible] = useState(false);
   const trashMutation = useTrashNodeMutation(node.id, node.parentId);
-  const deleteImageMutation = useDeleteNodeImageMutation(node.id, node.parentId);
 
   function close(): void {
     setVisible(false);
@@ -49,24 +54,6 @@ export function useItemActions({ node, photo, onMove, onRemind }: ItemActionsOpt
     );
   }
 
-  function confirmDeletePhoto(image: NodeImage): void {
-    Alert.alert('Excluir foto?', 'A foto será removida permanentemente.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Excluir',
-        style: 'destructive',
-        onPress: () => {
-          void deleteImageMutation
-            .mutateAsync(image.id)
-            .then(close)
-            .catch((error: unknown) =>
-              Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
-            );
-        },
-      },
-    ]);
-  }
-
   const items: ActionSheetItem[] = [
     {
       key: 'edit',
@@ -76,6 +63,19 @@ export function useItemActions({ node, photo, onMove, onRemind }: ItemActionsOpt
       onPress: () => {
         close();
         router.push(`/nodes/${node.id}/edit`);
+      },
+    },
+    {
+      key: 'photos',
+      label: 'Gerenciar fotos',
+      description:
+        photoCount === 0
+          ? 'Nenhuma foto ainda'
+          : `${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'} · capa e ordem`,
+      icon: 'gallery',
+      onPress: () => {
+        close();
+        onManagePhotos();
       },
     },
     {
@@ -97,17 +97,6 @@ export function useItemActions({ node, photo, onMove, onRemind }: ItemActionsOpt
         onRemind();
       },
     },
-    ...(photo
-      ? [
-          {
-            key: 'photo',
-            label: 'Excluir foto',
-            icon: 'gallery' as const,
-            pending: deleteImageMutation.isPending,
-            onPress: () => confirmDeletePhoto(photo),
-          },
-        ]
-      : []),
     {
       key: 'trash',
       label: 'Excluir item',

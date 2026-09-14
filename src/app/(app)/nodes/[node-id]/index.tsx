@@ -1,29 +1,32 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { Link, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EnvironmentPickerSheet } from '@/features/nodes/components/environment-picker-sheet';
 import { useItemActions } from '@/features/nodes/components/item-actions-sheet';
 import { ItemHistory } from '@/features/nodes/components/item-history';
+import { ItemPhotoHero } from '@/features/nodes/components/item-photo-hero';
 import { ItemRow } from '@/features/nodes/components/item-row';
 import { useNodeActions } from '@/features/nodes/components/node-actions-sheet';
 import { NodeDetailsSkeleton } from '@/features/nodes/components/node-details-skeleton';
 import { useMoveNodeMutation } from '@/features/nodes/hooks/use-move-node-mutation';
+import { useDeleteNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
 import {
   useNodeChildrenQuery,
   useNodeDetailsQuery,
   useNodeQuery,
 } from '@/features/nodes/hooks/use-node-query';
+import { usePhotoGate } from '@/features/nodes/hooks/use-photo-gate';
 import { environmentIconOf } from '@/features/nodes/services/environment';
-import { itemIconOf, type ItemIconName } from '@/features/nodes/services/item-icon';
+import { itemIconOf } from '@/features/nodes/services/item-icon';
+import { photosFromImages } from '@/features/nodes/services/photo-draft';
+import { startPhotoSession } from '@/features/nodes/services/photo-session';
 import type { NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
 import { NodeRemindersSection } from '@/features/reminders/components/node-reminders-section';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { AppImage } from '@/shared/components/ui/app-image';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
@@ -32,7 +35,6 @@ import { IconButton } from '@/shared/components/ui/icon-button';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
 import { SectionTitle } from '@/shared/components/ui/section-title';
-import { useTints } from '@/shared/design/use-colors';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { formatShortRelativeDate } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
@@ -71,6 +73,9 @@ type ItemDetailsProps = {
 function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
   const item = useItemDetails(details, onRefresh);
   const {
+    addPhotos,
+    confirmDeletePhoto,
+    gate,
     images,
     insets,
     itemActionsSheet,
@@ -79,7 +84,6 @@ function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
     node,
     nodeActionsSheet,
     openItemActions,
-    photo,
     pickerVisible,
     setPickerVisible,
   } = item;
@@ -88,13 +92,16 @@ function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
     <Screen contentClassName="px-0" edges={['left', 'right']}>
       <StatusBar style="auto" />
       <ScrollView contentContainerClassName="grow pb-28" showsVerticalScrollIndicator={false}>
-        <Hero
+        <ItemPhotoHero
+          addNeedsPremium={gate.needsPremium(images.length)}
+          canAddPhotos={!(gate.isPremium && images.length >= gate.imagesPerNode)}
           icon={itemIconOf(node)}
-          photo={photo}
-          photosCount={images.length}
+          images={images}
           title={node.title}
           topInset={insets.top}
+          onAddPhotos={addPhotos}
           onBack={() => router.back()}
+          onDeletePhoto={confirmDeletePhoto}
           onMore={openItemActions}
         />
 
@@ -119,20 +126,56 @@ function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
 }
 
 function useItemDetails({ node, images, history }: NodeDetails, onRefresh: () => void) {
-  const photo = images[0];
   const insets = useSafeAreaInsets();
+  const gate = usePhotoGate();
   const environmentQuery = useNodeQuery(node.parentId ?? undefined);
   const childrenQuery = useNodeChildrenQuery(node.childrenCount > 0 ? node.id : undefined);
   const moveMutation = useMoveNodeMutation(node.id, node.parentId);
+  const deleteImageMutation = useDeleteNodeImageMutation(node.id, node.parentId);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [remindRequest, setRemindRequest] = useState(0);
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
   const { openItemActions, itemActionsSheet } = useItemActions({
     node,
-    photo,
+    photoCount: images.length,
+    onManagePhotos: () => openPhotoFlow('/photos/manage'),
     onMove: () => setPickerVisible(true),
     onRemind: () => setRemindRequest((current) => current + 1),
   });
+
+  function openPhotoFlow(pathname: '/photos/camera' | '/photos/manage'): void {
+    const session = startPhotoSession({
+      nodeId: node.id,
+      parentId: node.parentId,
+      title: node.title,
+      savedImages: images,
+      photos: photosFromImages(images),
+    });
+    router.push({ pathname, params: { session, mode: 'commit' } });
+  }
+
+  function addPhotos(): void {
+    if (gate.requestSlot(images.length)) {
+      openPhotoFlow('/photos/camera');
+    }
+  }
+
+  function confirmDeletePhoto(image: NodeImage): void {
+    Alert.alert('Excluir foto?', 'A foto será removida permanentemente.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Excluir',
+        style: 'destructive',
+        onPress: () => {
+          deleteImageMutation
+            .mutateAsync(image.id)
+            .catch((error: unknown) =>
+              Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
+            );
+        },
+      },
+    ]);
+  }
 
   const environment = environmentQuery.data;
   const environmentTitle = environment?.title ?? null;
@@ -154,9 +197,12 @@ function useItemDetails({ node, images, history }: NodeDetails, onRefresh: () =>
   }
 
   return {
+    addPhotos,
     children,
+    confirmDeletePhoto,
     environment,
     environmentTitle,
+    gate,
     history,
     images,
     insets,
@@ -169,7 +215,6 @@ function useItemDetails({ node, images, history }: NodeDetails, onRefresh: () =>
     note,
     openItemActions,
     openNodeActions,
-    photo,
     pickerVisible,
     remindRequest,
     setPickerVisible,
@@ -318,64 +363,5 @@ function ItemDetailsActions({
         onPress={() => router.push(`/nodes/${node.id}/edit`)}
       />
     </View>
-  );
-}
-
-type HeroProps = {
-  icon: ItemIconName;
-  title: string;
-  photo?: NodeImage;
-  photosCount: number;
-  topInset: number;
-  onBack: () => void;
-  onMore: () => void;
-};
-
-function Hero({ title, icon, photo, photosCount, topInset, onBack, onMore }: HeroProps) {
-  const tints = useTints();
-  return (
-    <LinearGradient colors={[tints.teal, tints.mint]} style={{ height: 380 + topInset }}>
-      <View className="flex-1 items-center justify-center" style={{ paddingTop: topInset }}>
-        <View className="absolute h-75 w-75 rounded-full bg-white/45 dark:bg-white/5" />
-        <View className="absolute h-50 w-50 rounded-full bg-white/60 dark:bg-white/8" />
-        <Link.AppleZoomTarget>
-          {photo ? (
-            <Pressable accessibilityLabel={`Foto de ${title}`} accessibilityRole="image">
-              <AppImage
-                cachePolicy="disk"
-                className="h-60 w-60 rounded-full"
-                contentFit="cover"
-                recyclingKey={photo.id}
-                source={{ uri: photo.url, cacheKey: `image-${photo.id}` }}
-                transition={200}
-              />
-            </Pressable>
-          ) : (
-            <Icon3D name={icon} size={200} />
-          )}
-        </Link.AppleZoomTarget>
-      </View>
-
-      <View
-        className="absolute inset-x-5 flex-row items-center justify-between"
-        style={{ top: topInset + 12 }}>
-        <IconButton accessibilityLabel="Voltar" icon="back" variant="floating" onPress={onBack} />
-        <IconButton
-          accessibilityLabel="Mais opções"
-          icon="more-vertical"
-          variant="floating"
-          onPress={onMore}
-        />
-      </View>
-
-      {photosCount > 0 ? (
-        <View className="absolute bottom-10 left-5 flex-row items-center gap-1.5 rounded-sm bg-card px-3 py-2 shadow-float">
-          <Icon3D name="camera" size={20} />
-          <Text className="font-sans-bold text-[13px] text-foreground">
-            {photosCount} {photosCount === 1 ? 'foto' : 'fotos'}
-          </Text>
-        </View>
-      ) : null}
-    </LinearGradient>
   );
 }

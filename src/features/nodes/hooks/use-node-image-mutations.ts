@@ -5,7 +5,7 @@ import { deleteNodeImage, uploadNodeImage } from '@/features/nodes/services/apis
 import { settleNodePhotoImages } from '@/features/nodes/services/node-photo-edit';
 import type { LocalNodeImage, NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
 
-function invalidateImagesAndList(
+export function invalidateImagesAndList(
   queryClient: QueryClient,
   nodeId: string,
   parentId: string | null,
