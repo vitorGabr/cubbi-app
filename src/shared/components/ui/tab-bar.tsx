@@ -17,7 +17,7 @@ type TabItem = {
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 const TAB_ITEMS: TabItem[] = [
-  { route: 'index', label: 'Início', icon: 'home' },
+  { route: '(home)', label: 'Início', icon: 'home' },
   { route: null, label: 'Adicionar', icon: 'add-circle', href: '/nodes/create' },
   { route: 'settings', label: 'Mais', icon: 'more' },
 ];

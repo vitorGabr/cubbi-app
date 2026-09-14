@@ -60,6 +60,7 @@ export default function EnvironmentScreen() {
       <StatusBar style="auto" />
       <FlatList
         contentContainerClassName="grow px-5 pb-32"
+        contentInsetAdjustmentBehavior="automatic"
         data={items}
         keyExtractor={(item) => item.id}
         refreshing={pullToRefresh.refreshing}

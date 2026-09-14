@@ -33,62 +33,63 @@ export default function AllItemsScreen() {
   return (
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
-      <View className="px-5">
-        <ScreenHeader
-          subtitle={
-            recentQuery.data
-              ? `${items.length}${items.length >= FETCH_LIMIT ? '+' : ''} ${items.length === 1 ? 'item' : 'itens'}, do mais recente ao mais antigo`
-              : undefined
-          }
-          title="Todos os itens"
-        />
-      </View>
-      {recentQuery.isLoading ? (
-        <LoadingState label="Carregando itens..." />
-      ) : recentQuery.isError ? (
-        <ErrorState error={recentQuery.error} onRetry={() => void recentQuery.refetch()} />
-      ) : (
-        <FlatList
-          contentContainerClassName="grow px-5 pb-10 pt-2"
-          data={items}
-          keyExtractor={(node) => node.id}
-          refreshing={pullToRefresh.refreshing}
-          renderItem={({ item, index }) => (
-            <Card
-              className={
-                index === 0
-                  ? 'rounded-b-none'
-                  : index === items.length - 1
-                    ? 'rounded-t-none'
-                    : 'rounded-none'
+      <FlatList
+        contentContainerClassName="grow px-5 pb-10"
+        contentInsetAdjustmentBehavior="automatic"
+        data={items}
+        keyExtractor={(node) => node.id}
+        refreshing={pullToRefresh.refreshing}
+        renderItem={({ item, index }) => (
+          <Card
+            className={
+              index === 0
+                ? 'rounded-b-none'
+                : index === items.length - 1
+                  ? 'rounded-t-none'
+                  : 'rounded-none'
+            }
+            variant="outlined">
+            {index > 0 ? <ListDivider /> : null}
+            <ItemRow
+              node={item}
+              subtitle={nodeLocationLabel(item, nodeIndex)}
+              onLongPress={() => openNodeActions(item)}
+              href={`/nodes/${item.id}`}
+            />
+          </Card>
+        )}
+        showsVerticalScrollIndicator={false}
+        onRefresh={pullToRefresh.onRefresh}
+        ListHeaderComponent={
+          <View className="gap-2 pb-4">
+            <ScreenHeader
+              subtitle={
+                recentQuery.data
+                  ? `${items.length}${items.length >= FETCH_LIMIT ? '+' : ''} ${items.length === 1 ? 'item' : 'itens'}, do mais recente ao mais antigo`
+                  : undefined
               }
-              variant="outlined">
-              {index > 0 ? <ListDivider /> : null}
-              <ItemRow
-                node={item}
-                subtitle={nodeLocationLabel(item, nodeIndex)}
-                onLongPress={() => openNodeActions(item)}
-                href={`/nodes/${item.id}`}
-              />
-            </Card>
-          )}
-          showsVerticalScrollIndicator={false}
-          onRefresh={pullToRefresh.onRefresh}
-          ListHeaderComponent={
-            items.length > 0 ? (
+              title="Todos os itens"
+            />
+            {items.length > 0 ? (
               <Pressable
                 accessibilityLabel="Buscar um item"
                 accessibilityRole="search"
-                className="mb-4 h-12 flex-row items-center gap-3 rounded-md bg-input px-4 active:bg-surface-tertiary"
+                className="h-12 flex-row items-center gap-3 rounded-md bg-input px-4 active:bg-surface-tertiary"
                 onPress={() => router.push('/search')}>
                 <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={20} />
                 <Text className="font-sans-medium text-[15px] text-muted-foreground-2">
                   Buscar um item...
                 </Text>
               </Pressable>
-            ) : null
-          }
-          ListEmptyComponent={
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          recentQuery.isLoading ? (
+            <LoadingState label="Carregando itens..." />
+          ) : recentQuery.isError ? (
+            <ErrorState error={recentQuery.error} onRetry={() => void recentQuery.refetch()} />
+          ) : (
             <EmptyState
               actionIcon="add"
               actionLabel="Adicionar item"
@@ -97,9 +98,9 @@ export default function AllItemsScreen() {
               title="Nenhum item ainda"
               onAction={() => router.push('/nodes/create')}
             />
-          }
-        />
-      )}
+          )
+        }
+      />
       {nodeActionsSheet}
     </Screen>
   );

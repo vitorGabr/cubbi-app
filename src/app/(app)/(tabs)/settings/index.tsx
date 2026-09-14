@@ -49,7 +49,10 @@ export default function MoreScreen() {
   return (
     <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
-      <ScrollView contentContainerClassName="gap-5 px-5 pb-10" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerClassName="gap-5 px-5 pb-10"
+        contentInsetAdjustmentBehavior="automatic"
+        showsVerticalScrollIndicator={false}>
         <ScreenHeader title="Mais" variant="plain" />
 
         <Card

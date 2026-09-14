@@ -1,4 +1,5 @@
-import { FlatList, Text } from 'react-native';
+import type { ReactNode } from 'react';
+import { FlatList, Text, View } from 'react-native';
 
 import { RecentSearches } from '@/features/nodes/components/recent-searches';
 import { SearchResultCard } from '@/features/nodes/components/search-result-card';
@@ -8,10 +9,16 @@ import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 
+type SearchResultsProps = SearchState & {
+  /** Conteúdo acima dos resultados; rola junto para ficar abaixo do header nativo no iOS. */
+  header?: ReactNode;
+};
+
 export function SearchResults({
   clearRecent,
   createFromQuery,
   forgetSearch,
+  header,
   isSearching,
   nodeIndex,
   openNodeActions,
@@ -23,7 +30,7 @@ export function SearchResults({
   setQuery,
   setText,
   total,
-}: SearchState) {
+}: SearchResultsProps) {
   const recentList = (
     <RecentSearches
       clearRecent={clearRecent}
@@ -35,7 +42,8 @@ export function SearchResults({
   );
   return (
     <FlatList
-      contentContainerClassName="grow gap-2.5 px-5 pb-10 pt-4"
+      contentContainerClassName="grow gap-2.5 px-5 pb-10 pt-2"
+      contentInsetAdjustmentBehavior="automatic"
       data={isSearching ? [] : results}
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
@@ -52,11 +60,14 @@ export function SearchResults({
         />
       )}
       ListHeaderComponent={
-        query.length > 0 && !isSearching && !searchQuery.isError && results.length > 0 ? (
-          <Text className="font-sans-semibold text-[13px] text-muted-foreground">
-            {total} {total === 1 ? 'resultado' : 'resultados'}
-          </Text>
-        ) : null
+        <View className="gap-4">
+          {header}
+          {query.length > 0 && !isSearching && !searchQuery.isError && results.length > 0 ? (
+            <Text className="font-sans-semibold text-[13px] text-muted-foreground">
+              {total} {total === 1 ? 'resultado' : 'resultados'}
+            </Text>
+          ) : null}
+        </View>
       }
       ListFooterComponent={query.length === 0 || results.length > 0 ? recentList : null}
       ListEmptyComponent={

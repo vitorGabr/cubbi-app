@@ -14,8 +14,16 @@ export default function SearchScreen() {
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <SearchHeader {...search} />
-      <SearchScopes environments={environments} scopeId={scopeId} onSelect={search.setScopeId} />
-      <SearchResults {...search} />
+      <SearchResults
+        {...search}
+        header={
+          <SearchScopes
+            environments={environments}
+            scopeId={scopeId}
+            onSelect={search.setScopeId}
+          />
+        }
+      />
       {nodeActionsSheet}
     </Screen>
   );

@@ -21,6 +21,7 @@ export default function EditEnvironmentScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerClassName="grow pb-6"
+          contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <ScreenHeader title="Editar ambiente" />

@@ -13,7 +13,7 @@ export function SearchScopes({ environments, scopeId, onSelect }: SearchScopesPr
   if (environments.length === 0) return null;
   return (
     <FlatList
-      className="max-h-12"
+      className="-mx-5 max-h-12"
       contentContainerClassName="gap-2 px-5"
       data={environments}
       extraData={scopeId}

@@ -20,6 +20,7 @@
     "channel:list": "bunx eas channel:list",
     "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test && bunx expo-doctor",
     "icons:optimize": "bun scripts/optimize-3d-icons.ts",
+    "icons:native": "bun scripts/generate-native-icons.ts",
     "brand:generate": "bun scripts/generate-brand-assets.ts"
   },
   "dependencies": {

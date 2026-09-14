@@ -1,14 +1,14 @@
 import { Stack } from 'expo-router';
 
-import { useColors } from '@/shared/hooks/use-colors';
+import { useStackScreenOptions } from '@/shared/hooks/use-stack-screen-options';
 
 export default function AuthLayout() {
-  const colors = useColors();
+  const screenOptions = useStackScreenOptions();
 
   return (
-    <Stack
-      initialRouteName="welcome"
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
-    />
+    <Stack initialRouteName="welcome" screenOptions={screenOptions}>
+      <Stack.Screen name="welcome" options={{ headerShown: false }} />
+      <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+    </Stack>
   );
 }

@@ -71,93 +71,94 @@ export default function TrashScreen() {
   return (
     <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
-      <View className="px-5">
-        <ScreenHeader
-          subtitle="O que está aqui pode ser restaurado ou apagado de vez."
-          title="Lixeira"
-        />
-      </View>
-      {trashQuery.isLoading ? (
-        <LoadingState label="Abrindo a lixeira..." />
-      ) : trashQuery.isError ? (
-        <ErrorState error={trashQuery.error} onRetry={() => void trashQuery.refetch()} />
-      ) : (
-        <FlatList
-          contentContainerClassName="grow gap-3 px-5 pb-10 pt-2"
-          data={nodes}
-          keyExtractor={(node) => node.id}
-          refreshing={pullToRefresh.refreshing}
-          renderItem={({ item }) => {
-            const busyHere = restoringId === item.id || purgingId === item.id;
-            const environment = isEnvironment(item);
-            return (
-              <Card className={cn('gap-3 p-3.5', busyHere && 'opacity-60')} variant="outlined">
-                <View className="flex-row items-center gap-3">
-                  {item.thumbnailUrl ? (
-                    <AppImage
-                      cachePolicy="disk"
-                      className="h-12 w-12 rounded-md bg-secondary"
-                      contentFit="cover"
-                      recyclingKey={item.id}
-                      source={{
-                        uri: item.thumbnailUrl,
-                        cacheKey: thumbnailCacheKey(item.thumbnailUrl),
-                      }}
-                    />
-                  ) : (
-                    <Icon3D
-                      name={environment ? environmentIconOf(item) : itemIconOf(item)}
-                      size={48}
-                    />
-                  )}
-                  <View className="min-w-0 flex-1">
-                    <Text className="font-sans-bold text-[15px] text-foreground" numberOfLines={1}>
-                      {item.title}
-                    </Text>
-                    <Text
-                      className="mt-0.5 font-sans text-[13px] text-muted-foreground"
-                      numberOfLines={1}>
-                      {environment ? `Ambiente · ${itemCountLabel(item.childrenCount)}` : 'Item'}
-                      {item.archivedAt ? ` · excluído ${formatRelativeDate(item.archivedAt)}` : ''}
-                    </Text>
-                  </View>
-                </View>
-                <View className="flex-row gap-2">
-                  <Button
-                    className="flex-1"
-                    disabled={isBusy}
-                    icon="restore"
-                    label="Restaurar"
-                    pending={restoringId === item.id}
-                    size="sm"
-                    variant="secondary"
-                    onPress={() => restore(item)}
+      <FlatList
+        contentContainerClassName="grow gap-3 px-5 pb-10"
+        contentInsetAdjustmentBehavior="automatic"
+        data={nodes}
+        keyExtractor={(node) => node.id}
+        refreshing={pullToRefresh.refreshing}
+        renderItem={({ item }) => {
+          const busyHere = restoringId === item.id || purgingId === item.id;
+          const environment = isEnvironment(item);
+          return (
+            <Card className={cn('gap-3 p-3.5', busyHere && 'opacity-60')} variant="outlined">
+              <View className="flex-row items-center gap-3">
+                {item.thumbnailUrl ? (
+                  <AppImage
+                    cachePolicy="disk"
+                    className="h-12 w-12 rounded-md bg-secondary"
+                    contentFit="cover"
+                    recyclingKey={item.id}
+                    source={{
+                      uri: item.thumbnailUrl,
+                      cacheKey: thumbnailCacheKey(item.thumbnailUrl),
+                    }}
                   />
-                  <Button
-                    className="flex-1"
-                    disabled={isBusy}
-                    icon="delete"
-                    label="Excluir de vez"
-                    pending={purgingId === item.id}
-                    size="sm"
-                    variant="outline"
-                    onPress={() => confirmPurge(item)}
+                ) : (
+                  <Icon3D
+                    name={environment ? environmentIconOf(item) : itemIconOf(item)}
+                    size={48}
                   />
+                )}
+                <View className="min-w-0 flex-1">
+                  <Text className="font-sans-bold text-[15px] text-foreground" numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <Text
+                    className="mt-0.5 font-sans text-[13px] text-muted-foreground"
+                    numberOfLines={1}>
+                    {environment ? `Ambiente · ${itemCountLabel(item.childrenCount)}` : 'Item'}
+                    {item.archivedAt ? ` · excluído ${formatRelativeDate(item.archivedAt)}` : ''}
+                  </Text>
                 </View>
-              </Card>
-            );
-          }}
-          showsVerticalScrollIndicator={false}
-          onRefresh={pullToRefresh.onRefresh}
-          ListEmptyComponent={
+              </View>
+              <View className="flex-row gap-2">
+                <Button
+                  className="flex-1"
+                  disabled={isBusy}
+                  icon="restore"
+                  label="Restaurar"
+                  pending={restoringId === item.id}
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => restore(item)}
+                />
+                <Button
+                  className="flex-1"
+                  disabled={isBusy}
+                  icon="delete"
+                  label="Excluir de vez"
+                  pending={purgingId === item.id}
+                  size="sm"
+                  variant="outline"
+                  onPress={() => confirmPurge(item)}
+                />
+              </View>
+            </Card>
+          );
+        }}
+        showsVerticalScrollIndicator={false}
+        onRefresh={pullToRefresh.onRefresh}
+        ListHeaderComponent={
+          <ScreenHeader
+            subtitle="O que está aqui pode ser restaurado ou apagado de vez."
+            title="Lixeira"
+          />
+        }
+        ListEmptyComponent={
+          trashQuery.isLoading ? (
+            <LoadingState label="Abrindo a lixeira..." />
+          ) : trashQuery.isError ? (
+            <ErrorState error={trashQuery.error} onRetry={() => void trashQuery.refetch()} />
+          ) : (
             <EmptyState
               description="Itens e ambientes excluídos aparecem aqui até você apagá-los de vez."
               icon3d="caixa-aberta"
               title="Lixeira vazia"
             />
-          }
-        />
-      )}
+          )
+        }
+      />
     </Screen>
   );
 }

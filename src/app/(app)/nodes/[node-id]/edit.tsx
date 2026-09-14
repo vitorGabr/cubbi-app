@@ -31,6 +31,7 @@ export default function EditNodeScreen() {
         ) : (
           <ScrollView
             contentContainerClassName="grow pb-6 pt-1"
+            contentInsetAdjustmentBehavior="automatic"
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
             <ItemForm

@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { KeyboardAvoidingView, Platform, Pressable, Text } from 'react-native';
+import { KeyboardAvoidingView, Platform } from 'react-native';
 
 import { ProfileContent } from '@/features/users/components/profile-content';
 import { useProfile } from '@/features/users/hooks/use-profile';
@@ -16,20 +16,13 @@ export default function ProfileScreen() {
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScreenHeader
+          action={{
+            label: profile.updateMutation.isPending ? 'Salvando…' : 'Salvar',
+            disabled: !profile.hasChanges || profile.updateMutation.isPending,
+            prominent: true,
+            onPress: () => void profile.save(),
+          }}
           icon="back"
-          right={
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !profile.hasChanges }}
-              disabled={!profile.hasChanges || profile.updateMutation.isPending}
-              hitSlop={8}
-              onPress={() => void profile.save()}>
-              <Text
-                className={`font-sans-semibold text-[15px] ${profile.hasChanges ? 'text-primary' : 'text-muted-foreground-3'}`}>
-                {profile.updateMutation.isPending ? 'Salvando…' : 'Salvar'}
-              </Text>
-            </Pressable>
-          }
           title="Perfil"
           variant="modal"
         />

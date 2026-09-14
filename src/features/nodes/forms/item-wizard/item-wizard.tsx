@@ -34,7 +34,9 @@ import type { LocalNodeImage, Node } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
+import { NativeHeader } from '@/shared/components/ui/native-header';
 import { cn } from '@/shared/lib/cn';
+import { hasNativeHeader } from '@/shared/lib/native-header';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type ItemWizardProps = {
@@ -277,25 +279,32 @@ type WizardHeaderProps = {
 
 function WizardHeader({ current, total, onBack, onSkip }: WizardHeaderProps) {
   const first = current === 0;
+  const backLabel = first ? 'Fechar' : 'Voltar';
+  const backIcon = first ? 'close' : 'back';
+
   return (
     <View className="gap-3.5 pt-2">
-      <View className="flex-row items-center justify-between">
-        <IconButton
-          accessibilityLabel={first ? 'Fechar' : 'Voltar'}
-          icon={first ? 'close' : 'back'}
-          onPress={onBack}
-        />
-        <Text className="font-sans-bold text-[13px] text-muted-foreground">
-          {current + 1} de {total}
-        </Text>
-        <View className="min-w-10 items-end">
-          {onSkip ? (
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={onSkip}>
-              <Text className="font-sans-semibold text-[15px] text-primary">Pular</Text>
-            </Pressable>
-          ) : null}
+      {/* No iOS fechar/voltar, a etapa e "Pular" vão para o header nativo do modal. */}
+      <NativeHeader
+        actions={onSkip ? [{ label: 'Pular', onPress: onSkip }] : undefined}
+        leftAction={{ label: backLabel, icon: backIcon, onPress: onBack }}
+        title={`${current + 1} de ${total}`}
+      />
+      {hasNativeHeader ? null : (
+        <View className="flex-row items-center justify-between">
+          <IconButton accessibilityLabel={backLabel} icon={backIcon} onPress={onBack} />
+          <Text className="font-sans-bold text-[13px] text-muted-foreground">
+            {current + 1} de {total}
+          </Text>
+          <View className="min-w-10 items-end">
+            {onSkip ? (
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={onSkip}>
+                <Text className="font-sans-semibold text-[15px] text-primary">Pular</Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
-      </View>
+      )}
       <View
         accessibilityLabel={`Etapa ${current + 1} de ${total}`}
         accessibilityRole="progressbar"

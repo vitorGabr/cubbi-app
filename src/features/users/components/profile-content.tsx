@@ -27,6 +27,7 @@ export function ProfileContent({
   return (
     <ScrollView
       contentContainerClassName="gap-5 pb-8"
+      contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
       <View className="items-center gap-2 pt-4">

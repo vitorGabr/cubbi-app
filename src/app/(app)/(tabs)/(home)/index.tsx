@@ -21,6 +21,8 @@ import { ListDivider } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
+import { cn } from '@/shared/lib/cn';
+import { hasNativeHeader } from '@/shared/lib/native-header';
 
 const HOME_ENVIRONMENTS_LIMIT = 4;
 const HOME_RECENT_ITEMS_LIMIT = 5;
@@ -79,7 +81,8 @@ export default function HomeScreen() {
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <ScrollView
-        contentContainerClassName="gap-6 px-5 pb-8"
+        contentContainerClassName={cn('gap-6 px-5 pb-8', hasNativeHeader && 'pt-2')}
+        contentInsetAdjustmentBehavior="automatic"
         refreshControl={
           <RefreshControl
             colorsClassName="accent-primary"

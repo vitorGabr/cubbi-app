@@ -10,12 +10,13 @@ import { PhotoGridTile } from '@/features/nodes/components/photos/photo-grid-til
 import { parsePhotoFlowMode, usePhotoFlow } from '@/features/nodes/hooks/use-photo-flow';
 import { type DraftPhoto, makeCover, removePhoto } from '@/features/nodes/services/photo-draft';
 import { pickPhotosFromGallery } from '@/features/nodes/services/photo-gallery';
-import { ModalScreenProviders } from '@/shared/components/modal-screen-providers';
 import { Button } from '@/shared/components/ui/button';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
+import { NativeHeader } from '@/shared/components/ui/native-header';
 import { Screen } from '@/shared/components/ui/screen';
 import { cn } from '@/shared/lib/cn';
+import { hasNativeHeader } from '@/shared/lib/native-header';
 
 type GridEntry = {
   key: string;
@@ -31,11 +32,7 @@ export default function PhotoManagerRoute() {
   const session = flow.session;
 
   if (!session) {
-    return (
-      <ModalScreenProviders>
-        <MissingPhotoSession />
-      </ModalScreenProviders>
-    );
+    return <MissingPhotoSession />;
   }
 
   const { gate, photos } = flow;
@@ -66,9 +63,21 @@ export default function PhotoManagerRoute() {
   }
 
   return (
-    <ModalScreenProviders>
-      <Screen edges={['top', 'left', 'right', 'bottom']}>
-        <StatusBar style="auto" />
+    <Screen edges={['top', 'left', 'right', 'bottom']}>
+      <StatusBar style="auto" />
+      <NativeHeader
+        actions={[
+          {
+            label: 'OK',
+            disabled: flow.isSaving,
+            prominent: true,
+            onPress: () => void flow.confirm(),
+          },
+        ]}
+        leftAction={{ label: 'Voltar', icon: 'back', onPress: flow.requestClose }}
+        title="Fotos do item"
+      />
+      {hasNativeHeader ? null : (
         <View className="flex-row items-center justify-between pt-3">
           <IconButton accessibilityLabel="Voltar" icon="back" onPress={flow.requestClose} />
           <Text className="font-sans-extrabold text-[18px] text-foreground">Fotos do item</Text>
@@ -88,72 +97,72 @@ export default function PhotoManagerRoute() {
             </Text>
           </Pressable>
         </View>
-        <Text className="pt-1.5 font-sans text-[14px] text-muted-foreground" numberOfLines={1}>
-          {`${session.title} · ${countLabel}`}
-        </Text>
+      )}
+      <Text className="pt-1.5 font-sans text-[14px] text-muted-foreground" numberOfLines={1}>
+        {`${session.title} · ${countLabel}`}
+      </Text>
 
-        <Animated.ScrollView
-          ref={scrollableRef}
-          contentContainerStyle={{ paddingTop: 16, paddingBottom: 16 }}
-          showsVerticalScrollIndicator={false}>
-          <Sortable.Grid
-            columnGap={12}
-            columns={2}
-            customHandle
-            data={entries}
-            keyExtractor={(entry) => entry.key}
-            renderItem={({ item, index }) =>
-              item.photo ? (
-                <PhotoGridTile
-                  isCover={index === 0}
-                  photo={item.photo}
-                  onMakeCover={(key) => flow.setPhotos((current) => makeCover(current, key))}
-                  onRemove={(key) => flow.setPhotos((current) => removePhoto(current, key))}
-                />
-              ) : (
-                <AddPhotoTile
-                  needsPremium={gate.needsPremium(photos.length)}
-                  onPress={addFromCamera}
-                />
-              )
-            }
-            rowGap={12}
-            scrollableRef={scrollableRef}
-            onDragEnd={({ data }) =>
-              flow.setPhotos(() => data.flatMap((entry) => (entry.photo ? [entry.photo] : [])))
-            }
-          />
-
-          <View className="mt-4 flex-row items-center gap-2.5 rounded-lg bg-inset px-3.5 py-3">
-            <Icon3D name="etiqueta" size={28} />
-            <Text className="min-w-0 flex-1 font-sans text-[13px] leading-4.75 text-muted-foreground">
-              Toque em uma foto para definir como capa. Segure e arraste para reordenar.
-            </Text>
-          </View>
-        </Animated.ScrollView>
-
-        <View className="flex-row gap-2.5 pb-2 pt-3">
-          {flow.isSaving ? (
-            <Button className="flex-1" label={flow.savingLabel} pending />
-          ) : (
-            <>
-              <Button
-                className="flex-1"
-                label="Tirar foto"
-                leading={<Icon3D name="camera" size={26} />}
+      <Animated.ScrollView
+        ref={scrollableRef}
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: 16 }}
+        showsVerticalScrollIndicator={false}>
+        <Sortable.Grid
+          columnGap={12}
+          columns={2}
+          customHandle
+          data={entries}
+          keyExtractor={(entry) => entry.key}
+          renderItem={({ item, index }) =>
+            item.photo ? (
+              <PhotoGridTile
+                isCover={index === 0}
+                photo={item.photo}
+                onMakeCover={(key) => flow.setPhotos((current) => makeCover(current, key))}
+                onRemove={(key) => flow.setPhotos((current) => removePhoto(current, key))}
+              />
+            ) : (
+              <AddPhotoTile
+                needsPremium={gate.needsPremium(photos.length)}
                 onPress={addFromCamera}
               />
-              <Button
-                className="w-29.5"
-                label="Galeria"
-                leading={<Icon3D name="galeria-de-imagens" size={24} />}
-                variant="secondary"
-                onPress={() => void addFromGallery()}
-              />
-            </>
-          )}
+            )
+          }
+          rowGap={12}
+          scrollableRef={scrollableRef}
+          onDragEnd={({ data }) =>
+            flow.setPhotos(() => data.flatMap((entry) => (entry.photo ? [entry.photo] : [])))
+          }
+        />
+
+        <View className="mt-4 flex-row items-center gap-2.5 rounded-lg bg-inset px-3.5 py-3">
+          <Icon3D name="etiqueta" size={28} />
+          <Text className="min-w-0 flex-1 font-sans text-[13px] leading-4.75 text-muted-foreground">
+            Toque em uma foto para definir como capa. Segure e arraste para reordenar.
+          </Text>
         </View>
-      </Screen>
-    </ModalScreenProviders>
+      </Animated.ScrollView>
+
+      <View className="flex-row gap-2.5 pb-2 pt-3">
+        {flow.isSaving ? (
+          <Button className="flex-1" label={flow.savingLabel} pending />
+        ) : (
+          <>
+            <Button
+              className="flex-1"
+              label="Tirar foto"
+              leading={<Icon3D name="camera" size={26} />}
+              onPress={addFromCamera}
+            />
+            <Button
+              className="w-29.5"
+              label="Galeria"
+              leading={<Icon3D name="galeria-de-imagens" size={24} />}
+              variant="secondary"
+              onPress={() => void addFromGallery()}
+            />
+          </>
+        )}
+      </View>
+    </Screen>
   );
 }

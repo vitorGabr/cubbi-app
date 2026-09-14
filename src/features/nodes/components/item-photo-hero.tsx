@@ -19,8 +19,10 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
+import { NativeHeader } from '@/shared/components/ui/native-header';
 import { useTints } from '@/shared/hooks/use-colors';
 import { cn } from '@/shared/lib/cn';
+import { hasNativeHeader } from '@/shared/lib/native-header';
 
 const HERO_HEIGHT = 380;
 
@@ -104,17 +106,21 @@ export function ItemPhotoHero({
         </View>
       )}
 
-      <View
-        className="absolute inset-x-5 flex-row items-center justify-between"
-        style={{ top: topInset + 12 }}>
-        <IconButton accessibilityLabel="Voltar" icon="back" variant="floating" onPress={onBack} />
-        <IconButton
-          accessibilityLabel="Mais opções"
-          icon="more-vertical"
-          variant="floating"
-          onPress={onMore}
-        />
-      </View>
+      {/* No iOS voltar e "mais opções" ficam no header nativo, transparente sobre a foto. */}
+      <NativeHeader actions={[{ label: 'Mais opções', icon: 'more-vertical', onPress: onMore }]} />
+      {hasNativeHeader ? null : (
+        <View
+          className="absolute inset-x-5 flex-row items-center justify-between"
+          style={{ top: topInset + 12 }}>
+          <IconButton accessibilityLabel="Voltar" icon="back" variant="floating" onPress={onBack} />
+          <IconButton
+            accessibilityLabel="Mais opções"
+            icon="more-vertical"
+            variant="floating"
+            onPress={onMore}
+          />
+        </View>
+      )}
 
       <View className="absolute inset-x-5 bottom-8 flex-row items-end gap-2">
         <ScrollView
