@@ -20,6 +20,7 @@ import {
   isUnlimited,
   resolveEntitlement,
 } from '@/features/subscriptions/services/subscription-summary';
+import { ModalScreenProviders } from '@/shared/components/modal-screen-providers';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppIconTile } from '@/shared/components/ui/brand-mark';
 import { Button } from '@/shared/components/ui/button';
@@ -36,7 +37,15 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
-export default function SubscriptionScreen() {
+export default function SubscriptionRoute() {
+  return (
+    <ModalScreenProviders>
+      <SubscriptionScreen />
+    </ModalScreenProviders>
+  );
+}
+
+function SubscriptionScreen() {
   const subscriptionScreen = useSubscriptionScreen();
   const {
     chosenPackage,

@@ -14,6 +14,7 @@ import { PhotoImage } from '@/features/nodes/components/photos/photo-image';
 import { parsePhotoFlowMode, usePhotoFlow } from '@/features/nodes/hooks/use-photo-flow';
 import { type DraftPhoto, makeCover, removePhoto } from '@/features/nodes/services/photo-draft';
 import { pickPhotosFromGallery } from '@/features/nodes/services/photo-gallery';
+import { ModalScreenProviders } from '@/shared/components/modal-screen-providers';
 import { Button } from '@/shared/components/ui/button';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -28,7 +29,15 @@ type GridEntry = {
 const ADD_TILE_KEY = 'adicionar-foto';
 const TILE_HEIGHT = 150;
 
-export default function PhotoManagerScreen() {
+export default function PhotoManagerRoute() {
+  return (
+    <ModalScreenProviders>
+      <PhotoManagerScreen />
+    </ModalScreenProviders>
+  );
+}
+
+function PhotoManagerScreen() {
   const params = useLocalSearchParams<{ session?: string; mode?: string }>();
   const flow = usePhotoFlow(params.session, parsePhotoFlowMode(params.mode));
   const scrollableRef = useAnimatedRef<Animated.ScrollView>();

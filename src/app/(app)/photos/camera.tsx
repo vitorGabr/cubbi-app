@@ -16,6 +16,7 @@ import { parsePhotoFlowMode, usePhotoFlow } from '@/features/nodes/hooks/use-pho
 import { type DraftPhoto, removePhoto } from '@/features/nodes/services/photo-draft';
 import { pickPhotosFromGallery } from '@/features/nodes/services/photo-gallery';
 import type { LocalNodeImage } from '@/features/nodes/types/node.types';
+import { ModalScreenProviders } from '@/shared/components/modal-screen-providers';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { Spinner } from '@/shared/components/ui/spinner';
@@ -26,7 +27,15 @@ type FlashSetting = 'auto' | 'on' | 'off';
 const nextFlash: Record<FlashSetting, FlashSetting> = { auto: 'on', on: 'off', off: 'auto' };
 const flashLabels: Record<FlashSetting, string> = { auto: 'Auto', on: 'Ligado', off: 'Desligado' };
 
-export default function PhotoCameraScreen() {
+export default function PhotoCameraRoute() {
+  return (
+    <ModalScreenProviders>
+      <PhotoCameraScreen />
+    </ModalScreenProviders>
+  );
+}
+
+function PhotoCameraScreen() {
   const params = useLocalSearchParams<{ session?: string; mode?: string; reorder?: string }>();
   const flow = usePhotoFlow(params.session, parsePhotoFlowMode(params.mode));
   const cameraRef = useRef<CameraView>(null);
