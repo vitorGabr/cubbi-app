@@ -10,7 +10,6 @@ import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 
 type SearchResultsProps = SearchState & {
-  /** Conteúdo acima dos resultados; rola junto para ficar abaixo do header nativo no iOS. */
   header?: ReactNode;
 };
 

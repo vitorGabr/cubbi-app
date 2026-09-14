@@ -5,12 +5,10 @@ import { type NativeIconName, nativeIcons } from '@/shared/components/ui/native-
 import { hasNativeHeader } from '@/shared/lib/native-header';
 
 export type HeaderAction = {
-  /** Texto do botão; com `icon`, vira o rótulo de acessibilidade. */
   label: string;
   onPress: () => void;
   icon?: NativeIconName;
   disabled?: boolean;
-  /** Destaca a ação principal da tela (ex.: "Salvar"). */
   prominent?: boolean;
 };
 
@@ -18,17 +16,11 @@ type NativeHeaderProps = {
   title?: string;
   large?: boolean;
   hideBack?: boolean;
-  /** Conteúdo customizado à esquerda, sem o fundo compartilhado dos botões. */
   left?: ReactElement;
-  /** Botão à esquerda, para telas sem o voltar nativo (ex.: fechar um modal). */
   leftAction?: HeaderAction;
   actions?: HeaderAction[];
 };
 
-/**
- * Configura o header nativo da tela atual do Stack. Não desenha nada: fora do iOS não faz efeito,
- * então cada header customizado continua responsável pela sua versão Android.
- */
 export function NativeHeader({
   title = '',
   large = false,
@@ -47,7 +39,6 @@ export function NativeHeader({
         options={{
           title,
           headerLargeTitle: large,
-          // Só inclui as chaves quando precisa: `undefined` sobrescreveria o que o layout definiu.
           ...(hideBack ? { headerBackVisible: false, gestureEnabled: false } : null),
         }}
       />
@@ -64,8 +55,6 @@ export function NativeHeader({
   );
 }
 
-// O Stack.Toolbar só reconhece `Stack.Toolbar.Button` como filho direto, então o botão é montado
-// por uma função e não por um componente próprio.
 function toolbarButton(action: HeaderAction) {
   return (
     <Stack.Toolbar.Button
