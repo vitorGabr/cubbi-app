@@ -3,7 +3,6 @@ import * as v from 'valibot';
 
 import {
   itemWizardSchema,
-  nodeCreateFormSchema,
   nodeFormSchema,
   nodeLocationStepSchema,
   nodeNameStepSchema,
@@ -44,20 +43,6 @@ describe('etapas do cadastro de item', () => {
         parentId: 'space-1',
       }),
     ).toEqual({ description: 'Atrás das toalhas', parentId: 'space-1' });
-  });
-
-  it('mantém as três etapas sob um único contrato de formulário', () => {
-    expect(
-      v.parse(nodeCreateFormSchema, {
-        identification: { title: 'Chave reserva' },
-        photo: { image: null },
-        location: { description: '', parentId: 'room-1' },
-      }),
-    ).toEqual({
-      identification: { title: 'Chave reserva' },
-      photo: { image: null },
-      location: { description: '', parentId: 'room-1' },
-    });
   });
 });
 

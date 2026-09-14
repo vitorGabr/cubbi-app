@@ -1,0 +1,55 @@
+import { Text, View } from 'react-native';
+
+import { usePhotoGate } from '@/features/nodes/hooks/use-photo-gate';
+import { openItemPhotos } from '@/features/nodes/services/open-item-photos';
+import type { Node, NodeImage } from '@/features/nodes/types/node.types';
+import { AppIcon } from '@/shared/components/ui/app-icon';
+import { AppImage } from '@/shared/components/ui/app-image';
+import { Card } from '@/shared/components/ui/card';
+import { Icon3D } from '@/shared/components/ui/icon-3d';
+
+type ItemPhotosRowProps = {
+  node: Node;
+  images: NodeImage[];
+};
+
+/** Atalho da edição para "Fotos do item", onde capa, ordem e fotos novas são salvas. */
+export function ItemPhotosRow({ node, images }: ItemPhotosRowProps) {
+  const gate = usePhotoGate();
+  const cover = images[0];
+  const summary =
+    images.length === 0
+      ? 'Nenhuma foto ainda'
+      : gate.isPremium
+        ? `${images.length} de ${gate.imagesPerNode} fotos`
+        : `${images.length} ${images.length === 1 ? 'foto' : 'fotos'}`;
+
+  return (
+    <Card
+      accessibilityLabel={`Fotos do item, ${summary}`}
+      className="flex-row items-center gap-3 px-3.5 py-3"
+      variant="outlined"
+      onPress={() => openItemPhotos('manage', node, images)}>
+      {cover ? (
+        <AppImage
+          cachePolicy="disk"
+          className="h-12 w-12 rounded-md bg-secondary"
+          contentFit="cover"
+          recyclingKey={cover.id}
+          source={{ uri: cover.url, cacheKey: `image-${cover.id}` }}
+        />
+      ) : (
+        <View className="h-12 w-12 items-center justify-center rounded-md bg-success-subtle">
+          <Icon3D name="camera" size={34} />
+        </View>
+      )}
+      <View className="min-w-0 flex-1">
+        <Text className="font-sans-bold text-[15px] text-foreground">Fotos do item</Text>
+        <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground" numberOfLines={1}>
+          {summary}
+        </Text>
+      </View>
+      <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={18} />
+    </Card>
+  );
+}

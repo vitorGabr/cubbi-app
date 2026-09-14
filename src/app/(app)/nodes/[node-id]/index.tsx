@@ -21,8 +21,7 @@ import {
 import { usePhotoGate } from '@/features/nodes/hooks/use-photo-gate';
 import { environmentIconOf } from '@/features/nodes/services/environment';
 import { itemIconOf } from '@/features/nodes/services/item-icon';
-import { photosFromImages } from '@/features/nodes/services/photo-draft';
-import { startPhotoSession } from '@/features/nodes/services/photo-session';
+import { openItemPhotos } from '@/features/nodes/services/open-item-photos';
 import type { NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
 import { NodeRemindersSection } from '@/features/reminders/components/node-reminders-section';
 import { ErrorState } from '@/shared/components/feedback/error-state';
@@ -138,25 +137,14 @@ function useItemDetails({ node, images, history }: NodeDetails, onRefresh: () =>
   const { openItemActions, itemActionsSheet } = useItemActions({
     node,
     photoCount: images.length,
-    onManagePhotos: () => openPhotoFlow('/photos/manage'),
+    onManagePhotos: () => openItemPhotos('manage', node, images),
     onMove: () => setPickerVisible(true),
     onRemind: () => setRemindRequest((current) => current + 1),
   });
 
-  function openPhotoFlow(pathname: '/photos/camera' | '/photos/manage'): void {
-    const session = startPhotoSession({
-      nodeId: node.id,
-      parentId: node.parentId,
-      title: node.title,
-      savedImages: images,
-      photos: photosFromImages(images),
-    });
-    router.push({ pathname, params: { session, mode: 'commit' } });
-  }
-
   function addPhotos(): void {
     if (gate.requestSlot(images.length)) {
-      openPhotoFlow('/photos/camera');
+      openItemPhotos('camera', node, images);
     }
   }
 

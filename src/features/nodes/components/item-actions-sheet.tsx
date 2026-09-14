@@ -58,7 +58,7 @@ export function useItemActions({
     {
       key: 'edit',
       label: 'Editar item',
-      description: 'Nome, foto e observação',
+      description: 'Nome, ícone e observação',
       icon: 'edit',
       onPress: () => {
         close();
