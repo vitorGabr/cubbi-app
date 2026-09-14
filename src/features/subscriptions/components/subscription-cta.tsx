@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import type { SubscriptionScreenState } from '@/features/subscriptions/hooks/use-subscription-screen';
+import type { SubscriptionState } from '@/features/subscriptions/hooks/use-subscription';
 import {
   getPaywallFootnote,
   type PaywallPlan,
@@ -8,7 +8,7 @@ import {
 import { Button } from '@/shared/components/ui/button';
 
 type SubscriptionCtaProps = Pick<
-  SubscriptionScreenState,
+  SubscriptionState,
   'isActive' | 'plans' | 'selectedPlan' | 'subscription'
 >;
 

@@ -13,7 +13,7 @@ import {
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
-export function useSubscriptionScreen() {
+export function useSubscription() {
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const subscription = useRevenueCatSubscription();
   const planAccess = usePlanAccess();
@@ -47,4 +47,4 @@ export function useSubscriptionScreen() {
   };
 }
 
-export type SubscriptionScreenState = ReturnType<typeof useSubscriptionScreen>;
+export type SubscriptionState = ReturnType<typeof useSubscription>;

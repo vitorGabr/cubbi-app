@@ -1,13 +1,13 @@
 import { ActivePlan } from '@/features/subscriptions/components/active-plan';
 import { InactivePlan } from '@/features/subscriptions/components/inactive-plan';
-import type { SubscriptionScreenState } from '@/features/subscriptions/hooks/use-subscription-screen';
+import type { SubscriptionState } from '@/features/subscriptions/hooks/use-subscription';
 import {
   formatBillingLine,
   getStoreName,
 } from '@/features/subscriptions/services/subscription-summary';
 
 type SubscriptionPlanProps = Pick<
-  SubscriptionScreenState,
+  SubscriptionState,
   | 'copy'
   | 'entitlement'
   | 'isActive'

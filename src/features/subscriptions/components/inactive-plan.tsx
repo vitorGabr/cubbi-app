@@ -1,11 +1,11 @@
 import { Text, View } from 'react-native';
 
 import { PlanAvailability } from '@/features/subscriptions/components/plan-availability';
-import type { SubscriptionScreenState } from '@/features/subscriptions/hooks/use-subscription-screen';
+import type { SubscriptionState } from '@/features/subscriptions/hooks/use-subscription';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 
 type InactivePlanProps = Pick<
-  SubscriptionScreenState,
+  SubscriptionState,
   'copy' | 'plans' | 'selectedPlan' | 'setChosenPackage' | 'subscription'
 >;
 

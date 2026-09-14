@@ -2,12 +2,12 @@ import { View } from 'react-native';
 
 import { PlanNotice } from '@/features/subscriptions/components/plan-notice';
 import { PlanOption } from '@/features/subscriptions/components/plan-option';
-import type { SubscriptionScreenState } from '@/features/subscriptions/hooks/use-subscription-screen';
+import type { SubscriptionState } from '@/features/subscriptions/hooks/use-subscription';
 import { Button } from '@/shared/components/ui/button';
 import { Spinner } from '@/shared/components/ui/spinner';
 
 type PlanAvailabilityProps = Pick<
-  SubscriptionScreenState,
+  SubscriptionState,
   'plans' | 'selectedPlan' | 'setChosenPackage' | 'subscription'
 >;
 

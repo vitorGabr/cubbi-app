@@ -1,12 +1,10 @@
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import type { SubscriptionScreenState } from '@/features/subscriptions/hooks/use-subscription-screen';
+import type { SubscriptionState } from '@/features/subscriptions/hooks/use-subscription';
 import { IconButton } from '@/shared/components/ui/icon-button';
 
-export function SubscriptionHeader({
-  subscription,
-}: Pick<SubscriptionScreenState, 'subscription'>) {
+export function SubscriptionHeader({ subscription }: Pick<SubscriptionState, 'subscription'>) {
   return (
     <View className="flex-row items-center justify-between py-3">
       <IconButton accessibilityLabel="Fechar" icon="close" onPress={() => router.back()} />
