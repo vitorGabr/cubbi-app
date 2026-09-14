@@ -26,12 +26,17 @@ export function CoverBadge({ size = 'md' }: { size?: BadgeSize }) {
   );
 }
 
-export function PremiumBadge({ className }: { className?: string }) {
+/** Selo que fica por cima da borda de um bloco pequeno, centralizado e sem quebrar a palavra. */
+export function PremiumBadge() {
   return (
-    <View className={cn('rounded-full bg-primary px-1.5 py-0.5', className)} pointerEvents="none">
-      <Text className="font-sans-extrabold text-[8px] tracking-[0.4px] text-primary-foreground">
-        PREMIUM
-      </Text>
+    <View className="absolute -left-3 -right-3 -top-2 items-center" pointerEvents="none">
+      <View className="rounded-full bg-primary px-1.5 py-0.5">
+        <Text
+          className="font-sans-extrabold text-[8px] tracking-[0.4px] text-primary-foreground"
+          numberOfLines={1}>
+          PREMIUM
+        </Text>
+      </View>
     </View>
   );
 }

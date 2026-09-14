@@ -1,7 +1,7 @@
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { KeyboardAvoidingView, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -24,15 +24,7 @@ export default function CreateNodeScreen() {
                 initialParentId={params.parentId}
                 initialTitle={params.title}
                 onClose={() => router.back()}
-                onSuccess={(node, { photoFailed }) => {
-                  if (photoFailed) {
-                    Alert.alert(
-                      'Item salvo sem a foto',
-                      'Você pode adicionar a foto depois, editando o item.',
-                    );
-                  }
-                  router.replace(`/nodes/${node.id}/saved`);
-                }}
+                onSuccess={(node) => router.replace(`/nodes/${node.id}/saved`)}
               />
             </KeyboardAvoidingView>
           </Screen>

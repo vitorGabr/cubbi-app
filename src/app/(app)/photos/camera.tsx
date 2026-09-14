@@ -372,7 +372,7 @@ function PhotoStrip({
             onPress={onAdd}>
             <AppIcon color="rgba(255,255,255,0.85)" name="add" size={18} strokeWidth={2.5} />
             <Text className="font-sans-bold text-[10px] text-white/80">Mais</Text>
-            {needsPremium ? <PremiumBadge className="absolute -top-2" /> : null}
+            {needsPremium ? <PremiumBadge /> : null}
           </Pressable>
         ) : null}
       </ScrollView>

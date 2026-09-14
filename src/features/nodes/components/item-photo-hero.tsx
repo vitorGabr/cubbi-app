@@ -142,7 +142,7 @@ export function ItemPhotoHero({
               onPress={onAddPhotos}>
               <Icon3D name="camera" size={32} />
               {addNeedsPremium ? (
-                <PremiumBadge className="absolute -top-2" />
+                <PremiumBadge />
               ) : (
                 <View className="absolute -right-1.5 -top-1.5 h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white bg-primary">
                   <AppIcon color="#FFFFFF" name="add" size={12} strokeWidth={3} />
@@ -152,7 +152,7 @@ export function ItemPhotoHero({
           ) : null}
         </ScrollView>
         {images.length > 0 ? (
-          <View className="mb-3 rounded-[11px] bg-[#111827]/70 px-2.5 py-1.5">
+          <View className="mb-3 rounded-[11px] bg-black/65 px-2.5 py-1.5">
             <Text className="font-sans-bold text-[12px] text-white">
               {`${current + 1} / ${images.length}`}
             </Text>

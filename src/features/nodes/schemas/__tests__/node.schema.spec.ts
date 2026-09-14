@@ -65,13 +65,13 @@ describe('itemWizardSchema', () => {
   it('valida as quatro etapas do cadastro em um único contrato', () => {
     expect(
       v.parse(itemWizardSchema, {
-        visual: { icon: 'chave', photo: null },
+        visual: { icon: 'chave' },
         name: { title: '  Chaves de casa ' },
         location: { parentId: 'room-1' },
         note: { description: ' gaveta de cima ' },
       }),
     ).toEqual({
-      visual: { icon: 'chave', photo: null },
+      visual: { icon: 'chave' },
       name: { title: 'Chaves de casa' },
       location: { parentId: 'room-1' },
       note: { description: 'gaveta de cima' },
@@ -80,7 +80,7 @@ describe('itemWizardSchema', () => {
 
   it('exige ambiente, nome e um ícone conhecido', () => {
     const base = {
-      visual: { icon: 'chave', photo: null },
+      visual: { icon: 'chave' },
       name: { title: 'Chaves' },
       location: { parentId: 'room-1' },
       note: { description: '' },
@@ -90,8 +90,7 @@ describe('itemWizardSchema', () => {
     ).toBeFalse();
     expect(v.safeParse(itemWizardSchema, { ...base, name: { title: '  ' } }).success).toBeFalse();
     expect(
-      v.safeParse(itemWizardSchema, { ...base, visual: { icon: 'inexistente', photo: null } })
-        .success,
+      v.safeParse(itemWizardSchema, { ...base, visual: { icon: 'inexistente' } }).success,
     ).toBeFalse();
   });
 });

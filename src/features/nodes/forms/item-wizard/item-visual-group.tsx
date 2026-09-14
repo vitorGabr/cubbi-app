@@ -2,27 +2,28 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ItemIconGrid, ItemIconSheet } from '@/features/nodes/components/item-icon-sheet';
-import { ItemPhotoBox } from '@/features/nodes/components/item-photo-box';
+import { ItemPhotosField } from '@/features/nodes/components/photos/item-photos-field';
 import { ITEM_VISUAL_DEFAULTS } from '@/features/nodes/forms/item-wizard/item-wizard.types';
 import { StepHeading } from '@/features/nodes/forms/item-wizard/step-heading';
 import { FEATURED_ITEM_ICONS, type ItemIconName } from '@/features/nodes/services/item-icon';
 import { withFieldGroup } from '@/shared/components/form';
 
-/** Etapa 1 · foto ou ícone do item. */
+type ItemVisualGroupProps = {
+  photoSessionId: string;
+};
+
+/** Etapa 1 · fotos ou ícone do item. */
 export const ItemVisualGroup = withFieldGroup({
   defaultValues: ITEM_VISUAL_DEFAULTS,
-  render: function Render({ group }) {
+  props: {} as ItemVisualGroupProps,
+  render: function Render({ group, photoSessionId }) {
     const [sheetVisible, setSheetVisible] = useState(false);
 
     return (
       <View className="gap-5">
         <StepHeading subtitle="Tire uma foto ou escolha um ícone." title="Como é o item?" />
 
-        <group.Field name="photo">
-          {(field) => (
-            <ItemPhotoBox value={field.state.value ?? undefined} onChange={field.handleChange} />
-          )}
-        </group.Field>
+        <ItemPhotosField sessionId={photoSessionId} />
 
         <View className="flex-row items-center gap-3">
           <View className="h-px flex-1 bg-border" />

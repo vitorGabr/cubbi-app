@@ -208,7 +208,7 @@ function AddTile({ needsPremium, onPress }: AddTileProps) {
           style={{ height: TILE_HEIGHT }}>
           <Icon3D name="camera" size={54} />
           <Text className="font-sans-bold text-[14px] text-foreground">Adicionar foto</Text>
-          {needsPremium ? <PremiumBadge className="absolute right-2.5 top-2.5" /> : null}
+          {needsPremium ? <PremiumBadge /> : null}
         </View>
       </Sortable.Touchable>
     </Sortable.Handle>

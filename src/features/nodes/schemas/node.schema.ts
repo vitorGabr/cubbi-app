@@ -65,7 +65,6 @@ const itemIconNames = ITEM_ICONS.map((icon) => icon.name);
 
 export const itemVisualStepSchema = v.object({
   icon: v.picklist(itemIconNames, 'Escolha um ícone.'),
-  photo: nodePhotoStepSchema.entries.image,
 });
 
 export const itemNameStepSchema = v.object({

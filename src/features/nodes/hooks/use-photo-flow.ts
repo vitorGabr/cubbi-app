@@ -3,15 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler } from 'react-native';
 
 import { hitPhotoLimit, useCommitPhotos } from '@/features/nodes/hooks/use-commit-photos';
-import { openPhotosPaywall, usePhotoGate } from '@/features/nodes/hooks/use-photo-gate';
-import { usePhotoSession } from '@/features/nodes/hooks/use-photo-session';
-import { addNewPhotos, type DraftPhoto } from '@/features/nodes/services/photo-draft';
+import { openPhotosPaywall } from '@/features/nodes/hooks/use-photo-gate';
+import { usePhotoSessionEditor } from '@/features/nodes/hooks/use-photo-session-editor';
 import {
   endPhotoSession,
   getPhotoSession,
   updatePhotoSession,
 } from '@/features/nodes/services/photo-session';
-import type { LocalNodeImage } from '@/features/nodes/types/node.types';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 /**
@@ -29,36 +27,12 @@ function leave(): void {
 }
 
 export function usePhotoFlow(sessionId: string | undefined, mode: PhotoFlowMode) {
-  const session = usePhotoSession(sessionId);
-  const gate = usePhotoGate();
+  const editor = usePhotoSessionEditor(sessionId);
   const committer = useCommitPhotos();
-  const [snapshot] = useState(() => session?.photos);
+  const [snapshot] = useState(() => editor.session?.photos);
 
   function currentSession() {
     return sessionId ? getPhotoSession(sessionId) : undefined;
-  }
-
-  function setPhotos(update: (photos: DraftPhoto[]) => DraftPhoto[]): void {
-    const current = currentSession();
-
-    if (current) {
-      updatePhotoSession(current.id, { photos: update(current.photos) });
-    }
-  }
-
-  function addFiles(files: LocalNodeImage[]): void {
-    const current = currentSession();
-
-    if (!current || files.length === 0) {
-      return;
-    }
-
-    const result = addNewPhotos(current.photos, files, gate.imagesPerNode);
-    updatePhotoSession(current.id, { photos: result.photos });
-
-    if (result.skipped > 0) {
-      gate.requestSlot(result.photos.length);
-    }
   }
 
   function discard(): void {
@@ -148,14 +122,10 @@ export function usePhotoFlow(sessionId: string | undefined, mode: PhotoFlowMode)
   );
 
   return {
-    session,
-    photos: session?.photos ?? [],
-    hasChanges: session !== undefined && session.photos !== snapshot,
-    gate,
+    ...editor,
+    hasChanges: editor.session !== undefined && editor.session.photos !== snapshot,
     isSaving: committer.isPending,
     savingLabel: committer.label,
-    setPhotos,
-    addFiles,
     requestClose,
     confirm,
   };

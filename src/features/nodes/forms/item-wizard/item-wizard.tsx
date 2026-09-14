@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import * as v from 'valibot';
 
@@ -16,12 +16,21 @@ import {
   type ItemWizardStep,
   type ItemWizardValues,
 } from '@/features/nodes/forms/item-wizard/item-wizard.types';
+import { useCommitPhotos } from '@/features/nodes/hooks/use-commit-photos';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
-import { useSaveNodePhotoMutation } from '@/features/nodes/hooks/use-node-image-mutations';
 import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
+import { usePhotoSession } from '@/features/nodes/hooks/use-photo-session';
 import { itemWizardSchema } from '@/features/nodes/schemas/node.schema';
 import { withItemIcon } from '@/features/nodes/services/item-icon';
-import type { Node } from '@/features/nodes/types/node.types';
+import type { PhotoCommitResult } from '@/features/nodes/services/photo-commit';
+import {
+  endPhotoSession,
+  getPhotoSession,
+  type PhotoSession,
+  startPhotoSession,
+  updatePhotoSession,
+} from '@/features/nodes/services/photo-session';
+import type { LocalNodeImage, Node } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -32,7 +41,7 @@ type ItemWizardProps = {
   initialParentId?: string;
   initialTitle?: string;
   onClose: () => void;
-  onSuccess: (node: Node, result: { photoFailed: boolean }) => void;
+  onSuccess: (node: Node) => void;
 };
 
 /** Campos validados ao tocar em "Continuar" em cada etapa. */
@@ -51,12 +60,32 @@ export function ItemWizard({
 }: ItemWizardProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [serverError, setServerError] = useState<string>();
+  const [photoSessionId] = useState(() =>
+    startPhotoSession({ nodeId: null, parentId: null, title: '', savedImages: [], photos: [] }),
+  );
+  const photoSession = usePhotoSession(photoSessionId);
   const createMutation = useCreateNodeMutation();
-  const savePhotoMutation = useSaveNodePhotoMutation();
+  const committer = useCommitPhotos();
   const rootsQuery = useRootNodesQuery();
 
   const step = ITEM_WIZARD_STEPS[stepIndex] ?? 'visual';
   const isLast = stepIndex === ITEM_WIZARD_STEPS.length - 1;
+  const cover = coverFileOf(photoSession);
+
+  async function uploadPhotos(
+    node: Node,
+    input: Pick<PhotoSession, 'savedImages' | 'photos'>,
+  ): Promise<void> {
+    const result = await committer.commit({ nodeId: node.id, parentId: node.parentId, ...input });
+    updatePhotoSession(photoSessionId, {
+      savedImages: result.savedImages,
+      photos: result.photos,
+    });
+
+    if (result.failures.length > 0 && (await askToRetryPhotos(result))) {
+      await uploadPhotos(node, result);
+    }
+  }
 
   const form = useAppForm({
     defaultValues: {
@@ -67,34 +96,27 @@ export function ItemWizard({
     } satisfies ItemWizardValues,
     onSubmit: async ({ value }) => {
       setServerError(undefined);
+      let saved: Node;
       try {
         // Cada etapa valida seus próprios campos; aqui o contrato completo é a última barreira.
         const data = v.parse(itemWizardSchema, value);
-        const saved = await createMutation.mutateAsync({
+        saved = await createMutation.mutateAsync({
           title: data.name.title,
           description: data.note.description || null,
           parentId: data.location.parentId,
           metadata: withItemIcon(undefined, data.visual.icon),
         });
-
-        let photoFailed = false;
-        if (data.visual.photo) {
-          try {
-            await savePhotoMutation.mutateAsync({
-              nodeId: saved.id,
-              parentId: saved.parentId,
-              upload: data.visual.photo,
-              removeImageIds: [],
-            });
-          } catch {
-            photoFailed = true;
-          }
-        }
-
-        onSuccess(saved, { photoFailed });
       } catch (error) {
         setServerError(getApiErrorMessage(error));
+        return;
       }
+
+      const photos = getPhotoSession(photoSessionId);
+      if (photos && photos.photos.length > 0) {
+        await uploadPhotos(saved, photos).catch(() => undefined);
+      }
+
+      onSuccess(saved);
     },
   });
 
@@ -137,6 +159,8 @@ export function ItemWizard({
     return () => subscription.remove();
   }, [stepIndex]);
 
+  useEffect(() => () => endPhotoSession(photoSessionId), [photoSessionId]);
+
   return (
     <View className="flex-1">
       <WizardHeader
@@ -151,7 +175,9 @@ export function ItemWizard({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <Animated.View entering={FadeInRight.duration(220)} key={step}>
-          {step === 'visual' ? <ItemVisualGroup fields="visual" form={form} /> : null}
+          {step === 'visual' ? (
+            <ItemVisualGroup fields="visual" form={form} photoSessionId={photoSessionId} />
+          ) : null}
 
           {step === 'name' ? (
             <form.Subscribe selector={(state) => state.values.visual}>
@@ -160,7 +186,7 @@ export function ItemWizard({
                   fields="name"
                   form={form}
                   icon={visual.icon}
-                  photo={visual.photo}
+                  photo={cover}
                   onSubmitEditing={() => void goNext()}
                 />
               )}
@@ -189,7 +215,7 @@ export function ItemWizard({
                   form={form}
                   icon={visual.icon}
                   itemTitle={title}
-                  photo={visual.photo}
+                  photo={cover}
                 />
               )}
             </form.Subscribe>
@@ -206,7 +232,7 @@ export function ItemWizard({
       <View className="pb-2 pt-2">
         {isLast ? (
           <form.AppForm>
-            <form.SubmitButton label="Salvar item" pending={savePhotoMutation.isPending} />
+            <form.SubmitButton label={committer.isPending ? committer.label : 'Salvar item'} />
           </form.AppForm>
         ) : (
           <Button label="Continuar" onPress={() => void goNext()} />
@@ -214,6 +240,32 @@ export function ItemWizard({
       </View>
     </View>
   );
+}
+
+function coverFileOf(session: PhotoSession | undefined): LocalNodeImage | null {
+  const cover = session?.photos[0];
+
+  return cover?.source === 'new' ? cover.file : null;
+}
+
+function askToRetryPhotos(result: PhotoCommitResult): Promise<boolean> {
+  const missing = result.photos.filter((photo) => photo.source === 'new').length;
+  const title =
+    missing === 0
+      ? 'Item salvo, mas a ordem das fotos não foi salva'
+      : `Item salvo, mas ${missing === 1 ? '1 foto não foi enviada' : `${missing} fotos não foram enviadas`}`;
+
+  return new Promise((resolve) => {
+    Alert.alert(
+      title,
+      getApiErrorMessage(result.failures[0]?.error),
+      [
+        { text: 'Continuar sem elas', style: 'cancel', onPress: () => resolve(false) },
+        { text: 'Tentar de novo', onPress: () => resolve(true) },
+      ],
+      { cancelable: false },
+    );
+  });
 }
 
 type WizardHeaderProps = {
