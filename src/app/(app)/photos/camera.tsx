@@ -107,7 +107,11 @@ function PhotoCameraScreen() {
         <View className="absolute inset-x-0 top-4 items-center" pointerEvents="none">
           <View className="rounded-xl bg-black/45 px-3.5 py-[7px]">
             <Text className="font-sans-semibold text-[12px] text-white/90">
-              {gate.isPremium ? 'Tire quantas fotos quiser do item' : 'Tire uma foto do item'}
+              {flow.isSaving
+                ? flow.savingLabel
+                : gate.isPremium
+                  ? 'Tire quantas fotos quiser do item'
+                  : 'Tire uma foto do item'}
             </Text>
           </View>
         </View>
@@ -159,17 +163,20 @@ function PhotoCameraScreen() {
           </View>
         </Pressable>
         <Pressable
+          accessibilityLabel={
+            flow.isSaving
+              ? flow.savingLabel
+              : `Usar ${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}`
+          }
           accessibilityRole="button"
           accessibilityState={{ busy: flow.isSaving }}
-          className="h-[52px] min-w-[104px] flex-row items-center justify-center gap-2 rounded-lg bg-primary px-[18px] active:bg-primary-strong disabled:opacity-50"
+          className="h-[52px] w-[52px] items-center justify-center rounded-lg bg-primary active:bg-primary-strong disabled:opacity-50"
           disabled={busy || (photos.length === 0 && !flow.hasChanges)}
           onPress={() => void flow.confirm()}>
-          {flow.isSaving ? <Spinner color="#FFFFFF" size="sm" /> : null}
-          <Text className="font-sans-bold text-[15px] text-primary-foreground">
-            {flow.isSaving ? flow.savingLabel : `Usar ${photos.length}`}
-          </Text>
-          {flow.isSaving ? null : (
-            <AppIcon color="#FFFFFF" name="check" size={18} strokeWidth={3} />
+          {flow.isSaving ? (
+            <Spinner color="#FFFFFF" size="sm" />
+          ) : (
+            <AppIcon color="#FFFFFF" name="check" size={22} strokeWidth={3} />
           )}
         </Pressable>
       </View>
