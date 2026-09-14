@@ -7,6 +7,7 @@ export const apiErrorCodes = [
   'invalid-parent',
   'node-cycle-detected',
   'node-image-not-found',
+  'node-image-order-mismatch',
   'node-image-upload-incomplete',
   'node-not-archived',
   'node-not-found',

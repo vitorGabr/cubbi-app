@@ -91,8 +91,9 @@ export function useSaveNodePhotoMutation() {
       upload,
       removeImageIds,
     }: SaveNodePhotoVariables): Promise<SaveNodePhotoResult> => {
-      const uploadedImage = upload ? await uploadNodeImage(nodeId, upload) : undefined;
+      // Apaga antes de enviar: no plano gratuito só cabe uma foto por item.
       await Promise.all(removeImageIds.map((imageId) => deleteNodeImage(nodeId, imageId)));
+      const uploadedImage = upload ? await uploadNodeImage(nodeId, upload, 0) : undefined;
 
       return { uploadedImage, removedImageIds: removeImageIds };
     },

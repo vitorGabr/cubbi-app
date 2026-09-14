@@ -13,16 +13,16 @@ import { usePrimaryGradient } from '@/shared/design/use-colors';
 
 type PlanUsageCardProps = {
   subscription: Subscription | undefined;
+  isPremium: boolean;
   onPress: () => void;
 };
 
-export function PlanUsageCard({ subscription, onPress }: PlanUsageCardProps) {
+export function PlanUsageCard({ subscription, isPremium, onPress }: PlanUsageCardProps) {
   const gradient = usePrimaryGradient();
-  const isPro = subscription?.plan === 'pro';
   const used = subscription?.usage.nodes ?? 0;
   const limit = subscription?.limits.nodes ?? 0;
   const unlimited = isUnlimited(limit);
-  const title = isPro
+  const title = isPremium
     ? `Premium · ${used} ${used === 1 ? 'item' : 'itens'}`
     : `Plano gratuito · ${used} de ${formatUsageLimit(limit)} itens`;
 
@@ -43,7 +43,7 @@ export function PlanUsageCard({ subscription, onPress }: PlanUsageCardProps) {
             <Text className="font-sans-extrabold text-[15px] text-white" numberOfLines={1}>
               {subscription ? title : 'Carregando plano...'}
             </Text>
-            {!unlimited && !isPro ? (
+            {!unlimited && !isPremium ? (
               <ProgressBar
                 className="mt-2"
                 value={limit > 0 ? used / limit : 0}
@@ -51,7 +51,9 @@ export function PlanUsageCard({ subscription, onPress }: PlanUsageCardProps) {
               />
             ) : null}
             <Text className="mt-1.5 font-sans text-[12px] text-white/90">
-              {isPro ? 'Itens e ambientes ilimitados' : 'Assine o Premium para itens ilimitados'}
+              {isPremium
+                ? 'Itens e ambientes ilimitados'
+                : 'Assine o Premium para itens ilimitados e mais fotos'}
             </Text>
           </View>
           <AppIcon colorClassName="accent-card" name="chevron-right" size={16} />

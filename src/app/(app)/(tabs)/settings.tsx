@@ -11,6 +11,7 @@ import { useRecentNodesQuery, useRootNodesQuery } from '@/features/nodes/hooks/u
 import { isEnvironment } from '@/features/nodes/services/environment';
 import { useReminderPreferencesQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { PlanUsageCard } from '@/features/subscriptions/components/plan-usage-card';
+import { usePlanAccess } from '@/features/subscriptions/hooks/use-plan-access';
 import { useSubscriptionQuery } from '@/features/subscriptions/hooks/use-subscription-query';
 import { useMeQuery } from '@/features/users/hooks/use-me-query';
 import { Avatar } from '@/shared/components/ui/avatar';
@@ -31,6 +32,7 @@ export default function MoreScreen() {
   const rootsQuery = useRootNodesQuery();
   const recentQuery = useRecentNodesQuery(RECENT_FETCH_LIMIT);
   const subscriptionQuery = useSubscriptionQuery();
+  const planAccess = usePlanAccess();
   const preferencesQuery = useReminderPreferencesQuery();
   const [themePreference] = useThemePreference();
   const [appearanceVisible, setAppearanceVisible] = useState(false);
@@ -67,6 +69,7 @@ export default function MoreScreen() {
         </Card>
 
         <PlanUsageCard
+          isPremium={planAccess.isPremium}
           subscription={subscriptionQuery.data}
           onPress={() => router.push('/subscription')}
         />

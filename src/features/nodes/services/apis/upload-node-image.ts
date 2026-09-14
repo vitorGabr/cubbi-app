@@ -12,10 +12,11 @@ import type {
 import { apiClient } from '@/shared/services/api-client';
 import { ApiRequestError } from '@/shared/services/api-error';
 
+/** Sem `position`, a API coloca a foto no fim da ordem do item. */
 export async function uploadNodeImage(
   nodeId: string,
   localImage: LocalNodeImage,
-  position = 0,
+  position?: number,
 ): Promise<NodeImage> {
   resolveNodeImageMimeType(localImage.mimeType, localImage.uri);
 
@@ -54,7 +55,7 @@ export async function uploadNodeImage(
 
   const completeResponse = await apiClient.post<NodeImage>(
     `/nodes/${nodeId}/images/${upload.imageId}/complete`,
-    { position },
+    position === undefined ? {} : { position },
   );
   return completeResponse.data;
 }

@@ -1,14 +1,17 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { getPaywallCopy } from '@/features/subscriptions/services/paywall-copy';
+import { PREMIUM_IMAGES_PER_NODE } from '@/features/subscriptions/services/plan-access';
 import {
   getPaywallFootnote,
   getPaywallPlans,
   type PaywallPlan,
 } from '@/features/subscriptions/services/paywall-plans';
+import { usePlanAccess } from '@/features/subscriptions/hooks/use-plan-access';
 import { useRevenueCatSubscription } from '@/features/subscriptions/hooks/use-revenuecat-subscription';
 import {
   formatBillingLine,
@@ -33,15 +36,13 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
-const BENEFITS = ['Itens ilimitados', 'Ambientes ilimitados', 'Cancele quando quiser'];
-
 export default function SubscriptionScreen() {
   const subscriptionScreen = useSubscriptionScreen();
   const {
     chosenPackage,
+    copy,
     entitlement,
     errorMessage,
-    freeLimitLabel,
     isActive,
     plans,
     pullToRefresh,
@@ -54,9 +55,9 @@ export default function SubscriptionScreen() {
   return (
     <SubscriptionContent
       chosenPackage={chosenPackage}
+      copy={copy}
       entitlement={entitlement}
       errorMessage={errorMessage}
-      freeLimitLabel={freeLimitLabel}
       isActive={isActive}
       plans={plans}
       pullToRefresh={pullToRefresh}
@@ -69,13 +70,15 @@ export default function SubscriptionScreen() {
 }
 
 function useSubscriptionScreen() {
+  const { reason } = useLocalSearchParams<{ reason?: string }>();
   const subscription = useRevenueCatSubscription();
+  const planAccess = usePlanAccess();
   const pullToRefresh = usePullToRefresh(subscription.refetchAll);
   const [chosenPackage, setChosenPackage] = useState<string | null>(null);
 
   const server = subscription.serverSubscription;
   const entitlement = resolveEntitlement(subscription.entitlement, server);
-  const isActive = subscription.hasActiveEntitlement || server?.plan === 'pro';
+  const isActive = planAccess.isPremium;
   const errorMessage =
     subscription.revenueCatError ??
     (subscription.serverError ? getApiErrorMessage(subscription.serverError) : null);
@@ -87,9 +90,9 @@ function useSubscriptionScreen() {
 
   return {
     chosenPackage,
+    copy: getPaywallCopy(reason, freeLimitLabel),
     entitlement,
     errorMessage,
-    freeLimitLabel,
     isActive,
     plans,
     pullToRefresh,
@@ -103,9 +106,9 @@ function useSubscriptionScreen() {
 type SubscriptionScreenState = ReturnType<typeof useSubscriptionScreen>;
 
 function SubscriptionContent({
+  copy,
   entitlement,
   errorMessage,
-  freeLimitLabel,
   isActive,
   plans,
   pullToRefresh,
@@ -132,8 +135,8 @@ function SubscriptionContent({
         <PremiumHero />
         <SubscriptionPlan
           {...{
+            copy,
             entitlement,
-            freeLimitLabel,
             isActive,
             plans,
             selectedPlan,
@@ -172,8 +175,8 @@ function SubscriptionHeader({ subscription }: Pick<SubscriptionScreenState, 'sub
 }
 
 function SubscriptionPlan({
+  copy,
   entitlement,
-  freeLimitLabel,
   isActive,
   plans,
   selectedPlan,
@@ -182,8 +185,8 @@ function SubscriptionPlan({
   subscription,
 }: Pick<
   SubscriptionScreenState,
+  | 'copy'
   | 'entitlement'
-  | 'freeLimitLabel'
   | 'isActive'
   | 'plans'
   | 'selectedPlan'
@@ -212,7 +215,7 @@ function SubscriptionPlan({
     );
   return (
     <InactivePlan
-      freeLimitLabel={freeLimitLabel}
+      copy={copy}
       plans={plans}
       selectedPlan={selectedPlan}
       setChosenPackage={setChosenPackage}
@@ -222,29 +225,27 @@ function SubscriptionPlan({
 }
 
 function InactivePlan({
-  freeLimitLabel,
+  copy,
   plans,
   selectedPlan,
   setChosenPackage,
   subscription,
 }: Pick<
   SubscriptionScreenState,
-  'freeLimitLabel' | 'plans' | 'selectedPlan' | 'setChosenPackage' | 'subscription'
+  'copy' | 'plans' | 'selectedPlan' | 'setChosenPackage' | 'subscription'
 >) {
   return (
     <>
       <View className="items-center gap-2 px-1">
         <Text className="text-center font-sans-extrabold text-[26px] leading-[30px] tracking-[-0.8px] text-foreground">
-          Guarde tudo, sem limite
+          {copy.title}
         </Text>
         <Text className="text-center font-sans text-[15px] leading-[22px] text-muted-foreground">
-          {freeLimitLabel
-            ? `O plano gratuito vai até ${freeLimitLabel} itens. Com o Premium você cadastra quantos quiser.`
-            : 'Com o Premium você cadastra quantos itens quiser.'}
+          {copy.subtitle}
         </Text>
       </View>
       <View className="gap-3.5">
-        {BENEFITS.map((benefit) => (
+        {copy.benefits.map((benefit) => (
           <View className="flex-row items-center gap-3" key={benefit}>
             <View className="h-[26px] w-[26px] items-center justify-center rounded-full bg-accent">
               <AppIcon colorClassName="accent-primary" name="check" size={14} strokeWidth={3} />
@@ -440,7 +441,8 @@ function ActivePlan({ billingLine, usedLabel, storeName, canManage, onManage }: 
       <Card className="flex-row items-center gap-3 px-4 py-3.5" variant="accent">
         <Icon3D name="confirmacao" size={40} />
         <Text className="min-w-0 flex-1 font-sans-semibold text-[15px] leading-5 text-foreground">
-          Itens e ambientes ilimitados neste aparelho e em qualquer outro com a sua conta.
+          Itens e ambientes ilimitados e até {PREMIUM_IMAGES_PER_NODE} fotos por item, neste
+          aparelho e em qualquer outro com a sua conta.
         </Text>
       </Card>
       {canManage ? (

@@ -15,6 +15,7 @@ export default function AppLayout() {
     <Stack initialRouteName="(tabs)" screenOptions={{ headerShown: false }}>
       <Stack.Screen name="nodes/create" options={{ presentation: 'fullScreenModal' }} />
       <Stack.Screen name="nodes/[node-id]/saved" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="subscription" options={{ presentation: 'fullScreenModal' }} />
     </Stack>
   );
 }

@@ -21,6 +21,7 @@ import {
   formatUsageLimit,
   isUnlimited,
 } from '@/features/subscriptions/services/subscription-summary';
+import { usePlanAccess } from '@/features/subscriptions/hooks/use-plan-access';
 import { useSubscriptionQuery } from '@/features/subscriptions/hooks/use-subscription-query';
 import { useMeQuery } from '@/features/users/hooks/use-me-query';
 import { FormError } from '@/shared/components/form';
@@ -72,6 +73,7 @@ function useProfile() {
   const { session } = useAuthSession();
   const meQuery = useMeQuery();
   const subscriptionQuery = useSubscriptionQuery();
+  const planAccess = usePlanAccess();
   const updateMutation = useUpdateUserMutation();
   const confirmSignOut = useSignOut(async () => {
     if (session) await registeredPushDevice.remove(session.user.id);
@@ -85,7 +87,7 @@ function useProfile() {
   const hasChanges = currentName.trim() !== savedName.trim();
   const email = meQuery.data?.email ?? session?.user.email ?? '';
   const subscription = subscriptionQuery.data;
-  const isPro = subscription?.plan === 'pro';
+  const isPro = planAccess.isPremium;
 
   async function save(): Promise<void> {
     setNameError(undefined);
