@@ -1,5 +1,4 @@
 export const ICON_3D_NAMES = [
-  'adicionar',
   'pilhas',
   'controle-remoto',
   'guarda-chuva',

@@ -73,12 +73,6 @@ const registry: Record<Icon3DName, Record<Icon3DVariant, number>> = {
     384: require('@/assets/icons-3d/384/kit-de-costura.webp'),
     768: require('@/assets/icons-3d/768/kit-de-costura.webp'),
   },
-  adicionar: {
-    96: require('@/assets/icons-3d/96/adicionar.webp'),
-    256: require('@/assets/icons-3d/256/adicionar.webp'),
-    384: require('@/assets/icons-3d/384/adicionar.webp'),
-    768: require('@/assets/icons-3d/768/adicionar.webp'),
-  },
   banheiro: {
     96: require('@/assets/icons-3d/96/banheiro.webp'),
     256: require('@/assets/icons-3d/256/banheiro.webp'),

@@ -12,25 +12,10 @@ export const nodeNameStepSchema = v.object({
   ),
 });
 
-export const nodePhotoStepSchema = v.object({
-  image: v.nullable(
-    v.object({
-      uri: v.pipe(v.string(), v.minLength(1, 'A foto selecionada é inválida.')),
-      mimeType: v.optional(v.string()),
-    }),
-  ),
-});
-
 export const nodeLocationStepSchema = v.object({
   description: v.pipe(v.string(), v.trim(), v.maxLength(2000, 'Use no máximo 2.000 caracteres.')),
 
   parentId: v.string(),
-});
-
-export const nodeCreateFormSchema = v.object({
-  identification: nodeNameStepSchema,
-  photo: nodePhotoStepSchema,
-  location: nodeLocationStepSchema,
 });
 
 export const nodeFormSchema = v.object({
@@ -59,13 +44,11 @@ export const itemFormSchema = v.object({
 export type ItemFormValues = v.InferOutput<typeof itemFormSchema>;
 export type EnvironmentFormValues = v.InferOutput<typeof environmentFormSchema>;
 export type NodeFormValues = v.InferOutput<typeof nodeFormSchema>;
-export type NodeCreateFormValues = v.InferOutput<typeof nodeCreateFormSchema>;
 
 const itemIconNames = ITEM_ICONS.map((icon) => icon.name);
 
 export const itemVisualStepSchema = v.object({
   icon: v.picklist(itemIconNames, 'Escolha um ícone.'),
-  photo: nodePhotoStepSchema.entries.image,
 });
 
 export const itemNameStepSchema = v.object({

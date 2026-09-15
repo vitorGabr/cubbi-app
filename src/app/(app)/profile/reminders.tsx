@@ -45,7 +45,10 @@ export default function ReminderPreferencesScreen() {
   return (
     <Screen background="inset" edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar style="auto" />
-      <ScrollView contentContainerClassName="grow gap-4 pb-6" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerClassName="grow gap-4 pb-6"
+        contentInsetAdjustmentBehavior="automatic"
+        showsVerticalScrollIndicator={false}>
         <ScreenHeader subtitle="Quando avisar sobre seus itens." title="Lembretes" />
         {preferencesQuery.isLoading ? (
           <LoadingState />

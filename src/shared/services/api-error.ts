@@ -85,6 +85,8 @@ export function getApiErrorMessage(error: unknown): string {
     'invalid-parent': 'O destino escolhido não pode receber este item.',
     'network-error': normalized.message,
     'node-cycle-detected': 'Não é possível mover um item para dentro dele mesmo.',
+    'node-image-order-mismatch':
+      'As fotos deste item mudaram. Abra o item de novo e tente outra vez.',
     'node-image-upload-incomplete': 'A foto não terminou de enviar. Tente novamente.',
     'node-not-archived': 'Este item não está na lixeira.',
     'node-not-found': 'Não encontramos este item.',
@@ -99,6 +101,7 @@ export function getApiErrorMessage(error: unknown): string {
 
 function planLimitMessage(details: readonly ApiErrorDetail[] | undefined): string {
   const messages: Record<string, string> = {
+    imagesPerNode: 'Você atingiu o limite de fotos deste item no seu plano.',
     nodes: 'Você atingiu o limite de itens do seu plano.',
   };
   const field = details?.find((detail) => detail.field && detail.field in messages)?.field;

@@ -8,7 +8,7 @@ import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/70
 import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
-import { Stack } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -21,7 +21,8 @@ import { markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
 import { AppProviders } from '@/shared/components/app-providers';
 import { SplashView } from '@/shared/components/ui/splash-view';
-import { useColors } from '@/shared/design/use-colors';
+import { useColors } from '@/shared/hooks/use-colors';
+import { useNavigationTheme } from '@/shared/hooks/use-navigation-theme';
 
 void SplashScreen.preventAutoHideAsync();
 initializeThemePreference();
@@ -48,6 +49,7 @@ function RootLayout() {
 
 function AppNavigator() {
   const colors = useColors();
+  const navigationTheme = useNavigationTheme();
   const { session, status } = useAuthSession();
 
   useRevenueCatSession(
@@ -75,18 +77,20 @@ function AppNavigator() {
       <StatusBar style={isBooting ? 'light' : 'auto'} />
 
       <NavigationBar hidden />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}>
-        <Stack.Protected guard={status === 'unauthenticated'}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-        <Stack.Protected guard={status === 'authenticated'}>
-          <Stack.Screen name="(app)" />
-        </Stack.Protected>
-      </Stack>
+      <ThemeProvider value={navigationTheme}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}>
+          <Stack.Protected guard={status === 'unauthenticated'}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
+          <Stack.Protected guard={status === 'authenticated'}>
+            <Stack.Screen name="(app)" />
+          </Stack.Protected>
+        </Stack>
+      </ThemeProvider>
       {isBooting ? <SplashView /> : <AppUpdateGate />}
     </View>
   );

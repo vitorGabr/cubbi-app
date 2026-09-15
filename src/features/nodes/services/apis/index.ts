@@ -10,6 +10,7 @@ export { getRootNodes } from '@/features/nodes/services/apis/get-root-nodes';
 export { getTrashNodes } from '@/features/nodes/services/apis/get-trash-nodes';
 export { moveNode } from '@/features/nodes/services/apis/move-node';
 export { purgeNode } from '@/features/nodes/services/apis/purge-node';
+export { reorderNodeImages } from '@/features/nodes/services/apis/reorder-node-images';
 export { restoreNode } from '@/features/nodes/services/apis/restore-node';
 export { searchNodes } from '@/features/nodes/services/apis/search-nodes';
 export { trashNode } from '@/features/nodes/services/apis/trash-node';

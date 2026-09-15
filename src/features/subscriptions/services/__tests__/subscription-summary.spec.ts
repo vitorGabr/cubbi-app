@@ -53,7 +53,7 @@ function makeSubscription(overrides: Partial<Subscription> = {}): Subscription {
     expiresAt: null,
     willRenew: false,
     syncedAt: null,
-    limits: { nodes: 100 },
+    limits: { nodes: 100, imagesPerNode: 1 },
     usage: { nodes: 87 },
     ...overrides,
   };
@@ -140,7 +140,7 @@ describe('medidores de uso', () => {
   });
 
   it('não desenha barra quando o plano não tem teto', () => {
-    const [itens] = getUsageMeters(makeSubscription({ limits: { nodes: 0 } }));
+    const [itens] = getUsageMeters(makeSubscription({ limits: { nodes: 0, imagesPerNode: 1 } }));
 
     expect(itens?.limitLabel).toBe('ilimitado');
     expect(itens?.ratio).toBe(0);

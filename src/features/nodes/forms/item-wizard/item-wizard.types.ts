@@ -1,9 +1,8 @@
 import { DEFAULT_ITEM_ICON, type ItemIconName } from '@/features/nodes/services/item-icon';
-import type { LocalNodeImage } from '@/features/nodes/types/node.types';
 
+/** As fotos não passam pelo formulário: ficam no rascunho de fotos do cadastro. */
 export type ItemVisualValues = {
   icon: ItemIconName;
-  photo: LocalNodeImage | null;
 };
 
 export type ItemNameValues = {
@@ -26,7 +25,7 @@ export type ItemWizardValues = {
   note: ItemNoteValues;
 };
 
-export const ITEM_VISUAL_DEFAULTS: ItemVisualValues = { icon: DEFAULT_ITEM_ICON, photo: null };
+export const ITEM_VISUAL_DEFAULTS: ItemVisualValues = { icon: DEFAULT_ITEM_ICON };
 export const ITEM_NAME_DEFAULTS: ItemNameValues = { title: '' };
 export const ITEM_LOCATION_DEFAULTS: ItemLocationValues = { parentId: '' };
 export const ITEM_NOTE_DEFAULTS: ItemNoteValues = { description: '' };

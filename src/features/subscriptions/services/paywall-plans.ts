@@ -14,8 +14,8 @@ export type PaywallPlan = {
 };
 
 const periodTitles: Record<PaywallPlan['period'], string> = {
-  annual: 'Anual',
-  monthly: 'Mensal',
+  annual: 'Plano anual',
+  monthly: 'Plano mensal',
 };
 
 const periodSuffixes: Record<PaywallPlan['period'], string> = {
@@ -56,19 +56,23 @@ export function getPaywallPlans(packages: RevenueCatPackage[]): PaywallPlan[] {
 }
 
 export function getPaywallCtaLabel(plan: PaywallPlan | undefined): string {
-  if (plan?.freeTrialDays) {
+  if (plan === undefined) {
+    return 'Assinar agora';
+  }
+
+  if (plan.freeTrialDays) {
     return `Começar ${formatTrialDays(plan.freeTrialDays)} grátis`;
   }
 
-  return 'Assinar agora';
+  return `Assinar por ${plan.monthlyPriceString}/mês`;
 }
 
 export function getPaywallFootnote(plan: PaywallPlan | undefined): string {
   if (plan?.freeTrialDays) {
-    return 'Sem cobrança até o fim do teste. Cancele a qualquer momento.';
+    return 'Sem cobrança até o fim do teste. Depois, cobrança recorrente via App Store ou Google Play.';
   }
 
-  return 'Renovação automática. Cancele a qualquer momento.';
+  return 'Cobrança recorrente via App Store ou Google Play.';
 }
 
 function formatPlanSubtitle(item: RevenueCatPackage, period: PaywallPlan['period']): string {
@@ -78,7 +82,7 @@ function formatPlanSubtitle(item: RevenueCatPackage, period: PaywallPlan['period
     return `${formatTrialDays(item.freeTrialDays)} grátis, depois ${cycle}`;
   }
 
-  return period === 'monthly' ? 'Cancele quando quiser' : `Cobrado ${cycle}`;
+  return period === 'monthly' ? 'Renova todo mês · sem fidelidade' : `Cobrado ${cycle}`;
 }
 
 function formatTrialDays(days: number): string {

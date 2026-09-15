@@ -4,11 +4,11 @@ import { Text, View } from 'react-native';
 
 import { useNodeImagesQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { environmentIconOf } from '@/features/nodes/services/environment';
+import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
-import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { Screen } from '@/shared/components/ui/screen';
 
 function goHome(): void {
@@ -47,7 +47,7 @@ export default function NodeSavedScreen() {
             {photo ? (
               <AppImage
                 cachePolicy="disk"
-                className="h-[52px] w-[52px] rounded-md"
+                className="h-13 w-13 rounded-md"
                 contentFit="cover"
                 source={{ uri: photo.url, cacheKey: `image-${photo.id}` }}
               />

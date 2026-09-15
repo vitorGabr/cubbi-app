@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { type AppIconName } from '@/shared/components/ui/app-icon';
 import { IconButton } from '@/shared/components/ui/icon-button';
+import { type HeaderAction, NativeHeader } from '@/shared/components/ui/native-header';
 import { cn } from '@/shared/lib/cn';
+import { hasNativeHeader } from '@/shared/lib/native-header';
+
+type ScreenHeaderAction = Omit<HeaderAction, 'icon'>;
 
 type ScreenHeaderProps = {
   title: string;
@@ -13,8 +16,7 @@ type ScreenHeaderProps = {
   variant?: 'page' | 'modal' | 'plain';
   icon?: AppIconName;
   showBack?: boolean;
-  onBack?: () => void;
-  right?: ReactNode;
+  action?: ScreenHeaderAction;
   className?: string;
 };
 
@@ -24,17 +26,39 @@ export function ScreenHeader({
   variant = 'page',
   icon,
   showBack = true,
-  onBack,
-  right,
+  action,
   className,
 }: ScreenHeaderProps) {
-  const goBack = onBack ?? (() => router.back());
+  if (hasNativeHeader) {
+    return (
+      <>
+        <NativeHeader
+          actions={action ? [action] : undefined}
+          hideBack={!showBack}
+          large={variant !== 'modal'}
+          title={title}
+        />
+        {subtitle ? (
+          <Text
+            className={cn('font-sans text-[15px] leading-5.5 text-muted-foreground', className)}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </>
+    );
+  }
+
+  const right = action ? <ScreenHeaderActionButton action={action} /> : null;
 
   if (variant === 'modal') {
     return (
       <View className={cn('min-h-16 flex-row items-center py-3', className)}>
         {showBack ? (
-          <IconButton accessibilityLabel="Fechar" icon={icon ?? 'close'} onPress={goBack} />
+          <IconButton
+            accessibilityLabel="Fechar"
+            icon={icon ?? 'close'}
+            onPress={() => router.back()}
+          />
         ) : (
           <View className="h-10 w-10" />
         )}
@@ -53,7 +77,11 @@ export function ScreenHeader({
       {variant === 'page' ? (
         <View className="flex-row items-center justify-between">
           {showBack ? (
-            <IconButton accessibilityLabel="Voltar" icon={icon ?? 'back'} onPress={goBack} />
+            <IconButton
+              accessibilityLabel="Voltar"
+              icon={icon ?? 'back'}
+              onPress={() => router.back()}
+            />
           ) : (
             <View className="h-10 w-10" />
           )}
@@ -63,18 +91,40 @@ export function ScreenHeader({
       <View className="gap-1.5">
         <View className="flex-row items-center justify-between">
           <Text
-            className="min-w-0 flex-1 font-sans-extrabold text-[28px] leading-8 tracking-[-0.8px] text-foreground"
-            numberOfLines={2}>
+            numberOfLines={2}
+            className={cn(
+              'min-w-0 flex-1 font-sans-extrabold tracking-[-0.8px] text-foreground',
+              variant === 'plain' ? 'text-[26px] leading-7.5' : 'text-[28px] leading-8',
+            )}>
             {title}
           </Text>
           {variant === 'plain' ? right : null}
         </View>
         {subtitle ? (
-          <Text className="font-sans text-[15px] leading-[22px] text-muted-foreground">
+          <Text className="font-sans text-[15px] leading-5.5 text-muted-foreground">
             {subtitle}
           </Text>
         ) : null}
       </View>
     </View>
+  );
+}
+
+function ScreenHeaderActionButton({ action }: { action: ScreenHeaderAction }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!action.disabled }}
+      disabled={action.disabled}
+      hitSlop={8}
+      onPress={action.onPress}>
+      <Text
+        className={cn(
+          'font-sans-semibold text-[15px]',
+          action.disabled ? 'text-muted-foreground-3' : 'text-primary',
+        )}>
+        {action.label}
+      </Text>
+    </Pressable>
   );
 }

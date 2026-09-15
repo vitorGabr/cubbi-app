@@ -5,7 +5,7 @@ const VERSION = '2.0.1';
 
 export default (): ExpoConfig => {
   return {
-    name: 'Onde Tá',
+    name: 'cubbi',
     slug: 'onde-ta-app',
     version: VERSION,
     orientation: 'portrait',
@@ -30,7 +30,7 @@ export default (): ExpoConfig => {
     },
     android: {
       adaptiveIcon: {
-        backgroundColor: '#FFFFFF',
+        backgroundImage: './assets/images/android-icon-background.png',
         foregroundImage: './assets/images/android-icon-foreground.png',
         monochromeImage: './assets/images/android-icon-monochrome.png',
       },
@@ -59,7 +59,7 @@ export default (): ExpoConfig => {
         'expo-splash-screen',
 
         {
-          backgroundColor: '#0E8A6F',
+          backgroundColor: '#0A4A44',
           image: './assets/images/splash-icon.png',
           imageWidth: 150,
         },
@@ -69,8 +69,8 @@ export default (): ExpoConfig => {
         'expo-image-picker',
         {
           photosPermission:
-            'Permita que o Onde Tá acesse suas fotos para registrar onde seus itens estão.',
-          cameraPermission: 'Permita que o Onde Tá use a câmera para fotografar seus itens.',
+            'Permita que o cubbi acesse suas fotos para registrar onde seus itens estão.',
+          cameraPermission: 'Permita que o cubbi use a câmera para fotografar seus itens.',
           microphonePermission: false,
         },
       ],
@@ -78,7 +78,7 @@ export default (): ExpoConfig => {
         'expo-camera',
         {
           cameraPermission:
-            'Permita que o Onde Tá use a câmera para fotografar onde seus itens estão.',
+            'Permita que o cubbi use a câmera para fotografar onde seus itens estão.',
           recordAudioAndroid: false,
           barcodeScannerEnabled: false,
         },
@@ -92,7 +92,7 @@ export default (): ExpoConfig => {
         'expo-notifications',
         {
           icon: './assets/images/android-icon-monochrome.png',
-          color: '#0E8A6F',
+          color: '#0A4A44',
           defaultChannel: 'reminders',
         },
       ],

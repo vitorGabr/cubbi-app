@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "import", "promise"],
+  "jsPlugins": ["@shadcn/lint"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -28,6 +29,13 @@
     "import/no-unassigned-import": "off",
 
     "promise/always-return": "off",
-    "promise/no-promise-in-callback": "off"
+    "promise/no-promise-in-callback": "off",
+
+    "shadcn/no-restyle": [
+      "error",
+      {
+        "allow": ["layout"]
+      }
+    ]
   }
 }

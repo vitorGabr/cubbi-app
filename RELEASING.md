@@ -1,4 +1,4 @@
-# Como publicar o Onde Tá
+# Como publicar o cubbi
 
 Guia de release deste projeto. Assume que você nunca fez uma release aqui.
 

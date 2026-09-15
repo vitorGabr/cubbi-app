@@ -72,6 +72,38 @@ describe('getApiErrorMessage', () => {
     expect(message).not.toContain('Plan limit exceeded');
   });
 
+  it('explica que o limite estourado é o de fotos por item', () => {
+    const message = getApiErrorMessage(
+      apiError({
+        statusCode: 409,
+        code: 'plan-limit-exceeded',
+        message: 'Plan limit exceeded',
+        path: '/nodes/019c43ea-d38f-76e6-8ec8-c05631815ade/images/uploads',
+        timestamp: '2026-09-13T12:00:00.000Z',
+        details: [
+          { field: 'imagesPerNode', message: 'The current plan allows up to 1 imagesPerNode' },
+        ],
+      }),
+    );
+
+    expect(message).toContain('limite de fotos deste item');
+    expect(message).not.toContain('imagesPerNode');
+  });
+
+  it('avisa que as fotos mudaram em outro lugar quando a ordem não confere', () => {
+    const message = getApiErrorMessage(
+      apiError({
+        statusCode: 409,
+        code: 'node-image-order-mismatch',
+        message: 'The order must list every image of the node exactly once',
+        path: '/nodes/019c43ea-d38f-76e6-8ec8-c05631815ade/images/order',
+        timestamp: '2026-09-13T12:00:00.000Z',
+      }),
+    );
+
+    expect(message).toBe('As fotos deste item mudaram. Abra o item de novo e tente outra vez.');
+  });
+
   it('cai numa mensagem genérica de plano quando o campo do limite é desconhecido', () => {
     const message = getApiErrorMessage(
       apiError({

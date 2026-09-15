@@ -15,6 +15,7 @@ export default function NewEnvironmentScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerClassName="grow pb-6"
+          contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <ScreenHeader subtitle="Um lugar da sua casa para guardar itens." title="Novo ambiente" />

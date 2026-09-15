@@ -15,6 +15,7 @@ export default function SignInEmailScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerClassName="grow pb-4"
+          contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <ScreenHeader subtitle="Use o e-mail e a senha da sua conta." title="Entrar" />

@@ -9,7 +9,8 @@ import {
 } from '@/features/appearance/services/theme-preference';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Radio } from '@/shared/components/ui/radio';
-import { Sheet, useSheet } from '@/shared/components/ui/sheet';
+import { Sheet } from '@/shared/components/ui/sheet';
+import { useSheet } from '@/shared/hooks/use-sheet';
 import { cn } from '@/shared/lib/cn';
 
 type AppearanceSheetProps = {

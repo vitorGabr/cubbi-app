@@ -3,7 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
-import { Sheet, useSheet } from '@/shared/components/ui/sheet';
+import { Sheet } from '@/shared/components/ui/sheet';
+import { useSheet } from '@/shared/hooks/use-sheet';
 import { Spinner } from '@/shared/components/ui/spinner';
 import { cn } from '@/shared/lib/cn';
 

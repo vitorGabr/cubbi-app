@@ -20,6 +20,8 @@
     "channel:list": "bunx eas channel:list",
     "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test && bunx expo-doctor",
     "icons:optimize": "bun scripts/optimize-3d-icons.ts",
+    "icons:native": "bun scripts/generate-native-icons.ts",
+    "icons:nav": "bun scripts/generate-nav-icons.ts",
     "brand:generate": "bun scripts/generate-brand-assets.ts"
   },
   "dependencies": {
@@ -70,6 +72,7 @@
     "react-native-reanimated": "4.5.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
+    "react-native-sortables": "1.10.0",
     "react-native-svg": "15.15.4",
     "react-native-web": "~0.21.2",
     "react-native-worklets": "0.10.1",
@@ -78,6 +81,7 @@
     "valibot": "^1.5.0"
   },
   "devDependencies": {
+    "@shadcn/lint": "^0.1.0",
     "@types/bun": "^1.4.2",
     "@types/react": "~19.2.4",
     "babel-plugin-react-compiler": "1.0.0",
