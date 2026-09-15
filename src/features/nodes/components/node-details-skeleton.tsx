@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Skeleton } from '@/shared/components/feedback/skeleton';
+import { hasNativeHeader } from '@/shared/lib/native-header';
 
 export function NodeDetailsSkeleton() {
   const insets = useSafeAreaInsets();
@@ -9,13 +10,18 @@ export function NodeDetailsSkeleton() {
   return (
     <View accessible accessibilityLabel="Carregando este item" className="bg-background">
       <View className="h-92.5 w-full bg-accent">
-        <View className="absolute left-6" style={{ top: insets.top + 12 }}>
-          <Skeleton className="h-10 w-10 rounded-full" />
-        </View>
-        <View className="absolute right-6 flex-row gap-2.5" style={{ top: insets.top + 12 }}>
-          <Skeleton className="h-10 w-10 rounded-full" />
-          <Skeleton className="h-10 w-10 rounded-full" />
-        </View>
+        {/* No iOS os botões de verdade já estão no header nativo. */}
+        {hasNativeHeader ? null : (
+          <>
+            <View className="absolute left-6" style={{ top: insets.top + 12 }}>
+              <Skeleton className="h-10 w-10 rounded-full" />
+            </View>
+            <View className="absolute right-6 flex-row gap-2.5" style={{ top: insets.top + 12 }}>
+              <Skeleton className="h-10 w-10 rounded-full" />
+              <Skeleton className="h-10 w-10 rounded-full" />
+            </View>
+          </>
+        )}
       </View>
 
       <View className="-mt-8 gap-5 rounded-t-4xl bg-background px-6 pb-10 pt-6">

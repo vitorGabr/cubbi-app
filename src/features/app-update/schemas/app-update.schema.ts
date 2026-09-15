@@ -6,7 +6,7 @@ const platformUpdateSchema = v.object({
   title: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1)), 'Nova versão disponível'),
   message: v.optional(
     v.pipe(v.string(), v.trim(), v.minLength(1)),
-    'Atualize o Onde Tá para continuar com tudo funcionando redondo.',
+    'Atualize o cubbi para continuar com tudo funcionando redondo.',
   ),
   storeUrl: v.pipe(v.string(), v.url()),
 });

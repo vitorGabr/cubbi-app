@@ -4,7 +4,7 @@ import { Platform, Text, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 
 import { Button } from '@/shared/components/ui/button';
-import { useColors } from '@/shared/design/use-colors';
+import { useColors } from '@/shared/hooks/use-colors';
 
 type ReminderDatePickerProps = {
   visible: boolean;

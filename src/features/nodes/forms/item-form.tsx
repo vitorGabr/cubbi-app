@@ -2,19 +2,13 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { EnvironmentPickerSheet } from '@/features/nodes/components/environment-picker-sheet';
-import { ItemPhotoBox } from '@/features/nodes/components/item-photo-box';
 import { ItemIconPicker } from '@/features/nodes/components/item-icon-picker';
+import { ItemPhotosRow } from '@/features/nodes/components/photos/item-photos-row';
 import { itemIconOf, withItemIcon, type ItemIconName } from '@/features/nodes/services/item-icon';
-import { Chip } from '@/shared/components/ui/chip';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
-import { useSaveNodePhotoMutation } from '@/features/nodes/hooks/use-node-image-mutations';
 import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { useUpdateNodeMutation } from '@/features/nodes/hooks/use-update-node-mutation';
 import { itemFormSchema } from '@/features/nodes/schemas/node.schema';
-import {
-  resolveNodePhotoEdit,
-  type NodePhotoDraft,
-} from '@/features/nodes/services/node-photo-edit';
 import type { Node, NodeImage } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { AppIcon } from '@/shared/components/ui/app-icon';
@@ -30,7 +24,7 @@ type ItemFormProps = {
   images?: NodeImage[];
   submitLabel?: string;
 
-  onSuccess: (node: Node, result: { photoFailed: boolean }) => void;
+  onSuccess: (node: Node) => void;
 };
 
 export function ItemForm({
@@ -41,19 +35,13 @@ export function ItemForm({
   submitLabel = 'Salvar item',
   onSuccess,
 }: ItemFormProps) {
-  const [photoDraft, setPhotoDraft] = useState<NodePhotoDraft>();
   const [iconDraft, setIconDraft] = useState<ItemIconName>();
-  const [visualMode, setVisualMode] = useState<'photo' | 'icon'>(
-    node?.metadata.icon && images.length === 0 ? 'icon' : 'photo',
-  );
   const selectedIcon = iconDraft ?? itemIconOf(node ?? { metadata: {} });
   const [serverError, setServerError] = useState<string>();
   const createMutation = useCreateNodeMutation();
   const updateMutation = useUpdateNodeMutation(node?.id ?? '');
-  const savePhotoMutation = useSaveNodePhotoMutation();
   const rootsQuery = useRootNodesQuery();
   const [pickerVisible, setPickerVisible] = useState(false);
-  const photoEdit = resolveNodePhotoEdit(images, photoDraft);
 
   const form = useAppForm({
     defaultValues: {
@@ -75,21 +63,7 @@ export function ItemForm({
           ? await updateMutation.mutateAsync(input)
           : await createMutation.mutateAsync({ ...input, parentId: value.parentId });
 
-        let photoFailed = false;
-        if (photoDraft !== undefined) {
-          try {
-            await savePhotoMutation.mutateAsync({
-              nodeId: saved.id,
-              parentId: saved.parentId,
-              upload: photoEdit.upload,
-              removeImageIds: photoEdit.removeImageIds,
-            });
-          } catch {
-            photoFailed = true;
-          }
-        }
-
-        onSuccess(saved, { photoFailed });
+        onSuccess(saved);
       } catch (error) {
         setServerError(getApiErrorMessage(error));
       }
@@ -98,38 +72,19 @@ export function ItemForm({
 
   return (
     <View className="gap-3">
-      <View className="flex-row gap-2">
-        <Chip
-          label="Foto"
-          selected={visualMode === 'photo'}
-          onPress={() => setVisualMode('photo')}
-        />
-        <Chip
-          label="Ícone"
-          selected={visualMode === 'icon'}
-          onPress={() => {
-            setVisualMode('icon');
-            setIconDraft(selectedIcon);
-          }}
-        />
+      {node ? <ItemPhotosRow images={images} node={node} /> : null}
+
+      <View className="gap-2 pt-1">
+        <Text className="px-1 font-sans-semibold text-[12px] leading-4 text-muted-foreground">
+          Ícone
+        </Text>
+        <ItemIconPicker value={selectedIcon} onChange={setIconDraft} />
+        {images.length > 0 ? (
+          <Text className="px-1 font-sans text-[12px] text-muted-foreground-3">
+            O ícone aparece nas listas quando o item fica sem foto.
+          </Text>
+        ) : null}
       </View>
-      {visualMode === 'icon' ? (
-        <View className="gap-3">
-          <ItemIconPicker value={selectedIcon} onChange={setIconDraft} />
-          {photoEdit.preview ? (
-            <Text className="font-sans text-[13px] text-muted-foreground">
-              A foto será a capa do item. Para usar só o ícone, remova a foto na aba Foto.
-            </Text>
-          ) : null}
-        </View>
-      ) : (
-        <ItemPhotoBox
-          value={photoEdit.preview}
-          onChange={(image) => {
-            setPhotoDraft(image ?? (photoDraft ? undefined : null));
-          }}
-        />
-      )}
 
       <View className="gap-3 pt-2">
         <form.AppField name="title">
@@ -191,7 +146,7 @@ export function ItemForm({
 
       <form.AppForm>
         <View className="pt-3">
-          <form.SubmitButton label={submitLabel} pending={savePhotoMutation.isPending} />
+          <form.SubmitButton label={submitLabel} />
         </View>
       </form.AppForm>
 

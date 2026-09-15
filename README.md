@@ -1,4 +1,4 @@
-# Onde Tá?
+# cubbi
 
 Aplicativo universal para registrar onde objetos foram guardados e encontrá-los por inventário, cômodo, pasta ou busca. A interface segue o protótipo mobile fornecido e funciona em Android, iOS e web com Expo Router.
 
@@ -6,7 +6,7 @@ Aplicativo universal para registrar onde objetos foram guardados e encontrá-los
 
 - Bun
 - Expo SDK 57
-- API do Onde Tá acessível pelo dispositivo ou emulador
+- API do cubbi acessível pelo dispositivo ou emulador
 
 ## Configuração
 
@@ -40,7 +40,9 @@ WebP locais em `assets/icons-3d`, em quatro variantes (96, 256, 384 e 768 px) ge
 `bun run icons:optimize <arte>` a partir da arte original, que não é versionada. O `Icon3D` escolhe
 a variante pela densidade da tela porque o expo-image decodifica assets locais na resolução
 intrínseca do arquivo — um ícone de 768 px vira um bitmap de 2,25 MB mesmo dentro de uma view de
-20 dp. Os imports da
+20 dp. Os ícones de navegação (abas, engrenagem do cabeçalho e lupa da busca) seguem a mesma ideia
+em `assets/nav`, com dois tiers (128 e 256 px) gerados por `bun run icons:nav <pasta-da-arte>`; o
+mesmo comando rasteriza os PNGs @1x/@2x/@3x das abas do `NativeTabs` do iOS. Os imports da
 raiz dessas bibliotecas trazem módulos e assets que o app não usa. Imports apenas de tipos podem
 continuar na raiz, pois são removidos na compilação.
 

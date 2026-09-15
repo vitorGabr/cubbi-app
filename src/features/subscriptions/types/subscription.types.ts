@@ -4,6 +4,7 @@ export type SubscriptionPlan = 'free' | 'pro';
 
 export type SubscriptionLimits = {
   nodes: number;
+  imagesPerNode: number;
 };
 
 export type SubscriptionUsage = {

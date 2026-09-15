@@ -1,0 +1,73 @@
+import { CameraView } from 'expo-camera';
+import type { RefObject } from 'react';
+import { Linking, Pressable, Text, View } from 'react-native';
+
+import type { CameraCapture } from '@/features/nodes/hooks/use-camera-capture';
+import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { Spinner } from '@/shared/components/ui/spinner';
+
+type CameraViewfinderProps = {
+  camera: CameraCapture;
+  cameraRef: RefObject<CameraView | null>;
+};
+
+export function CameraViewfinder({ camera, cameraRef }: CameraViewfinderProps) {
+  const { permission } = camera;
+
+  if (permission && !permission.granted) {
+    return (
+      <View className="flex-1 items-center justify-center gap-4 px-8">
+        <Icon3D name="camera" size={88} />
+        <Text className="text-center font-sans-semibold text-[15px] leading-5.5 text-white/90">
+          Autorize a câmera para fotografar o item. Você também pode escolher fotos da galeria.
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          className="h-11 items-center justify-center rounded-md bg-white px-5 active:opacity-80"
+          onPress={() =>
+            permission.canAskAgain
+              ? void camera.requestPermission()
+              : void Linking.openSettings().catch(() => undefined)
+          }>
+          <Text className="font-sans-bold text-[15px] text-[#111827]">
+            {permission.canAskAgain ? 'Permitir câmera' : 'Abrir ajustes'}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <>
+      {camera.active && permission?.granted ? (
+        <CameraView
+          key={camera.facing}
+          ref={cameraRef}
+          facing={camera.facing}
+          flash={camera.flash}
+          mode="picture"
+          style={{ flex: 1 }}
+          onCameraReady={() => camera.setReady(true)}
+          onMountError={() => {
+            camera.setReady(false);
+            camera.setError(
+              'Não foi possível abrir a câmera. Você pode escolher fotos da galeria.',
+            );
+          }}
+        />
+      ) : null}
+      {!camera.ready && !camera.error ? (
+        <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
+          <Spinner color="#FFFFFF" size="lg" />
+        </View>
+      ) : null}
+      {camera.error ? (
+        <View className="absolute inset-x-5 bottom-5 rounded-xl bg-black/70 p-4">
+          <Text accessibilityLiveRegion="polite" className="text-center font-sans text-white">
+            {camera.error}
+          </Text>
+        </View>
+      ) : null}
+    </>
+  );
+}

@@ -17,7 +17,7 @@ import {
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useColors } from '@/shared/design/use-colors';
+import { useColors } from '@/shared/hooks/use-colors';
 import { cn } from '@/shared/lib/cn';
 
 export type SheetHandle = BottomSheetModal;
@@ -60,7 +60,6 @@ export function Sheet({
   contentClassName,
   children,
 }: SheetProps) {
-  const insets = useSafeAreaInsets();
   const colors = useColors();
   const innerRef = useRef<BottomSheetModal>(null);
 
@@ -86,7 +85,6 @@ export function Sheet({
   );
 
   const handleAction = onAction ?? (() => innerRef.current?.dismiss());
-  const paddingBottom = Math.max(insets.bottom, 16);
 
   return (
     <BottomSheetModal
@@ -103,7 +101,6 @@ export function Sheet({
       <SheetBody
         contentClassName={contentClassName}
         footer={footer}
-        paddingBottom={paddingBottom}
         scrollable={scrollable}
         title={title}
         onAction={handleAction}
@@ -119,7 +116,6 @@ type SheetBodyProps = Pick<
   'actionLabel' | 'contentClassName' | 'footer' | 'scrollable' | 'title'
 > &
   PropsWithChildren<{
-    paddingBottom: number;
     onAction: () => void;
   }>;
 
@@ -128,11 +124,15 @@ function SheetBody({
   children,
   contentClassName,
   footer,
-  paddingBottom,
   scrollable,
   title,
   onAction,
 }: SheetBodyProps) {
+  // Lido aqui dentro, no portal da raiz: na tela de uma aba nativa do iOS o SafeAreaProvider da
+  // aba soma a altura da tab bar, mas o sheet é desenhado por cima dela.
+  const insets = useSafeAreaInsets();
+  const paddingBottom = Math.max(insets.bottom, 16);
+
   if (scrollable) {
     return (
       <View style={{ flex: 1 }}>
@@ -199,24 +199,4 @@ function SheetFooter({
       {footer}
     </View>
   );
-}
-
-export function useSheet() {
-  const ref = useRef<SheetHandle>(null);
-  const presented = useRef(false);
-  const present = useCallback(() => {
-    if (ref.current) {
-      presented.current = true;
-      ref.current.present();
-    }
-  }, []);
-  const dismiss = useCallback(() => {
-    if (!presented.current) return;
-    presented.current = false;
-    ref.current?.dismiss();
-  }, []);
-  const onDismiss = useCallback(() => {
-    presented.current = false;
-  }, []);
-  return { ref, present, dismiss, onDismiss };
 }

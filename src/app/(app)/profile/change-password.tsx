@@ -25,6 +25,7 @@ export default function ChangePasswordScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           contentContainerClassName="grow pb-6"
+          contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <ScreenHeader subtitle="Use pelo menos 6 caracteres." title="Alterar senha" />

@@ -6,6 +6,7 @@ import { AppImage } from '@/shared/components/ui/app-image';
 import { HighlightedText } from '@/shared/components/ui/highlighted-text';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { itemIconOf } from '@/features/nodes/services/item-icon';
+import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 
 type SearchResultCardProps = {
   node: NodeListItem;
@@ -40,7 +41,7 @@ export function SearchResultCard({
           className="rounded-md bg-secondary"
           contentFit="cover"
           recyclingKey={node.id}
-          source={{ uri: node.thumbnailUrl, cacheKey: `thumb-${node.id}` }}
+          source={{ uri: node.thumbnailUrl, cacheKey: thumbnailCacheKey(node.thumbnailUrl) }}
           style={{ width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE }}
           transition={150}
         />

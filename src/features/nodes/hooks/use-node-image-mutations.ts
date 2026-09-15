@@ -1,11 +1,10 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { nodeKeys, nodeListKey } from '@/features/nodes/hooks/node.keys';
-import { deleteNodeImage, uploadNodeImage } from '@/features/nodes/services/apis';
-import { settleNodePhotoImages } from '@/features/nodes/services/node-photo-edit';
-import type { LocalNodeImage, NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
+import { deleteNodeImage } from '@/features/nodes/services/apis';
+import type { NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
 
-function invalidateImagesAndList(
+export function invalidateImagesAndList(
   queryClient: QueryClient,
   nodeId: string,
   parentId: string | null,
@@ -21,41 +20,15 @@ function invalidateImagesAndList(
   ]);
 }
 
-function settleImageQueries(
-  queryClient: QueryClient,
-  nodeId: string,
-  uploadedImage: NodeImage | undefined,
-  removedImageIds: string[],
-): void {
+function removeCachedImage(queryClient: QueryClient, nodeId: string, imageId: string): void {
+  const withoutImage = (images: NodeImage[]) => images.filter((image) => image.id !== imageId);
+
   queryClient.setQueryData<NodeImage[]>(nodeKeys.images(nodeId), (images) =>
-    images ? settleNodePhotoImages(images, uploadedImage, removedImageIds) : images,
+    images ? withoutImage(images) : images,
   );
   queryClient.setQueryData<NodeDetails>(nodeKeys.bundle(nodeId), (details) =>
-    details
-      ? {
-          ...details,
-          images: settleNodePhotoImages(details.images, uploadedImage, removedImageIds),
-        }
-      : details,
+    details ? { ...details, images: withoutImage(details.images) } : details,
   );
-}
-
-type UploadNodeImageVariables = {
-  nodeId: string;
-  parentId: string | null;
-  image: LocalNodeImage;
-};
-
-export function useUploadNodeImageMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ nodeId, image }: UploadNodeImageVariables) => uploadNodeImage(nodeId, image),
-    onSuccess: (image, variables) => {
-      settleImageQueries(queryClient, variables.nodeId, image, []);
-      return invalidateImagesAndList(queryClient, variables.nodeId, variables.parentId);
-    },
-  });
 }
 
 export function useDeleteNodeImageMutation(nodeId: string, parentId: string | null) {
@@ -64,49 +37,8 @@ export function useDeleteNodeImageMutation(nodeId: string, parentId: string | nu
   return useMutation({
     mutationFn: (imageId: string) => deleteNodeImage(nodeId, imageId),
     onSuccess: (_, imageId) => {
-      settleImageQueries(queryClient, nodeId, undefined, [imageId]);
+      removeCachedImage(queryClient, nodeId, imageId);
       return invalidateImagesAndList(queryClient, nodeId, parentId);
     },
-  });
-}
-
-type SaveNodePhotoVariables = {
-  nodeId: string;
-  parentId: string | null;
-  upload: LocalNodeImage | undefined;
-  removeImageIds: string[];
-};
-
-type SaveNodePhotoResult = {
-  uploadedImage: NodeImage | undefined;
-  removedImageIds: string[];
-};
-
-export function useSaveNodePhotoMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({
-      nodeId,
-      upload,
-      removeImageIds,
-    }: SaveNodePhotoVariables): Promise<SaveNodePhotoResult> => {
-      const uploadedImage = upload ? await uploadNodeImage(nodeId, upload) : undefined;
-      await Promise.all(removeImageIds.map((imageId) => deleteNodeImage(nodeId, imageId)));
-
-      return { uploadedImage, removedImageIds: removeImageIds };
-    },
-    onSuccess: (result, variables) => {
-      settleImageQueries(
-        queryClient,
-        variables.nodeId,
-        result.uploadedImage,
-        result.removedImageIds,
-      );
-      return invalidateImagesAndList(queryClient, variables.nodeId, variables.parentId);
-    },
-
-    onError: (_, variables) =>
-      invalidateImagesAndList(queryClient, variables.nodeId, variables.parentId),
   });
 }

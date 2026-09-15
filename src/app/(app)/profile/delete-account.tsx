@@ -63,7 +63,10 @@ export default function DeleteAccountScreen() {
   return (
     <Screen edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar style="auto" />
-      <ScrollView contentContainerClassName="grow gap-5 pb-6" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerClassName="grow gap-5 pb-6"
+        contentInsetAdjustmentBehavior="automatic"
+        showsVerticalScrollIndicator={false}>
         <ScreenHeader
           showBack={!deleted}
           subtitle={

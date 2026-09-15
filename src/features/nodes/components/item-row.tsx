@@ -2,6 +2,7 @@ import { type Href, Link } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { itemIconOf } from '@/features/nodes/services/item-icon';
+import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
@@ -39,7 +40,7 @@ export function ItemRow({ node, subtitle, showDate = true, href, onLongPress }: 
               className="rounded-md bg-secondary"
               contentFit="cover"
               recyclingKey={node.id}
-              source={{ uri: node.thumbnailUrl, cacheKey: `thumb-${node.id}` }}
+              source={{ uri: node.thumbnailUrl, cacheKey: thumbnailCacheKey(node.thumbnailUrl) }}
               style={{ width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE }}
               transition={150}
             />

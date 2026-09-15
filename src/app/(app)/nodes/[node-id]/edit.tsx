@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 import { ItemForm } from '@/features/nodes/forms/item-form';
 import { useNodeImagesQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
@@ -31,18 +31,14 @@ export default function EditNodeScreen() {
         ) : (
           <ScrollView
             contentContainerClassName="grow pb-6 pt-1"
+            contentInsetAdjustmentBehavior="automatic"
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
             <ItemForm
               images={imagesQuery.data}
               node={nodeQuery.data}
               submitLabel="Salvar alterações"
-              onSuccess={(_, { photoFailed }) => {
-                if (photoFailed) {
-                  Alert.alert('Alterações salvas sem a foto', 'Tente trocar a foto novamente.');
-                }
-                router.back();
-              }}
+              onSuccess={() => router.back()}
             />
           </ScrollView>
         )}

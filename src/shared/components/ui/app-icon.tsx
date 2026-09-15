@@ -31,9 +31,12 @@ import Search from 'lucide-react-native/icons/search';
 import Settings from 'lucide-react-native/icons/settings';
 import Smartphone from 'lucide-react-native/icons/smartphone';
 import Sun from 'lucide-react-native/icons/sun';
+import SwitchCamera from 'lucide-react-native/icons/switch-camera';
 import Trash2 from 'lucide-react-native/icons/trash';
 import User from 'lucide-react-native/icons/user';
 import X from 'lucide-react-native/icons/x';
+import Zap from 'lucide-react-native/icons/zap';
+import ZapOff from 'lucide-react-native/icons/zap-off';
 import type { LucideIcon } from 'lucide-react-native';
 import { withUniwind } from 'uniwind';
 
@@ -55,6 +58,9 @@ export type AppIconName =
   | 'email'
   | 'eye'
   | 'eye-off'
+  | 'flash'
+  | 'flash-off'
+  | 'flip-camera'
   | 'folder'
   | 'gallery'
   | 'help'
@@ -98,6 +104,9 @@ const icons: Record<AppIconName, LucideIcon> = {
   email: Mail,
   eye: Eye,
   'eye-off': EyeOff,
+  flash: Zap,
+  'flash-off': ZapOff,
+  'flip-camera': SwitchCamera,
   folder: Folder,
   gallery: Images,
   help: CircleQuestionMark,

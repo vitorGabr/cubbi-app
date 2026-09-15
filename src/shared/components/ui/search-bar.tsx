@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Pressable, TextInput, type TextInputProps, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
+import { NavIcon } from '@/shared/components/ui/nav-icon';
 import { cn } from '@/shared/lib/cn';
+
+const SEARCH_ICON_SIZE = 32;
 
 type SearchBarProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
   onClear?: () => void;
@@ -25,15 +28,15 @@ export function SearchBar({
   return (
     <View
       className={cn(
-        'flex-row items-center gap-3 rounded-lg border-[1.5px] bg-input px-4',
+        'flex-row items-center gap-3 rounded-lg border-[1.5px] bg-secondary px-4',
         size === 'lg' ? 'h-13' : 'h-12 rounded-md',
         focused ? 'border-primary' : 'border-transparent',
         className,
       )}>
-      <AppIcon
-        colorClassName={focused ? 'accent-foreground' : 'accent-muted-foreground-2'}
+      <NavIcon
         name="search"
-        size={22}
+        size={SEARCH_ICON_SIZE}
+        tintColorClassName={focused ? 'accent-foreground' : 'accent-muted-foreground-2'}
       />
       <TextInput
         autoCapitalize="none"
