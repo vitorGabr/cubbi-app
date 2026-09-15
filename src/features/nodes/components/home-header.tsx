@@ -1,22 +1,24 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppIconTile, BrandWordmark } from '@/shared/components/ui/brand-mark';
-import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
+import { NavIcon } from '@/shared/components/ui/nav-icon';
 import { hasNativeHeader } from '@/shared/lib/native-header';
+
+const GEAR_SIZE = 34;
 
 export function HomeHeader() {
   if (hasNativeHeader) {
     return (
       <NativeHeader
-        actions={[{ label: 'Configurações', icon: 'settings', onPress: openSettings }]}
         left={
-          <View className="flex-row items-center gap-2">
-            <AppIconTile transparent size={30} />
-            <BrandWordmark size={24} />
+          <View className="flex-row items-center gap-2.5">
+            <AppIconTile transparent className="-m-1" size={40} />
+            <BrandWordmark size={28} />
           </View>
         }
+        right={<SettingsButton />}
       />
     );
   }
@@ -24,17 +26,24 @@ export function HomeHeader() {
   return (
     <View className="flex-row items-center justify-between py-2">
       <View className="flex-row items-center gap-2.5">
-        <AppIconTile transparent size={40} />
-        <BrandWordmark />
+        <AppIconTile transparent className="-m-1.5" size={46} />
+        <BrandWordmark size={34} />
       </View>
-      <IconButton
-        accessibilityLabel="Configurações"
-        colorClassName="accent-primary"
-        icon="settings"
-        variant="ghost"
-        onPress={openSettings}
-      />
+      <SettingsButton />
     </View>
+  );
+}
+
+function SettingsButton() {
+  return (
+    <Pressable
+      accessibilityLabel="Configurações"
+      accessibilityRole="button"
+      className="active:opacity-60"
+      hitSlop={10}
+      onPress={openSettings}>
+      <NavIcon name="gear" size={GEAR_SIZE} tintColorClassName="accent-primary" />
+    </Pressable>
   );
 }
 

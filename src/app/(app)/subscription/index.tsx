@@ -1,7 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import { PremiumHero } from '@/features/subscriptions/components/premium-hero';
 import { SubscriptionCta } from '@/features/subscriptions/components/subscription-cta';
 import { SubscriptionError } from '@/features/subscriptions/components/subscription-error';
 import { SubscriptionHeader } from '@/features/subscriptions/components/subscription-header';
@@ -28,7 +27,7 @@ export default function SubscriptionRoute() {
     <Screen contentClassName="px-0" edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar style="auto" />
       <ScrollView
-        contentContainerClassName="grow gap-6 px-5 pb-4"
+        contentContainerClassName="grow gap-5 px-5 pb-4"
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={
           <RefreshControl
@@ -40,7 +39,6 @@ export default function SubscriptionRoute() {
         }
         showsVerticalScrollIndicator={false}>
         <SubscriptionHeader subscription={subscription} />
-        <PremiumHero />
         <SubscriptionPlan
           {...{
             copy,

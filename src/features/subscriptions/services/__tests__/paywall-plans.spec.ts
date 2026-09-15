@@ -45,7 +45,7 @@ describe('planos da paywall', () => {
   it('descreve o anual com o teste grátis e o preço do ciclo inteiro', () => {
     const [plan] = getPaywallPlans([annual, monthly]);
 
-    expect(plan?.title).toBe('Anual');
+    expect(plan?.title).toBe('Plano anual');
     expect(plan?.subtitle).toBe('7 dias grátis, depois R$ 299,00/ano');
     expect(plan?.monthlyPriceString).toBe('R$ 24,92');
   });
@@ -78,7 +78,7 @@ describe('planos da paywall', () => {
     ]);
 
     expect(plans).toHaveLength(1);
-    expect(plans[0]?.subtitle).toBe('Cancele quando quiser');
+    expect(plans[0]?.subtitle).toBe('Renova todo mês · sem fidelidade');
     expect(plans[0]?.monthlyPriceString).toBe('R$ 29,90');
   });
 });
@@ -89,15 +89,15 @@ describe('botão e letra miúda', () => {
 
     expect(getPaywallCtaLabel(plan)).toBe('Começar 7 dias grátis');
     expect(getPaywallFootnote(plan)).toBe(
-      'Sem cobrança até o fim do teste. Cancele a qualquer momento.',
+      'Sem cobrança até o fim do teste. Depois, cobrança recorrente via App Store ou Google Play.',
     );
   });
 
-  it('cai para assinar direto quando não há trial ou nenhum plano marcado', () => {
+  it('mostra o preço no botão quando não há trial, e assina direto sem plano marcado', () => {
     const [plan] = getPaywallPlans([monthly]);
 
-    expect(getPaywallCtaLabel(plan)).toBe('Assinar agora');
+    expect(getPaywallCtaLabel(plan)).toBe('Assinar por R$ 29,90/mês');
     expect(getPaywallCtaLabel(undefined)).toBe('Assinar agora');
-    expect(getPaywallFootnote(plan)).toBe('Renovação automática. Cancele a qualquer momento.');
+    expect(getPaywallFootnote(plan)).toBe('Cobrança recorrente via App Store ou Google Play.');
   });
 });

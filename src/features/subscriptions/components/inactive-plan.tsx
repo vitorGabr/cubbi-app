@@ -1,47 +1,45 @@
-import { Text, View } from 'react-native';
-
+import { PaywallBenefits } from '@/features/subscriptions/components/paywall-benefits';
+import { PaywallHeadline } from '@/features/subscriptions/components/paywall-headline';
+import { PaywallUsageCard } from '@/features/subscriptions/components/paywall-usage-card';
 import { PlanAvailability } from '@/features/subscriptions/components/plan-availability';
 import type { SubscriptionState } from '@/features/subscriptions/hooks/use-subscription';
-import { AppIcon } from '@/shared/components/ui/app-icon';
+import {
+  getPaywallHeadline,
+  getPaywallUsage,
+} from '@/features/subscriptions/services/paywall-copy';
 
 type InactivePlanProps = Pick<
   SubscriptionState,
-  'copy' | 'plans' | 'selectedPlan' | 'setChosenPackage' | 'subscription'
+  'copy' | 'plans' | 'selectedPlan' | 'server' | 'setChosenPackage' | 'subscription'
 >;
 
 export function InactivePlan({
   copy,
   plans,
   selectedPlan,
+  server,
   setChosenPackage,
   subscription,
 }: InactivePlanProps) {
+  const usage = getPaywallUsage(server);
+  const headline = getPaywallHeadline(copy, usage);
+
   return (
     <>
-      <View className="items-center gap-2 px-1">
-        <Text className="text-center font-sans-extrabold text-[26px] leading-7.5 tracking-[-0.8px] text-foreground">
-          {copy.title}
-        </Text>
-        <Text className="text-center font-sans text-[15px] leading-5.5 text-muted-foreground">
-          {copy.subtitle}
-        </Text>
-      </View>
-      <View className="gap-3.5">
-        {copy.benefits.map((benefit) => (
-          <View className="flex-row items-center gap-3" key={benefit}>
-            <View className="h-6.5 w-6.5 items-center justify-center rounded-full bg-accent">
-              <AppIcon colorClassName="accent-primary" name="check" size={14} strokeWidth={3} />
-            </View>
-            <Text className="font-sans-semibold text-[15px] text-foreground">{benefit}</Text>
-          </View>
-        ))}
-      </View>
+      <PaywallHeadline
+        badge={headline.badge}
+        subtitle={headline.subtitle}
+        title={headline.title}
+        tone={headline.tone}
+      />
+      {usage ? <PaywallUsageCard usage={usage} /> : null}
       <PlanAvailability
         plans={plans}
         selectedPlan={selectedPlan}
         setChosenPackage={setChosenPackage}
         subscription={subscription}
       />
+      <PaywallBenefits benefits={copy.benefits} />
     </>
   );
 }

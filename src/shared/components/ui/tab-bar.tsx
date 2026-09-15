@@ -3,26 +3,28 @@ import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
-import { Icon3D } from '@/shared/components/ui/icon-3d/icon-3d';
+import { NavIcon, type NavIconName } from '@/shared/components/ui/nav-icon';
 import { cn } from '@/shared/lib/cn';
 
 type TabItem = {
   route: string | null;
   label: string;
-  icon: AppIconName;
+  icon: NavIconName;
+  /** O ícone de "Adicionar" tem duas cores próprias: não recebe tint. */
+  tinted: boolean;
   href?: Href;
 };
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 const TAB_ITEMS: TabItem[] = [
-  { route: '(home)', label: 'Início', icon: 'home' },
-  { route: null, label: 'Adicionar', icon: 'add-circle', href: '/nodes/create' },
-  { route: 'settings', label: 'Mais', icon: 'more' },
+  { route: '(home)', label: 'Início', icon: 'home', tinted: true },
+  { route: null, label: 'Adicionar', icon: 'add', tinted: false, href: '/nodes/create' },
+  { route: 'settings', label: 'Mais', icon: 'more', tinted: true },
 ];
 
 const MIN_BOTTOM_PADDING = 10;
+const ICON_SIZE = 28;
 
 export function TabBar({ state, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
@@ -65,16 +67,13 @@ export function TabBar({ state, navigation }: TabBarProps) {
             key={item.label}
             onPress={onPress}>
             <View className="h-9 items-center justify-center">
-              {item.route === null ? (
-                <Icon3D name="adicionar" size={36} />
-              ) : (
-                <AppIcon
-                  colorClassName={focused ? 'accent-primary' : 'accent-muted-foreground'}
-                  name={item.icon}
-                  size={26}
-                  strokeWidth={focused ? 2.4 : 2}
-                />
-              )}
+              <NavIcon
+                name={item.icon}
+                size={ICON_SIZE}
+                tintColorClassName={
+                  item.tinted ? (focused ? 'accent-primary' : 'accent-muted-foreground') : undefined
+                }
+              />
             </View>
             <Text
               className={cn(

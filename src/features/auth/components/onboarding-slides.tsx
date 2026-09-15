@@ -28,7 +28,7 @@ export const ONBOARDING_SLIDES: OnboardingSlide[] = [
   {
     key: 'search',
     title: 'Encontre em segundos',
-    description: 'Digite o nome e o Onde Tá mostra o ambiente e o lugar exato.',
+    description: 'Digite o nome e o cubbi mostra o ambiente e o lugar exato.',
     illustration: SearchIllustration,
   },
 ];

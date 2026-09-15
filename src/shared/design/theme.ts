@@ -63,6 +63,7 @@ export const colorVariables = {
   surface: '--color-surface',
   surfaceSecondary: '--color-surface-secondary',
   surfaceTertiary: '--color-surface-tertiary',
+  surfaceUsage: '--color-surface-usage',
   skeleton: '--color-skeleton',
 } as const;
 

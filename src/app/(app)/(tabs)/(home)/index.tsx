@@ -15,14 +15,16 @@ import { HomeRemindersSection } from '@/features/reminders/components/home-remin
 import { useUpcomingRemindersQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
-import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
 import { ListDivider } from '@/shared/components/ui/list-row';
+import { NavIcon } from '@/shared/components/ui/nav-icon';
 import { Screen } from '@/shared/components/ui/screen';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 import { hasNativeHeader } from '@/shared/lib/native-header';
+
+const SEARCH_ICON_SIZE = 32;
 
 const HOME_ENVIRONMENTS_LIMIT = 4;
 const HOME_RECENT_ITEMS_LIMIT = 5;
@@ -97,9 +99,13 @@ export default function HomeScreen() {
         <Pressable
           accessibilityLabel="Buscar um item"
           accessibilityRole="search"
-          className="h-13 flex-row items-center gap-3 rounded-lg bg-input px-4 active:bg-surface-tertiary"
+          className="h-13 flex-row items-center gap-3 rounded-lg bg-secondary px-4 active:bg-surface-tertiary"
           onPress={openSearch}>
-          <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={22} />
+          <NavIcon
+            name="search"
+            size={SEARCH_ICON_SIZE}
+            tintColorClassName="accent-muted-foreground-2"
+          />
           <Text className="font-sans-medium text-[17px] text-muted-foreground-2">
             Buscar um item...
           </Text>

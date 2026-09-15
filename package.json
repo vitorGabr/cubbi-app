@@ -21,6 +21,7 @@
     "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test && bunx expo-doctor",
     "icons:optimize": "bun scripts/optimize-3d-icons.ts",
     "icons:native": "bun scripts/generate-native-icons.ts",
+    "icons:nav": "bun scripts/generate-nav-icons.ts",
     "brand:generate": "bun scripts/generate-brand-assets.ts"
   },
   "dependencies": {
@@ -80,6 +81,7 @@
     "valibot": "^1.5.0"
   },
   "devDependencies": {
+    "@shadcn/lint": "^0.1.0",
     "@types/bun": "^1.4.2",
     "@types/react": "~19.2.4",
     "babel-plugin-react-compiler": "1.0.0",

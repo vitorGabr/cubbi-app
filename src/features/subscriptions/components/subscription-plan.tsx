@@ -28,30 +28,33 @@ export function SubscriptionPlan({
   setChosenPackage,
   subscription,
 }: SubscriptionPlanProps) {
-  if (isActive)
+  if (isActive) {
+    const activePackage = subscription.packages.find(
+      (item) => item.productIdentifier === entitlement?.productIdentifier,
+    );
+
     return (
       <ActivePlan
-        billingLine={formatBillingLine(
-          entitlement,
-          subscription.packages.find(
-            (item) => item.productIdentifier === entitlement?.productIdentifier,
-          ),
-        )}
+        billingLine={formatBillingLine(entitlement, activePackage)}
         canManage={subscription.isSupported && subscription.hasApiKey}
+        planLabel={activePackage?.period === 'annual' ? 'Plano anual' : 'Plano mensal'}
         storeName={getStoreName(entitlement?.store ?? null)}
         usedLabel={
           server
-            ? `${server.usage.nodes} ${server.usage.nodes === 1 ? 'item' : 'itens'} cadastrados`
+            ? `${server.usage.nodes} ${server.usage.nodes === 1 ? 'item' : 'itens'} guardados`
             : null
         }
         onManage={subscription.openManagement}
       />
     );
+  }
+
   return (
     <InactivePlan
       copy={copy}
       plans={plans}
       selectedPlan={selectedPlan}
+      server={server}
       setChosenPackage={setChosenPackage}
       subscription={subscription}
     />

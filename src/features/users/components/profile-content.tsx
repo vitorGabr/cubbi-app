@@ -53,7 +53,9 @@ export function ProfileContent({
           icon="email"
           label="E-mail"
           trailing={
-            meQuery.data?.emailVerified ? <Badge label="Verificado" variant="accent" /> : undefined
+            meQuery.data?.emailVerified ? (
+              <Badge className="self-center" label="Verificado" variant="accent" />
+            ) : undefined
           }
           value={email}
         />

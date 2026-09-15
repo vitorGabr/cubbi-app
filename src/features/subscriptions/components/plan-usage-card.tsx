@@ -11,6 +11,8 @@ import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
 import { usePrimaryGradient } from '@/shared/hooks/use-colors';
 
+const PLAN_ICON_SIZE = 40;
+
 type PlanUsageCardProps = {
   subscription: Subscription | undefined;
   isPremium: boolean;
@@ -38,7 +40,7 @@ export function PlanUsageCard({ subscription, isPremium, onPress }: PlanUsageCar
         start={{ x: 0, y: 0 }}
         style={{ borderRadius: 20 }}>
         <View className="flex-row items-center gap-3.5 px-4 py-3.5">
-          <Icon3D name="caixa-aberta" size={48} />
+          <Icon3D name="caixa-aberta" size={PLAN_ICON_SIZE} />
           <View className="min-w-0 flex-1">
             <Text className="font-sans-extrabold text-[15px] text-white" numberOfLines={1}>
               {subscription ? title : 'Carregando plano...'}

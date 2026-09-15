@@ -91,8 +91,11 @@ export function ScreenHeader({
       <View className="gap-1.5">
         <View className="flex-row items-center justify-between">
           <Text
-            className="min-w-0 flex-1 font-sans-extrabold text-[28px] leading-8 tracking-[-0.8px] text-foreground"
-            numberOfLines={2}>
+            numberOfLines={2}
+            className={cn(
+              'min-w-0 flex-1 font-sans-extrabold tracking-[-0.8px] text-foreground',
+              variant === 'plain' ? 'text-[26px] leading-7.5' : 'text-[28px] leading-8',
+            )}>
             {title}
           </Text>
           {variant === 'plain' ? right : null}

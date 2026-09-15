@@ -14,6 +14,7 @@ import { PlanUsageCard } from '@/features/subscriptions/components/plan-usage-ca
 import { usePlanAccess } from '@/features/subscriptions/hooks/use-plan-access';
 import { useSubscriptionQuery } from '@/features/subscriptions/hooks/use-subscription-query';
 import { useMeQuery } from '@/features/users/hooks/use-me-query';
+import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { Card } from '@/shared/components/ui/card';
 import { ListDivider, ListGroup, ListRow } from '@/shared/components/ui/list-row';
@@ -57,9 +58,9 @@ export default function MoreScreen() {
 
         <Card
           accessibilityLabel="Abrir perfil"
-          className="flex-row items-center gap-3.5 px-4 py-3.5"
+          className="flex-row items-center gap-3.5 rounded-2xl px-4 py-3.5"
           onPress={() => router.push('/profile')}>
-          <Avatar imageUri={meQuery.data?.image} name={name} />
+          <Avatar imageUri={meQuery.data?.image} name={name} size="md" />
           <View className="min-w-0 flex-1">
             <Text className="font-sans-bold text-[17px] text-foreground" numberOfLines={1}>
               {name}
@@ -68,7 +69,7 @@ export default function MoreScreen() {
               {email}
             </Text>
           </View>
-          <Text className="font-sans text-muted-foreground-3">›</Text>
+          <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
         </Card>
 
         <PlanUsageCard

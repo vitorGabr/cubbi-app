@@ -18,6 +18,7 @@ type NativeHeaderProps = {
   hideBack?: boolean;
   left?: ReactElement;
   leftAction?: HeaderAction;
+  right?: ReactElement;
   actions?: HeaderAction[];
 };
 
@@ -27,6 +28,7 @@ export function NativeHeader({
   hideBack = false,
   left,
   leftAction,
+  right,
   actions = [],
 }: NativeHeaderProps) {
   if (!hasNativeHeader) {
@@ -48,8 +50,11 @@ export function NativeHeader({
           {left ? <Stack.Toolbar.View hidesSharedBackground>{left}</Stack.Toolbar.View> : null}
         </Stack.Toolbar>
       ) : null}
-      {actions.length > 0 ? (
-        <Stack.Toolbar placement="right">{actions.map(toolbarButton)}</Stack.Toolbar>
+      {actions.length > 0 || right ? (
+        <Stack.Toolbar placement="right">
+          {actions.map(toolbarButton)}
+          {right ? <Stack.Toolbar.View hidesSharedBackground>{right}</Stack.Toolbar.View> : null}
+        </Stack.Toolbar>
       ) : null}
     </>
   );

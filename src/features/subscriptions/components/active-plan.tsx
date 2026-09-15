@@ -1,13 +1,18 @@
 import { Text, View } from 'react-native';
 
-import { PREMIUM_IMAGES_PER_NODE } from '@/features/subscriptions/services/plan-access';
-import { Card } from '@/shared/components/ui/card';
+import { PaywallBenefits } from '@/features/subscriptions/components/paywall-benefits';
+import { PaywallHeadline } from '@/features/subscriptions/components/paywall-headline';
+import {
+  PAYWALL_BENEFITS,
+  PAYWALL_PREMIUM_BADGE,
+} from '@/features/subscriptions/services/paywall-copy';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { ListDivider, ListGroup, ListRow } from '@/shared/components/ui/list-row';
 
 type ActivePlanProps = {
   billingLine: string | null;
   usedLabel: string | null;
+  planLabel: string;
   storeName: string;
   canManage: boolean;
   onManage: () => void;
@@ -16,27 +21,32 @@ type ActivePlanProps = {
 export function ActivePlan({
   billingLine,
   usedLabel,
+  planLabel,
   storeName,
   canManage,
   onManage,
 }: ActivePlanProps) {
   return (
     <View className="gap-5">
-      <View className="items-center gap-2 px-1">
-        <Text className="text-center font-sans-extrabold text-[26px] leading-7.5 tracking-[-0.8px] text-foreground">
-          Você é Premium
-        </Text>
-        <Text className="text-center font-sans text-[15px] leading-5.5 text-muted-foreground">
-          {[usedLabel, billingLine].filter(Boolean).join(' · ') || 'Itens e ambientes ilimitados.'}
-        </Text>
-      </View>
-      <Card className="flex-row items-center gap-3 px-4 py-3.5" variant="accent">
+      <PaywallHeadline
+        badge={PAYWALL_PREMIUM_BADGE}
+        subtitle={
+          usedLabel
+            ? `${usedLabel} e espaço de sobra. Itens, ambientes e fotos sem limite.`
+            : 'Itens, ambientes e fotos sem limite, neste aparelho e em qualquer outro com a sua conta.'
+        }
+        title={'Seu cubbi é\nilimitado'}
+      />
+      <View className="flex-row items-center gap-3.5 rounded-[22px] border-2 border-primary bg-card p-4.5">
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="font-sans-bold text-[14px] text-muted-foreground">{planLabel}</Text>
+          <Text className="font-sans text-[13px] text-muted-foreground">
+            {billingLine ?? 'Assinatura ativa'}
+          </Text>
+        </View>
         <Icon3D name="confirmacao" size={40} />
-        <Text className="min-w-0 flex-1 font-sans-semibold text-[15px] leading-5 text-foreground">
-          Itens e ambientes ilimitados e até {PREMIUM_IMAGES_PER_NODE} fotos por item, neste
-          aparelho e em qualquer outro com a sua conta.
-        </Text>
-      </Card>
+      </View>
+      <PaywallBenefits benefits={PAYWALL_BENEFITS} />
       {canManage ? (
         <ListGroup>
           <ListRow icon="calendar" title={`Gerenciar na ${storeName}`} onPress={onManage} />

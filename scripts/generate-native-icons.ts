@@ -1,9 +1,11 @@
 /**
- * Gera os PNGs usados pela navegação nativa do iOS (tab bar e botões do header).
+ * Gera os PNGs do Lucide usados pela navegação nativa do iOS (botões do header).
  *
  * `NativeTabs` e `Stack.Toolbar` só aceitam imagens, não componentes SVG. Para manter os mesmos
  * ícones do Lucide usados no restante do app, rasterizamos os traços em @1x/@2x/@3x como imagens
  * "template" (preto sobre transparente): o iOS aplica a cor do tema na hora de desenhar.
+ *
+ * Os ícones das abas vêm da arte do design, não do Lucide: veja `bun run icons:nav`.
  *
  * Uso: bun run icons:native
  */
@@ -33,16 +35,9 @@ const ROOT = join(import.meta.dir, '..', 'assets');
 const OUTPUT_DIR = join(ROOT, 'native-icons');
 const SCALES = [1, 2, 3] as const;
 const LUCIDE_SIZE = 24;
-const ADD_TAB_SIZE = 28;
 
-// A aba selecionada usa traço mais grosso, igual à tab bar customizada do Android.
 const LUCIDE_ICONS: LucideIconSpec[] = [
-  { output: 'house', lucide: 'house', strokeWidth: 2 },
-  { output: 'house-selected', lucide: 'house', strokeWidth: 2.4 },
-  { output: 'ellipsis', lucide: 'ellipsis', strokeWidth: 2 },
-  { output: 'ellipsis-selected', lucide: 'ellipsis', strokeWidth: 2.4 },
   { output: 'ellipsis-vertical', lucide: 'ellipsis-vertical', strokeWidth: 2 },
-  { output: 'settings', lucide: 'settings', strokeWidth: 2 },
   { output: 'x', lucide: 'x', strokeWidth: 2 },
   { output: 'chevron-left', lucide: 'chevron-left', strokeWidth: 2 },
 ];
@@ -91,17 +86,3 @@ await Promise.all(
     console.log(`✓ ${output}`);
   }),
 );
-
-// A aba "Adicionar" mantém o ícone 3D colorido, renderizado como imagem original (sem tint).
-await Promise.all(
-  SCALES.map((scale) =>
-    sharp(join(ROOT, 'icons-3d', '256', 'adicionar.webp'))
-      .resize(ADD_TAB_SIZE * scale, ADD_TAB_SIZE * scale, {
-        fit: 'contain',
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      })
-      .png()
-      .toFile(outputPath('add-tab', scale)),
-  ),
-);
-console.log('✓ add-tab');
