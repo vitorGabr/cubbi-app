@@ -32,7 +32,7 @@ export function SearchHeader(props: SearchHeaderProps) {
         onSubmitEditing={() => submitSearch(text, props)}
       />
       <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()}>
-        <Text className="font-sans-semibold text-[15px] text-primary">Cancelar</Text>
+        <Text className="font-sans-semibold text-subhead text-primary">Cancelar</Text>
       </Pressable>
     </View>
   );

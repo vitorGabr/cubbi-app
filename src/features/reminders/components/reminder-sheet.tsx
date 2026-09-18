@@ -120,10 +120,10 @@ export function ReminderSheet({
             <Icon3D name="bloco-de-notas" size={34} />
           </View>
           <View className="min-w-0 flex-1">
-            <Text className="font-sans-extrabold text-[22px] tracking-[-0.5px] text-foreground">
+            <Text className="font-sans-extrabold text-2xl tracking-tight text-foreground">
               Lembrar deste item
             </Text>
-            <Text className="mt-0.5 font-sans text-[14px] text-muted-foreground" numberOfLines={1}>
+            <Text className="mt-0.5 font-sans text-sm text-muted-foreground" numberOfLines={1}>
               {contextLabel ? `${nodeTitle} · ${contextLabel}` : nodeTitle}
             </Text>
           </View>
@@ -146,10 +146,10 @@ export function ReminderSheet({
                   onPress={() => setKind(option.kind)}>
                   <Icon3D name={option.icon} size={30} />
                   <View className="min-w-0 flex-1">
-                    <Text className="font-sans-bold text-[15px] text-foreground">
+                    <Text className="font-sans-bold text-subhead text-foreground">
                       {option.label}
                     </Text>
-                    <Text className="font-sans text-[12px] text-muted-foreground">
+                    <Text className="font-sans text-xs text-muted-foreground">
                       {option.description}
                     </Text>
                   </View>

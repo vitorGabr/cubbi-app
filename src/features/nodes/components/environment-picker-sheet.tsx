@@ -123,7 +123,7 @@ export function EnvironmentPickerSheet({
               />
             ))}
             {visibleEnvironments.length === 0 && normalizedQuery ? (
-              <Text className="px-3 py-4 text-center font-sans text-[14px] text-muted-foreground">
+              <Text className="px-3 py-4 text-center font-sans text-sm text-muted-foreground">
                 Nenhum ambiente com “{query.trim()}”.
               </Text>
             ) : null}

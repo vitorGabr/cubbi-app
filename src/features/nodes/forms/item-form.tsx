@@ -75,12 +75,12 @@ export function ItemForm({
       {node ? <ItemPhotosRow images={images} node={node} /> : null}
 
       <View className="gap-2 pt-1">
-        <Text className="px-1 font-sans-semibold text-[12px] leading-4 text-muted-foreground">
+        <Text className="px-1 font-sans-semibold text-xs leading-4 text-muted-foreground">
           Ícone
         </Text>
         <ItemIconPicker value={selectedIcon} onChange={setIconDraft} />
         {images.length > 0 ? (
-          <Text className="px-1 font-sans text-[12px] text-muted-foreground-3">
+          <Text className="px-1 font-sans text-xs text-muted-foreground-3">
             O ícone aparece nas listas quando o item fica sem foto.
           </Text>
         ) : null}
@@ -137,7 +137,7 @@ export function ItemForm({
             />
           )}
         </form.AppField>
-        <Text className="-mt-1 px-1 font-sans text-[12px] text-muted-foreground-3">
+        <Text className="-mt-1 px-1 font-sans text-xs text-muted-foreground-3">
           Observação é opcional. Diga o lugar exato para achar mais rápido.
         </Text>
       </View>

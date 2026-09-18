@@ -41,11 +41,11 @@ export function EnvironmentHeader({ environment, onMore, onSearch }: Environment
         <Icon3D name={environmentIconOf(environment)} size={88} />
         <View className="min-w-0 flex-1">
           <Text
-            className="font-sans-extrabold text-[26px] leading-8 tracking-[-0.6px] text-foreground"
+            className="font-sans-extrabold text-3xl leading-8 tracking-tight text-foreground"
             numberOfLines={2}>
             {environment.title}
           </Text>
-          <Text className="mt-1 font-sans text-[15px] text-muted-foreground">
+          <Text className="mt-1 font-sans text-subhead text-muted-foreground">
             {itemCountLabel(environment.childrenCount)}
           </Text>
         </View>
@@ -58,7 +58,7 @@ export function EnvironmentHeader({ environment, onMore, onSearch }: Environment
           className="h-12 flex-row items-center gap-3 rounded-md bg-input px-4 active:bg-surface-tertiary"
           onPress={onSearch}>
           <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={20} />
-          <Text className="font-sans-medium text-[15px] text-muted-foreground-2">
+          <Text className="font-sans-medium text-subhead text-muted-foreground-2">
             Buscar neste ambiente
           </Text>
         </Pressable>

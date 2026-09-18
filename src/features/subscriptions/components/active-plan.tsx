@@ -37,10 +37,10 @@ export function ActivePlan({
         }
         title={'Seu cubbi é\nilimitado'}
       />
-      <View className="flex-row items-center gap-3.5 rounded-[22px] border-2 border-primary bg-card p-4.5">
+      <View className="flex-row items-center gap-3.5 rounded-panel border-2 border-primary bg-card p-4.5">
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text className="font-sans-bold text-[14px] text-muted-foreground">{planLabel}</Text>
-          <Text className="font-sans text-[13px] text-muted-foreground">
+          <Text className="font-sans-bold text-sm text-muted-foreground">{planLabel}</Text>
+          <Text className="font-sans text-footnote text-muted-foreground">
             {billingLine ?? 'Assinatura ativa'}
           </Text>
         </View>

@@ -111,7 +111,7 @@ function ListRowContent({
       <View className="min-w-0 flex-1">
         <Text
           className={cn(
-            'font-sans-bold text-[15px] leading-5',
+            'font-sans-bold text-subhead leading-5',
             destructive ? 'text-destructive' : 'text-foreground',
           )}
           numberOfLines={1}>
@@ -119,7 +119,7 @@ function ListRowContent({
         </Text>
         {subtitle ? (
           <Text
-            className="mt-0.5 font-sans text-[13px] leading-4.5 text-muted-foreground"
+            className="mt-0.5 font-sans text-footnote leading-4.5 text-muted-foreground"
             numberOfLines={1}>
             {subtitle}
           </Text>
@@ -127,7 +127,7 @@ function ListRowContent({
       </View>
       {trailing ??
         (value ? (
-          <Text className={cn('font-sans text-[13px] text-muted-foreground', valueClassName)}>
+          <Text className={cn('font-sans text-footnote text-muted-foreground', valueClassName)}>
             {value}
           </Text>
         ) : null)}

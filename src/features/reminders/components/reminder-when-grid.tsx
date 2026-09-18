@@ -53,7 +53,7 @@ export function ReminderWhenGrid({
         />
         <Text
           className={cn(
-            'min-w-0 flex-1 font-sans-bold text-[15px]',
+            'min-w-0 flex-1 font-sans-bold text-subhead',
             customSelected ? 'text-primary' : 'text-foreground',
           )}
           numberOfLines={2}>
@@ -86,14 +86,14 @@ function PresetCard({ label, hint, selected, disabled, onPress }: PresetCardProp
       disabled={disabled}
       onPress={onPress}>
       <Text
-        className={cn('font-sans-bold text-[15px]', selected ? 'text-primary' : 'text-foreground')}>
+        className={cn(
+          'font-sans-bold text-subhead',
+          selected ? 'text-primary' : 'text-foreground',
+        )}>
         {label}
       </Text>
       <Text
-        className={cn(
-          'font-sans text-[12px]',
-          selected ? 'text-primary' : 'text-muted-foreground',
-        )}>
+        className={cn('font-sans text-xs', selected ? 'text-primary' : 'text-muted-foreground')}>
         {hint}
       </Text>
     </Pressable>

@@ -32,14 +32,14 @@ export function CameraPhotoStrip({
   onReorder,
 }: CameraPhotoStripProps) {
   return (
-    <View className="mx-3 mt-3 rounded-[22px] bg-white/10 px-3 pb-3 pt-3">
+    <View className="mx-3 mt-3 rounded-panel bg-white/10 px-3 pb-3 pt-3">
       <View className="flex-row items-center justify-between px-1">
-        <Text className="font-sans-bold text-[12px] tracking-[0.4px] text-white/70">
+        <Text className="font-sans-bold text-xs tracking-wider text-white/70">
           FOTOS DESTE ITEM
         </Text>
         {showReorder ? (
           <Pressable accessibilityRole="button" disabled={disabled} hitSlop={8} onPress={onReorder}>
-            <Text className="font-sans-bold text-[12px] text-[#3FD3A9]">Reordenar</Text>
+            <Text className="font-sans-bold text-xs text-camera-accent">Reordenar</Text>
           </Pressable>
         ) : null}
       </View>
@@ -53,7 +53,7 @@ export function CameraPhotoStrip({
             <View
               className={cn(
                 'flex-1 overflow-hidden rounded-lg bg-white/10',
-                index === 0 && 'border-2 border-[#3FD3A9]',
+                index === 0 && 'border-2 border-camera-accent',
               )}>
               <PhotoImage className="h-full w-full" photo={photo} />
             </View>
@@ -79,7 +79,7 @@ export function CameraPhotoStrip({
             disabled={disabled}
             onPress={onAdd}>
             <AppIcon color="rgba(255,255,255,0.85)" name="add" size={18} strokeWidth={2.5} />
-            <Text className="font-sans-bold text-[10px] text-white/80">Mais</Text>
+            <Text className="font-sans-bold text-2xs text-white/80">Mais</Text>
             {needsPremium ? <PremiumBadge /> : null}
           </Pressable>
         ) : null}

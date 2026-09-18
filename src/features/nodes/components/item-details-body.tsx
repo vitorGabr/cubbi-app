@@ -29,7 +29,7 @@ export function ItemDetailsBody({
     <View className="-mt-7 gap-4 rounded-t-3xl bg-card px-5 pb-6 pt-6">
       <View className="flex-row items-start justify-between gap-3">
         <Text
-          className="min-w-0 flex-1 font-sans-extrabold text-[28px] leading-8 tracking-[-0.8px] text-foreground"
+          className="min-w-0 flex-1 font-sans-extrabold text-4xl leading-8 tracking-tighter text-foreground"
           numberOfLines={3}>
           {node.title}
         </Text>
@@ -50,11 +50,9 @@ export function ItemDetailsBody({
           <Icon3D name="caixa-aberta" size={52} />
         )}
         <View className="min-w-0 flex-1">
-          <Text className="font-sans-bold text-[12px] uppercase tracking-[0.3px] text-primary">
-            Tá em
-          </Text>
+          <Text className="font-sans-bold text-xs uppercase tracking-wide text-primary">Tá em</Text>
           <Text
-            className="mt-0.5 font-sans-extrabold text-[18px] tracking-[-0.3px] text-foreground"
+            className="mt-0.5 font-sans-extrabold text-lg tracking-snug text-foreground"
             numberOfLines={1}>
             {environmentTitle ?? 'Sem ambiente'}
           </Text>
@@ -62,7 +60,7 @@ export function ItemDetailsBody({
             <View className="mt-0.5 flex-row items-center gap-1">
               <Icon3D name="localizacao" size={16} />
               <Text
-                className="min-w-0 flex-1 font-sans-semibold text-[13px] text-primary"
+                className="min-w-0 flex-1 font-sans-semibold text-footnote text-primary"
                 numberOfLines={1}>
                 {note}
               </Text>
@@ -77,7 +75,7 @@ export function ItemDetailsBody({
       {note.length > 0 && !inlineNote ? (
         <Card className="flex-row items-start gap-3 px-3.5 py-3" variant="filled">
           <Icon3D name="bloco-de-notas" size={30} />
-          <Text className="min-w-0 flex-1 font-sans text-[14px] leading-5.25 text-foreground">
+          <Text className="min-w-0 flex-1 font-sans text-sm leading-5.25 text-foreground">
             {note}
           </Text>
         </Card>

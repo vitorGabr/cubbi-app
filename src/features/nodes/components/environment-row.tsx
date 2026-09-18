@@ -37,10 +37,10 @@ export function EnvironmentRow({
       onPress={onPress}>
       <Icon3D name={environmentIconOf(node)} size={44} />
       <View className="min-w-0 flex-1">
-        <Text className="font-sans-bold text-[15px] text-foreground" numberOfLines={1}>
+        <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
           {node.title}
         </Text>
-        <Text className="font-sans text-[13px] text-muted-foreground">
+        <Text className="font-sans text-footnote text-muted-foreground">
           {itemCountLabel(node.childrenCount)}
         </Text>
       </View>

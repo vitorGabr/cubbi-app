@@ -76,7 +76,7 @@ export default function DeleteAccountScreen() {
         />
         {deleted ? (
           <>
-            <Text className="font-sans text-[15px] leading-6 text-muted-foreground">
+            <Text className="font-sans text-subhead leading-6 text-muted-foreground">
               As fotos serão apagadas do armazenamento em segundo plano. Uma assinatura ativa deve
               ser cancelada na loja.
             </Text>
@@ -85,18 +85,18 @@ export default function DeleteAccountScreen() {
           </>
         ) : (
           <>
-            <Text className="font-sans text-[15px] leading-6 text-muted-foreground">
+            <Text className="font-sans text-subhead leading-6 text-muted-foreground">
               Vamos excluir sua conta, seus ambientes, itens, fotos, lixeira e lembretes. Você será
               desconectado de todos os dispositivos e não poderá recuperar esses dados.
             </Text>
             <Card className="gap-3 p-4" variant="outlined">
               <View className="flex-row items-center gap-3">
                 <Icon3D name="caixa-aberta" size={36} />
-                <Text className="min-w-0 flex-1 font-sans-bold text-[15px] text-foreground">
+                <Text className="min-w-0 flex-1 font-sans-bold text-subhead text-foreground">
                   Tem uma assinatura ativa?
                 </Text>
               </View>
-              <Text className="font-sans text-[14px] leading-5 text-muted-foreground">
+              <Text className="font-sans text-sm leading-5 text-muted-foreground">
                 Excluir a conta não cancela a cobrança da App Store ou Google Play. Cancele a
                 assinatura na loja para evitar novas cobranças.
               </Text>

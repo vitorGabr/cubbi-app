@@ -21,7 +21,7 @@ export function AddPhotoTile({ needsPremium, onPress }: AddPhotoTileProps) {
           className="items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-accent-border/40 bg-success-subtle"
           style={{ height: PHOTO_TILE_HEIGHT }}>
           <Icon3D name="camera" size={54} />
-          <Text className="font-sans-bold text-[14px] text-foreground">Adicionar foto</Text>
+          <Text className="font-sans-bold text-sm text-foreground">Adicionar foto</Text>
           {needsPremium ? <PremiumBadge /> : null}
         </View>
       </Sortable.Touchable>

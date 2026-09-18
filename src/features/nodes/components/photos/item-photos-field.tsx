@@ -44,10 +44,10 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
       <Pressable
         accessibilityLabel="Tirar foto do item"
         accessibilityRole="button"
-        className="h-[188px] items-center justify-center gap-2 rounded-[22px] border-2 border-dashed border-accent-border/40 bg-success-subtle active:bg-accent"
+        className="h-[188px] items-center justify-center gap-2 rounded-panel border-2 border-dashed border-accent-border/40 bg-success-subtle active:bg-accent"
         onPress={openCamera}>
         <Icon3D name="camera" size={88} />
-        <Text className="font-sans-bold text-[16px] text-foreground">Tirar foto do item</Text>
+        <Text className="font-sans-bold text-base text-foreground">Tirar foto do item</Text>
         <Pressable
           accessibilityLabel="Escolher foto da galeria"
           accessibilityRole="button"
@@ -58,9 +58,7 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
             void openGallery();
           }}>
           <Icon3D name="galeria-de-imagens" size={22} />
-          <Text className="font-sans-semibold text-[14px] text-primary">
-            ou escolher da galeria
-          </Text>
+          <Text className="font-sans-semibold text-sm text-primary">ou escolher da galeria</Text>
         </Pressable>
       </Pressable>
     );
@@ -77,8 +75,8 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
           photo={previewed}
         />
         {current === 0 ? <CoverBadge /> : null}
-        <View className="absolute bottom-2.5 right-2.5 rounded-[11px] bg-black/65 px-2.5 py-1.5">
-          <Text className="font-sans-bold text-[12px] text-white">
+        <View className="absolute bottom-2.5 right-2.5 rounded-full bg-black/65 px-2.5 py-1.5">
+          <Text className="font-sans-bold text-xs text-white">
             {`${current + 1} / ${photos.length}`}
           </Text>
         </View>
@@ -129,7 +127,7 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
       </ScrollView>
 
       <View className="flex-row items-center justify-between gap-3">
-        <Text className="min-w-0 flex-1 font-sans text-[13px] text-muted-foreground">
+        <Text className="min-w-0 flex-1 font-sans text-footnote text-muted-foreground">
           {photos.length === 1
             ? '1 foto · é a capa do item'
             : `${photos.length} fotos · a primeira é a capa`}
@@ -144,7 +142,7 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
                 params: { session: sessionId, mode: 'draft' },
               })
             }>
-            <Text className="font-sans-bold text-[13px] text-primary">Reordenar</Text>
+            <Text className="font-sans-bold text-footnote text-primary">Reordenar</Text>
           </Pressable>
         ) : null}
       </View>

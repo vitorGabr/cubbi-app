@@ -61,7 +61,7 @@ function PhotoCamera() {
 
   return (
     <View
-      className="flex-1 bg-[#0B0F0E]"
+      className="flex-1 bg-camera-background"
       style={{ paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 12) }}>
       <StatusBar style="light" />
       <View className="flex-row items-center justify-between px-5 pt-3">
@@ -81,7 +81,7 @@ function PhotoCamera() {
               name={camera.flash === 'off' ? 'flash-off' : 'flash'}
               size={15}
             />
-            <Text className="font-sans-bold text-[13px] text-white">
+            <Text className="font-sans-bold text-footnote text-white">
               {flashLabels[camera.flash]}
             </Text>
           </Pressable>
@@ -94,11 +94,11 @@ function PhotoCamera() {
         </View>
       </View>
 
-      <View className="mx-3 mt-4 flex-1 overflow-hidden rounded-sheet bg-[#141B19]">
+      <View className="mx-3 mt-4 flex-1 overflow-hidden rounded-sheet bg-camera-surface">
         <CameraViewfinder camera={camera} cameraRef={cameraRef} />
         <View className="absolute inset-x-0 top-4 items-center" pointerEvents="none">
           <View className="rounded-xl bg-black/45 px-3.5 py-1.75">
-            <Text className="font-sans-semibold text-[12px] text-white/90">
+            <Text className="font-sans-semibold text-xs text-white/90">
               {flow.isSaving
                 ? flow.savingLabel
                 : gate.isPremium
@@ -111,7 +111,7 @@ function PhotoCamera() {
           <View
             className="absolute right-3.5 top-14 rounded-xl bg-black/45 px-3 py-1.75"
             pointerEvents="none">
-            <Text className="font-sans-bold text-[12px] text-white">
+            <Text className="font-sans-bold text-xs text-white">
               {`${photos.length} / ${gate.imagesPerNode}`}
             </Text>
           </View>

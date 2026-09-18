@@ -17,7 +17,7 @@ export function FormError({ message }: FormErrorProps) {
       accessibilityRole="alert"
       className="flex-row items-start gap-3 rounded-lg border border-destructive-border bg-destructive-soft px-4 py-3">
       <AppIcon colorClassName="accent-destructive" name="location-alert" size={20} />
-      <Text className="min-w-0 flex-1 font-sans-medium text-[14px] leading-5 text-destructive-foreground">
+      <Text className="min-w-0 flex-1 font-sans-medium text-sm leading-5 text-destructive-foreground">
         {message}
       </Text>
     </View>

@@ -52,7 +52,7 @@ export function SearchResultCard({
       )}
       <View className="min-w-0 flex-1">
         <HighlightedText
-          className="font-sans-bold text-[16px] leading-[21px] text-foreground"
+          className="font-sans-bold text-base leading-5.25 text-foreground"
           highlight={highlight}
           numberOfLines={2}
           text={node.title}
@@ -61,7 +61,7 @@ export function SearchResultCard({
           <View className="mt-1 flex-row items-center gap-1.5">
             <Icon3D name="localizacao" size={18} />
             <Text
-              className="min-w-0 flex-1 font-sans-semibold text-[13px] text-primary"
+              className="min-w-0 flex-1 font-sans-semibold text-footnote text-primary"
               numberOfLines={1}>
               {location}
             </Text>

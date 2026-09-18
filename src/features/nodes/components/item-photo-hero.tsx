@@ -143,7 +143,7 @@ export function ItemPhotoHero({
                 addNeedsPremium ? 'Adicionar fotos, recurso Premium' : 'Adicionar fotos'
               }
               accessibilityRole="button"
-              className="h-[54px] w-[54px] items-center justify-center rounded-[15px] border-2 border-dashed border-primary bg-white/80 active:opacity-80 dark:bg-card/80"
+              className="h-[54px] w-[54px] items-center justify-center rounded-md border-2 border-dashed border-primary bg-white/80 active:opacity-80 dark:bg-card/80"
               onPress={onAddPhotos}>
               <Icon3D name="camera" size={32} />
               {addNeedsPremium ? (
@@ -157,8 +157,8 @@ export function ItemPhotoHero({
           ) : null}
         </ScrollView>
         {images.length > 0 ? (
-          <View className="mb-3 rounded-[11px] bg-black/65 px-2.5 py-1.5">
-            <Text className="font-sans-bold text-[12px] text-white">
+          <View className="mb-3 rounded-full bg-black/65 px-2.5 py-1.5">
+            <Text className="font-sans-bold text-xs text-white">
               {`${current + 1} / ${images.length}`}
             </Text>
           </View>
@@ -177,15 +177,12 @@ type PhotoThumbProps = {
 
 function PhotoThumb({ image, selected, onSelect, onDelete }: PhotoThumbProps) {
   return (
-    <View className="h-[54px] w-[54px] rounded-[15px] bg-card shadow-float">
+    <View className="h-[54px] w-[54px] rounded-md bg-card shadow-float">
       <Pressable
         accessibilityLabel={selected ? 'Foto em destaque' : 'Ver esta foto'}
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        className={cn(
-          'flex-1 overflow-hidden rounded-[15px]',
-          selected && 'border-2 border-primary',
-        )}
+        className={cn('flex-1 overflow-hidden rounded-md', selected && 'border-2 border-primary')}
         onPress={onSelect}>
         <AppImage
           cachePolicy="disk"

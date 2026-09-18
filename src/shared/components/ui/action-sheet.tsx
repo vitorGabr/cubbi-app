@@ -49,7 +49,7 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
         onClose();
       }}>
       {subtitle ? (
-        <Text className="-mt-2 mb-2 font-sans text-[14px] text-muted-foreground">{subtitle}</Text>
+        <Text className="-mt-2 mb-2 font-sans text-sm text-muted-foreground">{subtitle}</Text>
       ) : null}
       <View className="gap-1">
         {items.map((item) => {
@@ -94,7 +94,7 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
               <View className="min-w-0 flex-1">
                 <Text
                   className={cn(
-                    'font-sans-semibold text-[16px] text-foreground',
+                    'font-sans-semibold text-base text-foreground',
                     item.destructive && 'text-destructive',
                     inactive && 'text-muted-foreground-3',
                   )}>
@@ -102,7 +102,7 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
                 </Text>
                 {item.description ? (
                   <Text
-                    className="mt-0.5 font-sans text-[13px] text-muted-foreground"
+                    className="mt-0.5 font-sans text-footnote text-muted-foreground"
                     numberOfLines={2}>
                     {item.description}
                   </Text>

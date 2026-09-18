@@ -78,7 +78,7 @@ export const ItemLocationGroup = withFieldGroup({
                   </View>
                 )}
                 {environments.length === 0 && normalizedQuery && !rootsQuery.isLoading ? (
-                  <Text className="px-1 py-2 text-center font-sans text-[14px] text-muted-foreground">
+                  <Text className="px-1 py-2 text-center font-sans text-sm text-muted-foreground">
                     Nenhum ambiente com “{query.trim()}”.
                   </Text>
                 ) : null}
@@ -95,7 +95,7 @@ export const ItemLocationGroup = withFieldGroup({
                 {error ? (
                   <Text
                     accessibilityLiveRegion="polite"
-                    className="px-1 font-sans-medium text-[13px] text-destructive-foreground">
+                    className="px-1 font-sans-medium text-footnote text-destructive-foreground">
                     {error}
                   </Text>
                 ) : null}

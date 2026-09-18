@@ -37,10 +37,10 @@ export function EnvironmentCard({ node, onPress, onLongPress }: EnvironmentCardP
         </View>
       </View>
       <View>
-        <Text className="font-sans-bold text-[16px] leading-5 text-foreground" numberOfLines={1}>
+        <Text className="font-sans-bold text-base leading-5 text-foreground" numberOfLines={1}>
           {node.title}
         </Text>
-        <Text className="mt-0.5 font-sans text-[14px] text-muted-foreground">
+        <Text className="mt-0.5 font-sans text-sm text-muted-foreground">
           {itemCountLabel(node.childrenCount)}
         </Text>
       </View>

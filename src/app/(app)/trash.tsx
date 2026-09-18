@@ -101,11 +101,11 @@ export default function TrashScreen() {
                   />
                 )}
                 <View className="min-w-0 flex-1">
-                  <Text className="font-sans-bold text-[15px] text-foreground" numberOfLines={1}>
+                  <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
                     {item.title}
                   </Text>
                   <Text
-                    className="mt-0.5 font-sans text-[13px] text-muted-foreground"
+                    className="mt-0.5 font-sans text-footnote text-muted-foreground"
                     numberOfLines={1}>
                     {environment ? `Ambiente · ${itemCountLabel(item.childrenCount)}` : 'Item'}
                     {item.archivedAt ? ` · excluído ${formatRelativeDate(item.archivedAt)}` : ''}

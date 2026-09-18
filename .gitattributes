@@ -1,1 +1,6 @@
-.husky/* text eol=lf
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ttf binary
+*.otf binary

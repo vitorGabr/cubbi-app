@@ -106,7 +106,7 @@ export default function HomeScreen() {
             size={SEARCH_ICON_SIZE}
             tintColorClassName="accent-muted-foreground-2"
           />
-          <Text className="font-sans-medium text-[17px] text-muted-foreground-2">
+          <Text className="font-sans-medium text-body text-muted-foreground-2">
             Buscar um item...
           </Text>
         </Pressable>
@@ -144,10 +144,10 @@ export default function HomeScreen() {
           />
           {recentItems.length === 0 ? (
             <Card className="items-center gap-2 px-6 py-8" variant="outlined">
-              <Text className="text-center font-sans-bold text-[16px] text-foreground">
+              <Text className="text-center font-sans-bold text-base text-foreground">
                 Nenhum item guardado ainda
               </Text>
-              <Text className="text-center font-sans text-[14px] leading-5 text-muted-foreground">
+              <Text className="text-center font-sans text-sm leading-5 text-muted-foreground">
                 Toque em “Adicionar” para fotografar seu primeiro item.
               </Text>
             </Card>

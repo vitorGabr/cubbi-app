@@ -18,10 +18,12 @@ export function PaywallUsageCard({ usage }: { usage: PaywallUsage }) {
   const percent = Math.round(Math.min(1, Math.max(0, usage.used / usage.limit)) * 100);
 
   return (
-    <View className="rounded-[24px] bg-surface-usage px-4.5 pb-4.5 pt-4">
+    <View className="rounded-panel bg-surface-usage px-4.5 pb-4.5 pt-4">
       <View className="flex-row items-baseline justify-between gap-3">
-        <Text className="font-sans-bold text-[13px] text-muted-foreground">Itens cadastrados</Text>
-        <Text className="font-sans-extrabold text-[15px] text-foreground">
+        <Text className="font-sans-bold text-footnote text-muted-foreground">
+          Itens cadastrados
+        </Text>
+        <Text className="font-sans-extrabold text-subhead text-foreground">
           {usage.used} / {formatUsageLimit(usage.limit)}
         </Text>
       </View>
@@ -29,7 +31,7 @@ export function PaywallUsageCard({ usage }: { usage: PaywallUsage }) {
       <View
         accessibilityRole="progressbar"
         accessibilityValue={{ min: 0, max: 100, now: percent }}
-        className="mt-2.5 h-2.5 flex-row overflow-hidden rounded-[6px] bg-tint-teal">
+        className="mt-2.5 h-2.5 flex-row overflow-hidden rounded-full bg-tint-teal">
         {full ? (
           <>
             <View className="h-full flex-1 bg-primary" />
@@ -44,21 +46,21 @@ export function PaywallUsageCard({ usage }: { usage: PaywallUsage }) {
         {tiles.map((tile) => (
           <View
             className={cn(
-              'h-11.5 w-11.5 items-center justify-center rounded-[14px] bg-card',
+              'h-11.5 w-11.5 items-center justify-center rounded-md bg-card',
               tile.faded && 'opacity-50',
             )}
             key={tile.name}>
             <Icon3D name={tile.name} size={32} />
           </View>
         ))}
-        <View className="h-11.5 flex-1 flex-row items-center justify-center gap-1.5 rounded-[14px] border-2 border-dashed border-border-strong">
+        <View className="h-11.5 flex-1 flex-row items-center justify-center gap-1.5 rounded-md border-2 border-dashed border-border-strong">
           <AppIcon
             colorClassName="accent-muted-foreground-2"
             name="add"
             size={13}
             strokeWidth={2.2}
           />
-          <Text className="font-sans-bold text-[12px] text-muted-foreground-2" numberOfLines={1}>
+          <Text className="font-sans-bold text-xs text-muted-foreground-2" numberOfLines={1}>
             Bloqueado
           </Text>
         </View>

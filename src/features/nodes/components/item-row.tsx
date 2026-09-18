@@ -49,19 +49,19 @@ export function ItemRow({ node, subtitle, showDate = true, href, onLongPress }: 
           )}
         </Link.AppleZoom>
         <View className="min-w-0 flex-1">
-          <Text className="font-sans-bold text-[15px] leading-5 text-foreground" numberOfLines={1}>
+          <Text className="font-sans-bold text-subhead leading-5 text-foreground" numberOfLines={1}>
             {node.title}
           </Text>
           {subtitle ? (
             <Text
-              className="font-sans text-[13px] leading-4.5 text-muted-foreground"
+              className="font-sans text-footnote leading-4.5 text-muted-foreground"
               numberOfLines={1}>
               {subtitle}
             </Text>
           ) : null}
         </View>
         {showDate ? (
-          <Text className="font-sans text-[13px] text-muted-foreground">
+          <Text className="font-sans text-footnote text-muted-foreground">
             {formatShortRelativeDate(node.updatedAt)}
           </Text>
         ) : null}

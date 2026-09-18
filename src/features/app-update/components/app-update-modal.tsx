@@ -29,13 +29,13 @@ export function AppUpdateModal({ update, onUpdate, onDismiss }: AppUpdateModalPr
         />
         <View className="w-full max-w-sm items-center gap-2 rounded-3xl bg-card px-6 pb-6 pt-7">
           <Icon3D name="confirmacao" size={96} />
-          <Text className="mt-2 text-center font-sans-extrabold text-[22px] tracking-[-0.5px] text-foreground">
+          <Text className="mt-2 text-center font-sans-extrabold text-2xl tracking-tight text-foreground">
             {update?.title}
           </Text>
-          <Text className="text-center font-sans text-[15px] leading-5.5 text-muted-foreground">
+          <Text className="text-center font-sans text-subhead leading-5.5 text-muted-foreground">
             {update?.message}
           </Text>
-          <Text className="font-sans-semibold text-[13px] text-muted-foreground-3">
+          <Text className="font-sans-semibold text-footnote text-muted-foreground-3">
             Versão {update?.latestVersion}
           </Text>
           <View className="mt-5 w-full gap-1.5">

@@ -52,12 +52,12 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
           <AppIcon colorClassName="accent-primary" name="clock" size={19} />
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="font-sans-bold text-[15px] text-foreground">Horário padrão</Text>
-          <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground-3">
+          <Text className="font-sans-bold text-subhead text-foreground">Horário padrão</Text>
+          <Text className="mt-0.5 font-sans text-footnote text-muted-foreground-3">
             usado nos atalhos "Hoje", "Amanhã" e "Em 30 dias"
           </Text>
         </View>
-        <Text className="font-sans-extrabold text-[18px] text-primary">{value}</Text>
+        <Text className="font-sans-extrabold text-lg text-primary">{value}</Text>
       </Pressable>
 
       {iosPickerVisible ? (

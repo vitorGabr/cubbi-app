@@ -293,13 +293,13 @@ function WizardHeader({ current, total, onBack, onSkip }: WizardHeaderProps) {
       {hasNativeHeader ? null : (
         <View className="flex-row items-center justify-between">
           <IconButton accessibilityLabel={backLabel} icon={backIcon} onPress={onBack} />
-          <Text className="font-sans-bold text-[13px] text-muted-foreground">
+          <Text className="font-sans-bold text-footnote text-muted-foreground">
             {current + 1} de {total}
           </Text>
           <View className="min-w-10 items-end">
             {onSkip ? (
               <Pressable accessibilityRole="button" hitSlop={8} onPress={onSkip}>
-                <Text className="font-sans-semibold text-[15px] text-primary">Pular</Text>
+                <Text className="font-sans-semibold text-subhead text-primary">Pular</Text>
               </Pressable>
             ) : null}
           </View>

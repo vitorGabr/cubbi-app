@@ -165,10 +165,10 @@ function SheetHeader({
   if (!title) return null;
   return (
     <View className="flex-row items-center justify-between px-5 pb-3 pt-1">
-      <Text className="font-sans-extrabold text-[20px] text-foreground">{title}</Text>
+      <Text className="font-sans-extrabold text-xl text-foreground">{title}</Text>
       {actionLabel ? (
         <Pressable accessibilityRole="button" hitSlop={8} onPress={onAction}>
-          <Text className="font-sans-semibold text-[15px] text-primary">{actionLabel}</Text>
+          <Text className="font-sans-semibold text-subhead text-primary">{actionLabel}</Text>
         </Pressable>
       ) : null}
     </View>

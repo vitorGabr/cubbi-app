@@ -62,7 +62,7 @@ export function SearchResults({
         <View className="gap-4">
           {header}
           {query.length > 0 && !isSearching && !searchQuery.isError && results.length > 0 ? (
-            <Text className="font-sans-semibold text-[13px] text-muted-foreground">
+            <Text className="font-sans-semibold text-footnote text-muted-foreground">
               {total} {total === 1 ? 'resultado' : 'resultados'}
             </Text>
           ) : null}

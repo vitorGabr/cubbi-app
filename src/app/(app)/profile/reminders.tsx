@@ -65,11 +65,11 @@ export default function ReminderPreferencesScreen() {
               onChange={setReminderTime}
             />
             <Card className="gap-1 px-4 py-3.5" variant="outlined">
-              <Text className="font-sans-bold text-[12px] uppercase tracking-[0.3px] text-muted-foreground">
+              <Text className="font-sans-bold text-xs uppercase tracking-wide text-muted-foreground">
                 Fuso horário
               </Text>
-              <Text className="font-sans-bold text-[15px] text-foreground">{deviceTimezone}</Text>
-              <Text className="mt-1 font-sans text-[13px] leading-5 text-muted-foreground">
+              <Text className="font-sans-bold text-subhead text-foreground">{deviceTimezone}</Text>
+              <Text className="mt-1 font-sans text-footnote leading-5 text-muted-foreground">
                 {timezoneChanged
                   ? `Salvo como ${savedTimezone}. Salve para passar a usar o fuso deste aparelho.`
                   : 'Detectado a partir deste aparelho.'}

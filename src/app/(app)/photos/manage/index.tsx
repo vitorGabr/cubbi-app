@@ -80,7 +80,7 @@ export default function PhotoManagerRoute() {
       {hasNativeHeader ? null : (
         <View className="flex-row items-center justify-between pt-3">
           <IconButton accessibilityLabel="Voltar" icon="back" onPress={flow.requestClose} />
-          <Text className="font-sans-extrabold text-[18px] text-foreground">Fotos do item</Text>
+          <Text className="font-sans-extrabold text-lg text-foreground">Fotos do item</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: flow.isSaving }}
@@ -90,7 +90,7 @@ export default function PhotoManagerRoute() {
             onPress={() => void flow.confirm()}>
             <Text
               className={cn(
-                'font-sans-bold text-[15px] text-primary',
+                'font-sans-bold text-subhead text-primary',
                 flow.isSaving && 'opacity-50',
               )}>
               OK
@@ -98,7 +98,7 @@ export default function PhotoManagerRoute() {
           </Pressable>
         </View>
       )}
-      <Text className="pt-1.5 font-sans text-[14px] text-muted-foreground" numberOfLines={1}>
+      <Text className="pt-1.5 font-sans text-sm text-muted-foreground" numberOfLines={1}>
         {`${session.title} · ${countLabel}`}
       </Text>
 
@@ -136,7 +136,7 @@ export default function PhotoManagerRoute() {
 
         <View className="mt-4 flex-row items-center gap-2.5 rounded-lg bg-inset px-3.5 py-3">
           <Icon3D name="etiqueta" size={28} />
-          <Text className="min-w-0 flex-1 font-sans text-[13px] leading-4.75 text-muted-foreground">
+          <Text className="min-w-0 flex-1 font-sans text-footnote leading-4.75 text-muted-foreground">
             Toque em uma foto para definir como capa. Segure e arraste para reordenar.
           </Text>
         </View>

@@ -34,7 +34,7 @@ export function ReminderPreviewCard({ reminder, onPress }: ReminderPreviewCardPr
         <View className={cn('rounded-full px-2.5 py-1', due.urgent ? 'bg-primary' : 'bg-card')}>
           <Text
             className={cn(
-              'font-sans-bold text-[12px] leading-4',
+              'font-sans-bold text-xs leading-4',
               due.urgent ? 'text-primary-foreground' : 'text-primary',
             )}>
             {due.label}
@@ -42,10 +42,10 @@ export function ReminderPreviewCard({ reminder, onPress }: ReminderPreviewCardPr
         </View>
       </View>
       <View>
-        <Text className="font-sans-bold text-[16px] leading-5 text-foreground" numberOfLines={1}>
+        <Text className="font-sans-bold text-base leading-5 text-foreground" numberOfLines={1}>
           {reminder.nodeTitle}
         </Text>
-        <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground" numberOfLines={1}>
+        <Text className="mt-0.5 font-sans text-footnote text-muted-foreground" numberOfLines={1}>
           {kind.shortLabel}
         </Text>
       </View>

@@ -9,7 +9,7 @@ type LegalFooterProps = {
 
 export function LegalFooter({ action = 'Ao continuar' }: LegalFooterProps) {
   return (
-    <Text className="px-6 text-center font-sans text-[12px] leading-5 text-muted-foreground-3">
+    <Text className="px-6 text-center font-sans text-xs leading-5 text-muted-foreground-3">
       {action}, você concorda com os{' '}
       <Text
         accessibilityRole="link"

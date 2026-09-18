@@ -22,7 +22,7 @@ export function EnvironmentIconPicker({
 }: EnvironmentIconPickerProps) {
   return (
     <View className="gap-2.5">
-      <Text className="font-sans-semibold text-[13px] text-muted-foreground">
+      <Text className="font-sans-semibold text-footnote text-muted-foreground">
         Ícone do ambiente
       </Text>
       <View className="flex-row flex-wrap gap-3">
@@ -56,7 +56,7 @@ export function EnvironmentIconPicker({
         })}
       </View>
       {errorMessage ? (
-        <Text className="font-sans-medium text-[13px] text-destructive-foreground">
+        <Text className="font-sans-medium text-footnote text-destructive-foreground">
           {errorMessage}
         </Text>
       ) : null}
