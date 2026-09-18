@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
@@ -14,10 +15,16 @@ export type ActionSheetItem = {
   description?: string;
   icon: AppIconName;
   icon3D?: Icon3DName;
+  symbol?: SFSymbol;
   destructive?: boolean;
   pending?: boolean;
   disabled?: boolean;
   onPress: () => void;
+};
+
+export type NodeMenu = {
+  items: ActionSheetItem[];
+  open: () => void;
 };
 
 type ActionSheetProps = {

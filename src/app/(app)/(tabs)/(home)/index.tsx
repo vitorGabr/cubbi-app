@@ -35,8 +35,8 @@ export default function HomeScreen() {
   const rootsQuery = useRootNodesQuery();
   const recentQuery = useRecentNodesQuery(RECENT_FETCH_LIMIT);
   const remindersQuery = useUpcomingRemindersQuery();
-  const { openNodeActions, nodeActionsSheet } = useNodeActions();
-  const { openEnvironmentActions, environmentActionsSheet } = useEnvironmentActions();
+  const { nodeMenu, nodeActionsSheet } = useNodeActions();
+  const { environmentMenu, environmentActionsSheet } = useEnvironmentActions();
   const pullToRefresh = usePullToRefresh(() =>
     Promise.all([rootsQuery.refetch(), recentQuery.refetch(), remindersQuery.refetch()]),
   );
@@ -124,8 +124,7 @@ export default function HomeScreen() {
                   <EnvironmentCard
                     key={environment.id}
                     node={environment}
-                    onLongPress={() => openEnvironmentActions(environment)}
-                    onPress={() => router.push(`/environments/${environment.id}`)}
+                    menu={environmentMenu(environment)}
                   />
                 ))}
                 {pair.length === 1 ? <View className="flex-1" /> : null}
@@ -159,7 +158,7 @@ export default function HomeScreen() {
                   <ItemRow
                     node={item}
                     subtitle={nodeLocationLabel(item, nodeIndex)}
-                    onLongPress={() => openNodeActions(item)}
+                    menu={nodeMenu(item)}
                     href={`/nodes/${item.id}`}
                   />
                 </View>

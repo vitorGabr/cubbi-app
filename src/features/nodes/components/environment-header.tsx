@@ -7,6 +7,7 @@ import {
   itemCountLabel,
 } from '@/features/nodes/services/environment';
 import type { Node } from '@/features/nodes/types/node.types';
+import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -18,18 +19,18 @@ import { hasNativeHeader } from '@/shared/lib/native-header';
 
 type EnvironmentHeaderProps = {
   environment: Node;
-  onMore: () => void;
+  menu: NodeMenu;
   onSearch: () => void;
 };
 
-export function EnvironmentHeader({ environment, onMore, onSearch }: EnvironmentHeaderProps) {
+export function EnvironmentHeader({ environment, menu, onSearch }: EnvironmentHeaderProps) {
   return (
     <View className={cn('gap-5 pb-3', hasNativeHeader && 'pt-2')}>
-      <NativeHeader actions={[{ label: 'Mais opções', icon: 'more-vertical', onPress: onMore }]} />
+      <NativeHeader menu={{ ...menu, label: 'Mais opções', icon: 'more-vertical' }} />
       {hasNativeHeader ? null : (
         <View className="flex-row items-center justify-between py-3">
           <IconButton accessibilityLabel="Voltar" icon="back" onPress={() => router.back()} />
-          <IconButton accessibilityLabel="Mais opções" icon="more-vertical" onPress={onMore} />
+          <IconButton accessibilityLabel="Mais opções" icon="more-vertical" onPress={menu.open} />
         </View>
       )}
 

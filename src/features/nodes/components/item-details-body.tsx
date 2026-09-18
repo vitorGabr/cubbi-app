@@ -22,7 +22,7 @@ export function ItemDetailsBody({
   inlineNote,
   node,
   note,
-  openNodeActions,
+  nodeMenu,
   remindRequest,
 }: ItemDetailsState) {
   return (
@@ -99,7 +99,7 @@ export function ItemDetailsBody({
                   node={child}
                   showDate={false}
                   subtitle={child.description ?? undefined}
-                  onLongPress={() => openNodeActions(child)}
+                  menu={nodeMenu(child)}
                   href={`/nodes/${child.id}`}
                 />
               </View>

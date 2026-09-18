@@ -22,7 +22,7 @@ const FETCH_LIMIT = 100;
 export default function AllItemsScreen() {
   const rootsQuery = useRootNodesQuery();
   const recentQuery = useRecentNodesQuery(FETCH_LIMIT);
-  const { openNodeActions, nodeActionsSheet } = useNodeActions();
+  const { nodeMenu, nodeActionsSheet } = useNodeActions();
   const pullToRefresh = usePullToRefresh(() =>
     Promise.all([rootsQuery.refetch(), recentQuery.refetch()]),
   );
@@ -53,7 +53,7 @@ export default function AllItemsScreen() {
             <ItemRow
               node={item}
               subtitle={nodeLocationLabel(item, nodeIndex)}
-              onLongPress={() => openNodeActions(item)}
+              menu={nodeMenu(item)}
               href={`/nodes/${item.id}`}
             />
           </Card>

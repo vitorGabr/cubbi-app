@@ -4,7 +4,11 @@ import { Alert } from 'react-native';
 
 import { useTrashNodeMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
 import type { Node } from '@/features/nodes/types/node.types';
-import { ActionSheet, type ActionSheetItem } from '@/shared/components/ui/action-sheet';
+import {
+  ActionSheet,
+  type ActionSheetItem,
+  type NodeMenu,
+} from '@/shared/components/ui/action-sheet';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type ItemActionsOptions = {
@@ -60,6 +64,7 @@ export function useItemActions({
       label: 'Editar item',
       description: 'Nome, ícone e observação',
       icon: 'edit',
+      symbol: 'pencil',
       onPress: () => {
         close();
         router.push(`/nodes/${node.id}/edit`);
@@ -73,6 +78,7 @@ export function useItemActions({
           ? 'Nenhuma foto ainda'
           : `${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'} · capa e ordem`,
       icon: 'gallery',
+      symbol: 'photo.on.rectangle',
       onPress: () => {
         close();
         onManagePhotos();
@@ -83,6 +89,7 @@ export function useItemActions({
       label: 'Mudou de lugar',
       description: 'Escolher outro ambiente',
       icon: 'location',
+      symbol: 'mappin.and.ellipse',
       onPress: () => {
         close();
         onMove();
@@ -92,6 +99,7 @@ export function useItemActions({
       key: 'remind',
       label: 'Lembrar deste item',
       icon: 'bell',
+      symbol: 'bell',
       onPress: () => {
         close();
         onRemind();
@@ -102,14 +110,17 @@ export function useItemActions({
       label: 'Excluir item',
       description: 'Vai para a lixeira',
       icon: 'delete',
+      symbol: 'trash',
       destructive: true,
       pending: trashMutation.isPending,
       onPress: confirmTrash,
     },
   ];
 
+  const itemMenu: NodeMenu = { items, open: () => setVisible(true) };
+
   return {
-    openItemActions: () => setVisible(true),
+    itemMenu,
     itemActionsSheet: (
       <ActionSheet items={items} title={node.title} visible={visible} onClose={close} />
     ),

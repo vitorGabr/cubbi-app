@@ -20,7 +20,7 @@ export function SearchResults({
   header,
   isSearching,
   nodeIndex,
-  openNodeActions,
+  nodeMenu,
   openResult,
   query,
   recent,
@@ -54,7 +54,7 @@ export function SearchResults({
             .filter(Boolean)
             .join(' · ')}
           node={item}
-          onLongPress={() => openNodeActions(item)}
+          menu={nodeMenu(item)}
           onPress={() => openResult(item)}
         />
       )}

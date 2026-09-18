@@ -20,8 +20,8 @@ export default function EnvironmentScreen() {
   const { 'environment-id': environmentId } = useLocalSearchParams<{ 'environment-id': string }>();
   const nodeQuery = useNodeQuery(environmentId);
   const childrenQuery = useNodeChildrenQuery(environmentId);
-  const { openNodeActions, nodeActionsSheet } = useNodeActions();
-  const { openEnvironmentActions, environmentActionsSheet } = useEnvironmentActions({
+  const { nodeMenu, nodeActionsSheet } = useNodeActions();
+  const { environmentMenu, environmentActionsSheet } = useEnvironmentActions({
     onTrashed: () => router.back(),
   });
   const pullToRefresh = usePullToRefresh(() =>
@@ -69,7 +69,7 @@ export default function EnvironmentScreen() {
           <ItemRow
             node={item}
             subtitle={item.description ?? undefined}
-            onLongPress={() => openNodeActions(item)}
+            menu={nodeMenu(item)}
             href={`/nodes/${item.id}`}
           />
         )}
@@ -78,7 +78,7 @@ export default function EnvironmentScreen() {
         ListHeaderComponent={
           <EnvironmentHeader
             environment={environment}
-            onMore={() => openEnvironmentActions(toListItem(environment))}
+            menu={environmentMenu(toListItem(environment))}
             onSearch={openSearchHere}
           />
         }

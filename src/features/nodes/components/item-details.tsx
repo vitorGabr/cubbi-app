@@ -25,11 +25,11 @@ export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
     images,
     insets,
     itemActionsSheet,
+    itemMenu,
     moveMutation,
     moveTo,
     node,
     nodeActionsSheet,
-    openItemActions,
     pickerVisible,
     setPickerVisible,
   } = item;
@@ -48,7 +48,7 @@ export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
           onAddPhotos={addPhotos}
           onBack={() => router.back()}
           onDeletePhoto={confirmDeletePhoto}
-          onMore={openItemActions}
+          menu={itemMenu}
         />
 
         <ItemDetailsBody {...item} />

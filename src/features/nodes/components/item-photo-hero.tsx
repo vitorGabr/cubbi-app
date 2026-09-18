@@ -18,6 +18,7 @@ import type { NodeImage } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
+import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
 import { useTints } from '@/shared/hooks/use-colors';
@@ -34,7 +35,7 @@ type ItemPhotoHeroProps = {
   canAddPhotos: boolean;
   addNeedsPremium: boolean;
   onBack: () => void;
-  onMore: () => void;
+  menu: NodeMenu;
   onAddPhotos: () => void;
   onDeletePhoto: (image: NodeImage) => void;
 };
@@ -47,7 +48,7 @@ export function ItemPhotoHero({
   canAddPhotos,
   addNeedsPremium,
   onBack,
-  onMore,
+  menu,
   onAddPhotos,
   onDeletePhoto,
 }: ItemPhotoHeroProps) {
@@ -107,7 +108,7 @@ export function ItemPhotoHero({
       )}
 
       {/* No iOS voltar e "mais opções" ficam no header nativo, transparente sobre a foto. */}
-      <NativeHeader actions={[{ label: 'Mais opções', icon: 'more-vertical', onPress: onMore }]} />
+      <NativeHeader menu={{ ...menu, label: 'Mais opções', icon: 'more-vertical' }} />
       {hasNativeHeader ? null : (
         <View
           className="absolute inset-x-5 flex-row items-center justify-between"
@@ -117,7 +118,7 @@ export function ItemPhotoHero({
             accessibilityLabel="Mais opções"
             icon="more-vertical"
             variant="floating"
-            onPress={onMore}
+            onPress={menu.open}
           />
         </View>
       )}
