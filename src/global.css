@@ -13,15 +13,8 @@
   --font-sans-extrabold: 'PlusJakartaSans_800ExtraBold';
 
   --radius-sheet: 28px;
-
-  /* Raios por papel, complementando xs..3xl: painéis grandes (planos, dropzone de fotos). */
   --radius-panel: 22px;
 
-  /*
-   * Escala tipográfica em px, sem line-height implícito (o RN calcula pela fonte).
-   * Segue os nomes do Tailwind; footnote/subhead/body são os degraus intermediários
-   * da tipografia iOS (13/15/17) que o app usa muito.
-   */
   --text-4xs: 8px;
   --text-3xs: 9px;
   --text-2xs: 10px;
@@ -47,7 +40,6 @@
   --text-5xl: 30px;
   --text-5xl--line-height: initial;
 
-  /* Letter-spacing em px (o Tailwind usa em; aqui fixo para bater com o Figma). */
   --tracking-tightest: -1px;
   --tracking-tighter: -0.8px;
   --tracking-tight: -0.6px;
@@ -77,7 +69,6 @@
 
       --color-inset: #f7f8f8;
 
-      /* Paleta fixa da câmera: sempre escura, independente do tema. */
       --color-camera-background: #0b0f0e;
       --color-camera-surface: #141b19;
       --color-camera-accent: #3fd3a9;
