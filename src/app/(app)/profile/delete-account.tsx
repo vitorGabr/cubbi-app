@@ -2,10 +2,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Alert, Platform, ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signOut } from '@/features/auth/services/apis';
+import { STORE_SUBSCRIPTIONS_URL } from '@/features/subscriptions/services/revenuecat';
 import { useDeleteAccountMutation } from '@/features/users/hooks/use-delete-account-mutation';
 import { FormError } from '@/shared/components/form/form-error';
 import { Button } from '@/shared/components/ui/button';
@@ -15,11 +16,6 @@ import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { openUrl } from '@/shared/lib/open-url';
 import { ApiRequestError } from '@/shared/services/api-error';
-
-const STORE_SUBSCRIPTIONS_URL =
-  Platform.OS === 'ios'
-    ? 'https://apps.apple.com/account/subscriptions'
-    : 'https://play.google.com/store/account/subscriptions';
 
 export default function DeleteAccountScreen() {
   const deletion = useDeleteAccountMutation();

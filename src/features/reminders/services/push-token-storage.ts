@@ -1,18 +1,13 @@
 import * as SecureStore from 'expo-secure-store';
-import { Platform } from 'react-native';
+
+function pushDeviceKey(userId: string): string {
+  return 'onde-ta.push-device.' + userId;
+}
 
 export function getRegisteredPushDevice(userId: string): string | null {
-  const key = 'onde-ta.push-device.' + userId;
-  const value =
-    Platform.OS === 'web' ? globalThis.localStorage?.getItem(key) : SecureStore.getItem(key);
-  return value || null;
+  return SecureStore.getItem(pushDeviceKey(userId)) || null;
 }
 
 export function setRegisteredPushDevice(userId: string, deviceId: string | null): void {
-  const key = 'onde-ta.push-device.' + userId;
-  if (Platform.OS === 'web') {
-    globalThis.localStorage?.setItem(key, deviceId ?? '');
-    return;
-  }
-  SecureStore.setItem(key, deviceId ?? '');
+  SecureStore.setItem(pushDeviceKey(userId), deviceId ?? '');
 }
