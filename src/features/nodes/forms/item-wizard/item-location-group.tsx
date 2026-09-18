@@ -19,7 +19,6 @@ type ItemLocationGroupProps = {
   itemTitle: string;
 };
 
-/** Etapa 3 · ambiente onde o item está guardado. */
 export const ItemLocationGroup = withFieldGroup({
   defaultValues: ITEM_LOCATION_DEFAULTS,
   props: {} as ItemLocationGroupProps,

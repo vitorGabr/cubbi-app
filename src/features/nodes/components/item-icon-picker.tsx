@@ -12,7 +12,7 @@ type ItemIconPickerProps = {
 export function ItemIconPicker({ value, onChange }: ItemIconPickerProps) {
   return (
     <View className="gap-3">
-      <View className="h-[188px] items-center justify-center gap-2 rounded-2xl bg-tint-mint">
+      <View className="h-47 items-center justify-center gap-2 rounded-2xl bg-tint-mint">
         <Icon3D name={value} size={112} />
         <Text className="font-sans-semibold text-sm text-foreground">
           {ITEM_ICONS.find((icon) => icon.name === value)?.label}

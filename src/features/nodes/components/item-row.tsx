@@ -14,11 +14,8 @@ import { formatShortRelativeDate } from '@/shared/lib/date';
 
 type ItemRowProps = {
   node: NodeListItem;
-
   subtitle?: string;
-
   showDate?: boolean;
-  /** Destino ao tocar. No iOS 18+ a miniatura vira a origem da zoom transition. */
   href: Href;
   menu?: NodeMenu;
 };

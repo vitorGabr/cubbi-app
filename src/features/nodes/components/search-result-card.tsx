@@ -1,5 +1,8 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { ItemPreview, NODE_PREVIEW_SIZE } from '@/features/nodes/components/node-preview';
+import { itemIconOf } from '@/features/nodes/services/item-icon';
+import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
@@ -7,9 +10,6 @@ import { AppImage } from '@/shared/components/ui/app-image';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
 import { HighlightedText } from '@/shared/components/ui/highlighted-text';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
-import { ItemPreview, NODE_PREVIEW_SIZE } from '@/features/nodes/components/node-preview';
-import { itemIconOf } from '@/features/nodes/services/item-icon';
-import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 
 type SearchResultCardProps = {
   node: NodeListItem;
@@ -52,7 +52,7 @@ export function SearchResultCard({
             transition={150}
           />
         ) : (
-          <View className="h-[52px] w-[52px] items-center justify-center rounded-md bg-secondary">
+          <View className="h-13 w-13 items-center justify-center rounded-md bg-secondary">
             <Icon3D name={itemIconOf(node)} size={40} />
           </View>
         )}

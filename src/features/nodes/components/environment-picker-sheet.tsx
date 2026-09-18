@@ -31,6 +31,7 @@ export function EnvironmentPickerSheet({
   onConfirm,
   onClose,
 }: EnvironmentPickerSheetProps) {
+
   const { ref, present, dismiss, onDismiss } = useSheet();
   const rootsQuery = useRootNodesQuery();
   const createMutation = useCreateNodeMutation();
@@ -41,11 +42,8 @@ export function EnvironmentPickerSheet({
   const [createError, setCreateError] = useState<string>();
 
   useEffect(() => {
-    if (visible) {
-      present();
-    } else {
-      dismiss();
-    }
+    if (visible) present();
+    else dismiss();
   }, [visible, present, dismiss]);
 
   const environments = rootsQuery.data ?? [];

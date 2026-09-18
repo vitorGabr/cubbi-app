@@ -46,7 +46,6 @@ type ItemWizardProps = {
   onSuccess: (node: Node) => void;
 };
 
-/** Campos validados ao tocar em "Continuar" em cada etapa. */
 const STEP_FIELDS = {
   visual: [],
   name: ['name.title'],

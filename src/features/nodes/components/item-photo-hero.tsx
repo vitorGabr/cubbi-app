@@ -15,10 +15,10 @@ import {
 import { PremiumBadge, RemoveBadge } from '@/features/nodes/components/photos/photo-badges';
 import type { ItemIconName } from '@/features/nodes/services/item-icon';
 import type { NodeImage } from '@/features/nodes/types/node.types';
+import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
-import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
 import { useTints } from '@/shared/hooks/use-colors';
@@ -144,13 +144,13 @@ export function ItemPhotoHero({
                 addNeedsPremium ? 'Adicionar fotos, recurso Premium' : 'Adicionar fotos'
               }
               accessibilityRole="button"
-              className="h-[54px] w-[54px] items-center justify-center rounded-md border-2 border-dashed border-primary bg-white/80 active:opacity-80 dark:bg-card/80"
+              className="h-13.5 w-13.5 items-center justify-center rounded-md border-2 border-dashed border-primary bg-white/80 active:opacity-80 dark:bg-card/80"
               onPress={onAddPhotos}>
               <Icon3D name="camera" size={32} />
               {addNeedsPremium ? (
                 <PremiumBadge />
               ) : (
-                <View className="absolute -right-1.5 -top-1.5 h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white bg-primary">
+                <View className="absolute -right-1.5 -top-1.5 h-5.5 w-5.5 items-center justify-center rounded-full border-2 border-white bg-primary">
                   <AppIcon color="#FFFFFF" name="add" size={12} strokeWidth={3} />
                 </View>
               )}
@@ -178,7 +178,7 @@ type PhotoThumbProps = {
 
 function PhotoThumb({ image, selected, onSelect, onDelete }: PhotoThumbProps) {
   return (
-    <View className="h-[54px] w-[54px] rounded-md bg-card shadow-float">
+    <View className="h-13.5 w-13.5 rounded-md bg-card shadow-float">
       <Pressable
         accessibilityLabel={selected ? 'Foto em destaque' : 'Ver esta foto'}
         accessibilityRole="button"
