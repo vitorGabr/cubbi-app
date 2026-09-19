@@ -6,7 +6,7 @@ import {
   getApiSessionUserId,
   recoverApiSession,
 } from '@/shared/services/api-auth-cookie';
-import { normalizeApiError } from '@/shared/services/api-error';
+import { ApiRequestError, normalizeApiError } from '@/shared/services/api-error';
 
 type RetryableRequestConfig = InternalAxiosRequestConfig & {
   sessionRetried?: boolean;
@@ -25,6 +25,10 @@ apiClient.interceptors.request.use(async (config: RetryableRequestConfig) => {
   const cookie = await getApiAuthCookie();
 
   config.sessionUserId ??= getApiSessionUserId();
+
+  if (config.sessionRetried && config.sessionUserId !== getApiSessionUserId()) {
+    throw sessionChangedError();
+  }
 
   if (cookie) {
     config.headers.set('Cookie', cookie);
@@ -53,3 +57,11 @@ apiClient.interceptors.response.use(
     return Promise.reject(normalizeApiError(error));
   },
 );
+
+function sessionChangedError(): ApiRequestError {
+  return new ApiRequestError({
+    statusCode: 401,
+    code: 'unauthorized',
+    message: 'Sua sessão mudou. Tente novamente.',
+  });
+}

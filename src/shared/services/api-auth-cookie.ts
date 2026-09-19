@@ -5,7 +5,9 @@ type ApiSessionRecovery = () => Promise<string | undefined>;
 let cookieProvider: ApiCookieProvider | undefined;
 let sessionUserProvider: ApiSessionUserProvider | undefined;
 let sessionRecovery: ApiSessionRecovery | undefined;
-let pendingRecovery: Promise<string | undefined> | undefined;
+type PendingRecovery = { userId: string; result: Promise<string | undefined> };
+
+let pendingRecovery: PendingRecovery | undefined;
 
 export function registerApiCookieProvider(provider: ApiCookieProvider): void {
   cookieProvider = provider;
@@ -33,11 +35,24 @@ export async function recoverApiSession(expectedUserId: string | undefined): Pro
     return false;
   }
 
-  pendingRecovery ??= sessionRecovery()
-    .catch(() => undefined)
-    .finally(() => {
-      pendingRecovery = undefined;
-    });
+  if (pendingRecovery?.userId !== expectedUserId) {
+    pendingRecovery = startRecovery(expectedUserId);
+  }
 
-  return (await pendingRecovery) === expectedUserId;
+  return (await pendingRecovery.result) === expectedUserId;
+}
+
+function startRecovery(userId: string): PendingRecovery {
+  const attempt: PendingRecovery = {
+    userId,
+    result: sessionRecovery?.().catch(() => undefined) ?? Promise.resolve(undefined),
+  };
+
+  void attempt.result.finally(() => {
+    if (pendingRecovery === attempt) {
+      pendingRecovery = undefined;
+    }
+  });
+
+  return attempt;
 }
