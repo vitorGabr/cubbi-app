@@ -9,6 +9,8 @@ import {
   registerApiSessionUserProvider,
 } from '@/shared/services/api-auth-cookie';
 
+const SESSION_RECOVERY_TIMEOUT_MS = 15_000;
+
 export const authClient = createAuthClient({
   baseURL: env.apiUrl,
   basePath: '/api/auth',
@@ -26,7 +28,10 @@ registerApiCookieProvider(() => authClient.getCookie());
 registerApiSessionUserProvider(() => authClient.$store.atoms.session.get().data?.user.id);
 
 registerApiSessionRecovery(async () => {
-  const { data } = await authClient.getSession({ query: { disableCookieCache: true } });
+  const { data } = await authClient.getSession({
+    query: { disableCookieCache: true },
+    fetchOptions: { timeout: SESSION_RECOVERY_TIMEOUT_MS },
+  });
 
   if (data) {
     return data.user.id;
