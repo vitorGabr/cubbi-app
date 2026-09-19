@@ -17,7 +17,7 @@ if (!existsSync(v2Icon)) {
 const artwork = await sharp(v2Icon).trim().toBuffer();
 
 // A versão clara é a que vai sobre o verde da marca: ícone do app (iOS,
-// Android, favicon) e splash. Em fundo claro — o cabeçalho da Home — vale a verde.
+// Android) e splash. Em fundo claro — o cabeçalho da Home — vale a verde.
 const lightArtwork = existsSync(v2LightIcon) ? await sharp(v2LightIcon).trim().toBuffer() : artwork;
 
 // Fundo do ícone: o gradiente da marca (160deg, #0E6157 → #02322D), o mesmo do
@@ -118,5 +118,4 @@ await sharp(await monochromeFromArtwork(artwork))
   .png()
   .toFile(out('android-icon-monochrome.png'));
 
-await sharp(icon).resize(96, 96).png().toFile(out('favicon.png'));
 console.log('assets de marca gerados em assets/images (fonte: brand/v2)');
