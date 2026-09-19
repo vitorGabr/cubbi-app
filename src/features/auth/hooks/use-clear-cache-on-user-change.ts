@@ -13,7 +13,7 @@ export function useClearCacheOnUserChange(userId: string | null | undefined): vo
     const previous = previousUserId.current;
     previousUserId.current = userId;
 
-    if (previous !== undefined && previous !== userId) {
+    if (typeof previous === 'string' && previous !== userId) {
       queryClient.clear();
     }
   }, [queryClient, userId]);
