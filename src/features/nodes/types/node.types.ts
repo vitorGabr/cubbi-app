@@ -1,3 +1,4 @@
+import type { NodeProperty } from '@/features/properties/types/property.types';
 import type { Reminder } from '@/features/reminders/types/reminder.types';
 
 export type NodeMetadata = {
@@ -92,6 +93,7 @@ export type NodeDetails = {
   node: Node;
   path: NodePathItem[];
   images: NodeImage[];
+  properties: NodeProperty[];
   reminders: Reminder[];
 
   history: NodeMove[];

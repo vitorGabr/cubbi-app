@@ -3,7 +3,7 @@ import { Pressable, type PressableProps } from 'react-native';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { cn } from '@/shared/lib/cn';
 
-type IconButtonVariant = 'secondary' | 'floating' | 'ghost' | 'primary' | 'camera';
+type IconButtonVariant = 'secondary' | 'floating' | 'ghost' | 'primary' | 'filled' | 'camera';
 type IconButtonSize = 'sm' | 'md' | 'lg';
 
 type IconButtonProps = Omit<PressableProps, 'children' | 'style'> & {
@@ -23,6 +23,7 @@ const variantClasses: Record<IconButtonVariant, string> = {
   floating: 'rounded-full bg-card shadow-float active:bg-secondary',
   ghost: 'rounded-full bg-transparent active:bg-secondary',
   primary: 'rounded-lg bg-secondary active:bg-surface-tertiary',
+  filled: 'rounded-lg bg-primary active:bg-primary/90',
 };
 
 const sizeClasses: Record<IconButtonSize, string> = {
@@ -57,7 +58,14 @@ export function IconButton({
         className,
       )}
       {...props}>
-      <AppIcon color={color} colorClassName={colorClassName} name={icon} size={iconSizes[size]} />
+      <AppIcon
+        color={color}
+        colorClassName={
+          colorClassName ?? (variant === 'filled' ? 'accent-primary-foreground' : undefined)
+        }
+        name={icon}
+        size={iconSizes[size]}
+      />
     </Pressable>
   );
 }

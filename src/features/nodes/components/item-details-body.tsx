@@ -5,6 +5,7 @@ import { ItemHistory } from '@/features/nodes/components/item-history';
 import { ItemRow } from '@/features/nodes/components/item-row';
 import type { ItemDetailsState } from '@/features/nodes/hooks/use-item-details';
 import { environmentIconOf } from '@/features/nodes/services/environment';
+import { NodePropertiesSection } from '@/features/properties/components/node-properties-section';
 import { NodeRemindersSection } from '@/features/reminders/components/node-reminders-section';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Badge } from '@/shared/components/ui/badge';
@@ -80,6 +81,8 @@ export function ItemDetailsBody({
           </Text>
         </Card>
       ) : null}
+
+      <NodePropertiesSection nodeId={node.id} />
 
       {node.childrenCount > 0 ? (
         <View className="gap-2.5">
