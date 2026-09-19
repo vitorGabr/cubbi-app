@@ -24,11 +24,11 @@ export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
     images,
     insets,
     itemActionsSheet,
+    itemMenu,
     moveMutation,
     moveTo,
     node,
     nodeActionsSheet,
-    openItemActions,
     pickerVisible,
     setPickerVisible,
   } = item;
@@ -46,7 +46,7 @@ export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
           topInset={insets.top}
           onAddPhotos={addPhotos}
           onDeletePhoto={confirmDeletePhoto}
-          onMore={openItemActions}
+          menu={itemMenu}
         />
 
         <ItemDetailsBody {...item} />

@@ -34,10 +34,10 @@ export default function NodeSavedScreen() {
       <View className="flex-1 items-center justify-center gap-6 px-3">
         <Icon3D name="confirmacao" size={120} />
         <View className="items-center gap-2">
-          <Text className="text-center font-sans-extrabold text-[26px] tracking-[-0.6px] text-foreground">
+          <Text className="text-center font-sans-extrabold text-3xl tracking-tight text-foreground">
             Item salvo!
           </Text>
-          <Text className="text-center font-sans text-[16px] leading-6 text-muted-foreground">
+          <Text className="text-center font-sans text-base leading-6 text-muted-foreground">
             Agora você sabe onde tá.
           </Text>
         </View>
@@ -55,13 +55,13 @@ export default function NodeSavedScreen() {
               <Icon3D name={itemIconOf(node)} size={52} />
             )}
             <View className="min-w-0 flex-1">
-              <Text className="font-sans-bold text-[16px] text-foreground" numberOfLines={1}>
+              <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
                 {node.title}
               </Text>
               {environment ? (
                 <View className="mt-1 flex-row items-center gap-1.5">
                   <Icon3D name={environmentIconOf(environment)} size={20} />
-                  <Text className="font-sans-semibold text-[14px] text-primary" numberOfLines={1}>
+                  <Text className="font-sans-semibold text-sm text-primary" numberOfLines={1}>
                     {environment.title}
                   </Text>
                 </View>

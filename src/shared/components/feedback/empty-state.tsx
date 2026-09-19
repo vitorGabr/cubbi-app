@@ -32,15 +32,15 @@ export function EmptyState({
       ) : (
         <Icon3D name={icon3d} size={180} />
       )}
-      <Text className="mt-4 text-center font-sans-extrabold text-[26px] leading-7.5 tracking-[-0.6px] text-foreground">
+      <Text className="mt-4 text-center font-sans-extrabold text-3xl leading-7.5 tracking-tight text-foreground">
         {title}
       </Text>
-      <Text className="text-center font-sans text-[16px] leading-6 text-muted-foreground">
+      <Text className="text-center font-sans text-base leading-6 text-muted-foreground">
         {description}
       </Text>
       {actionLabel && onAction ? (
         <Button
-          className="mt-5 self-center px-6"
+          className="mt-5 self-center"
           icon={actionIcon}
           label={actionLabel}
           size="md"

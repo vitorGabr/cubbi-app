@@ -42,7 +42,7 @@ export function PlanUsageCard({ subscription, isPremium, onPress }: PlanUsageCar
         <View className="flex-row items-center gap-3.5 px-4 py-3.5">
           <Icon3D name="caixa-aberta" size={PLAN_ICON_SIZE} />
           <View className="min-w-0 flex-1">
-            <Text className="font-sans-extrabold text-[15px] text-white" numberOfLines={1}>
+            <Text className="font-sans-extrabold text-subhead text-white" numberOfLines={1}>
               {subscription ? title : 'Carregando plano...'}
             </Text>
             {!unlimited && !isPremium ? (
@@ -52,7 +52,7 @@ export function PlanUsageCard({ subscription, isPremium, onPress }: PlanUsageCar
                 variant="inverse"
               />
             ) : null}
-            <Text className="mt-1.5 font-sans text-[12px] text-white/90">
+            <Text className="mt-1.5 font-sans text-xs text-white/90">
               {isPremium
                 ? 'Itens e ambientes ilimitados'
                 : 'Assine o Premium para itens ilimitados e mais fotos'}

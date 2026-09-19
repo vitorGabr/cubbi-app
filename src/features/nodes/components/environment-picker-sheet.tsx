@@ -35,11 +35,8 @@ export function EnvironmentPickerSheet({
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    if (visible) {
-      present();
-    } else {
-      dismiss();
-    }
+    if (visible) present();
+    else dismiss();
   }, [visible, present, dismiss]);
 
   const environments = rootsQuery.data ?? [];
@@ -96,7 +93,7 @@ export function EnvironmentPickerSheet({
               />
             ))}
             {visibleEnvironments.length === 0 && normalizedQuery ? (
-              <Text className="px-3 py-4 text-center font-sans text-[14px] text-muted-foreground">
+              <Text className="px-3 py-4 text-center font-sans text-sm text-muted-foreground">
                 Nenhum ambiente com “{query.trim()}”.
               </Text>
             ) : null}

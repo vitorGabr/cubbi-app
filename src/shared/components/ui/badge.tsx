@@ -30,7 +30,7 @@ export function Badge({ label, variant = 'neutral', className }: BadgeProps) {
   return (
     <View
       className={cn('self-start rounded-xs px-2.5 py-1.5', containerClasses[variant], className)}>
-      <Text className={cn('font-sans-semibold text-[12px] leading-4', labelClasses[variant])}>
+      <Text className={cn('font-sans-semibold text-xs leading-4', labelClasses[variant])}>
         {label}
       </Text>
     </View>

@@ -77,7 +77,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
             </View>
             <Text
               className={cn(
-                'text-[12px] leading-4',
+                'text-xs leading-4',
                 focused ? 'font-sans-bold text-primary' : 'font-sans-medium text-muted-foreground',
               )}>
               {item.label}

@@ -18,7 +18,7 @@ export function CameraViewfinder({ camera, cameraRef }: CameraViewfinderProps) {
     return (
       <View className="flex-1 items-center justify-center gap-4 px-8">
         <Icon3D name="camera" size={88} />
-        <Text className="text-center font-sans-semibold text-[15px] leading-5.5 text-white/90">
+        <Text className="text-center font-sans-semibold text-subhead leading-5.5 text-white/90">
           Autorize a câmera para fotografar o item. Você também pode escolher fotos da galeria.
         </Text>
         <Pressable
@@ -29,7 +29,7 @@ export function CameraViewfinder({ camera, cameraRef }: CameraViewfinderProps) {
               ? void camera.requestPermission()
               : void Linking.openSettings().catch(() => undefined)
           }>
-          <Text className="font-sans-bold text-[15px] text-[#111827]">
+          <Text className="font-sans-bold text-subhead text-camera-ink">
             {permission.canAskAgain ? 'Permitir câmera' : 'Abrir ajustes'}
           </Text>
         </Pressable>

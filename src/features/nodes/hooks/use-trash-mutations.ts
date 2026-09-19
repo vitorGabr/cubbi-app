@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { invalidateNodeLists } from '@/features/nodes/hooks/invalidate-nodes';
+import { invalidateNodeLists, invalidateParentNode } from '@/features/nodes/hooks/invalidate-nodes';
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 import { purgeNode, restoreNode } from '@/features/nodes/services/apis';
+import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
 
 export function useRestoreNodeMutation() {
   const queryClient = useQueryClient();
@@ -14,6 +15,8 @@ export function useRestoreNodeMutation() {
       await Promise.all([
         invalidateNodeLists(queryClient, [node.parentId]),
         queryClient.invalidateQueries({ queryKey: nodeKeys.trash() }),
+        invalidateParentNode(queryClient, node.parentId),
+        queryClient.invalidateQueries({ queryKey: reminderKeys.upcoming() }),
       ]);
     },
   });
@@ -26,7 +29,10 @@ export function usePurgeNodeMutation() {
     mutationFn: purgeNode,
     onSuccess: (_, nodeId) => {
       queryClient.removeQueries({ queryKey: nodeKeys.detail(nodeId) });
-      return queryClient.invalidateQueries({ queryKey: nodeKeys.trash() });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: nodeKeys.trash() }),
+        queryClient.invalidateQueries({ queryKey: reminderKeys.upcoming() }),
+      ]);
     },
   });
 }

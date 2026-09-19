@@ -47,7 +47,7 @@ export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDateP
 
   return (
     <View className="gap-3 rounded-xl border border-border bg-background p-4">
-      <Text className="font-sans-bold text-[17px] text-foreground">Escolher data e hora</Text>
+      <Text className="font-sans-bold text-body text-foreground">Escolher data e hora</Text>
 
       <DateTimePicker
         display="spinner"

@@ -12,13 +12,13 @@ type ItemIconPickerProps = {
 export function ItemIconPicker({ value, onChange }: ItemIconPickerProps) {
   return (
     <View className="gap-3">
-      <View className="h-[188px] items-center justify-center gap-2 rounded-2xl bg-tint-mint">
+      <View className="h-47 items-center justify-center gap-2 rounded-2xl bg-tint-mint">
         <Icon3D name={value} size={112} />
-        <Text className="font-sans-semibold text-[14px] text-foreground">
+        <Text className="font-sans-semibold text-sm text-foreground">
           {itemIconEntry(value).label}
         </Text>
       </View>
-      <Text className="font-sans-semibold text-[13px] text-muted-foreground">
+      <Text className="font-sans-semibold text-footnote text-muted-foreground">
         Escolha o ícone do item
       </Text>
       <View className="flex-row flex-wrap gap-2">

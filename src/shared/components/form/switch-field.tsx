@@ -14,9 +14,9 @@ export function SwitchField({ label, hint }: SwitchFieldProps) {
   return (
     <View className="flex-row items-center gap-3 rounded-xl border border-border-soft bg-card px-4 py-3">
       <View className="min-w-0 flex-1">
-        <Text className="font-sans-semibold text-[15px] text-foreground">{label}</Text>
+        <Text className="font-sans-semibold text-subhead text-foreground">{label}</Text>
         {hint ? (
-          <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground">{hint}</Text>
+          <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">{hint}</Text>
         ) : null}
       </View>
       <Switch

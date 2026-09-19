@@ -101,13 +101,13 @@ export function ItemIconSheet({ visible, value, onConfirm, onClose }: ItemIconSh
         </ScrollView>
 
         {sections.length === 0 ? (
-          <Text className="py-6 text-center font-sans text-[14px] text-muted-foreground">
+          <Text className="py-6 text-center font-sans text-sm text-muted-foreground">
             Nenhum ícone com “{query.trim()}”.
           </Text>
         ) : (
           sections.map((section) => (
             <View className="gap-2.5" key={section.key}>
-              <Text className="font-sans-semibold text-[13px] text-muted-foreground">
+              <Text className="font-sans-semibold text-footnote text-muted-foreground">
                 {section.label}
               </Text>
               <ItemIconGrid icons={section.icons} value={pending} onChange={setPending} />

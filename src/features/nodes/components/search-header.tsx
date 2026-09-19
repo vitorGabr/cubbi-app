@@ -32,7 +32,7 @@ export function SearchHeader(props: SearchHeaderProps) {
         onSubmitEditing={() => submitSearch(text, props)}
       />
       <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()}>
-        <Text className="font-sans-semibold text-[15px] text-primary">Cancelar</Text>
+        <Text className="font-sans-semibold text-subhead text-primary">Cancelar</Text>
       </Pressable>
     </View>
   );
@@ -43,8 +43,6 @@ function NativeSearchHeader(props: SearchHeaderProps) {
   const searchBarRef = useRef<SearchBarCommands>(null);
   const nativeText = useRef(text);
 
-  // A barra nativa não é controlada: só empurra o texto quando ele muda por fora dela (ex.: ao
-  // tocar numa busca recente), para não atrapalhar a digitação.
   useEffect(() => {
     if (text !== nativeText.current) {
       nativeText.current = text;
@@ -56,7 +54,6 @@ function NativeSearchHeader(props: SearchHeaderProps) {
     const next = value.slice(0, MAX_QUERY_LENGTH);
     nativeText.current = next;
     setText(next);
-    // A barra nativa não tem `maxLength`: devolve o texto cortado para ela.
     if (next !== value) {
       searchBarRef.current?.setText(next);
     }

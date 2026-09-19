@@ -23,8 +23,8 @@ export function useItemDetails({ node, images, history }: NodeDetails, onRefresh
   const deleteImageMutation = useDeleteNodeImageMutation(node.id, node.parentId);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [remindRequest, setRemindRequest] = useState(0);
-  const { openNodeActions, nodeActionsSheet } = useNodeActions();
-  const { openItemActions, itemActionsSheet } = useItemActions({
+  const { nodeMenu, nodeActionsSheet } = useNodeActions();
+  const { itemMenu, itemActionsSheet } = useItemActions({
     node,
     photoCount: images.length,
     onManagePhotos: () => openItemPhotos('manage', node, images),
@@ -85,13 +85,13 @@ export function useItemDetails({ node, images, history }: NodeDetails, onRefresh
     insets,
     inlineNote,
     itemActionsSheet,
+    itemMenu,
     moveMutation,
     moveTo,
     node,
     nodeActionsSheet,
     note,
-    openItemActions,
-    openNodeActions,
+    nodeMenu,
     pickerVisible,
     remindRequest,
     setPickerVisible,

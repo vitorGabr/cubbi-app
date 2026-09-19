@@ -25,7 +25,7 @@ export function useSearch() {
 
   const rootsQuery = useRootNodesQuery();
   const searchQuery = useQuery(nodeSearchQueryOptions(query, scopeId || undefined));
-  const { openNodeActions, nodeActionsSheet } = useNodeActions();
+  const { nodeMenu, nodeActionsSheet } = useNodeActions();
 
   useEffect(() => {
     const handle = setTimeout(() => setQuery(text.trim()), SEARCH_DEBOUNCE_MS);
@@ -56,9 +56,8 @@ export function useSearch() {
     saveRecentSearches([]);
   }
 
-  function openResult(node: NodeListItem): void {
+  function openResult(_node: NodeListItem): void {
     rememberSearch(query);
-    router.push(`/nodes/${node.id}`);
   }
 
   function createFromQuery(): void {
@@ -73,7 +72,7 @@ export function useSearch() {
     isSearching,
     nodeActionsSheet,
     nodeIndex,
-    openNodeActions,
+    nodeMenu,
     openResult,
     query,
     recent,

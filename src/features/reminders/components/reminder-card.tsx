@@ -32,10 +32,10 @@ export function ReminderCard({ reminder, cancelPending, onPress, onCancel }: Rem
       onPress={onPress}>
       <Icon3D name={kind.icon} size={32} />
       <View className="min-w-0 flex-1">
-        <Text className="font-sans-bold text-[15px] text-foreground" numberOfLines={1}>
+        <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
           {kind.label}
         </Text>
-        <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground">
+        <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">
           {formatCompactDateTime(triggerAt)} · {recurrenceLabels[reminder.recurrence]}
         </Text>
       </View>

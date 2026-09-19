@@ -1,6 +1,6 @@
 # cubbi
 
-Aplicativo universal para registrar onde objetos foram guardados e encontrá-los por inventário, cômodo, pasta ou busca. A interface segue o protótipo mobile fornecido e funciona em Android, iOS e web com Expo Router.
+Aplicativo mobile para registrar onde objetos foram guardados e encontrá-los por inventário, cômodo, pasta ou busca. A interface segue o protótipo mobile fornecido e funciona em Android e iOS com Expo Router.
 
 ## Requisitos
 
@@ -30,7 +30,7 @@ Para autenticação nativa, a API Better Auth também precisa usar o plugin de s
 bun run start
 ```
 
-Também estão disponíveis `bun run android`, `bun run ios` e `bun run web`.
+Também estão disponíveis `bun run android` e `bun run ios`.
 
 ## Tamanho do bundle
 
@@ -94,7 +94,7 @@ bunx eas-cli@latest observe:versions --days 7
 ```
 
 O envio em builds de debug permanece desativado por padrão. O Observe não funciona no Expo Go e
-coleta métricas nativas em Android e iOS; o app web continua disponível sem essa coleta.
+coleta métricas nativas em Android e iOS.
 
 ## Qualidade
 

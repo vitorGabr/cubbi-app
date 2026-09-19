@@ -27,7 +27,7 @@ export function ChipSelectField<TValue extends string>({
 
   return (
     <View className="gap-2">
-      <Text className="font-sans-semibold text-[13px] text-muted-foreground">{label}</Text>
+      <Text className="font-sans-semibold text-footnote text-muted-foreground">{label}</Text>
       <View className="flex-row flex-wrap gap-2">
         {options.map((option) => {
           const selected = field.state.value === option.value;
@@ -57,7 +57,7 @@ export function ChipSelectField<TValue extends string>({
         })}
       </View>
       {error ? (
-        <Text className="font-sans-medium text-[13px] text-destructive-foreground">{error}</Text>
+        <Text className="font-sans-medium text-footnote text-destructive-foreground">{error}</Text>
       ) : null}
     </View>
   );

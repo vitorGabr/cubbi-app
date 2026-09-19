@@ -16,11 +16,11 @@ export default function OnboardingNameScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <View className="gap-2 pt-14">
-            <Text className="font-sans-bold text-[15px] text-primary">Prazer em te conhecer</Text>
-            <Text className="font-sans-extrabold text-[30px] leading-[35px] tracking-[-0.9px] text-foreground">
+            <Text className="font-sans-bold text-subhead text-primary">Prazer em te conhecer</Text>
+            <Text className="font-sans-extrabold text-5xl leading-8.75 tracking-tightest text-foreground">
               Como podemos te chamar?
             </Text>
-            <Text className="font-sans text-[15px] text-muted-foreground">
+            <Text className="font-sans text-subhead text-muted-foreground">
               Você pode mudar isso depois no perfil.
             </Text>
           </View>

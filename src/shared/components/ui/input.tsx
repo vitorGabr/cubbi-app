@@ -164,7 +164,7 @@ function InputLeading({
 function InputLabel({ label }: Pick<InputFieldProps, 'label'>) {
   if (!label) return null;
   return (
-    <Text className="font-sans-semibold text-[12px] leading-4 text-muted-foreground">{label}</Text>
+    <Text className="font-sans-semibold text-xs leading-4 text-muted-foreground">{label}</Text>
   );
 }
 
@@ -194,7 +194,7 @@ function InputControl({
     return (
       <Text
         className={cn(
-          'h-[22px] font-sans-semibold text-[16px] leading-[22px]',
+          'h-[22px] font-sans-semibold text-base leading-5.5',
           value ? 'text-foreground' : 'text-muted-foreground-2',
           inputClassName,
         )}
@@ -210,7 +210,7 @@ function InputControl({
       placeholderTextColorClassName="accent-muted-foreground-2"
       style={multiline ? multilineStyle : singleLineStyle}
       className={cn(
-        'p-0 font-sans-semibold text-[16px] leading-[22px] text-foreground',
+        'p-0 font-sans-semibold text-base leading-5.5 text-foreground',
         multiline ? 'min-h-[66px]' : 'h-[22px]',
         inputClassName,
       )}
@@ -251,11 +251,11 @@ function InputFrame({ children, disabled, errorMessage, hint, onPress }: InputFr
       {errorMessage ? (
         <Text
           accessibilityLiveRegion="polite"
-          className="px-1 font-sans-medium text-[13px] text-destructive-foreground">
+          className="px-1 font-sans-medium text-footnote text-destructive-foreground">
           {errorMessage}
         </Text>
       ) : hint ? (
-        <Text className="px-1 font-sans text-[13px] text-muted-foreground-2">{hint}</Text>
+        <Text className="px-1 font-sans text-footnote text-muted-foreground-2">{hint}</Text>
       ) : null}
     </View>
   );

@@ -33,7 +33,7 @@ Salve novos prompts nesta pasta de referências e a arte final nas pastas de ass
 
 A fonte transparente é `assets/brand/app-icon-3d.png`. Leia `scripts/generate-brand-assets.ts` antes de alterar a geração e execute `bun run brand:generate` depois de substituir a fonte.
 
-O script gera o ícone opaco de instalação, o tile usado na UI, foreground do Android, splash e favicon. O SVG `assets/brand/app-glyph.svg` continua como fonte plana das notificações e da variante monocromática: volumes 3D não substituem esse glifo.
+O script gera o ícone opaco de instalação, o tile usado na UI, foreground do Android e splash. O SVG `assets/brand/app-glyph.svg` continua como fonte plana das notificações e da variante monocromática: volumes 3D não substituem esse glifo.
 
 Home e login usam a variante transparente de `AppIconTile` em `src/shared/components/ui/brand-mark.tsx`, atualmente ligada a `assets/images/splash-icon.png`. Não confunda essa apresentação com o ícone de instalação, que precisa de fundo opaco e margem para a máscara do sistema.
 

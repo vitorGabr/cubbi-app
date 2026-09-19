@@ -19,9 +19,9 @@ export function RecentSearches({
   return (
     <View className="gap-1 pt-4">
       <View className="flex-row items-baseline justify-between">
-        <Text className="font-sans-bold text-[15px] text-foreground">Buscas recentes</Text>
+        <Text className="font-sans-bold text-subhead text-foreground">Buscas recentes</Text>
         <Pressable accessibilityRole="button" hitSlop={8} onPress={clearRecent}>
-          <Text className="font-sans-semibold text-[13px] text-muted-foreground">Limpar</Text>
+          <Text className="font-sans-semibold text-footnote text-muted-foreground">Limpar</Text>
         </Pressable>
       </View>
       {recent.map((term, index) => (
@@ -37,7 +37,7 @@ export function RecentSearches({
               setText(term);
               setQuery(term);
             }}>
-            <Text className="font-sans text-[15px] text-foreground">{term}</Text>
+            <Text className="font-sans text-subhead text-foreground">{term}</Text>
           </Pressable>
           <Pressable
             accessibilityLabel={`Remover ${term} das buscas recentes`}

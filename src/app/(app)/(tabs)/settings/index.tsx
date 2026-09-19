@@ -60,10 +60,12 @@ export default function MoreScreen() {
           onPress={() => router.push('/profile')}>
           <Avatar imageUri={session?.user.image} name={name} size="md" />
           <View className="min-w-0 flex-1">
-            <Text className="font-sans-bold text-[17px] text-foreground" numberOfLines={1}>
+            <Text className="font-sans-bold text-body text-foreground" numberOfLines={1}>
               {name}
             </Text>
-            <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground" numberOfLines={1}>
+            <Text
+              className="mt-0.5 font-sans text-footnote text-muted-foreground"
+              numberOfLines={1}>
               {email}
             </Text>
           </View>
@@ -135,7 +137,7 @@ export default function MoreScreen() {
           </ListGroup>
         </View>
 
-        <Text className="pt-1 text-center font-sans text-[12px] text-muted-foreground-3">
+        <Text className="pt-1 text-center font-sans text-xs text-muted-foreground-3">
           {appVersionLabel()}
         </Text>
       </ScrollView>

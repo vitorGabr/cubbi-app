@@ -13,8 +13,8 @@ export function OpenMailAppCard() {
         <AppIcon colorClassName="accent-primary-foreground" name="email" size={24} />
       </View>
       <View className="flex-1">
-        <Text className="font-sans-bold text-[15px] text-foreground">Abrir app de e-mail</Text>
-        <Text className="font-sans text-[13px] text-muted-foreground">
+        <Text className="font-sans-bold text-subhead text-foreground">Abrir app de e-mail</Text>
+        <Text className="font-sans text-footnote text-muted-foreground">
           Confira também a caixa de spam.
         </Text>
       </View>

@@ -95,7 +95,7 @@ export function NodeRemindersSection({
         className="flex-row items-center justify-center gap-2 rounded-lg border-[1.5px] border-dashed border-border-strong px-4 py-3.5 active:bg-secondary"
         onPress={() => open()}>
         <AppIcon colorClassName="accent-primary" name="bell" size={18} strokeWidth={2.4} />
-        <Text className="font-sans-bold text-[15px] text-primary">Lembrar deste item</Text>
+        <Text className="font-sans-bold text-subhead text-primary">Lembrar deste item</Text>
       </Pressable>
 
       <ReminderSheet

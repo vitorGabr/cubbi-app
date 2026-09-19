@@ -40,7 +40,7 @@ export const ItemNoteGroup = withFieldGroup({
               <field.TextField
                 autoFocus
                 className="rounded-xl"
-                inputClassName="text-[17px] leading-6"
+                inputClassName="text-body leading-6"
                 leading={<Icon3D name="bloco-de-notas" size={36} />}
                 maxLength={2000}
                 multiline
@@ -61,19 +61,19 @@ export const ItemNoteGroup = withFieldGroup({
         </group.AppField>
 
         <View className="gap-2.5 pt-1">
-          <Text className="font-sans-semibold text-[13px] text-muted-foreground">Resumo</Text>
+          <Text className="font-sans-semibold text-footnote text-muted-foreground">Resumo</Text>
           <group.Subscribe selector={(state) => state.values.description}>
             {(description) => (
               <Card className="flex-row items-center gap-3.5 px-3.5 py-3">
                 <ItemVisualPreview icon={icon} photo={photo} size={56} />
                 <View className="min-w-0 flex-1">
-                  <Text className="font-sans-bold text-[16px] text-foreground" numberOfLines={1}>
+                  <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
                     {itemTitle.trim() || 'Sem nome'}
                   </Text>
                   <View className="mt-1 flex-row items-center gap-1.5">
                     <Icon3D name="localizacao" size={18} />
                     <Text
-                      className="min-w-0 flex-1 font-sans-semibold text-[13px] text-primary"
+                      className="min-w-0 flex-1 font-sans-semibold text-footnote text-primary"
                       numberOfLines={1}>
                       {summaryLocation(environmentTitle, description)}
                     </Text>

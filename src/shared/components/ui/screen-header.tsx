@@ -40,7 +40,7 @@ export function ScreenHeader({
         />
         {subtitle ? (
           <Text
-            className={cn('font-sans text-[15px] leading-5.5 text-muted-foreground', className)}>
+            className={cn('font-sans text-subhead leading-5.5 text-muted-foreground', className)}>
             {subtitle}
           </Text>
         ) : null}
@@ -63,7 +63,7 @@ export function ScreenHeader({
           <View className="h-10 w-10" />
         )}
         <Text
-          className="mx-2 min-w-0 flex-1 text-center font-sans-bold text-[20px] text-foreground"
+          className="mx-2 min-w-0 flex-1 text-center font-sans-bold text-xl text-foreground"
           numberOfLines={1}>
           {title}
         </Text>
@@ -93,15 +93,15 @@ export function ScreenHeader({
           <Text
             numberOfLines={2}
             className={cn(
-              'min-w-0 flex-1 font-sans-extrabold tracking-[-0.8px] text-foreground',
-              variant === 'plain' ? 'text-[26px] leading-7.5' : 'text-[28px] leading-8',
+              'min-w-0 flex-1 font-sans-extrabold tracking-tighter text-foreground',
+              variant === 'plain' ? 'text-3xl leading-7.5' : 'text-4xl leading-8',
             )}>
             {title}
           </Text>
           {variant === 'plain' ? right : null}
         </View>
         {subtitle ? (
-          <Text className="font-sans text-[15px] leading-5.5 text-muted-foreground">
+          <Text className="font-sans text-subhead leading-5.5 text-muted-foreground">
             {subtitle}
           </Text>
         ) : null}
@@ -120,7 +120,7 @@ function ScreenHeaderActionButton({ action }: { action: ScreenHeaderAction }) {
       onPress={action.onPress}>
       <Text
         className={cn(
-          'font-sans-semibold text-[15px]',
+          'font-sans-semibold text-subhead',
           action.disabled ? 'text-muted-foreground-3' : 'text-primary',
         )}>
         {action.label}

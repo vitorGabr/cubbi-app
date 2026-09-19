@@ -18,6 +18,7 @@ import { AppUpdateGate } from '@/features/app-update/components/app-update-gate'
 import { initializeThemePreference } from '@/features/appearance/services/theme-preference';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { needsProfileOnboarding } from '@/features/auth/services/profile-onboarding';
+import { useClearCacheOnUserChange } from '@/features/auth/hooks/use-clear-cache-on-user-change';
 import { markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
 import { AppProviders } from '@/shared/components/app-providers';
@@ -52,14 +53,15 @@ function AppNavigator() {
   const colors = useColors();
   const navigationTheme = useNavigationTheme();
   const { session, status } = useAuthSession();
-
-  useRevenueCatSession(
+  const userId =
     status === 'loading'
       ? undefined
       : status === 'authenticated'
         ? (session?.user.id ?? null)
-        : null,
-  );
+        : null;
+
+  useRevenueCatSession(userId);
+  useClearCacheOnUserChange(userId);
 
   useEffect(() => {
     if (status === 'authenticated') {

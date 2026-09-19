@@ -1,11 +1,13 @@
 import * as SecureStore from 'expo-secure-store';
 
+function pushDeviceKey(userId: string): string {
+  return 'onde-ta.push-device.' + userId;
+}
+
 export function getRegisteredPushDevice(userId: string): string | null {
-  const key = 'onde-ta.push-device.' + userId;
-  return SecureStore.getItem(key) || null;
+  return SecureStore.getItem(pushDeviceKey(userId)) || null;
 }
 
 export function setRegisteredPushDevice(userId: string, deviceId: string | null): void {
-  const key = 'onde-ta.push-device.' + userId;
-  SecureStore.setItem(key, deviceId ?? '');
+  SecureStore.setItem(pushDeviceKey(userId), deviceId ?? '');
 }

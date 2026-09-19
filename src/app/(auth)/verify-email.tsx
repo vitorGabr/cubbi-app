@@ -37,10 +37,10 @@ export default function VerifyEmailScreen() {
           </View>
 
           <View className="gap-1.5 pt-6">
-            <Text className="font-sans-extrabold text-[28px] leading-9 tracking-[-0.8px] text-foreground">
+            <Text className="font-sans-extrabold text-4xl leading-9 tracking-tighter text-foreground">
               Verifique seu e-mail
             </Text>
-            <Text className="font-sans text-[15px] leading-5.5 text-muted-foreground">
+            <Text className="font-sans text-subhead leading-5.5 text-muted-foreground">
               Enviamos um link para <Text className="font-sans-bold text-foreground">{email}</Text>.
               Toque nele para entrar direto no app.
             </Text>

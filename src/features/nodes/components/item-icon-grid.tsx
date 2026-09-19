@@ -13,7 +13,6 @@ type ItemIconGridProps = {
   icons: readonly ItemIconName[];
   value: ItemIconName;
   onChange: (icon: ItemIconName) => void;
-  /** Célula extra renderizada no fim da grade (ex.: botão "Mais"); recebe o tamanho da célula. */
   trailing?: (size: number) => ReactNode;
 };
 

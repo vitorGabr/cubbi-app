@@ -72,10 +72,12 @@ export function ProfileContent({
           onPress={() => router.push('/subscription')}>
           <Icon3D name="caixa-aberta" size={40} />
           <View className="min-w-0 flex-1">
-            <Text className="font-sans-bold text-[15px] text-foreground">
+            <Text className="font-sans-bold text-subhead text-foreground">
               {isPro ? 'Premium' : 'Plano gratuito'}
             </Text>
-            <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground" numberOfLines={1}>
+            <Text
+              className="mt-0.5 font-sans text-footnote text-muted-foreground"
+              numberOfLines={1}>
               {[planLine, memberSince ? `membro desde ${memberSince}` : '']
                 .filter(Boolean)
                 .join(' · ')}
@@ -83,7 +85,7 @@ export function ProfileContent({
           </View>
           {!isPro ? (
             <View className="rounded-xs bg-primary px-3 py-1.5">
-              <Text className="font-sans-bold text-[13px] text-primary-foreground">Premium</Text>
+              <Text className="font-sans-bold text-footnote text-primary-foreground">Premium</Text>
             </View>
           ) : null}
         </Card>
@@ -100,7 +102,7 @@ export function ProfileContent({
         accessibilityRole="button"
         className="items-center py-3"
         onPress={() => router.push('/profile/delete-account')}>
-        <Text className="font-sans-semibold text-[14px] text-destructive">Excluir minha conta</Text>
+        <Text className="font-sans-semibold text-sm text-destructive">Excluir minha conta</Text>
       </Pressable>
     </ScrollView>
   );

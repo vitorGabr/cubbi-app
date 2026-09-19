@@ -51,7 +51,7 @@ export function EmailCodeVerification({ email, linkedCode }: EmailCodeVerificati
       <CodeInput
         accessibilityLabel="Código de 6 dígitos"
         autoFocus={initialCode.length === 0}
-        className="pt-5"
+        className="mt-5"
         disabled={verification.isPending}
         invalid={verification.isError}
         length={EMAIL_SIGN_IN_CODE_LENGTH}
@@ -70,19 +70,19 @@ export function EmailCodeVerification({ email, linkedCode }: EmailCodeVerificati
       <View className="flex-1" />
 
       <View className="flex-row items-center justify-center gap-1 pb-5.5">
-        <Text className="font-sans text-[15px] text-muted-foreground">Não recebeu?</Text>
+        <Text className="font-sans text-subhead text-muted-foreground">Não recebeu?</Text>
         {countdown.canResend ? (
           <Pressable
             accessibilityRole="button"
             disabled={resend.isPending}
             hitSlop={8}
             onPress={resendEmail}>
-            <Text className="font-sans-bold text-[15px] text-primary">
+            <Text className="font-sans-bold text-subhead text-primary">
               {resend.isPending ? 'Reenviando…' : 'Reenviar e-mail'}
             </Text>
           </Pressable>
         ) : (
-          <Text className="font-sans-bold text-[15px] text-primary">
+          <Text className="font-sans-bold text-subhead text-primary">
             Reenviar em {formatCountdown(countdown.remainingSeconds)}
           </Text>
         )}

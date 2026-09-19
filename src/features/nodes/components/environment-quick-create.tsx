@@ -13,7 +13,6 @@ type EnvironmentQuickCreateProps = {
   onCancel: () => void;
 };
 
-/** Formulário compacto para criar um ambiente sem sair do fluxo atual. */
 export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuickCreateProps) {
   const createMutation = useCreateNodeMutation();
   const [name, setName] = useState('');

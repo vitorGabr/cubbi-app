@@ -20,8 +20,8 @@ const sizeClasses: Record<AvatarSize, string> = {
 };
 
 const textClasses: Record<AvatarSize, string> = {
-  md: 'text-[16px]',
-  lg: 'text-[20px]',
+  md: 'text-base',
+  lg: 'text-xl',
   xl: 'text-[44px]',
 };
 

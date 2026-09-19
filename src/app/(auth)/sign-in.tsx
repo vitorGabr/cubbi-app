@@ -27,10 +27,10 @@ export default function SignInScreen() {
           showsVerticalScrollIndicator={false}>
           <View className="items-center gap-2 pt-11">
             <AppIconTile transparent size={110} />
-            <Text className="mt-1.5 text-center font-sans-extrabold text-[28px] leading-8 tracking-[-0.8px] text-foreground">
+            <Text className="mt-1.5 text-center font-sans-extrabold text-4xl leading-8 tracking-tighter text-foreground">
               Tudo tem um lugar
             </Text>
-            <Text className="text-center font-sans text-[15px] text-muted-foreground">
+            <Text className="text-center font-sans text-subhead text-muted-foreground">
               Entre ou crie sua conta em segundos.
             </Text>
           </View>

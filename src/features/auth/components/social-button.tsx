@@ -36,7 +36,7 @@ export function SocialButton({
       <Text
         className={cn(
           'font-sans-bold text-foreground',
-          layout === 'full' ? 'text-[16px]' : 'text-[15px]',
+          layout === 'full' ? 'text-base' : 'text-subhead',
         )}
         numberOfLines={1}>
         {label}

@@ -4,7 +4,11 @@ import { Alert } from 'react-native';
 
 import { useTrashNodeItemMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
-import { ActionSheet, type ActionSheetItem } from '@/shared/components/ui/action-sheet';
+import {
+  ActionSheet,
+  type ActionSheetItem,
+  type NodeMenu,
+} from '@/shared/components/ui/action-sheet';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type EnvironmentActionsOptions = {
@@ -44,34 +48,41 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
     );
   }
 
-  const items: ActionSheetItem[] = node
-    ? [
-        {
-          key: 'edit',
-          label: 'Editar ambiente',
-          description: 'Mudar nome e ícone',
-          icon: 'edit',
-          icon3D: 'lapis',
-          onPress: () => {
-            close();
-            router.push(`/environments/${node.id}/edit`);
-          },
+  function itemsOf(target: NodeListItem): ActionSheetItem[] {
+    return [
+      {
+        key: 'edit',
+        label: 'Editar ambiente',
+        description: 'Mudar nome e ícone',
+        icon: 'edit',
+        icon3D: 'lapis',
+        symbol: 'pencil',
+        onPress: () => {
+          close();
+          router.push(`/environments/${target.id}/edit`);
         },
-        {
-          key: 'trash',
-          label: 'Excluir',
-          description: 'Vai para a lixeira com tudo que está dentro',
-          icon: 'delete',
-          icon3D: 'lixeira',
-          destructive: true,
-          pending: trashMutation.isPending,
-          onPress: () => confirmTrash(node),
-        },
-      ]
-    : [];
+      },
+      {
+        key: 'trash',
+        label: 'Excluir',
+        description: 'Vai para a lixeira com tudo que está dentro',
+        icon: 'delete',
+        icon3D: 'lixeira',
+        symbol: 'trash',
+        destructive: true,
+        pending: trashMutation.isPending,
+        onPress: () => confirmTrash(target),
+      },
+    ];
+  }
+
+  const items = node ? itemsOf(node) : [];
 
   return {
-    openEnvironmentActions: setNode,
+    environmentMenu: (target: NodeListItem): NodeMenu => ({
+      items: itemsOf(target),
+      open: () => setNode(target),
+    }),
     environmentActionsSheet: (
       <ActionSheet items={items} title={node?.title} visible={node !== null} onClose={close} />
     ),

@@ -48,11 +48,6 @@ export default (): ExpoConfig => {
         },
       ],
     },
-    web: {
-      output: 'static',
-      bundler: 'metro',
-      favicon: './assets/images/favicon.png',
-    },
     plugins: [
       [
         'expo-build-properties',

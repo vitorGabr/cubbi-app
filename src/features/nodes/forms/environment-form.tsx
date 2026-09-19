@@ -34,14 +34,11 @@ export function EnvironmentForm({ node, onSuccess }: EnvironmentFormProps) {
         metadata: { ...node?.metadata, icon: data.icon },
       };
 
-      try {
-        const saved = node
-          ? await updateMutation.mutateAsync(input)
-          : await createMutation.mutateAsync({ ...input, parentId: null });
-        onSuccess(saved);
-      } catch {
-        // O erro fica na mutation e aparece no FormError.
-      }
+      const request = node
+        ? updateMutation.mutateAsync(input)
+        : createMutation.mutateAsync({ ...input, parentId: null });
+
+      await request.then(onSuccess, () => undefined);
     },
   });
 

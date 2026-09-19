@@ -26,7 +26,7 @@ export function SubscriptionCta({
         pending={subscription.pendingPackage !== null}
         onPress={() => subscription.purchase(selectedPlan.packageIdentifier)}
       />
-      <Text className="text-center font-sans text-[12px] leading-4.75 text-muted-foreground-3">
+      <Text className="text-center font-sans text-xs leading-4.75 text-muted-foreground-3">
         {getPaywallFootnote(selectedPlan)}
       </Text>
     </View>

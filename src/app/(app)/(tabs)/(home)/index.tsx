@@ -35,8 +35,8 @@ export default function HomeScreen() {
   const rootsQuery = useRootNodesQuery();
   const recentQuery = useRecentNodesQuery(RECENT_FETCH_LIMIT);
   const remindersQuery = useUpcomingRemindersQuery();
-  const { openNodeActions, nodeActionsSheet } = useNodeActions();
-  const { openEnvironmentActions, environmentActionsSheet } = useEnvironmentActions();
+  const { nodeMenu, nodeActionsSheet } = useNodeActions();
+  const { environmentMenu, environmentActionsSheet } = useEnvironmentActions();
   const pullToRefresh = usePullToRefresh(() =>
     Promise.all([rootsQuery.refetch(), recentQuery.refetch(), remindersQuery.refetch()]),
   );
@@ -106,7 +106,7 @@ export default function HomeScreen() {
             size={SEARCH_ICON_SIZE}
             tintColorClassName="accent-muted-foreground-2"
           />
-          <Text className="font-sans-medium text-[17px] text-muted-foreground-2">
+          <Text className="font-sans-medium text-body text-muted-foreground-2">
             Buscar um item...
           </Text>
         </Pressable>
@@ -124,8 +124,7 @@ export default function HomeScreen() {
                   <EnvironmentCard
                     key={environment.id}
                     node={environment}
-                    onLongPress={() => openEnvironmentActions(environment)}
-                    onPress={() => router.push(`/environments/${environment.id}`)}
+                    menu={environmentMenu(environment)}
                   />
                 ))}
                 {pair.length === 1 ? <View className="flex-1" /> : null}
@@ -144,10 +143,10 @@ export default function HomeScreen() {
           />
           {recentItems.length === 0 ? (
             <Card className="items-center gap-2 px-6 py-8" variant="outlined">
-              <Text className="text-center font-sans-bold text-[16px] text-foreground">
+              <Text className="text-center font-sans-bold text-base text-foreground">
                 Nenhum item guardado ainda
               </Text>
-              <Text className="text-center font-sans text-[14px] leading-5 text-muted-foreground">
+              <Text className="text-center font-sans text-sm leading-5 text-muted-foreground">
                 Toque em “Adicionar” para fotografar seu primeiro item.
               </Text>
             </Card>
@@ -159,7 +158,7 @@ export default function HomeScreen() {
                   <ItemRow
                     node={item}
                     subtitle={nodeLocationLabel(item, nodeIndex)}
-                    onLongPress={() => openNodeActions(item)}
+                    menu={nodeMenu(item)}
                     href={`/nodes/${item.id}`}
                   />
                 </View>
