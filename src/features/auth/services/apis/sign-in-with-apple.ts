@@ -4,7 +4,7 @@ import * as Crypto from 'expo-crypto';
 import { authRequestError } from '@/features/auth/services/apis/auth-error';
 import { authClient } from '@/features/auth/services/auth-client';
 
-export async function signInWithApple(): Promise<boolean> {
+export async function signInWithApple(): Promise<void> {
   const nonce = Crypto.randomUUID();
   try {
     const credential = await AppleAuthentication.signInAsync({
@@ -36,7 +36,6 @@ export async function signInWithApple(): Promise<boolean> {
     if (result.error) {
       throw authRequestError(result.error);
     }
-    return true;
   } catch (error: unknown) {
     if (
       typeof error === 'object' &&
@@ -44,7 +43,7 @@ export async function signInWithApple(): Promise<boolean> {
       'code' in error &&
       error.code === 'ERR_REQUEST_CANCELED'
     )
-      return false;
+      return;
     throw error;
   }
 }

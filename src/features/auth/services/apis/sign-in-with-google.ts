@@ -1,7 +1,7 @@
 import { authRequestError } from '@/features/auth/services/apis/auth-error';
 import { authClient } from '@/features/auth/services/auth-client';
 
-export async function signInWithGoogle(): Promise<boolean> {
+export async function signInWithGoogle(): Promise<void> {
   const result = await authClient.signIn.social({
     provider: 'google',
     callbackURL: '/sign-in',
@@ -11,7 +11,4 @@ export async function signInWithGoogle(): Promise<boolean> {
   if (result.error) {
     throw authRequestError(result.error);
   }
-
-  const { data } = await authClient.getSession();
-  return Boolean(data);
 }

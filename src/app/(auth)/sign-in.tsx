@@ -42,7 +42,6 @@ export default function SignInScreen() {
               disabled={social.pending === 'apple'}
               label="Continuar com Google"
               pending={social.pending === 'google'}
-              provider="google"
               onPress={social.signInWithGoogle}
             />
             <AppleSignInButton
