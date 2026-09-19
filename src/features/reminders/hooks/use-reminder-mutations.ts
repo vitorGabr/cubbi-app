@@ -4,11 +4,11 @@ import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
 import { cancelReminder, createReminder, updateReminder } from '@/features/reminders/services/apis';
 import type { ReminderInput } from '@/features/reminders/types/reminder.types';
 
-function invalidateReminders(queryClient: QueryClient, nodeId: string): Promise<void> {
+function invalidateReminders(queryClient: QueryClient, nodeId: string): Promise<void[]> {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: reminderKeys.list(nodeId) }),
     queryClient.invalidateQueries({ queryKey: reminderKeys.upcoming() }),
-  ]).then(() => undefined);
+  ]);
 }
 
 export function useCreateReminderMutation(nodeId: string) {

@@ -15,14 +15,12 @@ type NodeRemindersSectionProps = {
   nodeId: string;
   nodeTitle: string;
   contextLabel?: string;
-
   openRequest?: number;
 };
 
 type SheetState = {
   visible: boolean;
   reminder?: Reminder;
-
   key: number;
 };
 
@@ -60,11 +58,9 @@ export function NodeRemindersSection({
         text: 'Remover',
         style: 'destructive',
         onPress: () => {
-          void cancelMutation
-            .mutateAsync(reminder.id)
-            .catch((error: unknown) =>
-              Alert.alert('Não foi possível remover', getApiErrorMessage(error)),
-            );
+          cancelMutation.mutate(reminder.id, {
+            onError: (error) => Alert.alert('Não foi possível remover', getApiErrorMessage(error)),
+          });
         },
       },
     ]);

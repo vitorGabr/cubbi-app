@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
 
-import { ReminderDatePicker } from '@/features/reminders/components/reminder-date-picker';
+import {
+  openAndroidReminderDatePicker,
+  ReminderDatePicker,
+} from '@/features/reminders/components/reminder-date-picker';
 import { ReminderRecurrencePicker } from '@/features/reminders/components/reminder-recurrence-picker';
 import {
   ReminderWhenGrid,
@@ -61,7 +64,6 @@ export function ReminderSheet({
   const updateMutation = useUpdateReminderMutation(nodeId);
   const reminderTime = preferencesQuery.data?.reminderTime ?? defaultReminderTime;
 
-  const [errorMessage, setErrorMessage] = useState<string>();
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [kind, setKind] = useState<ReminderKind>(reminder?.kind ?? 'confirm');
   const [recurrence, setRecurrence] = useState<ReminderRecurrence>(reminder?.recurrence ?? 'never');
@@ -80,28 +82,41 @@ export function ReminderSheet({
     }
   }, [visible, present, dismiss]);
 
-  const presets = useMemo(() => buildReminderPresets(new Date(), reminderTime), [reminderTime]);
+  const presets = buildReminderPresets(new Date(), reminderTime);
   const selectedDate =
     selection.kind === 'custom'
       ? customDate
       : (presets.find((preset) => preset.id === selection.presetId)?.date ?? customDate);
   const pending = createMutation.isPending || updateMutation.isPending;
+  const error = createMutation.error ?? updateMutation.error;
+
+  function confirmCustomDate(date: Date): void {
+    setCustomDate(date);
+    setSelection({ kind: 'custom' });
+    setDatePickerVisible(false);
+  }
+
+  function pickCustomDate(): void {
+    if (Platform.OS === 'android') {
+      openAndroidReminderDatePicker(selectedDate, confirmCustomDate);
+      return;
+    }
+    setDatePickerVisible(true);
+  }
 
   function submit(): void {
-    setErrorMessage(undefined);
     const input = {
       scheduledAt: selectedDate.toISOString(),
       timezone: getDeviceTimezone(),
       kind,
       recurrence,
     };
-    const request = reminder
-      ? updateMutation.mutateAsync({ reminderId: reminder.id, input })
-      : createMutation.mutateAsync(input);
 
-    void request
-      .then(onClose)
-      .catch((error: unknown) => setErrorMessage(getApiErrorMessage(error)));
+    if (reminder) {
+      updateMutation.mutate({ reminderId: reminder.id, input }, { onSuccess: onClose });
+      return;
+    }
+    createMutation.mutate(input, { onSuccess: onClose });
   }
 
   return (
@@ -116,7 +131,7 @@ export function ReminderSheet({
       }}>
       <View className="gap-6 pb-4">
         <View className="flex-row items-center gap-3.5 pt-1">
-          <View className="h-[52px] w-[52px] items-center justify-center rounded-lg bg-tint-yellow">
+          <View className="h-13 w-13 items-center justify-center rounded-lg bg-tint-yellow">
             <Icon3D name="bloco-de-notas" size={34} />
           </View>
           <View className="min-w-0 flex-1">
@@ -165,20 +180,15 @@ export function ReminderSheet({
           {datePickerVisible ? (
             <ReminderDatePicker
               value={selectedDate}
-              visible
               onCancel={() => setDatePickerVisible(false)}
-              onConfirm={(date) => {
-                setCustomDate(date);
-                setSelection({ kind: 'custom' });
-                setDatePickerVisible(false);
-              }}
+              onConfirm={confirmCustomDate}
             />
           ) : (
             <ReminderWhenGrid
               customHint={formatCompactDateTime(customDate.toISOString())}
               presets={presets}
               selection={selection}
-              onPickCustom={() => setDatePickerVisible(true)}
+              onPickCustom={pickCustomDate}
               onSelectPreset={(preset) => setSelection({ kind: 'preset', presetId: preset.id })}
             />
           )}
@@ -189,11 +199,11 @@ export function ReminderSheet({
           <ReminderRecurrencePicker value={recurrence} onChange={setRecurrence} />
         </View>
 
-        <FormError message={errorMessage} />
+        <FormError message={error ? getApiErrorMessage(error) : undefined} />
 
         <View className="flex-row gap-2.5">
           <Button
-            className="w-[110px]"
+            className="w-27.5"
             disabled={pending}
             label="Cancelar"
             variant="secondary"
