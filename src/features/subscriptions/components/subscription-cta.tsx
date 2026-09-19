@@ -18,14 +18,7 @@ export function SubscriptionCta({
   selectedPlan,
   subscription,
 }: SubscriptionCtaProps) {
-  if (
-    isActive ||
-    !selectedPlan ||
-    plans.length === 0 ||
-    !subscription.isSupported ||
-    !subscription.hasApiKey
-  )
-    return null;
+  if (isActive || !selectedPlan || plans.length === 0 || !subscription.hasApiKey) return null;
   return (
     <View className="gap-3">
       <Button

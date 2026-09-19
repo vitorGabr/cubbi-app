@@ -8,7 +8,6 @@ import {
 import { syncSubscription } from '@/features/subscriptions/services/apis';
 import {
   hasRevenueCatApiKey,
-  isRevenueCatSupported,
   openStoreManagement,
   purchaseRevenueCatPackage,
   restoreRevenueCatPurchases,
@@ -31,11 +30,9 @@ export function useRevenueCatSubscription() {
 
   return {
     entitlement: revenueCatQuery.data?.entitlement ?? null,
-    hasActiveEntitlement: revenueCatQuery.data?.hasActiveEntitlement === true,
     hasApiKey: hasRevenueCatApiKey(),
     isLoading: revenueCatQuery.isLoading || subscriptionQuery.isPending,
     isRestoring: restoreMutation.isPending,
-    isSupported: isRevenueCatSupported(),
     packages: revenueCatQuery.data?.packages ?? [],
     pendingPackage: purchaseMutation.isPending ? purchaseMutation.variables : null,
     purchase: purchaseMutation.mutate,

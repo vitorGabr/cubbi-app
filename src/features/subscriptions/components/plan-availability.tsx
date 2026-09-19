@@ -17,8 +17,6 @@ export function PlanAvailability({
   setChosenPackage,
   subscription,
 }: PlanAvailabilityProps) {
-  if (!subscription.isSupported)
-    return <PlanNotice text="As compras estão disponíveis nos aplicativos Android e iOS." />;
   if (!subscription.hasApiKey)
     return (
       <PlanNotice text="As assinaturas estão indisponíveis no momento. Tente novamente mais tarde." />

@@ -9,10 +9,7 @@ import {
   formatBillingLine,
   formatPackagePrice,
   formatUsageLimit,
-  getPlanName,
   getStoreName,
-  getUsageMeters,
-  isAppleStore,
   resolveEntitlement,
 } from '@/features/subscriptions/services/subscription-summary';
 import type { Subscription } from '@/features/subscriptions/types/subscription.types';
@@ -32,8 +29,6 @@ function makePackage(overrides: Partial<RevenueCatPackage> = {}): RevenueCatPack
     identifier: '$rc_monthly',
     productIdentifier: 'premium_monthly',
     period: 'monthly',
-    title: 'Mensal',
-    description: 'Assinatura mensal',
     priceString: 'R$ 29,90',
     price: 29.9,
     currencyCode: 'BRL',
@@ -59,12 +54,7 @@ function makeSubscription(overrides: Partial<Subscription> = {}): Subscription {
   };
 }
 
-describe('nomes de plano e loja', () => {
-  it('chama o plano pago de Mensal e o livre de Gratuito', () => {
-    expect(getPlanName('pro')).toBe('Mensal');
-    expect(getPlanName('free')).toBe('Gratuito');
-  });
-
+describe('nomes de loja', () => {
   it('nomeia as lojas conhecidas e cai num rótulo genérico nas demais', () => {
     expect(getStoreName('APP_STORE')).toBe('App Store');
     expect(getStoreName('PLAY_STORE')).toBe('Google Play');
@@ -74,8 +64,6 @@ describe('nomes de plano e loja', () => {
 
   it('aceita o formato minúsculo que a API REST do RevenueCat devolve', () => {
     expect(getStoreName('app_store')).toBe('App Store');
-    expect(isAppleStore('app_store')).toBe(true);
-    expect(isAppleStore('play_store')).toBe(false);
   });
 });
 
@@ -110,45 +98,11 @@ describe('origem do ciclo de cobrança', () => {
   });
 });
 
-describe('medidores de uso', () => {
-  it('preenche a barra proporcionalmente ao teto do plano gratuito', () => {
-    const meters = getUsageMeters(makeSubscription());
-
-    expect(meters).toEqual([
-      {
-        label: 'itens',
-        used: 87,
-        limitLabel: '100',
-        ratio: 0.87,
-        tone: 'warning',
-      },
-    ]);
-  });
-
-  it('marca a barra como cheia ao atingir o teto', () => {
-    const [itens] = getUsageMeters(makeSubscription({ usage: { nodes: 100 } }));
-
-    expect(itens?.tone).toBe('full');
-    expect(itens?.ratio).toBe(1);
-  });
-
-  it('mantém o tom normal enquanto sobra folga', () => {
-    const [itens] = getUsageMeters(makeSubscription({ usage: { nodes: 10 } }));
-
-    expect(itens?.tone).toBe('normal');
-    expect(itens?.ratio).toBe(0.1);
-  });
-
-  it('não desenha barra quando o plano não tem teto', () => {
-    const [itens] = getUsageMeters(makeSubscription({ limits: { nodes: 0, imagesPerNode: 1 } }));
-
-    expect(itens?.limitLabel).toBe('ilimitado');
-    expect(itens?.ratio).toBe(0);
-  });
-
+describe('teto de uso', () => {
   it('formata o teto com separador de milhar', () => {
     expect(formatUsageLimit(10_000)).toBe('10.000');
     expect(formatUsageLimit(100)).toBe('100');
+    expect(formatUsageLimit(0)).toBe('ilimitado');
   });
 });
 

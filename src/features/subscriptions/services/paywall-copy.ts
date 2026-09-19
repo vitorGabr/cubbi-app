@@ -31,8 +31,8 @@ const cancelBenefit = 'Cancele quando quiser';
 
 export const PAYWALL_BENEFITS: string[] = [...itemsBenefits, photosBenefit, cancelBenefit];
 
-export const PAYWALL_FREE_BADGE = 'PLANO GRATUITO';
-export const PAYWALL_LIMIT_BADGE = 'LIMITE ATINGIDO';
+const PAYWALL_FREE_BADGE = 'PLANO GRATUITO';
+const PAYWALL_LIMIT_BADGE = 'LIMITE ATINGIDO';
 export const PAYWALL_PREMIUM_BADGE = 'PREMIUM ATIVO';
 
 export function getPaywallCopy(

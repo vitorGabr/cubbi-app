@@ -10,8 +10,6 @@ export type RevenueCatPackage = {
   identifier: string;
   productIdentifier: string;
   period: RevenueCatPackagePeriod;
-  title: string;
-  description: string;
 
   priceString: string;
 
@@ -41,10 +39,6 @@ export type RevenueCatSnapshot = {
 
 let configuredUserId: string | null | undefined;
 let configurationQueue: Promise<void> = Promise.resolve();
-
-export function isRevenueCatSupported(): boolean {
-  return Platform.OS === 'ios' || Platform.OS === 'android';
-}
 
 export function hasRevenueCatApiKey(): boolean {
   return getRevenueCatApiKey() !== undefined;
@@ -106,8 +100,6 @@ export async function getRevenueCatSnapshot(): Promise<RevenueCatSnapshot> {
       identifier: item.identifier,
       productIdentifier: item.product.identifier,
       period: toPackagePeriod(item.packageType),
-      title: item.product.title,
-      description: item.product.description,
       priceString: item.product.priceString,
       price: item.product.price,
       currencyCode: item.product.currencyCode,

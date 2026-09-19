@@ -7,7 +7,7 @@ import { NativeHeader } from '@/shared/components/ui/native-header';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 
 export function SubscriptionHeader({ subscription }: Pick<SubscriptionState, 'subscription'>) {
-  const canRestore = subscription.isSupported && subscription.hasApiKey;
+  const canRestore = subscription.hasApiKey;
   const restoreLabel = subscription.isRestoring ? 'Restaurando…' : 'Restaurar compra';
 
   if (hasNativeHeader) {
