@@ -21,3 +21,22 @@ export function invalidateNodeBundles(queryClient: QueryClient): Promise<void> {
     predicate: (query) => query.queryKey.at(-1) === 'bundle',
   });
 }
+
+/**
+ * Invalida o detalhe e o bundle de um nó pai (sem tocar em filhos/imagens),
+ * para refletir `childrenCount` e histórico depois de criar, arquivar ou
+ * restaurar um filho.
+ */
+export function invalidateParentNode(
+  queryClient: QueryClient,
+  parentId: string | null,
+): Promise<void[]> {
+  if (!parentId) {
+    return Promise.resolve([]);
+  }
+
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: nodeKeys.detail(parentId), exact: true }),
+    queryClient.invalidateQueries({ queryKey: nodeKeys.bundle(parentId) }),
+  ]);
+}
