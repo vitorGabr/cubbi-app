@@ -40,7 +40,7 @@ export function Chip({
       <Text
         className={cn(
           'font-sans-semibold',
-          size === 'sm' ? 'text-[13px]' : 'text-[15px]',
+          size === 'sm' ? 'text-footnote' : 'text-subhead',
           selected ? 'text-primary-foreground' : 'text-foreground',
         )}>
         {label}

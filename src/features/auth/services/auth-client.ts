@@ -3,7 +3,13 @@ import { createAuthClient } from 'better-auth/react';
 import * as SecureStore from 'expo-secure-store';
 
 import { env } from '@/shared/config/env';
-import { registerApiCookieProvider } from '@/shared/services/api-auth-cookie';
+import {
+  registerApiCookieProvider,
+  registerApiSessionRecovery,
+  registerApiSessionUserProvider,
+} from '@/shared/services/api-auth-cookie';
+
+const SESSION_RECOVERY_TIMEOUT_MS = 15_000;
 
 export const authClient = createAuthClient({
   baseURL: env.apiUrl,
@@ -18,5 +24,21 @@ export const authClient = createAuthClient({
 });
 
 registerApiCookieProvider(() => authClient.getCookie());
+
+registerApiSessionUserProvider(() => authClient.$store.atoms.session.get().data?.user.id);
+
+registerApiSessionRecovery(async () => {
+  const { data } = await authClient.getSession({
+    query: { disableCookieCache: true },
+    fetchOptions: { timeout: SESSION_RECOVERY_TIMEOUT_MS },
+  });
+
+  if (data) {
+    return data.user.id;
+  }
+
+  authClient.$store.notify('$sessionSignal');
+  return undefined;
+});
 
 export type AuthSession = typeof authClient.$Infer.Session;

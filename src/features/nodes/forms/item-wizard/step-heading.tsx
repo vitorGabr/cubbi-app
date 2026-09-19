@@ -14,14 +14,14 @@ export function StepHeading({ title, subtitle, align = 'left' }: StepHeadingProp
     <View className={cn('gap-1.5', centered && 'items-center')}>
       <Text
         className={cn(
-          'font-sans-extrabold text-[28px] leading-8 tracking-[-0.8px] text-foreground',
+          'font-sans-extrabold text-4xl leading-8 tracking-tighter text-foreground',
           centered && 'text-center',
         )}>
         {title}
       </Text>
       <Text
         className={cn(
-          'font-sans text-[15px] leading-[22px] text-muted-foreground',
+          'font-sans text-subhead leading-5.5 text-muted-foreground',
           centered && 'text-center',
         )}>
         {subtitle}

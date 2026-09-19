@@ -96,11 +96,11 @@ export async function getRevenueCatSnapshot(): Promise<RevenueCatSnapshot> {
       entitlement === undefined
         ? null
         : {
-          productIdentifier: entitlement.productIdentifier,
-          expirationDate: entitlement.expirationDate,
-          willRenew: entitlement.willRenew,
-          store: entitlement.store,
-        },
+            productIdentifier: entitlement.productIdentifier,
+            expirationDate: entitlement.expirationDate,
+            willRenew: entitlement.willRenew,
+            store: entitlement.store,
+          },
     managementUrl: customerInfo.managementURL,
     packages: (offerings.current?.availablePackages ?? []).map((item) => ({
       identifier: item.identifier,
@@ -146,14 +146,13 @@ function periodToDays(unit: string, value: number): number | null {
   return days === undefined || value <= 0 ? null : days * value;
 }
 
-export async function openStoreManagement(managementUrl: string | null): Promise<void> {
-  await Linking.openURL(managementUrl ?? storeFallbackUrl());
-}
-
-function storeFallbackUrl(): string {
-  return Platform.OS === 'ios'
+export const STORE_SUBSCRIPTIONS_URL =
+  Platform.OS === 'ios'
     ? 'https://apps.apple.com/account/subscriptions'
     : 'https://play.google.com/store/account/subscriptions';
+
+export async function openStoreManagement(managementUrl: string | null): Promise<void> {
+  await Linking.openURL(managementUrl ?? STORE_SUBSCRIPTIONS_URL);
 }
 
 function toPackagePeriod(packageType: string): RevenueCatPackagePeriod {

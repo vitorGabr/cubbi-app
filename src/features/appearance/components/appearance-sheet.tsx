@@ -75,10 +75,10 @@ export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
                 />
               </View>
               <View className="min-w-0 flex-1">
-                <Text className="font-sans-semibold text-[16px] text-foreground">
+                <Text className="font-sans-semibold text-base text-foreground">
                   {themePreferenceLabels[option]}
                 </Text>
-                <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground">
+                <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">
                   {OPTION_DESCRIPTIONS[option]}
                 </Text>
               </View>

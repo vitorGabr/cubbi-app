@@ -19,10 +19,10 @@ export default function SignInScreen() {
       <StatusBar style="auto" />
       <View className="items-center gap-2 pt-14">
         <AppIconTile transparent size={110} />
-        <Text className="mt-4 text-center font-sans-extrabold text-[28px] leading-8 tracking-[-0.8px] text-foreground">
+        <Text className="mt-4 text-center font-sans-extrabold text-4xl leading-8 tracking-tighter text-foreground">
           Bem-vindo de volta
         </Text>
-        <Text className="text-center font-sans text-[15px] text-muted-foreground">
+        <Text className="text-center font-sans text-subhead text-muted-foreground">
           Entre em segundos para ver onde tá tudo.
         </Text>
       </View>
@@ -50,9 +50,9 @@ export default function SignInScreen() {
       <View className="flex-1" />
 
       <View className="flex-row flex-wrap items-center justify-center gap-1 pb-4">
-        <Text className="font-sans text-[15px] text-muted-foreground">Ainda não tem conta?</Text>
+        <Text className="font-sans text-subhead text-muted-foreground">Ainda não tem conta?</Text>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/sign-up')}>
-          <Text className="font-sans-bold text-[15px] text-primary">Criar conta</Text>
+          <Text className="font-sans-bold text-subhead text-primary">Criar conta</Text>
         </Pressable>
       </View>
     </Screen>

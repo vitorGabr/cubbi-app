@@ -1,5 +1,4 @@
 import * as SecureStore from 'expo-secure-store';
-import { Platform } from 'react-native';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
@@ -12,10 +11,7 @@ export function isThemePreference(value: unknown): value is ThemePreference {
 
 export function readThemePreference(): ThemePreference {
   try {
-    const value =
-      Platform.OS === 'web'
-        ? globalThis.localStorage?.getItem(THEME_PREFERENCE_KEY)
-        : SecureStore.getItem(THEME_PREFERENCE_KEY);
+    const value = SecureStore.getItem(THEME_PREFERENCE_KEY);
 
     return isThemePreference(value) ? value : 'system';
   } catch {
@@ -25,11 +21,6 @@ export function readThemePreference(): ThemePreference {
 
 export function writeThemePreference(preference: ThemePreference): void {
   try {
-    if (Platform.OS === 'web') {
-      globalThis.localStorage?.setItem(THEME_PREFERENCE_KEY, preference);
-      return;
-    }
-
     SecureStore.setItem(THEME_PREFERENCE_KEY, preference);
   } catch {}
 }

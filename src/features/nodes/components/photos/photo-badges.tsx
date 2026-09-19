@@ -11,14 +11,14 @@ export function CoverBadge({ size = 'md' }: { size?: BadgeSize }) {
       className={cn(
         'absolute bg-primary',
         size === 'sm'
-          ? 'bottom-[3px] left-[3px] rounded-[7px] px-[5px] py-[2px]'
-          : 'bottom-2.5 left-2.5 rounded-[9px] px-2 py-1',
+          ? 'bottom-[3px] left-[3px] rounded-full px-1.25 py-0.5'
+          : 'bottom-2.5 left-2.5 rounded-full px-2 py-1',
       )}
       pointerEvents="none">
       <Text
         className={cn(
-          'font-sans-extrabold tracking-[0.4px] text-primary-foreground',
-          size === 'sm' ? 'text-[9px]' : 'text-[10px]',
+          'font-sans-extrabold tracking-wider text-primary-foreground',
+          size === 'sm' ? 'text-3xs' : 'text-2xs',
         )}>
         CAPA
       </Text>
@@ -32,7 +32,7 @@ export function PremiumBadge() {
     <View className="absolute -left-3 -right-3 -top-2 items-center" pointerEvents="none">
       <View className="rounded-full bg-primary px-1.5 py-0.5">
         <Text
-          className="font-sans-extrabold text-[8px] tracking-[0.4px] text-primary-foreground"
+          className="font-sans-extrabold text-4xs tracking-wider text-primary-foreground"
           numberOfLines={1}>
           PREMIUM
         </Text>
@@ -46,7 +46,7 @@ export function RemoveBadge({ size = 'md' }: { size?: BadgeSize }) {
   return (
     <View
       className={cn(
-        'items-center justify-center rounded-full bg-[#111827]',
+        'items-center justify-center rounded-full bg-camera-ink',
         size === 'sm' ? 'h-[22px] w-[22px] border-2 border-white' : 'h-7 w-7',
       )}
       pointerEvents="none">

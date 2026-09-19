@@ -13,6 +13,41 @@
   --font-sans-extrabold: 'PlusJakartaSans_800ExtraBold';
 
   --radius-sheet: 28px;
+  --radius-panel: 22px;
+
+  --text-4xs: 8px;
+  --text-3xs: 9px;
+  --text-2xs: 10px;
+  --text-xs: 12px;
+  --text-xs--line-height: initial;
+  --text-footnote: 13px;
+  --text-sm: 14px;
+  --text-sm--line-height: initial;
+  --text-subhead: 15px;
+  --text-base: 16px;
+  --text-base--line-height: initial;
+  --text-body: 17px;
+  --text-lg: 18px;
+  --text-lg--line-height: initial;
+  --text-xl: 20px;
+  --text-xl--line-height: initial;
+  --text-2xl: 22px;
+  --text-2xl--line-height: initial;
+  --text-3xl: 26px;
+  --text-3xl--line-height: initial;
+  --text-4xl: 28px;
+  --text-4xl--line-height: initial;
+  --text-5xl: 30px;
+  --text-5xl--line-height: initial;
+
+  --tracking-tightest: -1px;
+  --tracking-tighter: -0.8px;
+  --tracking-tight: -0.6px;
+  --tracking-snug: -0.3px;
+  --tracking-normal: 0px;
+  --tracking-wide: 0.3px;
+  --tracking-wider: 0.4px;
+  --tracking-widest: 0.5px;
 
   --shadow-card: 0 2px 10px rgba(17, 24, 39, 0.05);
   --shadow-float: 0 4px 14px rgba(17, 24, 39, 0.08);
@@ -33,6 +68,11 @@
       --color-overlay-foreground: #111827;
 
       --color-inset: #f7f8f8;
+
+      --color-camera-background: #0b0f0e;
+      --color-camera-surface: #141b19;
+      --color-camera-accent: #3fd3a9;
+      --color-camera-ink: #111827;
 
       --color-primary: #0a4a44;
       --color-primary-foreground: #ffffff;
@@ -132,6 +172,12 @@
       --color-overlay: #161d1b;
       --color-overlay-foreground: #f3f5f4;
       --color-inset: #0b0f0e;
+
+      /* Paleta fixa da câmera: sempre escura, independente do tema. */
+      --color-camera-background: #0b0f0e;
+      --color-camera-surface: #141b19;
+      --color-camera-accent: #3fd3a9;
+      --color-camera-ink: #111827;
 
       --color-primary: #2f9e8f;
       --color-primary-foreground: #ffffff;

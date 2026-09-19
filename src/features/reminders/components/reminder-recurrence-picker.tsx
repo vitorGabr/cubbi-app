@@ -32,7 +32,7 @@ export function ReminderRecurrencePicker({ value, onChange }: ReminderRecurrence
             onPress={() => onChange(option.value)}>
             <Text
               className={cn(
-                'text-[14px]',
+                'text-sm',
                 selected
                   ? 'font-sans-bold text-foreground'
                   : 'font-sans-semibold text-muted-foreground',

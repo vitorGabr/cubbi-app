@@ -39,7 +39,7 @@ export function SubscriptionHeader({ subscription }: Pick<SubscriptionState, 'su
           disabled={subscription.isRestoring}
           hitSlop={8}
           onPress={() => subscription.restore()}>
-          <Text className="font-sans-semibold text-[15px] text-muted-foreground">
+          <Text className="font-sans-semibold text-subhead text-muted-foreground">
             {restoreLabel}
           </Text>
         </Pressable>

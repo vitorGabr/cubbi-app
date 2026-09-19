@@ -1,8 +1,9 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { invalidateNodeLists } from '@/features/nodes/hooks/invalidate-nodes';
+import { invalidateNodeLists, invalidateParentNode } from '@/features/nodes/hooks/invalidate-nodes';
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 import { trashNode } from '@/features/nodes/services/apis';
+import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
 
 function settleTrashedNode(
   queryClient: QueryClient,
@@ -14,7 +15,9 @@ function settleTrashedNode(
   return Promise.all([
     invalidateNodeLists(queryClient, [parentId]),
     queryClient.invalidateQueries({ queryKey: nodeKeys.trash() }),
-    queryClient.invalidateQueries({ queryKey: nodeKeys.detail(parentId ?? ''), exact: true }),
+    queryClient.invalidateQueries({ queryKey: nodeKeys.paths() }),
+    invalidateParentNode(queryClient, parentId),
+    queryClient.invalidateQueries({ queryKey: reminderKeys.upcoming() }),
   ]);
 }
 

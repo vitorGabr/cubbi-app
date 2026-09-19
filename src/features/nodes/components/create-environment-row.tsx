@@ -19,7 +19,7 @@ export function CreateEnvironmentRow({ onPress, className }: CreateEnvironmentRo
       )}
       onPress={onPress}>
       <Icon3D name="caixa-aberta" size={44} />
-      <Text className="flex-1 font-sans-bold text-[15px] text-primary">Criar novo ambiente</Text>
+      <Text className="flex-1 font-sans-bold text-subhead text-primary">Criar novo ambiente</Text>
       <AppIcon colorClassName="accent-primary" name="add" size={20} strokeWidth={2.4} />
     </Pressable>
   );

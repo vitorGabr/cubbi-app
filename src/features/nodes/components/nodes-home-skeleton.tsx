@@ -23,28 +23,28 @@ export function NodesHomeSkeleton() {
             <Skeleton className="h-8 w-8 rounded-full" />
           </View>
         )}
-        <Skeleton className="h-[52px] rounded-lg" />
+        <Skeleton className="h-13 rounded-lg" />
         <View className="gap-3.5">
           <Skeleton className="h-6 w-44" />
           <View className="flex-row gap-3">
-            <Skeleton className="h-[124px] flex-1 rounded-xl" />
-            <Skeleton className="h-[124px] flex-1 rounded-xl" />
+            <Skeleton className="h-31 flex-1 rounded-xl" />
+            <Skeleton className="h-31 flex-1 rounded-xl" />
           </View>
           <View className="flex-row gap-3">
-            <Skeleton className="h-[124px] flex-1 rounded-xl" />
-            <Skeleton className="h-[124px] flex-1 rounded-xl" />
+            <Skeleton className="h-31 flex-1 rounded-xl" />
+            <Skeleton className="h-31 flex-1 rounded-xl" />
           </View>
         </View>
         <View className="gap-3">
           <Skeleton className="h-6 w-28" />
           <View className="flex-row gap-3 overflow-hidden">
-            <Skeleton className="h-[128px] w-[200px] rounded-xl" />
-            <Skeleton className="h-[128px] w-[200px] rounded-xl" />
+            <Skeleton className="h-32 w-50 rounded-xl" />
+            <Skeleton className="h-32 w-50 rounded-xl" />
           </View>
         </View>
         <View className="gap-3">
           <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-[236px] rounded-xl" />
+          <Skeleton className="h-59 rounded-xl" />
         </View>
       </ScrollView>
     </Screen>

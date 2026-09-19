@@ -1,17 +1,12 @@
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 
 import { Button } from '@/shared/components/ui/button';
 import { useColors } from '@/shared/hooks/use-colors';
 
-type ReminderDatePickerProps = {
-  visible: boolean;
-  value: Date;
-  onConfirm: (date: Date) => void;
-  onCancel: () => void;
-};
+import type { ReminderDatePickerProps } from './reminder-date-picker.types';
 
 export function ReminderDatePicker({
   visible,
@@ -23,55 +18,17 @@ export function ReminderDatePicker({
   const [draft, setDraft] = useState(value);
   const { theme } = useUniwind();
 
-  const latest = useRef({ value, onConfirm, onCancel });
+  const latestValue = useRef(value);
 
   useEffect(() => {
-    latest.current = { value, onConfirm, onCancel };
-  }, [onCancel, onConfirm, value]);
+    latestValue.current = value;
+  }, [value]);
 
   useEffect(() => {
-    if (!visible) {
-      return;
+    if (visible) {
+      setDraft(latestValue.current);
     }
-
-    setDraft(latest.current.value);
-
-    if (Platform.OS !== 'android') {
-      return;
-    }
-
-    DateTimePickerAndroid.open({
-      value: latest.current.value,
-      mode: 'date',
-      minimumDate: new Date(),
-      onDismiss: latest.current.onCancel,
-      onValueChange: (_dateEvent, pickedDate) => {
-        if (!pickedDate) {
-          return;
-        }
-
-        DateTimePickerAndroid.open({
-          value: pickedDate,
-          mode: 'time',
-          is24Hour: true,
-          onDismiss: latest.current.onCancel,
-          onValueChange: (_timeEvent, pickedTime) => {
-            if (!pickedTime) {
-              return;
-            }
-
-            const result = new Date(pickedDate);
-            result.setHours(pickedTime.getHours(), pickedTime.getMinutes(), 0, 0);
-            latest.current.onConfirm(result);
-          },
-        });
-      },
-    });
   }, [visible]);
-
-  if (Platform.OS === 'android') {
-    return null;
-  }
 
   if (!visible) {
     return null;
@@ -79,7 +36,7 @@ export function ReminderDatePicker({
 
   return (
     <View className="gap-3 rounded-xl border border-border bg-background p-4">
-      <Text className="font-sans-bold text-[17px] text-foreground">Escolher data e hora</Text>
+      <Text className="font-sans-bold text-body text-foreground">Escolher data e hora</Text>
 
       <DateTimePicker
         display="spinner"

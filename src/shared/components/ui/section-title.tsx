@@ -23,14 +23,14 @@ export function SectionTitle({
       <Text
         className={
           variant === 'heading'
-            ? 'font-sans-extrabold text-[21px] leading-[26px] tracking-[-0.4px] text-foreground'
-            : 'font-sans-bold text-[13px] uppercase leading-4 tracking-[0.3px] text-muted-foreground'
+            ? 'font-sans-extrabold text-[21px] leading-6.5 tracking-[-0.4px] text-foreground'
+            : 'font-sans-bold text-footnote uppercase leading-4 tracking-wide text-muted-foreground'
         }>
         {title}
       </Text>
       {actionLabel && onAction ? (
         <Pressable accessibilityRole="button" hitSlop={8} onPress={onAction}>
-          <Text className="font-sans-semibold text-[15px] text-primary">{actionLabel}</Text>
+          <Text className="font-sans-semibold text-subhead text-primary">{actionLabel}</Text>
         </Pressable>
       ) : null}
     </View>

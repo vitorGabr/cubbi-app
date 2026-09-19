@@ -19,15 +19,15 @@ type TextProps = NativeTextProps & {
 
 const variantClasses: Record<TextVariant, string> = {
   display: 'font-sans-extrabold text-[34px] leading-[38px] tracking-[-1.2px] text-brand',
-  title: 'font-sans-extrabold text-[28px] leading-[32px] tracking-[-0.8px] text-foreground',
-  heading: 'font-sans-extrabold text-[21px] leading-[26px] tracking-[-0.4px] text-foreground',
-  subheading: 'font-sans-bold text-[17px] leading-[22px] text-foreground',
-  body: 'font-sans text-[15px] leading-[22px] text-foreground',
-  'body-strong': 'font-sans-bold text-[15px] leading-[20px] text-foreground',
-  caption: 'font-sans text-[13px] leading-[18px] text-muted-foreground',
-  label: 'font-sans-semibold text-[12px] leading-[16px] text-muted-foreground',
+  title: 'font-sans-extrabold text-4xl leading-[32px] tracking-tighter text-foreground',
+  heading: 'font-sans-extrabold text-[21px] leading-6.5 tracking-[-0.4px] text-foreground',
+  subheading: 'font-sans-bold text-body leading-5.5 text-foreground',
+  body: 'font-sans text-subhead leading-5.5 text-foreground',
+  'body-strong': 'font-sans-bold text-subhead leading-[20px] text-foreground',
+  caption: 'font-sans text-footnote leading-[18px] text-muted-foreground',
+  label: 'font-sans-semibold text-xs leading-[16px] text-muted-foreground',
   overline:
-    'font-sans-bold text-[13px] leading-[16px] tracking-[0.3px] text-muted-foreground uppercase',
+    'font-sans-bold text-footnote leading-[16px] tracking-wide text-muted-foreground uppercase',
 };
 
 export function Text({ variant = 'body', className, ...props }: TextProps) {

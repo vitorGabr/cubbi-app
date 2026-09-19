@@ -31,7 +31,6 @@ export function EnvironmentForm({ node, onSuccess }: EnvironmentFormProps) {
       setServerError(undefined);
       const input = {
         title: value.title.trim(),
-
         metadata: { ...node?.metadata, icon: value.icon },
       };
 

@@ -28,7 +28,7 @@ export const ItemVisualGroup = withFieldGroup({
 
         <View className="flex-row items-center gap-3">
           <View className="h-px flex-1 bg-border" />
-          <Text className="font-sans-semibold text-[13px] text-muted-foreground-3">
+          <Text className="font-sans-semibold text-footnote text-muted-foreground-3">
             ou um ícone
           </Text>
           <View className="h-px flex-1 bg-border" />
@@ -46,7 +46,7 @@ export const ItemVisualGroup = withFieldGroup({
                     className="items-center justify-center rounded-xl bg-secondary active:bg-surface-tertiary"
                     style={{ width: size, height: size }}
                     onPress={() => setSheetVisible(true)}>
-                    <Text className="font-sans-bold text-[13px] text-primary">Mais</Text>
+                    <Text className="font-sans-bold text-footnote text-primary">Mais</Text>
                   </Pressable>
                 )}
                 value={field.state.value}

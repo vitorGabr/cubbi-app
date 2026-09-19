@@ -4,7 +4,11 @@ import { Alert } from 'react-native';
 
 import { useTrashNodeItemMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
-import { ActionSheet, type ActionSheetItem } from '@/shared/components/ui/action-sheet';
+import {
+  ActionSheet,
+  type ActionSheetItem,
+  type NodeMenu,
+} from '@/shared/components/ui/action-sheet';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export function useNodeActions() {
@@ -37,41 +41,49 @@ export function useNodeActions() {
     );
   }
 
-  const items: ActionSheetItem[] = node
-    ? [
-        {
-          key: 'open',
-          label: 'Abrir',
-          icon: 'chevron-right',
-          onPress: () => {
-            close();
-            router.push(`/nodes/${node.id}`);
-          },
+  function itemsOf(target: NodeListItem): ActionSheetItem[] {
+    return [
+      {
+        key: 'open',
+        label: 'Abrir',
+        icon: 'chevron-right',
+        symbol: 'arrow.up.right.square',
+        onPress: () => {
+          close();
+          router.push(`/nodes/${target.id}`);
         },
-        {
-          key: 'edit',
-          label: 'Editar',
-          description: 'Nome, ícone e observação',
-          icon: 'edit',
-          onPress: () => {
-            close();
-            router.push(`/nodes/${node.id}/edit`);
-          },
+      },
+      {
+        key: 'edit',
+        label: 'Editar',
+        description: 'Nome, ícone e observação',
+        icon: 'edit',
+        symbol: 'pencil',
+        onPress: () => {
+          close();
+          router.push(`/nodes/${target.id}/edit`);
         },
-        {
-          key: 'trash',
-          label: 'Excluir',
-          description: 'Vai para a lixeira',
-          icon: 'delete',
-          destructive: true,
-          pending: trashMutation.isPending,
-          onPress: () => confirmTrash(node),
-        },
-      ]
-    : [];
+      },
+      {
+        key: 'trash',
+        label: 'Excluir',
+        description: 'Vai para a lixeira',
+        icon: 'delete',
+        symbol: 'trash',
+        destructive: true,
+        pending: trashMutation.isPending,
+        onPress: () => confirmTrash(target),
+      },
+    ];
+  }
+
+  const items = node ? itemsOf(node) : [];
 
   return {
-    openNodeActions: setNode,
+    nodeMenu: (target: NodeListItem): NodeMenu => ({
+      items: itemsOf(target),
+      open: () => setNode(target),
+    }),
     nodeActionsSheet: (
       <ActionSheet
         items={items}

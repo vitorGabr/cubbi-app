@@ -65,9 +65,9 @@ const sizeClasses: Record<ButtonSize, string> = {
 };
 
 const labelSizeClasses: Record<ButtonSize, string> = {
-  sm: 'text-[14px]',
-  md: 'text-[15px]',
-  lg: 'text-[17px]',
+  sm: 'text-sm',
+  md: 'text-subhead',
+  lg: 'text-body',
 };
 
 const iconSizes: Record<ButtonSize, number> = { sm: 18, md: 20, lg: 22 };

@@ -14,10 +14,10 @@ export function PaywallHeadline({ badge, title, subtitle, tone }: PaywallHeadlin
   return (
     <View className="gap-2.5">
       <PaywallBadge label={badge} tone={tone} />
-      <Text className="font-sans-extrabold text-[30px] leading-8.25 tracking-[-1.1px] text-foreground">
+      <Text className="font-sans-extrabold text-5xl leading-8.25 tracking-tightest text-foreground">
         {title}
       </Text>
-      <Text className="font-sans text-[15px] leading-5.5 text-muted-foreground">{subtitle}</Text>
+      <Text className="font-sans text-subhead leading-5.5 text-muted-foreground">{subtitle}</Text>
     </View>
   );
 }

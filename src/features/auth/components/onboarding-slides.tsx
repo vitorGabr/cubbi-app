@@ -45,7 +45,7 @@ function PhotoIllustration() {
   return (
     <Frame className="bg-accent">
       <View className="absolute left-6 top-6 rounded-full bg-card px-4 py-2.5 shadow-card">
-        <Text className="font-sans-bold text-[15px] text-primary">Foto salva</Text>
+        <Text className="font-sans-bold text-subhead text-primary">Foto salva</Text>
       </View>
       <View className="flex-1 items-center justify-center">
         <Icon3D name="camera" size={220} />
@@ -76,7 +76,7 @@ function EnvironmentsIllustration() {
             <Icon3D name={card.icon} size={64} />
             <Text
               className={cn(
-                'font-sans-bold text-[15px]',
+                'font-sans-bold text-subhead',
                 'accent' in card && card.accent ? 'text-primary' : 'text-foreground',
               )}>
               {card.label}
@@ -93,17 +93,15 @@ function SearchIllustration() {
     <Frame className="bg-tint-blue justify-center gap-4 p-6">
       <View className="h-14 flex-row items-center gap-3 rounded-2xl bg-card px-5 shadow-card">
         <AppIcon colorClassName="accent-foreground" name="search" size={20} />
-        <Text className="font-sans-semibold text-[16px] text-foreground">fone de ouvido</Text>
+        <Text className="font-sans-semibold text-base text-foreground">fone de ouvido</Text>
       </View>
       <View className="flex-row items-center gap-4 rounded-2xl bg-card p-4 shadow-card">
         <Icon3D name="fone-de-ouvido" size={64} />
         <View className="min-w-0 flex-1 gap-1">
-          <Text className="font-sans-bold text-[17px] text-foreground">Fone de ouvido</Text>
+          <Text className="font-sans-bold text-body text-foreground">Fone de ouvido</Text>
           <View className="flex-row items-center gap-1.5">
             <Icon3D name="localizacao" size={18} />
-            <Text className="font-sans-semibold text-[14px] text-primary">
-              Quarto · gaveta da mesa
-            </Text>
+            <Text className="font-sans-semibold text-sm text-primary">Quarto · gaveta da mesa</Text>
           </View>
         </View>
       </View>
@@ -112,8 +110,8 @@ function SearchIllustration() {
           <Icon3D name="livro" size={56} />
         </View>
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text className="font-sans-bold text-[17px] text-muted-foreground">Livro: Sapiens</Text>
-          <Text className="font-sans text-[14px] text-muted-foreground-3">Sala</Text>
+          <Text className="font-sans-bold text-body text-muted-foreground">Livro: Sapiens</Text>
+          <Text className="font-sans text-sm text-muted-foreground-3">Sala</Text>
         </View>
       </View>
     </Frame>

@@ -2,10 +2,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Alert, Platform, ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signOut } from '@/features/auth/services/apis';
+import { STORE_SUBSCRIPTIONS_URL } from '@/features/subscriptions/services/revenuecat';
 import { useDeleteAccountMutation } from '@/features/users/hooks/use-delete-account-mutation';
 import { FormError } from '@/shared/components/form/form-error';
 import { Button } from '@/shared/components/ui/button';
@@ -15,11 +16,6 @@ import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { openUrl } from '@/shared/lib/open-url';
 import { ApiRequestError } from '@/shared/services/api-error';
-
-const STORE_SUBSCRIPTIONS_URL =
-  Platform.OS === 'ios'
-    ? 'https://apps.apple.com/account/subscriptions'
-    : 'https://play.google.com/store/account/subscriptions';
 
 export default function DeleteAccountScreen() {
   const deletion = useDeleteAccountMutation();
@@ -76,7 +72,7 @@ export default function DeleteAccountScreen() {
         />
         {deleted ? (
           <>
-            <Text className="font-sans text-[15px] leading-6 text-muted-foreground">
+            <Text className="font-sans text-subhead leading-6 text-muted-foreground">
               As fotos serão apagadas do armazenamento em segundo plano. Uma assinatura ativa deve
               ser cancelada na loja.
             </Text>
@@ -85,18 +81,18 @@ export default function DeleteAccountScreen() {
           </>
         ) : (
           <>
-            <Text className="font-sans text-[15px] leading-6 text-muted-foreground">
+            <Text className="font-sans text-subhead leading-6 text-muted-foreground">
               Vamos excluir sua conta, seus ambientes, itens, fotos, lixeira e lembretes. Você será
               desconectado de todos os dispositivos e não poderá recuperar esses dados.
             </Text>
             <Card className="gap-3 p-4" variant="outlined">
               <View className="flex-row items-center gap-3">
                 <Icon3D name="caixa-aberta" size={36} />
-                <Text className="min-w-0 flex-1 font-sans-bold text-[15px] text-foreground">
+                <Text className="min-w-0 flex-1 font-sans-bold text-subhead text-foreground">
                   Tem uma assinatura ativa?
                 </Text>
               </View>
-              <Text className="font-sans text-[14px] leading-5 text-muted-foreground">
+              <Text className="font-sans text-sm leading-5 text-muted-foreground">
                 Excluir a conta não cancela a cobrança da App Store ou Google Play. Cancele a
                 assinatura na loja para evitar novas cobranças.
               </Text>

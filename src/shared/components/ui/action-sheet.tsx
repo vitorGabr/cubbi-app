@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
@@ -14,10 +15,16 @@ export type ActionSheetItem = {
   description?: string;
   icon: AppIconName;
   icon3D?: Icon3DName;
+  symbol?: SFSymbol;
   destructive?: boolean;
   pending?: boolean;
   disabled?: boolean;
   onPress: () => void;
+};
+
+export type NodeMenu = {
+  items: ActionSheetItem[];
+  open: () => void;
 };
 
 type ActionSheetProps = {
@@ -49,7 +56,7 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
         onClose();
       }}>
       {subtitle ? (
-        <Text className="-mt-2 mb-2 font-sans text-[14px] text-muted-foreground">{subtitle}</Text>
+        <Text className="-mt-2 mb-2 font-sans text-sm text-muted-foreground">{subtitle}</Text>
       ) : null}
       <View className="gap-1">
         {items.map((item) => {
@@ -94,7 +101,7 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
               <View className="min-w-0 flex-1">
                 <Text
                   className={cn(
-                    'font-sans-semibold text-[16px] text-foreground',
+                    'font-sans-semibold text-base text-foreground',
                     item.destructive && 'text-destructive',
                     inactive && 'text-muted-foreground-3',
                   )}>
@@ -102,7 +109,7 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
                 </Text>
                 {item.description ? (
                   <Text
-                    className="mt-0.5 font-sans text-[13px] text-muted-foreground"
+                    className="mt-0.5 font-sans text-footnote text-muted-foreground"
                     numberOfLines={2}>
                     {item.description}
                   </Text>

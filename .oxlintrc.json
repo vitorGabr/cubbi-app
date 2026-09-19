@@ -21,21 +21,76 @@
   "rules": {
     "react/exhaustive-deps": "error",
     "react/rules-of-hooks": "error",
-
     "react/react-in-jsx-scope": "off",
-    "react/no-unstable-nested-components": ["warn", { "allowAsProps": true }],
+    "react/no-unstable-nested-components": [
+      "warn",
+      {
+        "allowAsProps": true
+      }
+    ],
     "react/style-prop-object": "off",
-
     "import/no-unassigned-import": "off",
-
     "promise/always-return": "off",
     "promise/no-promise-in-callback": "off",
-
     "shadcn/no-restyle": [
       "error",
       {
-        "allow": ["layout"]
+        "allow": ["layout"],
+        "contracts": [
+          {
+            "pattern": "^(AppIcon|NavIcon|Spinner)$",
+            "allow": ["layout", "color"],
+            "message": {
+              "color": "Use uma classe accent-* do tema para a cor do ícone."
+            }
+          },
+          {
+            "pattern": "^AppImage$",
+            "allow": ["layout", "spacing", "color", "shape", "effects"]
+          },
+          {
+            "pattern": "^HighlightedText$",
+            "allow": ["layout", "typography", "color"]
+          },
+          {
+            "pattern": "^Card$",
+            "allow": ["layout", "spacing", "shape", "effects"]
+          },
+          {
+            "pattern": "^(Screen|Divider)$",
+            "allow": ["layout", "spacing"]
+          },
+          {
+            "pattern": "^Input$",
+            "allow": ["layout", "color"]
+          }
+        ]
       }
-    ]
-  }
+    ],
+    "shadcn/no-raw-colors": "error",
+    "shadcn/no-arbitrary-values": [
+      "warn",
+      {
+        "allow": ["layout", "border-[1.5px]"]
+      }
+    ],
+    "shadcn/no-inline-styles": "off",
+    "shadcn/require-static-classes": "error"
+  },
+  "settings": {
+    "shadcn": {
+      "ui": "@/shared/components/ui",
+      "note": "Tokens do tema ficam em src/global.css."
+    }
+  },
+  "overrides": [
+    {
+      "files": ["src/shared/components/ui/**"],
+      "rules": {
+        "shadcn/no-restyle": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "shadcn/require-static-classes": "off"
+      }
+    }
+  ]
 }

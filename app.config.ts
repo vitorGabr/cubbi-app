@@ -37,11 +37,6 @@ export default (): ExpoConfig => {
       predictiveBackGestureEnabled: false,
       package: 'com.ondeta',
     },
-    web: {
-      output: 'static',
-      bundler: 'metro',
-      favicon: './assets/images/favicon.png',
-    },
     plugins: [
       [
         'expo-build-properties',

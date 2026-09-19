@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import type { ReactElement } from 'react';
 
+import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { type NativeIconName, nativeIcons } from '@/shared/components/ui/native-icons';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 
@@ -12,6 +13,11 @@ export type HeaderAction = {
   prominent?: boolean;
 };
 
+export type HeaderMenu = NodeMenu & {
+  label: string;
+  icon?: NativeIconName;
+};
+
 type NativeHeaderProps = {
   title?: string;
   large?: boolean;
@@ -20,6 +26,7 @@ type NativeHeaderProps = {
   leftAction?: HeaderAction;
   right?: ReactElement;
   actions?: HeaderAction[];
+  menu?: HeaderMenu;
 };
 
 export function NativeHeader({
@@ -30,6 +37,7 @@ export function NativeHeader({
   leftAction,
   right,
   actions = [],
+  menu,
 }: NativeHeaderProps) {
   if (!hasNativeHeader) {
     return null;
@@ -50,9 +58,10 @@ export function NativeHeader({
           {left ? <Stack.Toolbar.View hidesSharedBackground>{left}</Stack.Toolbar.View> : null}
         </Stack.Toolbar>
       ) : null}
-      {actions.length > 0 || right ? (
+      {actions.length > 0 || right || menu ? (
         <Stack.Toolbar placement="right">
           {actions.map(toolbarButton)}
+          {menu ? toolbarMenu(menu) : null}
           {right ? <Stack.Toolbar.View hidesSharedBackground>{right}</Stack.Toolbar.View> : null}
         </Stack.Toolbar>
       ) : null}
@@ -72,5 +81,27 @@ function toolbarButton(action: HeaderAction) {
       onPress={action.onPress}>
       {action.label}
     </Stack.Toolbar.Button>
+  );
+}
+
+function toolbarMenu(menu: HeaderMenu) {
+  return (
+    <Stack.Toolbar.Menu
+      accessibilityLabel={menu.label}
+      icon={menu.icon ? nativeIcons[menu.icon] : undefined}
+      iconRenderingMode={menu.icon ? 'template' : undefined}
+      title={menu.icon ? undefined : menu.label}>
+      {menu.items.map((item) => (
+        <Stack.Toolbar.MenuAction
+          destructive={item.destructive}
+          disabled={item.disabled || item.pending}
+          icon={item.symbol}
+          key={item.key}
+          subtitle={item.description}
+          onPress={item.onPress}>
+          {item.label}
+        </Stack.Toolbar.MenuAction>
+      ))}
+    </Stack.Toolbar.Menu>
   );
 }

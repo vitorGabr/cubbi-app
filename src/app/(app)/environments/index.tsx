@@ -16,7 +16,7 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
 export default function EnvironmentsScreen() {
   const rootsQuery = useRootNodesQuery();
-  const { openEnvironmentActions, environmentActionsSheet } = useEnvironmentActions();
+  const { environmentMenu, environmentActionsSheet } = useEnvironmentActions();
   const pullToRefresh = usePullToRefresh(() => rootsQuery.refetch());
   const environments = rootsQuery.data ?? [];
   const totalItems = environments.reduce((sum, node) => sum + node.childrenCount, 0);
@@ -30,13 +30,7 @@ export default function EnvironmentsScreen() {
         data={environments}
         keyExtractor={(node) => node.id}
         refreshing={pullToRefresh.refreshing}
-        renderItem={({ item }) => (
-          <EnvironmentRow
-            node={item}
-            onLongPress={() => openEnvironmentActions(item)}
-            onPress={() => router.push(`/environments/${item.id}`)}
-          />
-        )}
+        renderItem={({ item }) => <EnvironmentRow node={item} menu={environmentMenu(item)} />}
         showsVerticalScrollIndicator={false}
         onRefresh={pullToRefresh.onRefresh}
         ListHeaderComponent={

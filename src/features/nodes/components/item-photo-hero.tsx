@@ -15,6 +15,7 @@ import {
 import { PremiumBadge, RemoveBadge } from '@/features/nodes/components/photos/photo-badges';
 import type { ItemIconName } from '@/features/nodes/services/item-icon';
 import type { NodeImage } from '@/features/nodes/types/node.types';
+import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
@@ -34,7 +35,7 @@ type ItemPhotoHeroProps = {
   canAddPhotos: boolean;
   addNeedsPremium: boolean;
   onBack: () => void;
-  onMore: () => void;
+  menu: NodeMenu;
   onAddPhotos: () => void;
   onDeletePhoto: (image: NodeImage) => void;
 };
@@ -47,7 +48,7 @@ export function ItemPhotoHero({
   canAddPhotos,
   addNeedsPremium,
   onBack,
-  onMore,
+  menu,
   onAddPhotos,
   onDeletePhoto,
 }: ItemPhotoHeroProps) {
@@ -107,7 +108,7 @@ export function ItemPhotoHero({
       )}
 
       {/* No iOS voltar e "mais opções" ficam no header nativo, transparente sobre a foto. */}
-      <NativeHeader actions={[{ label: 'Mais opções', icon: 'more-vertical', onPress: onMore }]} />
+      <NativeHeader menu={{ ...menu, label: 'Mais opções', icon: 'more-vertical' }} />
       {hasNativeHeader ? null : (
         <View
           className="absolute inset-x-5 flex-row items-center justify-between"
@@ -117,7 +118,7 @@ export function ItemPhotoHero({
             accessibilityLabel="Mais opções"
             icon="more-vertical"
             variant="floating"
-            onPress={onMore}
+            onPress={menu.open}
           />
         </View>
       )}
@@ -143,13 +144,13 @@ export function ItemPhotoHero({
                 addNeedsPremium ? 'Adicionar fotos, recurso Premium' : 'Adicionar fotos'
               }
               accessibilityRole="button"
-              className="h-[54px] w-[54px] items-center justify-center rounded-[15px] border-2 border-dashed border-primary bg-white/80 active:opacity-80 dark:bg-card/80"
+              className="h-13.5 w-13.5 items-center justify-center rounded-md border-2 border-dashed border-primary bg-white/80 active:opacity-80 dark:bg-card/80"
               onPress={onAddPhotos}>
               <Icon3D name="camera" size={32} />
               {addNeedsPremium ? (
                 <PremiumBadge />
               ) : (
-                <View className="absolute -right-1.5 -top-1.5 h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white bg-primary">
+                <View className="absolute -right-1.5 -top-1.5 h-5.5 w-5.5 items-center justify-center rounded-full border-2 border-white bg-primary">
                   <AppIcon color="#FFFFFF" name="add" size={12} strokeWidth={3} />
                 </View>
               )}
@@ -157,8 +158,8 @@ export function ItemPhotoHero({
           ) : null}
         </ScrollView>
         {images.length > 0 ? (
-          <View className="mb-3 rounded-[11px] bg-black/65 px-2.5 py-1.5">
-            <Text className="font-sans-bold text-[12px] text-white">
+          <View className="mb-3 rounded-full bg-black/65 px-2.5 py-1.5">
+            <Text className="font-sans-bold text-xs text-white">
               {`${current + 1} / ${images.length}`}
             </Text>
           </View>
@@ -177,15 +178,12 @@ type PhotoThumbProps = {
 
 function PhotoThumb({ image, selected, onSelect, onDelete }: PhotoThumbProps) {
   return (
-    <View className="h-[54px] w-[54px] rounded-[15px] bg-card shadow-float">
+    <View className="h-13.5 w-13.5 rounded-md bg-card shadow-float">
       <Pressable
         accessibilityLabel={selected ? 'Foto em destaque' : 'Ver esta foto'}
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        className={cn(
-          'flex-1 overflow-hidden rounded-[15px]',
-          selected && 'border-2 border-primary',
-        )}
+        className={cn('flex-1 overflow-hidden rounded-md', selected && 'border-2 border-primary')}
         onPress={onSelect}>
         <AppImage
           cachePolicy="disk"

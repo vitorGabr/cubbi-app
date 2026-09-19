@@ -46,7 +46,7 @@ export function SearchBar({
         value={value}
         className={cn(
           'h-full flex-1 p-0 font-sans-medium text-foreground',
-          size === 'lg' ? 'text-[17px]' : 'text-[15px]',
+          size === 'lg' ? 'text-body' : 'text-subhead',
         )}
         onFocus={(event) => {
           setFocused(true);

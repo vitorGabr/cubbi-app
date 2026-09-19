@@ -39,10 +39,10 @@ export function EnvironmentChoiceCard({
       onPress={onPress}>
       <Icon3D name={environmentIconOf(node)} size={52} />
       <View>
-        <Text className="font-sans-bold text-[15px] text-foreground" numberOfLines={1}>
+        <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
           {node.title}
         </Text>
-        <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground">
+        <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">
           {itemCountLabel(node.childrenCount)}
         </Text>
       </View>
@@ -76,10 +76,10 @@ export function CreateEnvironmentCard({ onPress, className }: CreateEnvironmentC
       onPress={onPress}>
       <Icon3D name="caixa-aberta" size={52} />
       <View>
-        <Text className="font-sans-bold text-[15px] text-primary" numberOfLines={1}>
+        <Text className="font-sans-bold text-subhead text-primary" numberOfLines={1}>
           + Novo ambiente
         </Text>
-        <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground">Criar agora</Text>
+        <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">Criar agora</Text>
       </View>
     </Pressable>
   );

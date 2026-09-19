@@ -22,7 +22,7 @@ export function EnvironmentIconPicker({
 }: EnvironmentIconPickerProps) {
   return (
     <View className="gap-2.5">
-      <Text className="font-sans-semibold text-[13px] text-muted-foreground">
+      <Text className="font-sans-semibold text-footnote text-muted-foreground">
         Ícone do ambiente
       </Text>
       <View className="flex-row flex-wrap gap-3">
@@ -35,7 +35,7 @@ export function EnvironmentIconPicker({
               accessibilityState={{ selected }}
               key={entry.name}
               className={cn(
-                'h-[76px] w-[76px] items-center justify-center rounded-xl border-2 active:opacity-80',
+                'h-19 w-19 items-center justify-center rounded-xl border-2 active:opacity-80',
                 tintBackgroundClass[entry.tint],
                 selected ? 'border-primary' : 'border-transparent',
               )}
@@ -56,7 +56,7 @@ export function EnvironmentIconPicker({
         })}
       </View>
       {errorMessage ? (
-        <Text className="font-sans-medium text-[13px] text-destructive-foreground">
+        <Text className="font-sans-medium text-footnote text-destructive-foreground">
           {errorMessage}
         </Text>
       ) : null}

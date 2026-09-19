@@ -53,7 +53,7 @@ export default function WelcomeScreen() {
       <StatusBar style="auto" />
       <View className="h-12 flex-row items-center justify-end px-5">
         <Pressable accessibilityRole="button" hitSlop={8} onPress={finish}>
-          <Text className="font-sans-medium text-[17px] text-muted-foreground">Pular</Text>
+          <Text className="font-sans-medium text-body text-muted-foreground">Pular</Text>
         </Pressable>
       </View>
 
@@ -77,10 +77,10 @@ export default function WelcomeScreen() {
               style={{ width: slideWidth, paddingHorizontal: HORIZONTAL_PADDING }}>
               <Illustration />
               <View className="items-center gap-3 px-2">
-                <Text className="text-center font-sans-extrabold text-[30px] leading-9 tracking-[-0.8px] text-foreground">
+                <Text className="text-center font-sans-extrabold text-5xl leading-9 tracking-tighter text-foreground">
                   {item.title}
                 </Text>
-                <Text className="text-center font-sans text-[17px] leading-7 text-muted-foreground">
+                <Text className="text-center font-sans text-body leading-7 text-muted-foreground">
                   {item.description}
                 </Text>
               </View>

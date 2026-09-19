@@ -10,7 +10,6 @@ export function NodeDetailsSkeleton() {
   return (
     <View accessible accessibilityLabel="Carregando este item" className="bg-background">
       <View className="h-92.5 w-full bg-accent">
-        {/* No iOS os botões de verdade já estão no header nativo. */}
         {hasNativeHeader ? null : (
           <>
             <View className="absolute left-6" style={{ top: insets.top + 12 }}>

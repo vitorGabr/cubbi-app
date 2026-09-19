@@ -1,0 +1,64 @@
+import { Text, View } from 'react-native';
+
+import {
+  environmentIconOf,
+  environmentTintOf,
+  itemCountLabel,
+} from '@/features/nodes/services/environment';
+import { itemIconOf } from '@/features/nodes/services/item-icon';
+import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
+import type { NodeListItem } from '@/features/nodes/types/node.types';
+import { AppImage } from '@/shared/components/ui/app-image';
+import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { tintBackgroundClass } from '@/shared/design/tints';
+import { cn } from '@/shared/lib/cn';
+
+export const NODE_PREVIEW_SIZE = { width: 300, height: 300 };
+
+type NodePreviewProps = {
+  node: NodeListItem;
+};
+
+export function ItemPreview({ node }: NodePreviewProps) {
+  if (node.thumbnailUrl) {
+    return (
+      <AppImage
+        accessibilityLabel={`Foto de ${node.title}`}
+        cachePolicy="disk"
+        className="bg-secondary"
+        contentFit="cover"
+        source={{ uri: node.thumbnailUrl, cacheKey: thumbnailCacheKey(node.thumbnailUrl) }}
+        style={NODE_PREVIEW_SIZE}
+      />
+    );
+  }
+
+  return (
+    <View className="items-center justify-center bg-card" style={NODE_PREVIEW_SIZE}>
+      <Icon3D name={itemIconOf(node)} size={180} />
+      <Text
+        className="mt-3 px-6 text-center font-sans-bold text-base text-foreground"
+        numberOfLines={2}>
+        {node.title}
+      </Text>
+    </View>
+  );
+}
+
+export function EnvironmentPreview({ node }: NodePreviewProps) {
+  return (
+    <View
+      className={cn('items-center justify-center', tintBackgroundClass[environmentTintOf(node)])}
+      style={NODE_PREVIEW_SIZE}>
+      <Icon3D name={environmentIconOf(node)} size={160} />
+      <Text
+        className="mt-3 px-6 text-center font-sans-bold text-base text-foreground"
+        numberOfLines={2}>
+        {node.title}
+      </Text>
+      <Text className="mt-0.5 font-sans text-sm text-muted-foreground">
+        {itemCountLabel(node.childrenCount)}
+      </Text>
+    </View>
+  );
+}

@@ -44,8 +44,8 @@ export function ItemPhotosRow({ node, images }: ItemPhotosRowProps) {
         </View>
       )}
       <View className="min-w-0 flex-1">
-        <Text className="font-sans-bold text-[15px] text-foreground">Fotos do item</Text>
-        <Text className="mt-0.5 font-sans text-[13px] text-muted-foreground" numberOfLines={1}>
+        <Text className="font-sans-bold text-subhead text-foreground">Fotos do item</Text>
+        <Text className="mt-0.5 font-sans text-footnote text-muted-foreground" numberOfLines={1}>
           {summary}
         </Text>
       </View>

@@ -38,7 +38,7 @@ export const ItemNameGroup = withFieldGroup({
               <field.TextField
                 autoFocus
                 className="min-h-[64px] rounded-xl"
-                inputClassName="text-[20px] leading-[26px] font-sans-bold"
+                inputClassName="text-xl leading-6.5 font-sans-bold"
                 leading={<Icon3D name="etiqueta" size={36} />}
                 maxLength={200}
                 placeholder="Ex.: Chaves de casa"

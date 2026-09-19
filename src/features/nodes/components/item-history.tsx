@@ -33,10 +33,8 @@ export function ItemHistory({ history, createdAt, currentParentTitle }: ItemHist
                 {!isLast ? <View className="my-1 w-0.5 flex-1 bg-border" /> : null}
               </View>
               <View className={cn('min-w-0 flex-1', !isLast && 'pb-3.5')}>
-                <Text className="font-sans-bold text-[14px] text-foreground">{entry.title}</Text>
-                <Text className="mt-0.5 font-sans text-[12px] text-muted-foreground">
-                  {entry.date}
-                </Text>
+                <Text className="font-sans-bold text-sm text-foreground">{entry.title}</Text>
+                <Text className="mt-0.5 font-sans text-xs text-muted-foreground">{entry.date}</Text>
               </View>
             </View>
           );

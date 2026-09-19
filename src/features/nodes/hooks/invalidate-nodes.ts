@@ -21,3 +21,17 @@ export function invalidateNodeBundles(queryClient: QueryClient): Promise<void> {
     predicate: (query) => query.queryKey.at(-1) === 'bundle',
   });
 }
+
+export function invalidateParentNode(
+  queryClient: QueryClient,
+  parentId: string | null,
+): Promise<void[]> {
+  if (!parentId) {
+    return Promise.resolve([]);
+  }
+
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: nodeKeys.detail(parentId), exact: true }),
+    queryClient.invalidateQueries({ queryKey: nodeKeys.bundle(parentId) }),
+  ]);
+}

@@ -20,7 +20,7 @@ export function SearchResults({
   header,
   isSearching,
   nodeIndex,
-  openNodeActions,
+  nodeMenu,
   openResult,
   query,
   recent,
@@ -54,7 +54,7 @@ export function SearchResults({
             .filter(Boolean)
             .join(' · ')}
           node={item}
-          onLongPress={() => openNodeActions(item)}
+          menu={nodeMenu(item)}
           onPress={() => openResult(item)}
         />
       )}
@@ -62,7 +62,7 @@ export function SearchResults({
         <View className="gap-4">
           {header}
           {query.length > 0 && !isSearching && !searchQuery.isError && results.length > 0 ? (
-            <Text className="font-sans-semibold text-[13px] text-muted-foreground">
+            <Text className="font-sans-semibold text-footnote text-muted-foreground">
               {total} {total === 1 ? 'resultado' : 'resultados'}
             </Text>
           ) : null}
