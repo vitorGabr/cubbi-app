@@ -1,8 +1,10 @@
-import { create } from 'axios';
+import { create, isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 import { env } from '@/shared/config/env';
-import { getApiAuthCookie } from '@/shared/services/api-auth-cookie';
+import { getApiAuthCookie, recoverApiSession } from '@/shared/services/api-auth-cookie';
 import { normalizeApiError } from '@/shared/services/api-error';
+
+type RetryableRequestConfig = InternalAxiosRequestConfig & { sessionRetried?: boolean };
 
 export const apiClient = create({
   baseURL: env.apiUrl,
@@ -24,5 +26,19 @@ apiClient.interceptors.request.use(async (config) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: unknown) => Promise.reject(normalizeApiError(error)),
+  async (error: unknown) => {
+    const config = isAxiosError(error)
+      ? (error.config as RetryableRequestConfig | undefined)
+      : undefined;
+
+    if (isAxiosError(error) && error.response?.status === 401 && config && !config.sessionRetried) {
+      config.sessionRetried = true;
+
+      if (await recoverApiSession()) {
+        return apiClient.request(config);
+      }
+    }
+
+    return Promise.reject(normalizeApiError(error));
+  },
 );
