@@ -2,47 +2,43 @@ import { describe, expect, it } from 'bun:test';
 import * as v from 'valibot';
 
 import {
+  itemFormSchema,
+  itemNameStepSchema,
+  itemNoteStepSchema,
   itemWizardSchema,
-  nodeFormSchema,
-  nodeLocationStepSchema,
-  nodeNameStepSchema,
 } from '@/features/nodes/schemas/node.schema';
 
-describe('nodeFormSchema', () => {
+describe('itemFormSchema', () => {
   it('remove espaços do título e aceita descrição vazia', () => {
-    expect(v.parse(nodeFormSchema, { title: '  Óculos de sol  ', description: '' })).toEqual({
-      title: 'Óculos de sol',
-      description: '',
-    });
+    expect(
+      v.parse(itemFormSchema, { title: '  Óculos de sol  ', parentId: 'space-1', description: '' }),
+    ).toEqual({ title: 'Óculos de sol', parentId: 'space-1', description: '' });
   });
 
-  it('rejeita título vazio e descrição acima do limite da API', () => {
-    expect(v.safeParse(nodeFormSchema, { title: ' ', description: '' }).success).toBeFalse();
+  it('rejeita título vazio, ambiente vazio e descrição acima do limite da API', () => {
+    const valid = { title: 'Relógio', parentId: 'space-1', description: '' };
+
+    expect(v.safeParse(itemFormSchema, { ...valid, title: ' ' }).success).toBeFalse();
+    expect(v.safeParse(itemFormSchema, { ...valid, parentId: '' }).success).toBeFalse();
     expect(
-      v.safeParse(nodeFormSchema, { title: 'Relógio', description: 'a'.repeat(2001) }).success,
+      v.safeParse(itemFormSchema, { ...valid, description: 'a'.repeat(2001) }).success,
     ).toBeFalse();
   });
 });
 
 describe('etapas do cadastro de item', () => {
-  it('valida o nome antes de liberar a etapa da foto', () => {
-    expect(v.safeParse(nodeNameStepSchema, { title: '  ' }).success).toBeFalse();
-    expect(v.parse(nodeNameStepSchema, { title: '  Passaporte  ' })).toEqual({
+  it('valida o nome antes de liberar a próxima etapa', () => {
+    expect(v.safeParse(itemNameStepSchema, { title: '  ' }).success).toBeFalse();
+    expect(v.parse(itemNameStepSchema, { title: '  Passaporte  ' })).toEqual({
       title: 'Passaporte',
     });
   });
 
-  it('aceita local sem descrição e sem espaço escolhido', () => {
-    expect(v.parse(nodeLocationStepSchema, { description: '', parentId: '' })).toEqual({
-      description: '',
-      parentId: '',
+  it('aceita observação vazia e remove espaços das pontas', () => {
+    expect(v.parse(itemNoteStepSchema, { description: '' })).toEqual({ description: '' });
+    expect(v.parse(itemNoteStepSchema, { description: '  Atrás das toalhas  ' })).toEqual({
+      description: 'Atrás das toalhas',
     });
-    expect(
-      v.parse(nodeLocationStepSchema, {
-        description: '  Atrás das toalhas  ',
-        parentId: 'space-1',
-      }),
-    ).toEqual({ description: 'Atrás das toalhas', parentId: 'space-1' });
   });
 });
 

@@ -4,7 +4,6 @@ import {
   nodeChildrenQueryOptions,
   nodeDetailsQueryOptions,
   nodeImagesQueryOptions,
-  nodePathQueryOptions,
   nodeQueryOptions,
   recentNodesQueryOptions,
   rootNodesQueryOptions,
@@ -15,7 +14,7 @@ export function useNodeQuery(nodeId: string | undefined) {
   return useQuery(nodeQueryOptions(nodeId));
 }
 
-export function useNodeDetailsQuery(nodeId: string | undefined) {
+export function useNodeDetailsQuery(nodeId: string) {
   const queryClient = useQueryClient();
 
   return useQuery(nodeDetailsQueryOptions(nodeId, queryClient));
@@ -25,15 +24,11 @@ export function useNodeChildrenQuery(nodeId: string | undefined) {
   return useQuery(nodeChildrenQueryOptions(nodeId));
 }
 
-export function useRootNodesQuery(onlyFolders = false) {
-  return useQuery(rootNodesQueryOptions(onlyFolders));
+export function useRootNodesQuery() {
+  return useQuery(rootNodesQueryOptions());
 }
 
-export function useNodePathQuery(nodeId: string | undefined) {
-  return useQuery(nodePathQueryOptions(nodeId));
-}
-
-export function useNodeImagesQuery(nodeId: string | undefined) {
+export function useNodeImagesQuery(nodeId: string) {
   return useQuery(nodeImagesQueryOptions(nodeId));
 }
 

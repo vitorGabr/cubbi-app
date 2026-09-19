@@ -18,15 +18,6 @@ function settleTrashedNode(
   ]);
 }
 
-export function useTrashNodeMutation(nodeId: string, parentId: string | null) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: () => trashNode(nodeId),
-    onSuccess: () => settleTrashedNode(queryClient, nodeId, parentId),
-  });
-}
-
 export function useTrashNodeItemMutation() {
   const queryClient = useQueryClient();
 

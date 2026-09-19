@@ -20,9 +20,4 @@ describe('node query keys', () => {
     expect(nodeKeys.search('óculos')).not.toEqual(nodeKeys.search('óculos', 'node-1'));
     expect(nodeKeys.search('chave').slice(0, 2)).toEqual([...nodeKeys.searches()]);
   });
-
-  it('permite invalidar todos os caminhos afetados por mover ou renomear um node', () => {
-    expect(nodeKeys.path('node-a')).toEqual(['nodes', 'path', 'node-a']);
-    expect(nodeKeys.path('node-b').slice(0, -1)).toEqual([...nodeKeys.paths()]);
-  });
 });

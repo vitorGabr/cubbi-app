@@ -1,7 +1,6 @@
 import { File } from 'expo-file-system';
 import { fetch } from 'expo/fetch';
 
-import { resolveNodeImageMimeType } from '@/features/nodes/services/node-image-file';
 import { optimizeNodeImage } from '@/features/nodes/services/node-image-optimizer';
 import type {
   LocalNodeImage,
@@ -17,8 +16,6 @@ export async function uploadNodeImage(
   nodeId: string,
   localImage: LocalNodeImage,
 ): Promise<NodeImage> {
-  resolveNodeImageMimeType(localImage.mimeType, localImage.uri);
-
   const optimizedUri = await optimizeNodeImage(localImage.uri);
   const mimeType: NodeImageMimeType = 'image/jpeg';
 

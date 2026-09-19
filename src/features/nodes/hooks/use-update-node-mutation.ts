@@ -18,7 +18,6 @@ export function useUpdateNodeMutation(nodeId: string) {
 
       await Promise.all([
         invalidateNodeLists(queryClient, [node.parentId]),
-        queryClient.invalidateQueries({ queryKey: nodeKeys.paths() }),
         invalidateNodeBundles(queryClient),
       ]);
     },

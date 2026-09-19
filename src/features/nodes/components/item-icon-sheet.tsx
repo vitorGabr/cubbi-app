@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { ItemIconGrid } from '@/features/nodes/components/item-icon-grid';
@@ -46,11 +46,7 @@ export function ItemIconSheet({ visible, value, onConfirm, onClose }: ItemIconSh
     }
   }, [visible, present, dismiss]);
 
-  const searching = query.trim().length > 0;
-  const sections = useMemo(
-    () => buildSections(query, category, searching ? [] : recentIcons),
-    [query, category, searching, recentIcons],
-  );
+  const sections = buildSections(query, category, recentIcons);
 
   return (
     <Sheet

@@ -8,7 +8,7 @@ export function useRestoreNodeMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (nodeId: string) => restoreNode(nodeId),
+    mutationFn: restoreNode,
     onSuccess: async (node) => {
       queryClient.setQueryData(nodeKeys.detail(node.id), node);
       await Promise.all([
@@ -23,7 +23,7 @@ export function usePurgeNodeMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (nodeId: string) => purgeNode(nodeId),
+    mutationFn: purgeNode,
     onSuccess: (_, nodeId) => {
       queryClient.removeQueries({ queryKey: nodeKeys.detail(nodeId) });
       return queryClient.invalidateQueries({ queryKey: nodeKeys.trash() });

@@ -14,13 +14,12 @@ import {
   ITEM_VISUAL_DEFAULTS,
   ITEM_WIZARD_STEPS,
   type ItemWizardStep,
-  type ItemWizardValues,
 } from '@/features/nodes/forms/item-wizard/item-wizard.types';
 import { useCommitPhotos } from '@/features/nodes/hooks/use-commit-photos';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
 import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { usePhotoSession } from '@/features/nodes/hooks/use-photo-session';
-import { itemWizardSchema } from '@/features/nodes/schemas/node.schema';
+import { itemWizardSchema, type ItemWizardValues } from '@/features/nodes/schemas/node.schema';
 import { withItemIcon } from '@/features/nodes/services/item-icon';
 import type { PhotoCommitResult } from '@/features/nodes/services/photo-commit';
 import {

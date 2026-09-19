@@ -66,7 +66,7 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
     );
   }
 
-  const canAdd = !(gate.isPremium && photos.length >= gate.imagesPerNode);
+  const canAdd = gate.canAdd(photos.length);
 
   return (
     <View className="gap-3">

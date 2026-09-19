@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import * as v from 'valibot';
 
 import { EnvironmentPickerSheet } from '@/features/nodes/components/environment-picker-sheet';
 import { ItemIconPicker } from '@/features/nodes/components/item-icon-picker';
 import { ItemPhotosRow } from '@/features/nodes/components/photos/item-photos-row';
 import { itemIconOf, withItemIcon, type ItemIconName } from '@/features/nodes/services/item-icon';
-import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
+import { useMoveNodeMutation } from '@/features/nodes/hooks/use-move-node-mutation';
 import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { useUpdateNodeMutation } from '@/features/nodes/hooks/use-update-node-mutation';
 import { itemFormSchema } from '@/features/nodes/schemas/node.schema';
@@ -18,61 +19,49 @@ import { firstFormError } from '@/shared/lib/form-errors';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type ItemFormProps = {
-  initialParentId?: string;
-  initialTitle?: string;
-  node?: Node;
-  images?: NodeImage[];
-  submitLabel?: string;
-
+  node: Node;
+  images: NodeImage[];
   onSuccess: (node: Node) => void;
 };
 
-export function ItemForm({
-  initialParentId = '',
-  initialTitle = '',
-  node,
-  images = [],
-  submitLabel = 'Salvar item',
-  onSuccess,
-}: ItemFormProps) {
+export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
   const [iconDraft, setIconDraft] = useState<ItemIconName>();
-  const selectedIcon = iconDraft ?? itemIconOf(node ?? { metadata: {} });
-  const [serverError, setServerError] = useState<string>();
-  const createMutation = useCreateNodeMutation();
-  const updateMutation = useUpdateNodeMutation(node?.id ?? '');
+  const selectedIcon = iconDraft ?? itemIconOf(node);
+  const moveMutation = useMoveNodeMutation(node.id, node.parentId);
+  const updateMutation = useUpdateNodeMutation(node.id);
   const rootsQuery = useRootNodesQuery();
   const [pickerVisible, setPickerVisible] = useState(false);
+  const error = moveMutation.error ?? updateMutation.error;
 
   const form = useAppForm({
     defaultValues: {
-      title: node?.title ?? initialTitle,
-      parentId: node?.parentId ?? initialParentId,
-      description: node?.description ?? '',
+      title: node.title,
+      parentId: node.parentId ?? '',
+      description: node.description ?? '',
     },
     validators: { onSubmit: itemFormSchema },
     onSubmit: async ({ value }) => {
-      setServerError(undefined);
+      const data = v.parse(itemFormSchema, value);
       const input = {
-        title: value.title.trim(),
-        description: value.description.trim() || null,
-        ...(iconDraft ? { metadata: withItemIcon(node?.metadata, iconDraft) } : {}),
+        title: data.title,
+        description: data.description || null,
+        ...(iconDraft ? { metadata: withItemIcon(node.metadata, iconDraft) } : {}),
       };
 
       try {
-        const saved = node
-          ? await updateMutation.mutateAsync(input)
-          : await createMutation.mutateAsync({ ...input, parentId: value.parentId });
-
-        onSuccess(saved);
-      } catch (error) {
-        setServerError(getApiErrorMessage(error));
+        if (data.parentId !== node.parentId) {
+          await moveMutation.mutateAsync({ parentId: data.parentId });
+        }
+        onSuccess(await updateMutation.mutateAsync(input));
+      } catch {
+        // O erro fica na mutation e aparece no FormError.
       }
     },
   });
 
   return (
     <View className="gap-3">
-      {node ? <ItemPhotosRow images={images} node={node} /> : null}
+      <ItemPhotosRow images={images} node={node} />
 
       <View className="gap-2 pt-1">
         <Text className="px-1 font-sans-semibold text-[12px] leading-4 text-muted-foreground">
@@ -90,7 +79,6 @@ export function ItemForm({
         <form.AppField name="title">
           {(field) => (
             <field.TextField
-              autoFocus={!node}
               label="Nome do item"
               leading={<Icon3D name="etiqueta" size={36} />}
               maxLength={200}
@@ -118,9 +106,7 @@ export function ItemForm({
                   />
                 }
                 value={environment?.title ?? ''}
-                onPress={() => {
-                  setPickerVisible(true);
-                }}
+                onPress={() => setPickerVisible(true)}
               />
             );
           }}
@@ -142,11 +128,11 @@ export function ItemForm({
         </Text>
       </View>
 
-      <FormError message={serverError} />
+      <FormError message={error ? getApiErrorMessage(error) : undefined} />
 
       <form.AppForm>
         <View className="pt-3">
-          <form.SubmitButton label={submitLabel} />
+          <form.SubmitButton label="Salvar alterações" />
         </View>
       </form.AppForm>
 

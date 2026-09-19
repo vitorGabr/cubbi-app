@@ -36,7 +36,7 @@ export default function PhotoManagerRoute() {
   }
 
   const { gate, photos } = flow;
-  const reachedPremiumCap = gate.isPremium && photos.length >= gate.imagesPerNode;
+  const reachedPremiumCap = !gate.canAdd(photos.length);
   const entries: GridEntry[] = [
     ...photos.map((photo) => ({ key: photo.key, photo })),
     ...(reachedPremiumCap ? [] : [{ key: ADD_TILE_KEY, photo: null }]),

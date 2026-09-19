@@ -63,7 +63,7 @@ function fakeApi({
 }
 
 function file(name: string): LocalNodeImage {
-  return { uri: `file:///${name}.jpg`, mimeType: 'image/jpeg' };
+  return { uri: `file:///${name}.jpg` };
 }
 
 function withNewPhotos(photos: DraftPhoto[], names: string[]): DraftPhoto[] {

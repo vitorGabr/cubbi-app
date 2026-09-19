@@ -18,9 +18,7 @@ export async function pickPhotosFromGallery(remainingSlots: number): Promise<Loc
       quality: 0.8,
     });
 
-    return result.canceled
-      ? []
-      : result.assets.map((asset) => ({ uri: asset.uri, mimeType: asset.mimeType }));
+    return result.canceled ? [] : result.assets.map((asset) => ({ uri: asset.uri }));
   } catch {
     Alert.alert('Galeria indisponível', 'Não foi possível abrir a galeria. Tente novamente.');
     return [];

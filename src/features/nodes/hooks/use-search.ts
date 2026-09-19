@@ -21,23 +21,11 @@ export function useSearch() {
   const [query, setQuery] = useState('');
 
   const [scopeId, setScopeId] = useState(params['root-id'] ?? '');
-  const [recent, setRecent] = useState<string[]>([]);
+  const [recent, setRecent] = useState(loadRecentSearches);
 
   const rootsQuery = useRootNodesQuery();
   const searchQuery = useQuery(nodeSearchQueryOptions(query, scopeId || undefined));
   const { openNodeActions, nodeActionsSheet } = useNodeActions();
-
-  useEffect(() => {
-    let mounted = true;
-    void loadRecentSearches().then((list) => {
-      if (mounted) {
-        setRecent(list);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   useEffect(() => {
     const handle = setTimeout(() => setQuery(text.trim()), SEARCH_DEBOUNCE_MS);

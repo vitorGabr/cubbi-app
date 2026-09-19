@@ -3,25 +3,18 @@ import * as v from 'valibot';
 import { ITEM_ICONS } from '@/features/nodes/services/item-icon';
 import { ENVIRONMENT_ICONS } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
 
-export const nodeNameStepSchema = v.object({
-  title: v.pipe(
-    v.string(),
-    v.trim(),
-    v.minLength(1, 'Informe o nome do item.'),
-    v.maxLength(200, 'Use no máximo 200 caracteres.'),
-  ),
-});
+const itemTitleSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.minLength(1, 'Informe o nome do item.'),
+  v.maxLength(200, 'Use no máximo 200 caracteres.'),
+);
 
-export const nodeLocationStepSchema = v.object({
-  description: v.pipe(v.string(), v.trim(), v.maxLength(2000, 'Use no máximo 2.000 caracteres.')),
-
-  parentId: v.string(),
-});
-
-export const nodeFormSchema = v.object({
-  title: nodeNameStepSchema.entries.title,
-  description: nodeLocationStepSchema.entries.description,
-});
+const itemDescriptionSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.maxLength(2000, 'Use no máximo 2.000 caracteres.'),
+);
 
 const environmentIconNames = ENVIRONMENT_ICONS.map((entry) => entry.name);
 
@@ -36,14 +29,10 @@ export const environmentFormSchema = v.object({
 });
 
 export const itemFormSchema = v.object({
-  title: nodeNameStepSchema.entries.title,
+  title: itemTitleSchema,
   parentId: v.pipe(v.string(), v.minLength(1, 'Escolha em qual ambiente o item está.')),
-  description: nodeLocationStepSchema.entries.description,
+  description: itemDescriptionSchema,
 });
-
-export type ItemFormValues = v.InferOutput<typeof itemFormSchema>;
-export type EnvironmentFormValues = v.InferOutput<typeof environmentFormSchema>;
-export type NodeFormValues = v.InferOutput<typeof nodeFormSchema>;
 
 const itemIconNames = ITEM_ICONS.map((icon) => icon.name);
 
@@ -52,7 +41,7 @@ export const itemVisualStepSchema = v.object({
 });
 
 export const itemNameStepSchema = v.object({
-  title: nodeNameStepSchema.entries.title,
+  title: itemTitleSchema,
 });
 
 export const itemLocationStepSchema = v.object({
@@ -60,7 +49,7 @@ export const itemLocationStepSchema = v.object({
 });
 
 export const itemNoteStepSchema = v.object({
-  description: nodeLocationStepSchema.entries.description,
+  description: itemDescriptionSchema,
 });
 
 export const itemWizardSchema = v.object({

@@ -23,18 +23,6 @@ export function addNewPhotos(
   return { photos: [...photos, ...accepted], skipped: files.length - accepted.length };
 }
 
-export function movePhoto(photos: DraftPhoto[], fromIndex: number, toIndex: number): DraftPhoto[] {
-  const moved = photos[fromIndex];
-
-  if (moved === undefined) {
-    return photos;
-  }
-
-  const rest = photos.filter((_, index) => index !== fromIndex);
-
-  return [...rest.slice(0, toIndex), moved, ...rest.slice(toIndex)];
-}
-
 export function removePhoto(photos: DraftPhoto[], key: string): DraftPhoto[] {
   return photos.filter((photo) => photo.key !== key);
 }

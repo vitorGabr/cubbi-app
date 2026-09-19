@@ -45,11 +45,9 @@ export function useItemDetails({ node, images, history }: NodeDetails, onRefresh
         text: 'Excluir',
         style: 'destructive',
         onPress: () => {
-          deleteImageMutation
-            .mutateAsync(image.id)
-            .catch((error: unknown) =>
-              Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
-            );
+          deleteImageMutation.mutate(image.id, {
+            onError: (error) => Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
+          });
         },
       },
     ]);
@@ -61,17 +59,18 @@ export function useItemDetails({ node, images, history }: NodeDetails, onRefresh
   const inlineNote = note.length > 0 && note.length <= INLINE_NOTE_MAX_LENGTH;
   const children = childrenQuery.data ?? [];
 
-  async function moveTo(parentId: string): Promise<void> {
+  function moveTo(parentId: string): void {
     setPickerVisible(false);
     if (parentId === node.parentId) {
       return;
     }
-    try {
-      await moveMutation.mutateAsync({ parentId });
-      onRefresh();
-    } catch (error) {
-      Alert.alert('Não foi possível mover', getApiErrorMessage(error));
-    }
+    moveMutation.mutate(
+      { parentId },
+      {
+        onSuccess: onRefresh,
+        onError: (error) => Alert.alert('Não foi possível mover', getApiErrorMessage(error)),
+      },
+    );
   }
 
   return {
