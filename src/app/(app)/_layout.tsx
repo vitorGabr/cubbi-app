@@ -13,13 +13,15 @@ export default function AppLayout() {
   const screenOptions = useStackScreenOptions();
   useRegisterPushDevice(session?.user.id);
 
-  // Modais são apresentados fora do UINavigationController: ou mantêm o header desenhado na
-  // própria tela, ou têm um Stack interno com header nativo (ex.: `nodes/create`, em formato de
-  // cartão).
+  // Modais em tela cheia são apresentados fora do UINavigationController: ou mantêm o header
+  // desenhado na própria tela, ou têm um Stack interno com header nativo (ex.: `nodes/create`).
   return (
     <Stack initialRouteName="(tabs)" screenOptions={screenOptions}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="nodes/create" options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen
+        name="nodes/create"
+        options={{ presentation: 'fullScreenModal', headerShown: false }}
+      />
       <Stack.Screen
         name="nodes/[node-id]/saved"
         options={{ gestureEnabled: false, headerShown: false }}
