@@ -6,6 +6,7 @@ import { env } from '@/shared/config/env';
 import {
   registerApiCookieProvider,
   registerApiSessionRecovery,
+  registerApiSessionUserProvider,
 } from '@/shared/services/api-auth-cookie';
 
 export const authClient = createAuthClient({
@@ -22,15 +23,17 @@ export const authClient = createAuthClient({
 
 registerApiCookieProvider(() => authClient.getCookie());
 
+registerApiSessionUserProvider(() => authClient.$store.atoms.session.get().data?.user.id);
+
 registerApiSessionRecovery(async () => {
   const { data } = await authClient.getSession({ query: { disableCookieCache: true } });
 
   if (data) {
-    return true;
+    return data.user.id;
   }
 
   authClient.$store.notify('$sessionSignal');
-  return false;
+  return undefined;
 });
 
 export type AuthSession = typeof authClient.$Infer.Session;

@@ -1,10 +1,17 @@
 import { create, isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 import { env } from '@/shared/config/env';
-import { getApiAuthCookie, recoverApiSession } from '@/shared/services/api-auth-cookie';
+import {
+  getApiAuthCookie,
+  getApiSessionUserId,
+  recoverApiSession,
+} from '@/shared/services/api-auth-cookie';
 import { normalizeApiError } from '@/shared/services/api-error';
 
-type RetryableRequestConfig = InternalAxiosRequestConfig & { sessionRetried?: boolean };
+type RetryableRequestConfig = InternalAxiosRequestConfig & {
+  sessionRetried?: boolean;
+  sessionUserId?: string;
+};
 
 export const apiClient = create({
   baseURL: env.apiUrl,
@@ -14,11 +21,15 @@ export const apiClient = create({
   },
 });
 
-apiClient.interceptors.request.use(async (config) => {
+apiClient.interceptors.request.use(async (config: RetryableRequestConfig) => {
   const cookie = await getApiAuthCookie();
+
+  config.sessionUserId ??= getApiSessionUserId();
 
   if (cookie) {
     config.headers.set('Cookie', cookie);
+  } else {
+    config.headers.delete('Cookie');
   }
 
   return config;
@@ -34,7 +45,7 @@ apiClient.interceptors.response.use(
     if (isAxiosError(error) && error.response?.status === 401 && config && !config.sessionRetried) {
       config.sessionRetried = true;
 
-      if (await recoverApiSession()) {
+      if (await recoverApiSession(config.sessionUserId)) {
         return apiClient.request(config);
       }
     }
