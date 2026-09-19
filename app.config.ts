@@ -2,6 +2,8 @@ import type { ExpoConfig } from 'expo/config';
 
 const PROJECT_ID = '8bbad51b-65e6-4f3f-9212-019d0e81a167';
 const VERSION = '2.0.1';
+const WEB_DOMAINS = ['www.cubbi.site', 'cubbi.site'];
+const EMAIL_SIGN_IN_PATH = '/entrar';
 
 export default (): ExpoConfig => {
   return {
@@ -20,6 +22,7 @@ export default (): ExpoConfig => {
     },
     ios: {
       usesAppleSignIn: true,
+      associatedDomains: WEB_DOMAINS.map((domain) => `applinks:${domain}`),
       infoPlist: { CFBundleAllowMixedLocalizations: true, ITSAppUsesNonExemptEncryption: false },
       icon: {
         light: './assets/images/icon.png',
@@ -36,6 +39,14 @@ export default (): ExpoConfig => {
       },
       predictiveBackGestureEnabled: false,
       package: 'com.ondeta',
+      intentFilters: [
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          data: WEB_DOMAINS.map((host) => ({ scheme: 'https', host, path: EMAIL_SIGN_IN_PATH })),
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+      ],
     },
     web: {
       output: 'static',
