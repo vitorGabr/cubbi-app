@@ -17,4 +17,3 @@ export const appUpdatePayloadSchema = v.object({
 });
 
 export type PlatformUpdate = v.InferOutput<typeof platformUpdateSchema>;
-export type AppUpdatePayload = v.InferOutput<typeof appUpdatePayloadSchema>;

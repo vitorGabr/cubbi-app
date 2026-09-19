@@ -1,7 +1,6 @@
-import type { AppVersionResponse } from '@/features/app-update/types/app-update.types';
 import { apiClient } from '@/shared/services/api-client';
 
-export async function getAppVersion(): Promise<AppVersionResponse> {
-  const response = await apiClient.get<AppVersionResponse>('/app/version');
+export async function getAppVersion(): Promise<unknown> {
+  const response = await apiClient.get<unknown>('/app/version');
   return response.data;
 }
