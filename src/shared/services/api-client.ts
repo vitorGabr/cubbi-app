@@ -29,7 +29,6 @@ apiClient.interceptors.request.use(async (config: RetryableRequestConfig) => {
   if (config.sessionRetried && config.sessionUserId !== getApiSessionUserId()) {
     throw sessionChangedError();
   }
-
   if (cookie) {
     config.headers.set('Cookie', cookie);
   } else {
