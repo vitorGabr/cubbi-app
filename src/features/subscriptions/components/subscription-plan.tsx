@@ -36,7 +36,7 @@ export function SubscriptionPlan({
     return (
       <ActivePlan
         billingLine={formatBillingLine(entitlement, activePackage)}
-        canManage={subscription.isSupported && subscription.hasApiKey}
+        canManage={subscription.hasApiKey}
         planLabel={activePackage?.period === 'annual' ? 'Plano anual' : 'Plano mensal'}
         storeName={getStoreName(entitlement?.store ?? null)}
         usedLabel={

@@ -18,7 +18,6 @@ export function useMoveNodeMutation(nodeId: string, oldParentId: string | null) 
 
       await Promise.all([
         invalidateNodeLists(queryClient, [oldParentId, node.parentId]),
-        queryClient.invalidateQueries({ queryKey: nodeKeys.paths() }),
         invalidateNodeBundles(queryClient),
       ]);
     },

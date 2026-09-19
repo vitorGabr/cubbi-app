@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { ITEM_ICONS, type ItemIconName } from '@/features/nodes/services/item-icon';
+import { ITEM_ICONS, type ItemIconName, itemIconEntry } from '@/features/nodes/services/item-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { cn } from '@/shared/lib/cn';
 
@@ -15,7 +15,7 @@ export function ItemIconPicker({ value, onChange }: ItemIconPickerProps) {
       <View className="h-47 items-center justify-center gap-2 rounded-2xl bg-tint-mint">
         <Icon3D name={value} size={112} />
         <Text className="font-sans-semibold text-sm text-foreground">
-          {ITEM_ICONS.find((icon) => icon.name === value)?.label}
+          {itemIconEntry(value).label}
         </Text>
       </View>
       <Text className="font-sans-semibold text-footnote text-muted-foreground">

@@ -23,6 +23,7 @@ export function usePhotoGate() {
   return {
     imagesPerNode: access.imagesPerNode,
     isPremium: access.isPremium,
+    canAdd: (photoCount: number) => !(access.isPremium && photoCount >= access.imagesPerNode),
     needsPremium: (photoCount: number) => slotFor(photoCount) === 'premium-required',
     remainingSlots: (photoCount: number) => Math.max(access.imagesPerNode - photoCount, 0),
     requestSlot: (photoCount: number): boolean => {

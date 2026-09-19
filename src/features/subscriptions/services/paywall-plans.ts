@@ -55,11 +55,7 @@ export function getPaywallPlans(packages: RevenueCatPackage[]): PaywallPlan[] {
   return plans;
 }
 
-export function getPaywallCtaLabel(plan: PaywallPlan | undefined): string {
-  if (plan === undefined) {
-    return 'Assinar agora';
-  }
-
+export function getPaywallCtaLabel(plan: PaywallPlan): string {
   if (plan.freeTrialDays) {
     return `Começar ${formatTrialDays(plan.freeTrialDays)} grátis`;
   }
@@ -67,8 +63,8 @@ export function getPaywallCtaLabel(plan: PaywallPlan | undefined): string {
   return `Assinar por ${plan.monthlyPriceString}/mês`;
 }
 
-export function getPaywallFootnote(plan: PaywallPlan | undefined): string {
-  if (plan?.freeTrialDays) {
+export function getPaywallFootnote(plan: PaywallPlan): string {
+  if (plan.freeTrialDays) {
     return 'Sem cobrança até o fim do teste. Depois, cobrança recorrente via App Store ou Google Play.';
   }
 

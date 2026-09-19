@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-import { useTrashNodeMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
+import { useTrashNodeItemMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
 import type { Node } from '@/features/nodes/types/node.types';
 import {
   ActionSheet,
@@ -27,7 +27,7 @@ export function useItemActions({
   onRemind,
 }: ItemActionsOptions) {
   const [visible, setVisible] = useState(false);
-  const trashMutation = useTrashNodeMutation(node.id, node.parentId);
+  const trashMutation = useTrashNodeItemMutation();
 
   function close(): void {
     setVisible(false);
@@ -44,7 +44,7 @@ export function useItemActions({
           style: 'destructive',
           onPress: () => {
             void trashMutation
-              .mutateAsync()
+              .mutateAsync(node)
               .then(() => {
                 close();
                 router.back();

@@ -13,7 +13,6 @@ import { useReminderPreferencesQuery } from '@/features/reminders/hooks/use-remi
 import { PlanUsageCard } from '@/features/subscriptions/components/plan-usage-card';
 import { usePlanAccess } from '@/features/subscriptions/hooks/use-plan-access';
 import { useSubscriptionQuery } from '@/features/subscriptions/hooks/use-subscription-query';
-import { useMeQuery } from '@/features/users/hooks/use-me-query';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { Card } from '@/shared/components/ui/card';
@@ -29,7 +28,6 @@ const RECENT_FETCH_LIMIT = 100;
 
 export default function MoreScreen() {
   const { session } = useAuthSession();
-  const meQuery = useMeQuery();
   const rootsQuery = useRootNodesQuery();
   const recentQuery = useRecentNodesQuery(RECENT_FETCH_LIMIT);
   const subscriptionQuery = useSubscriptionQuery();
@@ -38,8 +36,8 @@ export default function MoreScreen() {
   const [themePreference] = useThemePreference();
   const [appearanceVisible, setAppearanceVisible] = useState(false);
 
-  const name = session?.user.name || meQuery.data?.name || 'Usuário';
-  const email = meQuery.data?.email ?? session?.user.email ?? '';
+  const name = session?.user.name || 'Usuário';
+  const email = session?.user.email ?? '';
   const environmentsCount = rootsQuery.data?.length;
 
   const itemsCount =
@@ -60,7 +58,7 @@ export default function MoreScreen() {
           accessibilityLabel="Abrir perfil"
           className="flex-row items-center gap-3.5 rounded-2xl px-4 py-3.5"
           onPress={() => router.push('/profile')}>
-          <Avatar imageUri={meQuery.data?.image} name={name} size="md" />
+          <Avatar imageUri={session?.user.image} name={name} size="md" />
           <View className="min-w-0 flex-1">
             <Text className="font-sans-bold text-body text-foreground" numberOfLines={1}>
               {name}

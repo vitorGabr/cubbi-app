@@ -17,6 +17,7 @@ import { View } from 'react-native';
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
 import { initializeThemePreference } from '@/features/appearance/services/theme-preference';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { needsProfileOnboarding } from '@/features/auth/services/profile-onboarding';
 import { useClearCacheOnUserChange } from '@/features/auth/hooks/use-clear-cache-on-user-change';
 import { markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
@@ -73,6 +74,8 @@ function AppNavigator() {
   }, [status]);
 
   const isBooting = status === 'loading';
+  const isAuthenticated = status === 'authenticated';
+  const isOnboarding = isAuthenticated && needsProfileOnboarding(session);
 
   return (
     <View className="flex-1" onLayout={() => void SplashScreen.hideAsync()}>
@@ -88,7 +91,10 @@ function AppNavigator() {
           <Stack.Protected guard={status === 'unauthenticated'}>
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
-          <Stack.Protected guard={status === 'authenticated'}>
+          <Stack.Protected guard={isOnboarding}>
+            <Stack.Screen name="(onboarding)" />
+          </Stack.Protected>
+          <Stack.Protected guard={isAuthenticated && !isOnboarding}>
             <Stack.Screen name="(app)" />
           </Stack.Protected>
         </Stack>

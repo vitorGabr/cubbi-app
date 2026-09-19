@@ -1,50 +1,33 @@
 import * as v from 'valibot';
 
+export const EMAIL_SIGN_IN_CODE_LENGTH = 6;
+
 const emailSchema = v.pipe(
   v.string(),
   v.trim(),
   v.toLowerCase(),
   v.email('Informe um e-mail válido.'),
 );
-const passwordSchema = v.pipe(
-  v.string(),
-  v.minLength(6, 'A senha deve ter pelo menos 6 caracteres.'),
-);
 const nameSchema = v.pipe(v.string(), v.trim(), v.minLength(2, 'Informe seu nome.'));
+const emailSignInCodeSchema = v.pipe(
+  v.string(),
+  v.digits('Informe o código de 6 dígitos.'),
+  v.length(EMAIL_SIGN_IN_CODE_LENGTH, 'Informe o código de 6 dígitos.'),
+);
 
-export const signInSchema = v.object({
+export const emailSignInSchema = v.object({
   email: emailSchema,
-  password: passwordSchema,
 });
 
-export const signUpSchema = v.object({
-  name: nameSchema,
+export const emailSignInVerificationSchema = v.object({
   email: emailSchema,
-  password: passwordSchema,
+  code: emailSignInCodeSchema,
 });
 
 export const updateUserSchema = v.object({
   name: nameSchema,
 });
 
-export const changePasswordSchema = v.pipe(
-  v.object({
-    currentPassword: v.pipe(v.string(), v.minLength(1, 'Informe sua senha atual.')),
-    newPassword: passwordSchema,
-    confirmPassword: v.string(),
-    revokeOtherSessions: v.boolean(),
-  }),
-  v.forward(
-    v.partialCheck(
-      [['newPassword'], ['confirmPassword']],
-      (value) => value.newPassword === value.confirmPassword,
-      'As senhas não coincidem.',
-    ),
-    ['confirmPassword'],
-  ),
-);
-
-export type SignInInput = v.InferOutput<typeof signInSchema>;
-export type SignUpInput = v.InferOutput<typeof signUpSchema>;
+export type EmailSignInInput = v.InferOutput<typeof emailSignInSchema>;
+export type EmailSignInVerificationInput = v.InferOutput<typeof emailSignInVerificationSchema>;
 export type UpdateUserInput = v.InferOutput<typeof updateUserSchema>;
-export type ChangePasswordInput = v.InferOutput<typeof changePasswordSchema>;

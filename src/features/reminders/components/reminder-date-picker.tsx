@@ -1,38 +1,49 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
-import { useEffect, useRef, useState } from 'react';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 
 import { Button } from '@/shared/components/ui/button';
 import { useColors } from '@/shared/hooks/use-colors';
 
-import type { ReminderDatePickerProps } from './reminder-date-picker.types';
+export function openAndroidReminderDatePicker(value: Date, onConfirm: (date: Date) => void): void {
+  DateTimePickerAndroid.open({
+    value,
+    mode: 'date',
+    minimumDate: new Date(),
+    onValueChange: (_dateEvent, pickedDate) => {
+      if (!pickedDate) {
+        return;
+      }
 
-export function ReminderDatePicker({
-  visible,
-  value,
-  onConfirm,
-  onCancel,
-}: ReminderDatePickerProps) {
+      DateTimePickerAndroid.open({
+        value: pickedDate,
+        mode: 'time',
+        is24Hour: true,
+        onValueChange: (_timeEvent, pickedTime) => {
+          if (!pickedTime) {
+            return;
+          }
+
+          const result = new Date(pickedDate);
+          result.setHours(pickedTime.getHours(), pickedTime.getMinutes(), 0, 0);
+          onConfirm(result);
+        },
+      });
+    },
+  });
+}
+
+type ReminderDatePickerProps = {
+  value: Date;
+  onConfirm: (date: Date) => void;
+  onCancel: () => void;
+};
+
+export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDatePickerProps) {
   const colors = useColors();
   const [draft, setDraft] = useState(value);
   const { theme } = useUniwind();
-
-  const latestValue = useRef(value);
-
-  useEffect(() => {
-    latestValue.current = value;
-  }, [value]);
-
-  useEffect(() => {
-    if (visible) {
-      setDraft(latestValue.current);
-    }
-  }, [visible]);
-
-  if (!visible) {
-    return null;
-  }
 
   return (
     <View className="gap-3 rounded-xl border border-border bg-background p-4">

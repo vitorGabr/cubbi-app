@@ -119,7 +119,7 @@ function PhotoCamera() {
       </View>
 
       <CameraPhotoStrip
-        canAdd={!(gate.isPremium && photos.length >= gate.imagesPerNode)}
+        canAdd={gate.canAdd(photos.length)}
         disabled={busy}
         needsPremium={gate.needsPremium(photos.length)}
         photos={photos}

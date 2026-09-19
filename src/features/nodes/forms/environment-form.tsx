@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { View } from 'react-native';
+import * as v from 'valibot';
 
 import { EnvironmentIconPicker } from '@/features/nodes/components/environment-icon-picker';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
@@ -8,7 +8,7 @@ import { environmentFormSchema } from '@/features/nodes/schemas/node.schema';
 import { environmentIconOf } from '@/features/nodes/services/environment';
 import type { Node } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
-import { DEFAULT_ENVIRONMENT_ICON, type EnvironmentIconName } from '@/shared/components/ui/icon-3d';
+import { DEFAULT_ENVIRONMENT_ICON } from '@/shared/components/ui/icon-3d';
 import { firstFormError } from '@/shared/lib/form-errors';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
@@ -18,30 +18,27 @@ type EnvironmentFormProps = {
 };
 
 export function EnvironmentForm({ node, onSuccess }: EnvironmentFormProps) {
-  const [serverError, setServerError] = useState<string>();
   const createMutation = useCreateNodeMutation();
   const updateMutation = useUpdateNodeMutation(node?.id ?? '');
+  const error = createMutation.error ?? updateMutation.error;
   const form = useAppForm({
     defaultValues: {
       title: node?.title ?? '',
-      icon: (node ? environmentIconOf(node) : DEFAULT_ENVIRONMENT_ICON) as EnvironmentIconName,
+      icon: node ? environmentIconOf(node) : DEFAULT_ENVIRONMENT_ICON,
     },
     validators: { onSubmit: environmentFormSchema },
     onSubmit: async ({ value }) => {
-      setServerError(undefined);
+      const data = v.parse(environmentFormSchema, value);
       const input = {
-        title: value.title.trim(),
-        metadata: { ...node?.metadata, icon: value.icon },
+        title: data.title,
+        metadata: { ...node?.metadata, icon: data.icon },
       };
 
-      try {
-        const saved = node
-          ? await updateMutation.mutateAsync(input)
-          : await createMutation.mutateAsync({ ...input, parentId: null });
-        onSuccess(saved);
-      } catch (error) {
-        setServerError(getApiErrorMessage(error));
-      }
+      const request = node
+        ? updateMutation.mutateAsync(input)
+        : createMutation.mutateAsync({ ...input, parentId: null });
+
+      await request.then(onSuccess, () => undefined);
     },
   });
 
@@ -70,7 +67,7 @@ export function EnvironmentForm({ node, onSuccess }: EnvironmentFormProps) {
         )}
       </form.Field>
 
-      <FormError message={serverError} />
+      <FormError message={error ? getApiErrorMessage(error) : undefined} />
 
       <form.AppForm>
         <form.SubmitButton label={node ? 'Salvar alterações' : 'Criar ambiente'} />

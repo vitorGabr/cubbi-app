@@ -6,13 +6,13 @@ function recentSearchesFile(): File {
   return new File(Paths.document, FILE_NAME);
 }
 
-export async function loadRecentSearches(): Promise<string[]> {
+export function loadRecentSearches(): string[] {
   try {
     const file = recentSearchesFile();
     if (!file.exists) {
       return [];
     }
-    const parsed: unknown = JSON.parse(await file.text());
+    const parsed: unknown = JSON.parse(file.textSync());
     return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : [];
   } catch {
     return [];

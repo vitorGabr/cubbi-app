@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
@@ -19,7 +18,6 @@ import { ApiRequestError } from '@/shared/services/api-error';
 
 export default function DeleteAccountScreen() {
   const deletion = useDeleteAccountMutation();
-  const queryClient = useQueryClient();
   const { refreshSession } = useAuthSession();
   const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<string>();
@@ -29,7 +27,6 @@ export default function DeleteAccountScreen() {
     try {
       await deletion.mutateAsync();
       setDeleted(true);
-      queryClient.clear();
     } catch (cause: unknown) {
       setError(
         cause instanceof ApiRequestError && cause.statusCode === 409

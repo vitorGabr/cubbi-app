@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signInWithApple, signInWithGoogle } from '@/features/auth/services/apis';
 
 type SocialProvider = 'google' | 'apple';
@@ -11,7 +10,6 @@ const providerLabel: Record<SocialProvider, string> = {
 };
 
 export function useSocialSignIn() {
-  const { refreshSession } = useAuthSession();
   const [pending, setPending] = useState<SocialProvider | null>(null);
   const [error, setError] = useState<string>();
 
@@ -23,10 +21,7 @@ export function useSocialSignIn() {
     setPending(provider);
 
     try {
-      const signedIn = provider === 'google' ? await signInWithGoogle() : await signInWithApple();
-      if (signedIn) {
-        await refreshSession();
-      }
+      await (provider === 'google' ? signInWithGoogle() : signInWithApple());
     } catch (caught) {
       setError(
         caught instanceof Error

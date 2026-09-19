@@ -49,7 +49,7 @@ export function useCameraCapture(cameraRef: RefObject<CameraView | null>) {
     setError(undefined);
     try {
       const picture = await cameraRef.current.takePictureAsync({ quality: 0.8 });
-      return { uri: picture.uri, mimeType: 'image/jpeg' };
+      return { uri: picture.uri };
     } catch {
       setError('Não foi possível tirar a foto. Tente novamente.');
       return undefined;

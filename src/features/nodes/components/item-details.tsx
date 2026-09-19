@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ScrollView } from 'react-native';
 
@@ -40,13 +39,12 @@ export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
       <ScrollView contentContainerClassName="grow pb-28" showsVerticalScrollIndicator={false}>
         <ItemPhotoHero
           addNeedsPremium={gate.needsPremium(images.length)}
-          canAddPhotos={!(gate.isPremium && images.length >= gate.imagesPerNode)}
+          canAddPhotos={gate.canAdd(images.length)}
           icon={itemIconOf(node)}
           images={images}
           title={node.title}
           topInset={insets.top}
           onAddPhotos={addPhotos}
-          onBack={() => router.back()}
           onDeletePhoto={confirmDeletePhoto}
           menu={itemMenu}
         />
@@ -63,7 +61,7 @@ export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
         selectedId={node.parentId ?? ''}
         visible={pickerVisible}
         onClose={() => setPickerVisible(false)}
-        onConfirm={(target) => void moveTo(target.id)}
+        onConfirm={(target) => moveTo(target.id)}
       />
       {itemActionsSheet}
       {nodeActionsSheet}

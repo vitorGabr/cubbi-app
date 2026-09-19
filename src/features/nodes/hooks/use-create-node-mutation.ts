@@ -3,13 +3,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateNodeLists, invalidateParentNode } from '@/features/nodes/hooks/invalidate-nodes';
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 import { createNode } from '@/features/nodes/services/apis';
-import type { CreateNodeInput } from '@/features/nodes/types/node.types';
 
 export function useCreateNodeMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: CreateNodeInput) => createNode(input),
+    mutationFn: createNode,
     onSuccess: async (node) => {
       queryClient.setQueryData(nodeKeys.detail(node.id), node);
 

@@ -2,7 +2,7 @@ import { appVersionQueryOptions } from '@/features/app-update/hooks/app-update.q
 import type { PlatformUpdate } from '@/features/app-update/schemas/app-update.schema';
 import { useQuery } from '@tanstack/react-query';
 import * as Application from 'expo-application';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Linking, Platform } from 'react-native';
 
 import {
@@ -19,21 +19,13 @@ type AppUpdateCheck = {
 };
 
 export function useAppUpdateCheck(): AppUpdateCheck {
-  const versionQuery = useQuery(appVersionQueryOptions(Platform.OS));
-  const [dismissedVersion, setDismissedVersionState] = useState<string | null | undefined>(
-    undefined,
-  );
-
-  useEffect(() => {
-    void getDismissedVersion().then(setDismissedVersionState);
-  }, []);
+  const versionQuery = useQuery(appVersionQueryOptions());
+  const [dismissedVersion, setDismissedVersionState] = useState(getDismissedVersion);
 
   const currentVersion = Application.nativeApplicationVersion ?? '';
-  const update = versionQuery.isError
-    ? null
-    : resolvePlatformUpdate(versionQuery.data, Platform.OS, currentVersion);
+  const update = resolvePlatformUpdate(versionQuery.data, Platform.OS, currentVersion);
   const wasDismissed = !!update && !update.required && dismissedVersion === update.latestVersion;
-  const visibleUpdate = update && dismissedVersion !== undefined && !wasDismissed ? update : null;
+  const visibleUpdate = update && !wasDismissed ? update : null;
 
   function openStore(): void {
     if (!visibleUpdate) {
@@ -48,7 +40,7 @@ export function useAppUpdateCheck(): AppUpdateCheck {
       return;
     }
     setDismissedVersionState(visibleUpdate.latestVersion);
-    void setDismissedVersion(visibleUpdate.latestVersion);
+    setDismissedVersion(visibleUpdate.latestVersion);
   }
 
   return { update: visibleUpdate, openStore, dismiss };

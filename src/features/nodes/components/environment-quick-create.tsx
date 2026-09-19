@@ -16,40 +16,34 @@ type EnvironmentQuickCreateProps = {
 export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuickCreateProps) {
   const createMutation = useCreateNodeMutation();
   const [name, setName] = useState('');
-  const [error, setError] = useState<string>();
+  const [nameError, setNameError] = useState<string>();
+  const serverError = createMutation.error ? getApiErrorMessage(createMutation.error) : undefined;
 
-  async function create(): Promise<void> {
+  function create(): void {
     const title = name.trim();
     if (!title) {
-      setError('Informe o nome do ambiente.');
+      setNameError('Informe o nome do ambiente.');
       return;
     }
-    setError(undefined);
-    try {
-      const node = await createMutation.mutateAsync({
-        title,
-        parentId: null,
-        metadata: { icon: DEFAULT_ENVIRONMENT_ICON },
-      });
-      setName('');
-      onCreated(node);
-    } catch (cause) {
-      setError(getApiErrorMessage(cause));
-    }
+    setNameError(undefined);
+    createMutation.mutate(
+      { title, parentId: null, metadata: { icon: DEFAULT_ENVIRONMENT_ICON } },
+      { onSuccess: onCreated },
+    );
   }
 
   return (
     <View className="gap-3 rounded-lg border-[1.5px] border-dashed border-primary p-3">
       <Input
         autoFocus
-        errorMessage={error}
+        errorMessage={nameError ?? serverError}
         icon="folder"
         label="Nome do novo ambiente"
         placeholder="Ex.: Garagem"
         returnKeyType="done"
         value={name}
         onChangeText={setName}
-        onSubmitEditing={() => void create()}
+        onSubmitEditing={create}
       />
       <View className="flex-row gap-2">
         <Button
@@ -57,17 +51,14 @@ export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuick
           label="Cancelar"
           size="md"
           variant="secondary"
-          onPress={() => {
-            setError(undefined);
-            onCancel();
-          }}
+          onPress={onCancel}
         />
         <Button
           className="flex-1"
           label="Criar"
           pending={createMutation.isPending}
           size="md"
-          onPress={() => void create()}
+          onPress={create}
         />
       </View>
     </View>

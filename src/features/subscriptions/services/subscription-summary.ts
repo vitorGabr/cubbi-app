@@ -7,34 +7,9 @@ import type {
   RevenueCatEntitlement,
   RevenueCatPackage,
 } from '@/features/subscriptions/services/revenuecat';
-import type {
-  Subscription,
-  SubscriptionPlan,
-} from '@/features/subscriptions/types/subscription.types';
+import type { Subscription } from '@/features/subscriptions/types/subscription.types';
 
-const warningRatio = 0.8;
 const usageLimitFormatter = new Intl.NumberFormat('pt-BR');
-
-export type UsageTone = 'normal' | 'warning' | 'full';
-
-export type UsageMeter = {
-  label: string;
-  used: number;
-
-  limitLabel: string;
-
-  ratio: number;
-  tone: UsageTone;
-};
-
-const planNames: Record<SubscriptionPlan, string> = {
-  free: 'Gratuito',
-  pro: 'Mensal',
-};
-
-export function getPlanName(plan: SubscriptionPlan): string {
-  return planNames[plan];
-}
 
 export function resolveEntitlement(
   local: RevenueCatEntitlement | null,
@@ -62,26 +37,6 @@ export function isUnlimited(limit: number): boolean {
 
 export function formatUsageLimit(limit: number): string {
   return isUnlimited(limit) ? 'ilimitado' : usageLimitFormatter.format(limit);
-}
-
-export function getUsageMeters(subscription: Subscription): UsageMeter[] {
-  return [toMeter('itens', subscription.usage.nodes, subscription.limits.nodes)];
-}
-
-function toMeter(label: string, used: number, limit: number): UsageMeter {
-  if (isUnlimited(limit)) {
-    return { label, used, limitLabel: 'ilimitado', ratio: 0, tone: 'normal' };
-  }
-
-  const ratio = clamp(used / limit);
-
-  return {
-    label,
-    used,
-    limitLabel: formatUsageLimit(limit),
-    ratio,
-    tone: used >= limit ? 'full' : ratio >= warningRatio ? 'warning' : 'normal',
-  };
 }
 
 export function formatBillingDay(value: string | null): string | null {
@@ -137,24 +92,8 @@ const storeNames: Record<string, string> = {
   TEST_STORE: 'loja de testes',
 };
 
-function normalizeStore(store: string | null): string | null {
-  return store === null ? null : store.toUpperCase();
-}
-
 export function getStoreName(store: string | null): string {
-  const key = normalizeStore(store);
-
-  return (key === null ? undefined : storeNames[key]) ?? 'loja do aplicativo';
-}
-
-export function isAppleStore(store: string | null): boolean {
-  const key = normalizeStore(store);
-
-  return key === 'APP_STORE' || key === 'MAC_APP_STORE';
-}
-
-function clamp(value: number): number {
-  return Math.min(1, Math.max(0, value));
+  return (store === null ? undefined : storeNames[store.toUpperCase()]) ?? 'loja do aplicativo';
 }
 
 function validDate(value: string | null): Date | null {

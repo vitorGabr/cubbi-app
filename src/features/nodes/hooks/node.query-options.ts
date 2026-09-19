@@ -7,7 +7,6 @@ import {
   getNodeChildren,
   getNodeDetails,
   getNodeImages,
-  getNodePath,
   getRecentNodes,
   getRootNodes,
   getTrashNodes,
@@ -24,22 +23,18 @@ export function nodeQueryOptions(nodeId: string | undefined) {
   });
 }
 
-export function nodeDetailsQueryOptions(nodeId: string | undefined, queryClient: QueryClient) {
-  const id = nodeId ?? '';
-
+export function nodeDetailsQueryOptions(nodeId: string, queryClient: QueryClient) {
   return queryOptions({
-    queryKey: nodeKeys.bundle(id),
+    queryKey: nodeKeys.bundle(nodeId),
     queryFn: async () => {
-      const details = await getNodeDetails(id);
+      const details = await getNodeDetails(nodeId);
 
-      queryClient.setQueryData(nodeKeys.detail(id), details.node);
-      queryClient.setQueryData(nodeKeys.path(id), details.path);
-      queryClient.setQueryData(nodeKeys.images(id), details.images);
-      queryClient.setQueryData(reminderKeys.list(id), details.reminders);
+      queryClient.setQueryData(nodeKeys.detail(nodeId), details.node);
+      queryClient.setQueryData(nodeKeys.images(nodeId), details.images);
+      queryClient.setQueryData(reminderKeys.list(nodeId), details.reminders);
 
       return details;
     },
-    enabled: id.length > 0,
   });
 }
 
@@ -53,45 +48,28 @@ export function nodeChildrenQueryOptions(nodeId: string | undefined) {
   });
 }
 
-export function nodePathQueryOptions(nodeId: string | undefined) {
-  const id = nodeId ?? '';
-
+export function nodeImagesQueryOptions(nodeId: string) {
   return queryOptions({
-    queryKey: nodeKeys.path(id),
-    queryFn: () => getNodePath(id),
-    enabled: id.length > 0,
-
+    queryKey: nodeKeys.images(nodeId),
+    queryFn: () => getNodeImages(nodeId),
     staleTime: 10 * 60_000,
   });
 }
 
-export function nodeImagesQueryOptions(nodeId: string | undefined) {
-  const id = nodeId ?? '';
-
+export function nodeSearchQueryOptions(query: string, rootId?: string) {
   return queryOptions({
-    queryKey: nodeKeys.images(id),
-    queryFn: () => getNodeImages(id),
-    enabled: id.length > 0,
-    staleTime: 10 * 60_000,
-  });
-}
+    queryKey: nodeKeys.search(query, rootId),
+    queryFn: ({ signal }) => searchNodes(query, { rootId, signal }),
 
-export function nodeSearchQueryOptions(query: string | undefined, rootId?: string) {
-  const term = query ?? '';
-
-  return queryOptions({
-    queryKey: nodeKeys.search(term, rootId),
-    queryFn: ({ signal }) => searchNodes(term, { rootId, signal }),
-
-    enabled: term.length > 0,
+    enabled: query.length > 0,
     staleTime: 60_000,
   });
 }
 
-export function rootNodesQueryOptions(onlyFolders = false) {
+export function rootNodesQueryOptions() {
   return queryOptions({
-    queryKey: nodeKeys.rootList(onlyFolders),
-    queryFn: () => getRootNodes({ onlyFolders }),
+    queryKey: nodeKeys.roots(),
+    queryFn: getRootNodes,
   });
 }
 

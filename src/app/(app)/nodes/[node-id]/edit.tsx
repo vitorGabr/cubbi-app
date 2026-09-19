@@ -37,7 +37,6 @@ export default function EditNodeScreen() {
             <ItemForm
               images={imagesQuery.data}
               node={nodeQuery.data}
-              submitLabel="Salvar alterações"
               onSuccess={() => router.back()}
             />
           </ScrollView>

@@ -20,7 +20,7 @@ export default function ProfileScreen() {
             label: profile.updateMutation.isPending ? 'Salvando…' : 'Salvar',
             disabled: !profile.hasChanges || profile.updateMutation.isPending,
             prominent: true,
-            onPress: () => void profile.save(),
+            onPress: profile.save,
           }}
           icon="back"
           title="Perfil"

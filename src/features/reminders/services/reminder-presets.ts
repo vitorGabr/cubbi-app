@@ -32,7 +32,7 @@ export function parseReminderTime(reminderTime: string): { hours: number; minute
 
 export function applyReminderTime(day: Date, reminderTime: string): Date {
   const { hours, minutes } = parseReminderTime(reminderTime);
-  return set(startOfDay(day), { hours, minutes, seconds: 0, milliseconds: 0 });
+  return set(startOfDay(day), { hours, minutes });
 }
 
 export function buildReminderPresets(now: Date, reminderTime: string): ReminderPreset[] {

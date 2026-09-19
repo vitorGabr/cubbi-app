@@ -15,19 +15,9 @@ function settleTrashedNode(
   return Promise.all([
     invalidateNodeLists(queryClient, [parentId]),
     queryClient.invalidateQueries({ queryKey: nodeKeys.trash() }),
-    queryClient.invalidateQueries({ queryKey: nodeKeys.paths() }),
     invalidateParentNode(queryClient, parentId),
     queryClient.invalidateQueries({ queryKey: reminderKeys.upcoming() }),
   ]);
-}
-
-export function useTrashNodeMutation(nodeId: string, parentId: string | null) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: () => trashNode(nodeId),
-    onSuccess: () => settleTrashedNode(queryClient, nodeId, parentId),
-  });
 }
 
 export function useTrashNodeItemMutation() {

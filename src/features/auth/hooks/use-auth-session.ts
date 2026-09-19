@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { useState } from 'react';
 
 import { authClient, type AuthSession } from '@/features/auth/services/auth-client';
 
@@ -18,16 +17,6 @@ export function useAuthSession(): AuthSessionState {
   if (!isPending && !hasResolvedInitialSession) {
     setHasResolvedInitialSession(true);
   }
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        void refetch();
-      }
-    });
-
-    return () => subscription.remove();
-  }, [refetch]);
 
   const isInitialLoad = isPending && !hasResolvedInitialSession;
   const status: AuthStatus = data ? 'authenticated' : isInitialLoad ? 'loading' : 'unauthenticated';

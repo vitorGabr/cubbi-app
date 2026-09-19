@@ -4,7 +4,6 @@ export { getNode } from '@/features/nodes/services/apis/get-node';
 export { getNodeChildren } from '@/features/nodes/services/apis/get-node-children';
 export { getNodeDetails } from '@/features/nodes/services/apis/get-node-details';
 export { getNodeImages } from '@/features/nodes/services/apis/get-node-images';
-export { getNodePath } from '@/features/nodes/services/apis/get-node-path';
 export { getRecentNodes } from '@/features/nodes/services/apis/get-recent-nodes';
 export { getRootNodes } from '@/features/nodes/services/apis/get-root-nodes';
 export { getTrashNodes } from '@/features/nodes/services/apis/get-trash-nodes';

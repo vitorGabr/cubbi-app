@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   FlatList,
@@ -34,7 +34,6 @@ type ItemPhotoHeroProps = {
   topInset: number;
   canAddPhotos: boolean;
   addNeedsPremium: boolean;
-  onBack: () => void;
   menu: NodeMenu;
   onAddPhotos: () => void;
   onDeletePhoto: (image: NodeImage) => void;
@@ -47,7 +46,6 @@ export function ItemPhotoHero({
   topInset,
   canAddPhotos,
   addNeedsPremium,
-  onBack,
   menu,
   onAddPhotos,
   onDeletePhoto,
@@ -113,7 +111,12 @@ export function ItemPhotoHero({
         <View
           className="absolute inset-x-5 flex-row items-center justify-between"
           style={{ top: topInset + 12 }}>
-          <IconButton accessibilityLabel="Voltar" icon="back" variant="floating" onPress={onBack} />
+          <IconButton
+            accessibilityLabel="Voltar"
+            icon="back"
+            variant="floating"
+            onPress={() => router.back()}
+          />
           <IconButton
             accessibilityLabel="Mais opções"
             icon="more-vertical"

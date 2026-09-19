@@ -33,7 +33,6 @@ export function useSubscription() {
     freeLimit !== undefined && !isUnlimited(freeLimit) ? formatUsageLimit(freeLimit) : null;
 
   return {
-    chosenPackage,
     copy: getPaywallCopy(reason, freeLimitLabel),
     entitlement,
     errorMessage,

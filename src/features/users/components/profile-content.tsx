@@ -8,16 +8,17 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { Input } from '@/shared/components/ui/input';
-import { ListDivider, ListGroup, ListRow } from '@/shared/components/ui/list-row';
+import { ListGroup, ListRow } from '@/shared/components/ui/list-row';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 
 export function ProfileContent({
   confirmSignOut,
   currentName,
   email,
+  emailVerified,
+  image,
   isPro,
   memberSince,
-  meQuery,
   nameError,
   planLine,
   save,
@@ -31,7 +32,7 @@ export function ProfileContent({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
       <View className="items-center gap-2 pt-4">
-        <Avatar imageUri={meQuery.data?.image} name={currentName || 'Usuário'} size="xl" />
+        <Avatar imageUri={image} name={currentName || 'Usuário'} size="xl" />
       </View>
 
       <View className="gap-3">
@@ -45,7 +46,7 @@ export function ProfileContent({
           returnKeyType="done"
           value={currentName}
           onChangeText={setName}
-          onSubmitEditing={() => void save()}
+          onSubmitEditing={save}
         />
         <Input
           className="border-border-soft bg-card"
@@ -53,7 +54,7 @@ export function ProfileContent({
           icon="email"
           label="E-mail"
           trailing={
-            meQuery.data?.emailVerified ? (
+            emailVerified ? (
               <Badge className="self-center" label="Verificado" variant="accent" />
             ) : undefined
           }
@@ -93,12 +94,6 @@ export function ProfileContent({
       <View className="gap-2">
         <SectionTitle title="Conta" variant="overline" />
         <ListGroup>
-          <ListRow
-            icon="lock"
-            title="Alterar senha"
-            onPress={() => router.push('/profile/change-password')}
-          />
-          <ListDivider />
           <ListRow chevron={false} icon="logout" title="Sair da conta" onPress={confirmSignOut} />
         </ListGroup>
       </View>

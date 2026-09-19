@@ -1,8 +1,6 @@
-import * as AppleAuthentication from 'expo-apple-authentication';
-import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
-
 import { cn } from '@/shared/lib/cn';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { Platform, View } from 'react-native';
 
 type AppleSignInButtonProps = {
   disabled?: boolean;
@@ -11,29 +9,7 @@ type AppleSignInButtonProps = {
 };
 
 export function AppleSignInButton({ disabled, layout = 'full', onPress }: AppleSignInButtonProps) {
-  const [available, setAvailable] = useState(false);
-
-  useEffect(() => {
-    if (Platform.OS !== 'ios') {
-      return;
-    }
-    let mounted = true;
-    void AppleAuthentication.isAvailableAsync()
-      .then((value) => {
-        if (mounted) {
-          setAvailable(value);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  if (!available) {
-    return null;
-  }
-
+  if (Platform.OS !== 'ios') return null;
   const isFull = layout === 'full';
 
   return (

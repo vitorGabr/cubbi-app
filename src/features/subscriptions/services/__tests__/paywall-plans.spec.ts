@@ -12,8 +12,6 @@ function makePackage(overrides: Partial<RevenueCatPackage> = {}): RevenueCatPack
     identifier: '$rc_monthly',
     productIdentifier: 'premium_monthly',
     period: 'monthly',
-    title: 'Mensal',
-    description: 'Assinatura mensal',
     priceString: 'R$ 29,90',
     price: 29.9,
     currencyCode: 'BRL',
@@ -28,7 +26,6 @@ const annual = makePackage({
   identifier: '$rc_annual',
   productIdentifier: 'premium_annual',
   period: 'annual',
-  title: 'Anual',
   priceString: 'R$ 299,00',
   price: 299,
   pricePerMonthString: 'R$ 24,92',
@@ -97,7 +94,6 @@ describe('botão e letra miúda', () => {
     const [plan] = getPaywallPlans([monthly]);
 
     expect(getPaywallCtaLabel(plan)).toBe('Assinar por R$ 29,90/mês');
-    expect(getPaywallCtaLabel(undefined)).toBe('Assinar agora');
     expect(getPaywallFootnote(plan)).toBe('Cobrança recorrente via App Store ou Google Play.');
   });
 });

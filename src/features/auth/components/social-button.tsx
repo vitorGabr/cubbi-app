@@ -6,7 +6,6 @@ import { cn } from '@/shared/lib/cn';
 
 type SocialButtonProps = {
   label: string;
-  provider: 'google';
   layout?: 'full' | 'compact';
   pending?: boolean;
   disabled?: boolean;
@@ -15,7 +14,6 @@ type SocialButtonProps = {
 
 export function SocialButton({
   label,
-  provider,
   layout = 'full',
   pending,
   disabled,
@@ -34,11 +32,7 @@ export function SocialButton({
       )}
       disabled={isDisabled}
       onPress={onPress}>
-      {pending ? (
-        <Spinner colorClassName="accent-muted-foreground" size="sm" />
-      ) : (
-        provider === 'google' && <GoogleGlyph />
-      )}
+      {pending ? <Spinner colorClassName="accent-muted-foreground" size="sm" /> : <GoogleGlyph />}
       <Text
         className={cn(
           'font-sans-bold text-foreground',

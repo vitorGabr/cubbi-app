@@ -61,9 +61,7 @@ export type NodeMove = {
   movedAt: string;
 };
 
-export const nodeImageMimeTypes = ['image/avif', 'image/jpeg', 'image/png', 'image/webp'] as const;
-
-export type NodeImageMimeType = (typeof nodeImageMimeTypes)[number];
+export type NodeImageMimeType = 'image/avif' | 'image/jpeg' | 'image/png' | 'image/webp';
 
 export type NodeImage = {
   id: string;
@@ -88,7 +86,6 @@ export type NodeImageUpload = {
 
 export type LocalNodeImage = {
   uri: string;
-  mimeType?: string;
 };
 
 export type NodeDetails = {
