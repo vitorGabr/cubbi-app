@@ -35,7 +35,7 @@ export function EnvironmentIconPicker({
               accessibilityState={{ selected }}
               key={entry.name}
               className={cn(
-                'h-[76px] w-[76px] items-center justify-center rounded-xl border-2 active:opacity-80',
+                'h-19 w-19 items-center justify-center rounded-xl border-2 active:opacity-80',
                 tintBackgroundClass[entry.tint],
                 selected ? 'border-primary' : 'border-transparent',
               )}
