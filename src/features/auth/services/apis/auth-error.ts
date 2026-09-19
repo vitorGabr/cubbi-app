@@ -5,36 +5,34 @@ export class AuthRequestError extends Error {
   }
 }
 
-export function authErrorMessage(message: string | undefined, code?: string): string {
-  if (code === 'INVALID_PASSWORD') {
-    return 'A senha atual está incorreta.';
+type AuthFailure = {
+  message?: string;
+  code?: string;
+  status?: number;
+};
+
+const TOO_MANY_REQUESTS_STATUS = 429;
+
+const messagesByCode: Record<string, string> = {
+  INVALID_OTP: 'Código incorreto. Confira o e-mail e tente de novo.',
+  OTP_EXPIRED: 'Este código expirou. Peça um novo para continuar.',
+  TOO_MANY_ATTEMPTS: 'Muitas tentativas. Peça um novo código para continuar.',
+  INVALID_EMAIL: 'Informe um e-mail válido.',
+};
+
+export function authErrorMessage({ message, code, status }: AuthFailure): string {
+  const known = code ? messagesByCode[code] : undefined;
+  if (known) {
+    return known;
   }
 
-  if (code === 'CREDENTIAL_ACCOUNT_NOT_FOUND') {
-    return 'Esta conta não possui senha. Entre usando o provedor conectado.';
+  if (status === TOO_MANY_REQUESTS_STATUS) {
+    return 'Muitos pedidos em pouco tempo. Aguarde um instante e tente de novo.';
   }
 
-  if (code === 'PASSWORD_TOO_SHORT') {
-    return 'A nova senha deve ter pelo menos 6 caracteres.';
-  }
+  return message || 'Não foi possível autenticar. Tente novamente.';
+}
 
-  if (code === 'PASSWORD_TOO_LONG') {
-    return 'A nova senha excede o tamanho máximo permitido.';
-  }
-
-  if (!message) {
-    return 'Não foi possível autenticar. Tente novamente.';
-  }
-
-  const normalized = message.toLowerCase();
-
-  if (normalized.includes('invalid email or password')) {
-    return 'E-mail ou senha incorretos.';
-  }
-
-  if (normalized.includes('already exists')) {
-    return 'Já existe uma conta com este e-mail.';
-  }
-
-  return message;
+export function authRequestError(failure: AuthFailure): AuthRequestError {
+  return new AuthRequestError(authErrorMessage(failure));
 }

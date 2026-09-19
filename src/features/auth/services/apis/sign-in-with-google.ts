@@ -1,4 +1,4 @@
-import { AuthRequestError, authErrorMessage } from '@/features/auth/services/apis/auth-error';
+import { authRequestError } from '@/features/auth/services/apis/auth-error';
 import { authClient } from '@/features/auth/services/auth-client';
 
 export async function signInWithGoogle(): Promise<boolean> {
@@ -9,7 +9,7 @@ export async function signInWithGoogle(): Promise<boolean> {
   });
 
   if (result.error) {
-    throw new AuthRequestError(authErrorMessage(result.error.message));
+    throw authRequestError(result.error);
   }
 
   const { data } = await authClient.getSession();

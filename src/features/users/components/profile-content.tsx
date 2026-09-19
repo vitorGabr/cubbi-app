@@ -8,7 +8,7 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { Input } from '@/shared/components/ui/input';
-import { ListDivider, ListGroup, ListRow } from '@/shared/components/ui/list-row';
+import { ListGroup, ListRow } from '@/shared/components/ui/list-row';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 
 export function ProfileContent({
@@ -91,12 +91,6 @@ export function ProfileContent({
       <View className="gap-2">
         <SectionTitle title="Conta" variant="overline" />
         <ListGroup>
-          <ListRow
-            icon="lock"
-            title="Alterar senha"
-            onPress={() => router.push('/profile/change-password')}
-          />
-          <ListDivider />
           <ListRow chevron={false} icon="logout" title="Sair da conta" onPress={confirmSignOut} />
         </ListGroup>
       </View>

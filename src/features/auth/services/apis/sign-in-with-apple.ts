@@ -1,7 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 
-import { AuthRequestError, authErrorMessage } from '@/features/auth/services/apis/auth-error';
+import { authRequestError } from '@/features/auth/services/apis/auth-error';
 import { authClient } from '@/features/auth/services/auth-client';
 
 export async function signInWithApple(): Promise<boolean> {
@@ -34,7 +34,7 @@ export async function signInWithApple(): Promise<boolean> {
       additionalData: { authorizationCode: credential.authorizationCode },
     });
     if (result.error) {
-      throw new AuthRequestError(authErrorMessage(result.error.message));
+      throw authRequestError(result.error);
     }
     return true;
   } catch (error: unknown) {
