@@ -14,11 +14,6 @@ export async function getApiAuthCookie(): Promise<string | undefined> {
   return cookie || undefined;
 }
 
-/**
- * Registra a rotina chamada quando a API responde 401. Deve revalidar a sessão
- * no Better Auth e retornar `true` se ela continua válida (o cookie foi renovado)
- * ou `false` se o usuário precisa entrar novamente.
- */
 export function registerApiSessionRecovery(recovery: ApiSessionRecovery): void {
   sessionRecovery = recovery;
 }

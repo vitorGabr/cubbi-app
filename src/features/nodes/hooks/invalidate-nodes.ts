@@ -22,11 +22,6 @@ export function invalidateNodeBundles(queryClient: QueryClient): Promise<void> {
   });
 }
 
-/**
- * Invalida o detalhe e o bundle de um nó pai (sem tocar em filhos/imagens),
- * para refletir `childrenCount` e histórico depois de criar, arquivar ou
- * restaurar um filho.
- */
 export function invalidateParentNode(
   queryClient: QueryClient,
   parentId: string | null,

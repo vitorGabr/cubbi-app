@@ -9,7 +9,6 @@ function invalidateReminders(queryClient: QueryClient, nodeId: string): Promise<
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: reminderKeys.list(nodeId) }),
     queryClient.invalidateQueries({ queryKey: reminderKeys.upcoming() }),
-    // O bundle do nó também carrega os lembretes e re-semeia a lista acima.
     queryClient.invalidateQueries({ queryKey: nodeKeys.bundle(nodeId) }),
   ]).then(() => undefined);
 }
