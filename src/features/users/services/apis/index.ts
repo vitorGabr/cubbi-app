@@ -1,1 +1,1 @@
-export { getMe } from '@/features/users/services/apis/get-me';
+export { deleteAccount } from '@/features/users/services/apis/delete-account';

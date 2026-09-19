@@ -57,9 +57,9 @@ export function formatShortRelativeDate(value: string, now: Date = new Date()): 
   return formatCompactDate(value);
 }
 
-export function formatMemberSince(value: string): string {
-  const date = validDate(value);
-  return date ? format(date, 'MMM yyyy', { locale: ptBR }).replace('.', '') : '';
+export function formatMemberSince(value: string | Date): string {
+  const date = new Date(value);
+  return isValid(date) ? format(date, 'MMM yyyy', { locale: ptBR }).replace('.', '') : '';
 }
 
 function validDate(value: string): Date | null {

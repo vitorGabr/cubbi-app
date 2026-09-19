@@ -13,12 +13,10 @@ import {
   formatUsageLimit,
   isUnlimited,
 } from '@/features/subscriptions/services/subscription-summary';
-import { useMeQuery } from '@/features/users/hooks/use-me-query';
 import { formatMemberSince } from '@/shared/lib/date';
 
 export function useProfile() {
   const { session } = useAuthSession();
-  const meQuery = useMeQuery();
   const subscriptionQuery = useSubscriptionQuery();
   const planAccess = usePlanAccess();
   const updateMutation = useUpdateUserMutation();
@@ -26,56 +24,53 @@ export function useProfile() {
     if (session) await registeredPushDevice.remove(session.user.id);
   });
 
-  const savedName = session?.user.name || meQuery.data?.name || '';
+  const user = session?.user;
+  const savedName = user?.name ?? '';
   const [name, setName] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string>();
-  const [serverError, setServerError] = useState<string>();
   const currentName = name ?? savedName;
   const hasChanges = currentName.trim() !== savedName.trim();
-  const email = meQuery.data?.email ?? session?.user.email ?? '';
+  const email = user?.email ?? '';
   const subscription = subscriptionQuery.data;
   const isPro = planAccess.isPremium;
 
-  async function save(): Promise<void> {
+  function save(): void {
     setNameError(undefined);
-    setServerError(undefined);
+    updateMutation.reset();
     const parsed = v.safeParse(updateUserSchema, { name: currentName });
     if (!parsed.success) {
       setNameError(parsed.issues[0]?.message ?? 'Informe seu nome.');
       return;
     }
-    try {
-      await updateMutation.mutateAsync(parsed.output);
-      setName(null);
-      Alert.alert('Perfil atualizado', 'Seu nome foi salvo.');
-    } catch (error) {
-      setServerError(error instanceof Error ? error.message : 'Não foi possível salvar.');
-    }
+    updateMutation.mutate(parsed.output, {
+      onSuccess: () => {
+        setName(null);
+        Alert.alert('Perfil atualizado', 'Seu nome foi salvo.');
+      },
+    });
   }
 
   const planLine = subscription
-    ? isPro
+    ? isPro || isUnlimited(subscription.limits.nodes)
       ? `${subscription.usage.nodes} itens`
-      : isUnlimited(subscription.limits.nodes)
-        ? `${subscription.usage.nodes} itens`
-        : `${subscription.usage.nodes} de ${formatUsageLimit(subscription.limits.nodes)} itens`
+      : `${subscription.usage.nodes} de ${formatUsageLimit(subscription.limits.nodes)} itens`
     : '';
-  const memberSince = meQuery.data ? formatMemberSince(meQuery.data.createdAt) : '';
+  const memberSince = user ? formatMemberSince(user.createdAt) : '';
 
   return {
     confirmSignOut,
     currentName,
     email,
+    emailVerified: user?.emailVerified ?? false,
     hasChanges,
+    image: user?.image,
     isPro,
     memberSince,
-    meQuery,
     nameError,
     planLine,
     save,
-    serverError,
+    serverError: updateMutation.error?.message,
     setName,
-    subscription,
     updateMutation,
   };
 }

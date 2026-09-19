@@ -15,9 +15,10 @@ export function ProfileContent({
   confirmSignOut,
   currentName,
   email,
+  emailVerified,
+  image,
   isPro,
   memberSince,
-  meQuery,
   nameError,
   planLine,
   save,
@@ -31,7 +32,7 @@ export function ProfileContent({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
       <View className="items-center gap-2 pt-4">
-        <Avatar imageUri={meQuery.data?.image} name={currentName || 'Usuário'} size="xl" />
+        <Avatar imageUri={image} name={currentName || 'Usuário'} size="xl" />
       </View>
 
       <View className="gap-3">
@@ -45,7 +46,7 @@ export function ProfileContent({
           returnKeyType="done"
           value={currentName}
           onChangeText={setName}
-          onSubmitEditing={() => void save()}
+          onSubmitEditing={save}
         />
         <Input
           className="border-border-soft bg-card"
@@ -53,7 +54,7 @@ export function ProfileContent({
           icon="email"
           label="E-mail"
           trailing={
-            meQuery.data?.emailVerified ? (
+            emailVerified ? (
               <Badge className="self-center" label="Verificado" variant="accent" />
             ) : undefined
           }

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { deleteAccount } from '@/features/users/services/apis/delete-account';
+import { deleteAccount } from '@/features/users/services/apis';
 
 export function useDeleteAccountMutation() {
-  return useMutation({ mutationFn: deleteAccount, retry: false });
+  return useMutation({ mutationFn: deleteAccount });
 }
