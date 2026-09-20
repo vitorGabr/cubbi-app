@@ -12,7 +12,6 @@ export { purgeNode } from '@/features/nodes/services/apis/purge-node';
 export { reorderNodeImages } from '@/features/nodes/services/apis/reorder-node-images';
 export { restoreNode } from '@/features/nodes/services/apis/restore-node';
 export { searchNodes } from '@/features/nodes/services/apis/search-nodes';
-export { suggestNodeIcon } from '@/features/nodes/services/apis/suggest-node-icon';
 export { trashNode } from '@/features/nodes/services/apis/trash-node';
 export { updateNode } from '@/features/nodes/services/apis/update-node';
 export { uploadNodeImage } from '@/features/nodes/services/apis/upload-node-image';

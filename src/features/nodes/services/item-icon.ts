@@ -1,4 +1,4 @@
-import type { Node, NodeIconOption, NodeMetadata } from '@/features/nodes/types/node.types';
+import type { Node, NodeMetadata } from '@/features/nodes/types/node.types';
 import type { Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
 
 export const ITEM_ICON_CATEGORIES = [
@@ -213,18 +213,6 @@ export function itemIconOf(node: Pick<Node, 'metadata'>): ItemIconName {
 
 export function withItemIcon(metadata: NodeMetadata | undefined, icon: ItemIconName): NodeMetadata {
   return { ...metadata, icon };
-}
-
-const ITEM_ICON_OPTION_LABEL_MAX_LENGTH = 160;
-
-export function itemIconOptions(): NodeIconOption[] {
-  return ITEM_ICONS.map((icon) => ({
-    name: icon.name,
-    label: `${icon.label}: ${icon.suggestions.join(', ')}`.slice(
-      0,
-      ITEM_ICON_OPTION_LABEL_MAX_LENGTH,
-    ),
-  }));
 }
 
 export function itemNameSuggestions(icon: ItemIconName): readonly string[] {

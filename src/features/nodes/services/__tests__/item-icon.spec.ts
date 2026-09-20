@@ -5,7 +5,6 @@ import {
   ITEM_ICONS,
   isItemIconName,
   itemIconOf,
-  itemIconOptions,
   itemNameSuggestions,
   searchItemIcons,
   withItemIcon,
@@ -30,18 +29,6 @@ describe('ícones dos itens', () => {
   it('oferece apenas ícones existentes sem duplicatas', () => {
     expect(ITEM_ICONS.every((icon) => isIcon3DName(icon.name))).toBeTrue();
     expect(new Set(ITEM_ICONS.map((icon) => icon.name)).size).toBe(ITEM_ICONS.length);
-  });
-});
-
-describe('opções para a sugestão automática de ícone', () => {
-  it('descreve cada ícone com o rótulo e exemplos dentro do limite da API', () => {
-    const options = itemIconOptions();
-
-    expect(options.map((option) => option.name)).toEqual(ITEM_ICONS.map((icon) => icon.name));
-    expect(options.find((option) => option.name === 'cabide')?.label).toBe(
-      'Cabide: Cabides, Roupa de festa, Casaco de inverno',
-    );
-    expect(options.every((option) => option.label.length <= 160)).toBeTrue();
   });
 });
 
