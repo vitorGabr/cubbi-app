@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import * as v from 'valibot';
@@ -22,6 +22,7 @@ import { usePhotoSession } from '@/features/nodes/hooks/use-photo-session';
 import { itemWizardSchema, type ItemWizardValues } from '@/features/nodes/schemas/node.schema';
 import { withItemIcon } from '@/features/nodes/services/item-icon';
 import type { PhotoCommitResult } from '@/features/nodes/services/photo-commit';
+import { suggestItemIcon } from '@/features/nodes/services/suggest-item-icon';
 import {
   endPhotoSession,
   getPhotoSession,
@@ -76,6 +77,7 @@ export function ItemWizard({
   const createMutation = useCreateNodeMutation();
   const committer = useCommitPhotos();
   const rootsQuery = useRootNodesQuery();
+  const iconSuggestedFor = useRef<string>(undefined);
 
   const step = ITEM_WIZARD_STEPS[stepIndex] ?? 'visual';
   const isLast = stepIndex === ITEM_WIZARD_STEPS.length - 1;
@@ -131,6 +133,23 @@ export function ItemWizard({
     },
   });
 
+  function iconChosenByUser(): boolean {
+    return form.getFieldMeta('visual.icon')?.isDirty ?? false;
+  }
+
+  function suggestIconFor(title: string): void {
+    const subject = title.trim();
+    if (subject === '' || subject === iconSuggestedFor.current || iconChosenByUser()) {
+      return;
+    }
+    iconSuggestedFor.current = subject;
+    void suggestItemIcon(subject).then((icon) => {
+      if (icon && subject === iconSuggestedFor.current && !iconChosenByUser()) {
+        form.setFieldValue('visual.icon', icon, { dontUpdateMeta: true });
+      }
+    });
+  }
+
   function goBack(): void {
     Keyboard.dismiss();
     if (stepIndex === 0) {
@@ -149,6 +168,9 @@ export function ItemWizard({
     if (isLast) {
       await form.handleSubmit();
       return;
+    }
+    if (step === 'name') {
+      suggestIconFor(form.getFieldValue('name.title'));
     }
     Keyboard.dismiss();
     setStepIndex((current) => current + 1);

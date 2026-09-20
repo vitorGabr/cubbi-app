@@ -42,6 +42,20 @@ export type CreateNodeInput = {
   metadata?: NodeMetadata;
 };
 
+export type NodeIconOption = {
+  name: string;
+  label: string;
+};
+
+export type SuggestNodeIconInput = {
+  title: string;
+  options: NodeIconOption[];
+};
+
+export type NodeIconSuggestion = {
+  icon: string | null;
+};
+
 export type UpdateNodeInput = Partial<Pick<Node, 'title' | 'description' | 'metadata'>>;
 
 export type MoveNodeInput = {
