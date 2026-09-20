@@ -37,6 +37,20 @@ import User from 'lucide-react-native/icons/user';
 import X from 'lucide-react-native/icons/x';
 import Zap from 'lucide-react-native/icons/zap';
 import ZapOff from 'lucide-react-native/icons/zap-off';
+import Box from 'lucide-react-native/icons/box';
+import Copy from 'lucide-react-native/icons/copy';
+import Hash from 'lucide-react-native/icons/hash';
+import List from 'lucide-react-native/icons/list';
+import Minus from 'lucide-react-native/icons/minus';
+import CircleDollarSign from 'lucide-react-native/icons/circle-dollar-sign';
+import Palette from 'lucide-react-native/icons/palette';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import Sparkles from 'lucide-react-native/icons/sparkles';
+import Star from 'lucide-react-native/icons/star';
+import Tag from 'lucide-react-native/icons/tag';
+import Type from 'lucide-react-native/icons/type';
+import ToggleLeft from 'lucide-react-native/icons/toggle-left';
+import Weight from 'lucide-react-native/icons/weight';
 import type { LucideIcon } from 'lucide-react-native';
 import { withUniwind } from 'uniwind';
 
@@ -77,7 +91,21 @@ export type AppIconName =
   | 'restore'
   | 'search'
   | 'settings'
-  | 'sun';
+  | 'sun'
+  | 'box'
+  | 'copy'
+  | 'hash'
+  | 'list'
+  | 'minus'
+  | 'money'
+  | 'palette'
+  | 'shield'
+  | 'sparkles'
+  | 'star'
+  | 'tag'
+  | 'text'
+  | 'toggle'
+  | 'weight';
 
 type AppIconProps = {
   name: AppIconName;
@@ -124,6 +152,20 @@ const icons: Record<AppIconName, LucideIcon> = {
   search: Search,
   settings: Settings,
   sun: Sun,
+  box: Box,
+  copy: Copy,
+  hash: Hash,
+  list: List,
+  minus: Minus,
+  money: CircleDollarSign,
+  palette: Palette,
+  shield: ShieldCheck,
+  sparkles: Sparkles,
+  star: Star,
+  tag: Tag,
+  text: Type,
+  toggle: ToggleLeft,
+  weight: Weight,
 };
 
 function AppIconBase({ name, color, size = 22, strokeWidth = 2 }: AppIconProps) {

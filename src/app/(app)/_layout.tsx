@@ -27,6 +27,16 @@ export default function AppLayout() {
         options={{ gestureEnabled: false, headerShown: false }}
       />
       <Stack.Screen
+        name="properties"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.88],
+          sheetCornerRadius: 28,
+          sheetGrabberVisible: true,
+        }}
+      />
+      <Stack.Screen
         name="subscription"
         options={{ presentation: 'fullScreenModal', headerShown: false }}
       />

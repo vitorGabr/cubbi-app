@@ -61,6 +61,7 @@ export function Sheet({
   children,
 }: SheetProps) {
   const colors = useColors();
+  const { top: topInset } = useSafeAreaInsets();
   const innerRef = useRef<BottomSheetModal>(null);
 
   const handleStyle = useMemo(
@@ -97,6 +98,7 @@ export function Sheet({
       keyboardBlurBehavior="restore"
       ref={assignRef}
       snapPoints={snapPoints}
+      topInset={topInset}
       onDismiss={onDismiss}>
       <SheetBody
         contentClassName={contentClassName}

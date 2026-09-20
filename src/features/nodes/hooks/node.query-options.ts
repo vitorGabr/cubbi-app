@@ -31,6 +31,7 @@ export function nodeDetailsQueryOptions(nodeId: string, queryClient: QueryClient
 
       queryClient.setQueryData(nodeKeys.detail(nodeId), details.node);
       queryClient.setQueryData(nodeKeys.images(nodeId), details.images);
+      queryClient.setQueryData(nodeKeys.properties(nodeId), details.properties);
       queryClient.setQueryData(reminderKeys.list(nodeId), details.reminders);
 
       return details;

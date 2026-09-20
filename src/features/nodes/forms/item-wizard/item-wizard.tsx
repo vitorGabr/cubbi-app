@@ -30,6 +30,14 @@ import {
   updatePhotoSession,
 } from '@/features/nodes/services/photo-session';
 import type { LocalNodeImage, Node } from '@/features/nodes/types/node.types';
+import { DraftPropertiesSection } from '@/features/properties/components/draft-properties-section';
+import { createNodeProperty } from '@/features/properties/services/apis/node-properties';
+import {
+  endPropertyDraftSession,
+  getPropertyDrafts,
+  startPropertyDraftSession,
+} from '@/features/properties/services/property-draft-session';
+import type { PropertyDraft } from '@/features/properties/types/property.types';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -60,6 +68,7 @@ export function ItemWizard({
 }: ItemWizardProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [serverError, setServerError] = useState<string>();
+  const [propertySessionId] = useState(startPropertyDraftSession);
   const [photoSessionId] = useState(() =>
     startPhotoSession({ nodeId: null, parentId: null, title: '', savedImages: [], photos: [] }),
   );
@@ -111,6 +120,8 @@ export function ItemWizard({
         return;
       }
 
+      await saveProperties(saved, getPropertyDrafts(propertySessionId));
+
       const photos = getPhotoSession(photoSessionId);
       if (photos && photos.photos.length > 0) {
         await uploadPhotos(saved, photos).catch(() => undefined);
@@ -160,6 +171,7 @@ export function ItemWizard({
   }, [stepIndex]);
 
   useEffect(() => () => endPhotoSession(photoSessionId), [photoSessionId]);
+  useEffect(() => () => endPropertyDraftSession(propertySessionId), [propertySessionId]);
 
   return (
     <View className="flex-1">
@@ -209,14 +221,17 @@ export function ItemWizard({
                 ] as const
               }>
               {([visual, title, parentId]) => (
-                <ItemNoteGroup
-                  environmentTitle={rootsQuery.data?.find((root) => root.id === parentId)?.title}
-                  fields="note"
-                  form={form}
-                  icon={visual.icon}
-                  itemTitle={title}
-                  photo={cover}
-                />
+                <View className="gap-5">
+                  <ItemNoteGroup
+                    environmentTitle={rootsQuery.data?.find((root) => root.id === parentId)?.title}
+                    fields="note"
+                    form={form}
+                    icon={visual.icon}
+                    itemTitle={title}
+                    photo={cover}
+                  />
+                  <DraftPropertiesSection itemTitle={title} sessionId={propertySessionId} />
+                </View>
               )}
             </form.Subscribe>
           ) : null}
@@ -246,6 +261,20 @@ function coverFileOf(session: PhotoSession | undefined): LocalNodeImage | null {
   const cover = session?.photos[0];
 
   return cover?.source === 'new' ? cover.file : null;
+}
+
+async function saveProperties(node: Node, drafts: readonly PropertyDraft[]): Promise<void> {
+  const results = await Promise.allSettled(
+    drafts.map((draft) => createNodeProperty(node.id, draft)),
+  );
+  const failure = results.find((result) => result.status === 'rejected');
+
+  if (failure) {
+    Alert.alert(
+      'Item salvo, mas alguns detalhes não foram salvos',
+      'Abra o item para adicionar de novo.',
+    );
+  }
 }
 
 function askToRetryPhotos(result: PhotoCommitResult): Promise<boolean> {
