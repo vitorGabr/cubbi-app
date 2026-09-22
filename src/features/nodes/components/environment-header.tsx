@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import {
@@ -24,13 +25,24 @@ type EnvironmentHeaderProps = {
 };
 
 export function EnvironmentHeader({ environment, menu, onSearch }: EnvironmentHeaderProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <View className={cn('gap-5 pb-3', hasNativeHeader && 'pt-2')}>
-      <NativeHeader menu={{ ...menu, label: 'Mais opções', icon: 'more-vertical' }} />
+      <NativeHeader
+        menu={{ ...menu, label: t('nodes:environments.header.moreOptions'), icon: 'more-vertical' }}
+      />
       {hasNativeHeader ? null : (
         <View className="flex-row items-center justify-between py-3">
-          <IconButton accessibilityLabel="Voltar" icon="back" onPress={() => router.back()} />
-          <IconButton accessibilityLabel="Mais opções" icon="more-vertical" onPress={menu.open} />
+          <IconButton
+            accessibilityLabel={t('common:back')}
+            icon="back"
+            onPress={() => router.back()}
+          />
+          <IconButton
+            accessibilityLabel={t('nodes:environments.header.moreOptions')}
+            icon="more-vertical"
+            onPress={menu.open}
+          />
         </View>
       )}
 
@@ -54,18 +66,18 @@ export function EnvironmentHeader({ environment, menu, onSearch }: EnvironmentHe
 
       {environment.childrenCount > 0 ? (
         <Pressable
-          accessibilityLabel={`Buscar em ${environment.title}`}
+          accessibilityLabel={t('nodes:environments.header.searchIn', { title: environment.title })}
           accessibilityRole="search"
           className="h-12 flex-row items-center gap-3 rounded-md bg-input px-4 active:bg-surface-tertiary"
           onPress={onSearch}>
           <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={20} />
           <Text className="font-sans-medium text-subhead text-muted-foreground-2">
-            Buscar neste ambiente
+            {t('nodes:environments.header.searchHere')}
           </Text>
         </Pressable>
       ) : null}
 
-      <SectionTitle title="Itens" variant="overline" />
+      <SectionTitle title={t('nodes:environments.header.items')} variant="overline" />
     </View>
   );
 }

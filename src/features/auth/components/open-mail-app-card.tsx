@@ -1,9 +1,12 @@
 import { Pressable, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { openMailApp } from '@/features/auth/services/open-mail-app';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 
 export function OpenMailAppCard() {
+  const { t } = useTranslation(['auth']);
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -13,9 +16,11 @@ export function OpenMailAppCard() {
         <AppIcon colorClassName="accent-primary-foreground" name="email" size={24} />
       </View>
       <View className="flex-1">
-        <Text className="font-sans-bold text-subhead text-foreground">Abrir app de e-mail</Text>
+        <Text className="font-sans-bold text-subhead text-foreground">
+          {t('auth:openMailApp.title')}
+        </Text>
         <Text className="font-sans text-footnote text-muted-foreground">
-          Confira também a caixa de spam.
+          {t('auth:openMailApp.hint')}
         </Text>
       </View>
       <AppIcon colorClassName="accent-muted-foreground" name="chevron-right" size={16} />

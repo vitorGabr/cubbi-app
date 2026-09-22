@@ -11,8 +11,10 @@ import {
 } from '@/features/reminders/services/push-notifications';
 import { registeredPushDevice } from '@/features/reminders/services/registered-push-device';
 import { registerPushDevice } from '@/features/reminders/services/apis';
+import type { AppLocale } from '@/shared/i18n/locale';
+import { useLocale } from '@/shared/i18n/use-locale';
 
-async function syncPushDevice(): Promise<string | null> {
+async function syncPushDevice(locale: AppLocale): Promise<string | null> {
   const platform = getPushPlatform();
 
   if (!supportsPushNotifications() || !platform) {
@@ -31,17 +33,19 @@ async function syncPushDevice(): Promise<string | null> {
     return null;
   }
 
-  const device = await registerPushDevice({ token, platform });
+  const device = await registerPushDevice({ token, platform, locale });
   return device.id;
 }
 
 export function useRegisterPushDevice(userId: string | undefined): void {
+  const locale = useLocale();
+
   useEffect(() => {
     if (!userId) {
       return;
     }
 
-    void registeredPushDevice.register(userId, syncPushDevice).catch(() => undefined);
+    void registeredPushDevice.register(userId, () => syncPushDevice(locale)).catch(() => undefined);
 
     let isCancelled = false;
     let removeSubscription: (() => void) | undefined;
@@ -61,5 +65,5 @@ export function useRegisterPushDevice(userId: string | undefined): void {
       isCancelled = true;
       removeSubscription?.();
     };
-  }, [userId]);
+  }, [userId, locale]);
 }

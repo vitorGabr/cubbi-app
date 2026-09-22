@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { AppImage } from '@/shared/components/ui/app-image';
@@ -26,9 +27,11 @@ const textClasses: Record<AvatarSize, string> = {
 };
 
 export function Avatar({ name, imageUri, size = 'lg', className }: AvatarProps) {
+  const { t } = useTranslation('ui');
+
   return (
     <View
-      accessibilityLabel={`Avatar de ${name}`}
+      accessibilityLabel={t('avatar.label', { name })}
       className={cn(
         'items-center justify-center overflow-hidden rounded-full bg-primary',
         sizeClasses[size],

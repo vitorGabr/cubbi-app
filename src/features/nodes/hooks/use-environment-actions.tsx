@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
 import { useTrashNodeItemMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
@@ -16,6 +17,7 @@ type EnvironmentActionsOptions = {
 };
 
 export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions = {}) {
+  const { t } = useTranslation(['nodes', 'common']);
   const [node, setNode] = useState<NodeListItem | null>(null);
   const trashMutation = useTrashNodeItemMutation();
 
@@ -25,12 +27,12 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
 
   function confirmTrash(target: NodeListItem): void {
     Alert.alert(
-      'Excluir ambiente?',
-      `“${target.title}” e os itens guardados nele vão para a lixeira. Você pode restaurar depois.`,
+      t('nodes:environments.actions.confirmTitle'),
+      t('nodes:environments.actions.confirmBody', { title: target.title }),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('common:cancel'), style: 'cancel' },
         {
-          text: 'Excluir',
+          text: t('common:delete'),
           style: 'destructive',
           onPress: () => {
             void trashMutation
@@ -40,7 +42,7 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
                 onTrashed?.(target);
               })
               .catch((error: unknown) =>
-                Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
+                Alert.alert(t('nodes:environments.actions.trashFailed'), getApiErrorMessage(error)),
               );
           },
         },
@@ -52,8 +54,8 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
     return [
       {
         key: 'edit',
-        label: 'Editar ambiente',
-        description: 'Mudar nome e ícone',
+        label: t('nodes:environments.actions.edit'),
+        description: t('nodes:environments.actions.editDescription'),
         icon: 'edit',
         icon3D: 'lapis',
         symbol: 'pencil',
@@ -64,8 +66,8 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
       },
       {
         key: 'trash',
-        label: 'Excluir',
-        description: 'Vai para a lixeira com tudo que está dentro',
+        label: t('nodes:environments.actions.trash'),
+        description: t('nodes:environments.actions.trashDescription'),
         icon: 'delete',
         icon3D: 'lixeira',
         symbol: 'trash',

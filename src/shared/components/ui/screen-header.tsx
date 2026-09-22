@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { type AppIconName } from '@/shared/components/ui/app-icon';
@@ -29,6 +30,8 @@ export function ScreenHeader({
   action,
   className,
 }: ScreenHeaderProps) {
+  const { t } = useTranslation('ui');
+
   if (hasNativeHeader) {
     return (
       <>
@@ -55,7 +58,7 @@ export function ScreenHeader({
       <View className={cn('min-h-16 flex-row items-center py-3', className)}>
         {showBack ? (
           <IconButton
-            accessibilityLabel="Fechar"
+            accessibilityLabel={t('screenHeader.close')}
             icon={icon ?? 'close'}
             onPress={() => router.back()}
           />
@@ -78,7 +81,7 @@ export function ScreenHeader({
         <View className="flex-row items-center justify-between">
           {showBack ? (
             <IconButton
-              accessibilityLabel="Voltar"
+              accessibilityLabel={t('screenHeader.back')}
               icon={icon ?? 'back'}
               onPress={() => router.back()}
             />

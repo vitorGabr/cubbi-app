@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import {
@@ -66,6 +67,7 @@ type CreateEnvironmentCardProps = {
 };
 
 export function CreateEnvironmentCard({ onPress, className }: CreateEnvironmentCardProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <Pressable
       accessibilityRole="button"
@@ -77,9 +79,11 @@ export function CreateEnvironmentCard({ onPress, className }: CreateEnvironmentC
       <Icon3D name="caixa-aberta" size={52} />
       <View>
         <Text className="font-sans-bold text-subhead text-primary" numberOfLines={1}>
-          + Novo ambiente
+          {t('nodes:environments.newCard')}
         </Text>
-        <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">Criar agora</Text>
+        <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">
+          {t('nodes:environments.createNow')}
+        </Text>
       </View>
     </Pressable>
   );

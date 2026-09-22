@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import { PropertyList } from '@/features/properties/components/property-list';
@@ -18,6 +19,7 @@ type NodePropertiesSectionProps = {
 };
 
 export function NodePropertiesSection({ nodeId }: NodePropertiesSectionProps) {
+  const { t } = useTranslation('properties');
   const properties = useNodePropertiesQuery(nodeId).data ?? [];
   const updateMutation = useUpdatePropertyMutation(nodeId);
 
@@ -34,7 +36,7 @@ export function NodePropertiesSection({ nodeId }: NodePropertiesSectionProps) {
     updateMutation.mutate(
       { propertyId: property.id, input: { value: { ...property.value, amount } } },
       {
-        onError: (error) => Alert.alert('Não foi possível atualizar', getApiErrorMessage(error)),
+        onError: (error) => Alert.alert(t('section.updateFailedTitle'), getApiErrorMessage(error)),
       },
     );
   }
@@ -50,20 +52,20 @@ export function NodePropertiesSection({ nodeId }: NodePropertiesSectionProps) {
         </View>
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-subhead text-foreground">
-            Adicione mais detalhes
+            {t('section.addMoreTitle')}
           </Text>
           <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">
-            Quantidade, dimensões, valor, garantia…
+            {t('section.addMoreHint')}
           </Text>
         </View>
-        <Text className="font-sans-bold text-sm text-primary">Adicionar</Text>
+        <Text className="font-sans-bold text-sm text-primary">{t('section.add')}</Text>
       </Pressable>
     );
   }
 
   return (
     <PropertyList
-      footer={<AddPropertyRow label="Adicionar detalhe" onPress={add} />}
+      footer={<AddPropertyRow label={t('section.addDetail')} onPress={add} />}
       properties={properties}
       renderRow={(property) => (
         <PropertyRow
@@ -71,7 +73,7 @@ export function NodePropertiesSection({ nodeId }: NodePropertiesSectionProps) {
           trailing={
             property.value.type === 'quantity' ? (
               <Stepper
-                label="Quantidade"
+                label={t('kinds.quantity')}
                 value={property.value.amount}
                 onChange={(amount) => changeQuantity(property, amount)}
               />

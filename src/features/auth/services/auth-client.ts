@@ -4,6 +4,7 @@ import { createAuthClient } from 'better-auth/react';
 import * as SecureStore from 'expo-secure-store';
 
 import { env } from '@/shared/config/env';
+import { getLocale } from '@/shared/i18n/locale-preference';
 import {
   registerApiCookieProvider,
   registerApiSessionRecovery,
@@ -23,6 +24,11 @@ export const authClient = createAuthClient({
     }),
     emailOTPClient(),
   ],
+  fetchOptions: {
+    onRequest: (context) => {
+      context.headers.set('Accept-Language', getLocale());
+    },
+  },
 });
 
 registerApiCookieProvider(() => authClient.getCookie());

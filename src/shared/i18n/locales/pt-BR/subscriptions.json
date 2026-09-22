@@ -1,0 +1,102 @@
+{
+  "activePlan": {
+    "title": "Seu cubbi é\nilimitado",
+    "subtitle": "Itens, ambientes e fotos sem limite, neste aparelho e em qualquer outro com a sua conta.",
+    "subtitleWithUsage": "{{usedLabel}} e espaço de sobra. Itens, ambientes e fotos sem limite.",
+    "activeLine": "Assinatura ativa",
+    "manage": "Gerenciar na {{storeName}}",
+    "cancel": "Cancelar assinatura",
+    "usedLabel_zero": "{{count}} itens guardados",
+    "usedLabel_one": "{{count}} item guardado",
+    "usedLabel_other": "{{count}} itens guardados"
+  },
+  "usageCard": {
+    "title": "Itens cadastrados",
+    "locked": "Bloqueado"
+  },
+  "availability": {
+    "unavailable": "As assinaturas estão indisponíveis no momento. Tente novamente mais tarde.",
+    "loadFailed": "Não foi possível carregar as opções da loja. Verifique sua conexão e tente novamente."
+  },
+  "planOption": {
+    "perMonth": "por mês"
+  },
+  "planUsage": {
+    "premiumTitle_zero": "Premium · {{count}} itens",
+    "premiumTitle_one": "Premium · {{count}} item",
+    "premiumTitle_other": "Premium · {{count}} itens",
+    "freeTitle": "Plano gratuito · {{used}} de {{limit}} itens",
+    "loading": "Carregando plano...",
+    "premiumSubtitle": "Itens e ambientes ilimitados",
+    "freeSubtitle": "Assine o Premium para itens ilimitados e mais fotos"
+  },
+  "header": {
+    "restoring": "Restaurando…",
+    "restore": "Restaurar compra"
+  },
+  "copy": {
+    "benefits": {
+      "photos": "Várias fotos por item",
+      "items": "Itens ilimitados",
+      "environments": "Ambientes ilimitados",
+      "cancel": "Cancele quando quiser"
+    },
+    "badges": {
+      "free": "PLANO GRATUITO",
+      "limit": "LIMITE ATINGIDO",
+      "premium": "PREMIUM ATIVO"
+    },
+    "photos": {
+      "title": "Até {{premiumPhotos}} fotos por item",
+      "subtitle": "No plano gratuito cada item guarda {{freePhotos}} foto. Com o Premium são até {{premiumPhotos}}, e você escolhe qual é a capa."
+    },
+    "items": {
+      "title": "Guarde quantos itens quiser",
+      "subtitleWithLimit": "O plano gratuito vai até {{limit}} itens. Com o Premium você cadastra quantos quiser.",
+      "subtitle": "Com o Premium você cadastra quantos itens quiser."
+    },
+    "limitReached": {
+      "title_zero": "Você já guardou\n{{count}} itens no cubbi",
+      "title_one": "Você já guardou\n{{count}} item no cubbi",
+      "title_other": "Você já guardou\n{{count}} itens no cubbi",
+      "subtitle": "É o limite do plano gratuito. Libere espaço ilimitado e continue cadastrando."
+    }
+  },
+  "plans": {
+    "annual": "Plano anual",
+    "monthly": "Plano mensal",
+    "perYearSuffix": "/ano",
+    "perMonthSuffix": "/mês",
+    "trialDays_zero": "{{count}} dias",
+    "trialDays_one": "{{count}} dia",
+    "trialDays_other": "{{count}} dias",
+    "ctaTrial": "Começar {{trial}} grátis",
+    "ctaPrice": "Assinar por {{price}}/mês",
+    "footnoteTrial": "Sem cobrança até o fim do teste. Depois, cobrança recorrente via App Store ou Google Play.",
+    "footnote": "Cobrança recorrente via App Store ou Google Play.",
+    "subtitleTrial": "{{trial}} grátis, depois {{cycle}}",
+    "subtitleMonthly": "Renova todo mês · sem fidelidade",
+    "subtitleAnnual": "Cobrado {{cycle}}",
+    "savings": "ECONOMIZE {{percent}}%"
+  },
+  "summary": {
+    "unlimited": "ilimitado",
+    "billingDayPattern": "d 'de' MMMM",
+    "accessUntil": "Acesso até {{day}}",
+    "renewsOn": "Renova em {{day}}",
+    "renewsOnWithPrice": "Renova em {{day}} · {{price}}",
+    "stores": {
+      "web": "web",
+      "promotional": "cortesia",
+      "test": "loja de testes",
+      "fallback": "loja do aplicativo"
+    }
+  },
+  "errors": {
+    "generic": "Não foi possível concluir a operação de assinatura.",
+    "planUnavailable": "O plano selecionado não está disponível no momento."
+  },
+  "screen": {
+    "legalAction": "Ao assinar"
+  }
+}

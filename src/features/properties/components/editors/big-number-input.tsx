@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 
-import { formatNumber, parseDecimal } from '@/features/properties/services/property-rules';
+import {
+  decimalSeparator,
+  formatNumber,
+  parseDecimal,
+} from '@/features/properties/services/property-rules';
 import { useColors } from '@/shared/hooks/use-colors';
 import { fonts } from '@/shared/design/theme';
 
@@ -32,7 +36,10 @@ export function BigNumberInput({
   const displayed = inSync ? text : formatNumber(value ?? 0);
 
   function change(next: string): void {
-    const cleaned = integer ? next.replace(/\D/g, '') : next.replace(/[^\d,]/g, '');
+    const separator = decimalSeparator();
+    const cleaned = integer
+      ? next.replace(/\D/g, '')
+      : next.replace(new RegExp(`[^\\d${separator}]`, 'g'), '');
     setText(cleaned);
     onChange(parseDecimal(cleaned));
   }

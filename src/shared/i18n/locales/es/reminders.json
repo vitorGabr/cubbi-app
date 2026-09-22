@@ -1,0 +1,96 @@
+{
+  "home": {
+    "title": "Recordatorios",
+    "emptyTitle": "Nada que recordar por ahora",
+    "emptyBody": "Marca un ítem para confirmar dónde está, devolverlo o no perder la fecha de vencimiento.",
+    "emptyAction": "Elegir un ítem"
+  },
+  "node": {
+    "title": "Recordatorios",
+    "add": "Agregar recordatorio",
+    "addLabel": "Recordarme este ítem",
+    "cancelTitle": "¿Quitar recordatorio?",
+    "cancelBody": "Dejarás de recibir el aviso de este ítem.",
+    "keep": "Mantener",
+    "cancelErrorTitle": "No se pudo quitar"
+  },
+  "card": {
+    "hint": "Toca para cambiar este recordatorio",
+    "remove": "Quitar recordatorio",
+    "recurrence": {
+      "never": "Una vez",
+      "monthly": "Cada mes",
+      "yearly": "Cada año"
+    }
+  },
+  "preview": {
+    "hint": "Toca para abrir el ítem"
+  },
+  "datePicker": {
+    "title": "Elegir fecha y hora",
+    "done": "Listo"
+  },
+  "recurrence": {
+    "never": "Nunca",
+    "monthly": "Mensual",
+    "yearly": "Anual"
+  },
+  "sheet": {
+    "title": "Recordarme este ítem",
+    "purpose": "¿Para qué?",
+    "when": "Cuándo",
+    "repeat": "Repetir",
+    "save": "Guardar recordatorio",
+    "create": "Crear recordatorio"
+  },
+  "timeField": {
+    "accessibility": "Hora predeterminada de los recordatorios: {{value}}",
+    "title": "Hora predeterminada",
+    "description": "usada en los atajos \"Hoy\", \"Mañana\" y \"En 30 días\""
+  },
+  "whenGrid": {
+    "pickDate": "Elegir fecha"
+  },
+  "kinds": {
+    "confirm": {
+      "label": "Confirmar que sigue aquí",
+      "shortLabel": "Confirmar el lugar",
+      "description": "Evita que el registro quede desactualizado"
+    },
+    "return": {
+      "label": "Devolver / usar el ítem",
+      "shortLabel": "Devolver o usar",
+      "description": "Ej.: devolver el taladro al vecino"
+    },
+    "expiry": {
+      "label": "Vencimiento / caducidad",
+      "shortLabel": "Vencimiento",
+      "description": "Medicamentos, documentos, alimentos"
+    }
+  },
+  "due": {
+    "overdue": "Atrasado",
+    "today": "Hoy, {{time}}",
+    "tomorrow": "Mañana, {{time}}",
+    "inDays_zero": "En {{count}} días",
+    "inDays_one": "En {{count}} día",
+    "inDays_other": "En {{count}} días",
+    "shortDatePattern": "d MMM"
+  },
+  "presets": {
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "in30Days": "En 30 días",
+    "tomorrowHintPattern": "EEEEEE, HH:mm",
+    "in30DaysHintPattern": "EEEEEE, d MMM"
+  },
+  "preferences": {
+    "title": "Recordatorios",
+    "subtitle": "Cuándo avisarte sobre tus ítems.",
+    "savedTitle": "Recordatorios actualizados",
+    "savedBody": "Los próximos recordatorios usarán esta hora.",
+    "timezone": "Zona horaria",
+    "timezoneChanged": "Guardada como {{saved}}. Guarda para usar la zona horaria de este dispositivo.",
+    "timezoneDetected": "Detectada desde este dispositivo."
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { CreateEnvironmentRow } from '@/features/nodes/components/create-environment-row';
@@ -28,6 +29,7 @@ export function EnvironmentPickerSheet({
   onConfirm,
   onClose,
 }: EnvironmentPickerSheetProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const { ref, present, dismiss, onDismiss } = useSheet();
   const rootsQuery = useRootNodesQuery();
   const [query, setQuery] = useState('');
@@ -51,7 +53,7 @@ export function EnvironmentPickerSheet({
       footer={
         <Button
           disabled={!selected}
-          label="Confirmar"
+          label={t('nodes:environments.picker.confirm')}
           onPress={() => {
             if (selected) {
               onConfirm(selected);
@@ -62,7 +64,7 @@ export function EnvironmentPickerSheet({
       ref={ref}
       scrollable
       snapPoints={SNAP_POINTS}
-      title="Onde está?"
+      title={t('nodes:environments.picker.title')}
       onDismiss={() => {
         onDismiss();
         setPendingId(selectedId);
@@ -72,7 +74,7 @@ export function EnvironmentPickerSheet({
       }}>
       <View className="gap-3 pb-2">
         <SearchBar
-          placeholder="Buscar ambiente"
+          placeholder={t('nodes:environments.picker.searchPlaceholder')}
           size="md"
           value={query}
           onChangeText={setQuery}
@@ -80,7 +82,7 @@ export function EnvironmentPickerSheet({
         />
 
         {rootsQuery.isLoading ? (
-          <LoadingState label="Carregando ambientes..." />
+          <LoadingState label={t('nodes:environments.loading')} />
         ) : (
           <View className="gap-1">
             {visibleEnvironments.map((node) => (
@@ -94,7 +96,7 @@ export function EnvironmentPickerSheet({
             ))}
             {visibleEnvironments.length === 0 && normalizedQuery ? (
               <Text className="px-3 py-4 text-center font-sans text-sm text-muted-foreground">
-                Nenhum ambiente com “{query.trim()}”.
+                {t('nodes:environments.picker.noMatch', { query: query.trim() })}
               </Text>
             ) : null}
           </View>

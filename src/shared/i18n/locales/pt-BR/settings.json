@@ -1,0 +1,101 @@
+{
+  "more": {
+    "title": "Mais",
+    "openProfile": "Abrir perfil",
+    "defaultUserName": "Usuário",
+    "organization": "Organização",
+    "myEnvironments": "Meus ambientes",
+    "allItems": "Todos os itens",
+    "preferences": "Preferências",
+    "reminders": "Lembretes",
+    "appearance": "Aparência",
+    "trash": "Lixeira",
+    "support": "Suporte",
+    "help": "Ajuda",
+    "helpMailSubject": "Ajuda Onde Tá",
+    "privacyPolicy": "Política de privacidade"
+  },
+  "appearance": {
+    "title": "Aparência",
+    "options": {
+      "system": {
+        "title": "Sistema",
+        "description": "Acompanha o tema do aparelho"
+      },
+      "light": {
+        "title": "Claro",
+        "description": "Sempre claro"
+      },
+      "dark": {
+        "title": "Escuro",
+        "description": "Sempre escuro"
+      }
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "saving": "Salvando…",
+    "nameLabel": "Nome",
+    "namePlaceholder": "Como podemos chamar você?",
+    "emailLabel": "E-mail",
+    "verified": "Verificado",
+    "planSection": "Plano",
+    "openSubscription": "Abrir assinatura",
+    "premium": "Premium",
+    "freePlan": "Plano gratuito",
+    "memberSince": "membro desde {{date}}",
+    "itemsCount_zero": "{{count}} itens",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} itens",
+    "itemsOfLimit_zero": "{{count}} de {{limit}} itens",
+    "itemsOfLimit_one": "{{count}} de {{limit}} itens",
+    "itemsOfLimit_other": "{{count}} de {{limit}} itens",
+    "accountSection": "Conta",
+    "signOut": "Sair da conta",
+    "deleteAccount": "Excluir minha conta",
+    "updatedTitle": "Perfil atualizado",
+    "updatedBody": "Seu nome foi salvo."
+  },
+  "deleteAccount": {
+    "confirmationWord": "EXCLUIR",
+    "title": "Excluir conta",
+    "subtitle": "A exclusão é permanente.",
+    "deletedTitle": "Conta excluída",
+    "deletedSubtitle": "Seu acesso e seus dados foram removidos.",
+    "deletedBody": "As fotos serão apagadas do armazenamento em segundo plano. Uma assinatura ativa deve ser cancelada na loja.",
+    "backToSignIn": "Voltar para entrar",
+    "intro": "Vamos excluir sua conta, seus ambientes, itens, fotos, lixeira e lembretes. Você será desconectado de todos os dispositivos e não poderá recuperar esses dados.",
+    "subscriptionTitle": "Tem uma assinatura ativa?",
+    "subscriptionBody": "Excluir a conta não cancela a cobrança da App Store ou Google Play. Cancele a assinatura na loja para evitar novas cobranças.",
+    "manageSubscription": "Gerenciar assinatura na loja",
+    "submit": "Excluir minha conta",
+    "confirmTitle": "Excluir sua conta definitivamente?",
+    "confirmBody": "Seus ambientes, itens, fotos e lembretes serão excluídos. Esta ação não pode ser desfeita.",
+    "confirmAction": "Excluir conta",
+    "appleReauthError": "Entre novamente com Apple e volte aqui para excluir sua conta.",
+    "genericError": "Não foi possível concluir a exclusão. Verifique sua conexão e tente novamente."
+  },
+  "trash": {
+    "title": "Lixeira",
+    "subtitle": "O que está aqui pode ser restaurado ou apagado de vez.",
+    "environment": "Ambiente",
+    "item": "Item",
+    "deletedAt": " · excluído {{relativeDate}}",
+    "restore": "Restaurar",
+    "purge": "Excluir de vez",
+    "purgeTitle": "Excluir de vez?",
+    "purgeBody": "“{{title}}” e tudo o que está dentro serão apagados permanentemente.",
+    "restoreErrorTitle": "Não foi possível restaurar",
+    "purgeErrorTitle": "Não foi possível excluir",
+    "loading": "Abrindo a lixeira...",
+    "emptyTitle": "Lixeira vazia",
+    "emptyDescription": "Itens e ambientes excluídos aparecem aqui até você apagá-los de vez."
+  },
+  "appUpdate": {
+    "defaultTitle": "Nova versão disponível",
+    "defaultMessage": "Atualize o cubbi para continuar com tudo funcionando redondo.",
+    "version": "Versão {{version}}",
+    "updateNow": "Atualizar agora",
+    "notNow": "Agora não"
+  }
+}

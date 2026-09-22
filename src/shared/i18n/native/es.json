@@ -1,0 +1,4 @@
+{
+  "NSPhotoLibraryUsageDescription": "Permite que cubbi acceda a tus fotos para registrar dónde están tus objetos.",
+  "NSCameraUsageDescription": "Permite que cubbi use la cámara para fotografiar dónde están tus objetos."
+}

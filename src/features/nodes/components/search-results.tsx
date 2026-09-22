@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, Text, View } from 'react-native';
 
 import { RecentSearches } from '@/features/nodes/components/recent-searches';
@@ -30,6 +31,7 @@ export function SearchResults({
   setText,
   total,
 }: SearchResultsProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const recentList = (
     <RecentSearches
       clearRecent={clearRecent}
@@ -63,7 +65,7 @@ export function SearchResults({
           {header}
           {query.length > 0 && !isSearching && !searchQuery.isError && results.length > 0 ? (
             <Text className="font-sans-semibold text-footnote text-muted-foreground">
-              {total} {total === 1 ? 'resultado' : 'resultados'}
+              {t('nodes:search.resultCount', { count: total })}
             </Text>
           ) : null}
         </View>
@@ -71,16 +73,16 @@ export function SearchResults({
       ListFooterComponent={query.length === 0 || results.length > 0 ? recentList : null}
       ListEmptyComponent={
         isSearching ? (
-          <LoadingState label="Procurando..." />
+          <LoadingState label={t('nodes:search.searching')} />
         ) : query.length === 0 ? null : searchQuery.isError ? (
           <ErrorState error={searchQuery.error} onRetry={() => void searchQuery.refetch()} />
         ) : (
           <EmptyState
             actionIcon="add"
-            actionLabel={`Cadastrar “${query}”`}
-            description={`Nenhum item com “${query}”. Confira a escrita ou cadastre agora para não perder de novo.`}
+            actionLabel={t('nodes:search.createAction', { query })}
+            description={t('nodes:search.emptyDescription', { query })}
             icon3d="caixa-com-lupa"
-            title="Nada encontrado"
+            title={t('nodes:search.emptyTitle')}
             onAction={createFromQuery}
           />
         )

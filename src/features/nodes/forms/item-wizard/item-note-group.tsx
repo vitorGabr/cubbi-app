@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { ITEM_NOTE_DEFAULTS } from '@/features/nodes/forms/item-wizard/item-wizard.types';
@@ -11,8 +12,6 @@ import { Card } from '@/shared/components/ui/card';
 import { Chip } from '@/shared/components/ui/chip';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 
-const NOTE_SUGGESTIONS = ['Gaveta de cima', 'Prateleira', 'Caixa', 'Bolso do casaco'] as const;
-
 type ItemNoteGroupProps = {
   icon: ItemIconName;
   photo: LocalNodeImage | null;
@@ -25,11 +24,12 @@ export const ItemNoteGroup = withFieldGroup({
   defaultValues: ITEM_NOTE_DEFAULTS,
   props: {} as ItemNoteGroupProps,
   render: function Render({ group, icon, photo, itemTitle, environmentTitle }) {
+    const { t } = useTranslation(['nodes', 'common']);
     return (
       <View className="gap-5">
         <StepHeading
-          subtitle="Detalhe o lugar exato. Isso é opcional."
-          title="Alguma observação?"
+          subtitle={t('nodes:itemWizard.noteStep.subtitle')}
+          title={t('nodes:itemWizard.noteStep.title')}
         />
 
         <group.AppField
@@ -44,38 +44,45 @@ export const ItemNoteGroup = withFieldGroup({
                 leading={<Icon3D name="bloco-de-notas" size={36} />}
                 maxLength={2000}
                 multiline
-                placeholder="Ex.: gaveta de cima, dentro da caixa azul"
+                placeholder={t('nodes:itemWizard.noteStep.placeholder')}
               />
               <View className="flex-row flex-wrap gap-2">
-                {NOTE_SUGGESTIONS.map((suggestion) => (
-                  <Chip
-                    key={suggestion}
-                    label={suggestion}
-                    size="sm"
-                    onPress={() => field.handleChange(appendNote(field.state.value, suggestion))}
-                  />
-                ))}
+                {t('nodes:itemWizard.noteStep.suggestions', { returnObjects: true }).map(
+                  (suggestion) => (
+                    <Chip
+                      key={suggestion}
+                      label={suggestion}
+                      size="sm"
+                      onPress={() => field.handleChange(appendNote(field.state.value, suggestion))}
+                    />
+                  ),
+                )}
               </View>
             </View>
           )}
         </group.AppField>
 
         <View className="gap-2.5 pt-1">
-          <Text className="font-sans-semibold text-footnote text-muted-foreground">Resumo</Text>
+          <Text className="font-sans-semibold text-footnote text-muted-foreground">
+            {t('nodes:itemWizard.noteStep.summary')}
+          </Text>
           <group.Subscribe selector={(state) => state.values.description}>
             {(description) => (
               <Card className="flex-row items-center gap-3.5 px-3.5 py-3">
                 <ItemVisualPreview icon={icon} photo={photo} size={56} />
                 <View className="min-w-0 flex-1">
                   <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
-                    {itemTitle.trim() || 'Sem nome'}
+                    {itemTitle.trim() || t('nodes:itemWizard.noteStep.noName')}
                   </Text>
                   <View className="mt-1 flex-row items-center gap-1.5">
                     <Icon3D name="localizacao" size={18} />
                     <Text
                       className="min-w-0 flex-1 font-sans-semibold text-footnote text-primary"
                       numberOfLines={1}>
-                      {summaryLocation(environmentTitle, description)}
+                      {summaryLocation(
+                        environmentTitle ?? t('nodes:itemWizard.noteStep.noEnvironment'),
+                        description,
+                      )}
                     </Text>
                   </View>
                 </View>
@@ -95,8 +102,7 @@ function appendNote(current: string, suggestion: string): string {
   return `${trimmed}, ${suggestion.toLocaleLowerCase()}`;
 }
 
-function summaryLocation(environmentTitle: string | undefined, description: string): string {
+function summaryLocation(environment: string, description: string): string {
   const note = description.trim();
-  const environment = environmentTitle ?? 'Sem ambiente';
   return note ? `${environment} · ${note}` : environment;
 }

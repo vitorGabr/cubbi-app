@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 import { invalidateImagesAndList } from '@/features/nodes/hooks/use-node-image-mutations';
@@ -25,6 +27,7 @@ export type CommitPhotosInput = {
 };
 
 export function useCommitPhotos() {
+  const { t } = useTranslation(['nodes', 'common']);
   const queryClient = useQueryClient();
   const [progress, setProgress] = useState<PhotoCommitProgress | null>(null);
 
@@ -55,7 +58,7 @@ export function useCommitPhotos() {
   return {
     commit: mutation.mutateAsync,
     isPending: mutation.isPending,
-    label: commitLabel(progress),
+    label: commitLabel(progress, t),
   };
 }
 
@@ -65,10 +68,16 @@ export function hitPhotoLimit(result: PhotoCommitResult): boolean {
   );
 }
 
-function commitLabel(progress: PhotoCommitProgress | null): string {
+function commitLabel(
+  progress: PhotoCommitProgress | null,
+  t: TFunction<['nodes', 'common']>,
+): string {
   if (progress === null || progress.total === 0) {
-    return 'Salvando…';
+    return t('nodes:photos.saving');
   }
 
-  return `Enviando ${Math.min(progress.done + 1, progress.total)} de ${progress.total}…`;
+  return t('nodes:photos.uploading', {
+    current: Math.min(progress.done + 1, progress.total),
+    total: progress.total,
+  });
 }

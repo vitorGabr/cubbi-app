@@ -12,6 +12,7 @@ import {
   purchaseRevenueCatPackage,
   restoreRevenueCatPurchases,
 } from '@/features/subscriptions/services/revenuecat';
+import { t } from '@/shared/i18n/translate';
 
 export function useRevenueCatSubscription() {
   const queryClient = useQueryClient();
@@ -59,7 +60,5 @@ function toErrorMessage(error: unknown): string | null {
     return null;
   }
 
-  return error instanceof Error
-    ? error.message
-    : 'Não foi possível concluir a operação de assinatura.';
+  return error instanceof Error ? error.message : t('subscriptions:errors.generic');
 }

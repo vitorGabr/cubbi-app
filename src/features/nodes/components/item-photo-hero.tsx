@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   FlatList,
   type NativeScrollEvent,
@@ -50,6 +51,7 @@ export function ItemPhotoHero({
   onAddPhotos,
   onDeletePhoto,
 }: ItemPhotoHeroProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const tints = useTints();
   const { width } = useWindowDimensions();
   const listRef = useRef<FlatList<NodeImage>>(null);
@@ -70,55 +72,56 @@ export function ItemPhotoHero({
   return (
     <LinearGradient colors={[tints.teal, tints.mint]} style={{ height: heroHeight }}>
       {images.length > 0 ? (
-        <Link.AppleZoomTarget>
-          <View style={{ width, height: heroHeight }}>
-            <FlatList
-              ref={listRef}
-              data={images}
-              getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-              horizontal
-              keyExtractor={(image) => image.id}
-              pagingEnabled
-              renderItem={({ item, index }) => (
-                <AppImage
-                  accessibilityLabel={`Foto ${index + 1} de ${images.length} de ${title}`}
-                  cachePolicy="disk"
-                  contentFit="cover"
-                  recyclingKey={item.id}
-                  source={{ uri: item.url, cacheKey: `image-${item.id}` }}
-                  style={{ width, height: heroHeight }}
-                  transition={200}
-                />
-              )}
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={settlePage}
+        <FlatList
+          ref={listRef}
+          data={images}
+          getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+          horizontal
+          keyExtractor={(image) => image.id}
+          pagingEnabled
+          renderItem={({ item, index }) => (
+            <AppImage
+              accessibilityLabel={t('nodes:itemDetails.photoNOf', {
+                index: index + 1,
+                total: images.length,
+                title,
+              })}
+              cachePolicy="disk"
+              contentFit="cover"
+              recyclingKey={item.id}
+              source={{ uri: item.url, cacheKey: `image-${item.id}` }}
+              style={{ width, height: heroHeight }}
+              transition={200}
             />
-          </View>
-        </Link.AppleZoomTarget>
+          )}
+          showsHorizontalScrollIndicator={false}
+          style={{ width, height: heroHeight }}
+          onMomentumScrollEnd={settlePage}
+        />
       ) : (
         <View className="flex-1 items-center justify-center" style={{ paddingTop: topInset }}>
           <View className="absolute h-75 w-75 rounded-full bg-white/45 dark:bg-white/5" />
           <View className="absolute h-50 w-50 rounded-full bg-white/60 dark:bg-white/8" />
-          <Link.AppleZoomTarget>
-            <Icon3D name={icon} size={200} />
-          </Link.AppleZoomTarget>
+          <Icon3D name={icon} size={200} />
         </View>
       )}
 
       {/* No iOS voltar e "mais opções" ficam no header nativo, transparente sobre a foto. */}
-      <NativeHeader menu={{ ...menu, label: 'Mais opções', icon: 'more-vertical' }} />
+      <NativeHeader
+        menu={{ ...menu, label: t('nodes:environments.header.moreOptions'), icon: 'more-vertical' }}
+      />
       {hasNativeHeader ? null : (
         <View
           className="absolute inset-x-5 flex-row items-center justify-between"
           style={{ top: topInset + 12 }}>
           <IconButton
-            accessibilityLabel="Voltar"
+            accessibilityLabel={t('common:back')}
             icon="back"
             variant="floating"
             onPress={() => router.back()}
           />
           <IconButton
-            accessibilityLabel="Mais opções"
+            accessibilityLabel={t('nodes:environments.header.moreOptions')}
             icon="more-vertical"
             variant="floating"
             onPress={menu.open}
@@ -144,7 +147,7 @@ export function ItemPhotoHero({
           {canAddPhotos ? (
             <Pressable
               accessibilityLabel={
-                addNeedsPremium ? 'Adicionar fotos, recurso Premium' : 'Adicionar fotos'
+                addNeedsPremium ? t('nodes:photos.addPhotosPremium') : t('nodes:photos.addPhotos')
               }
               accessibilityRole="button"
               className="h-13.5 w-13.5 items-center justify-center rounded-md border-2 border-dashed border-primary bg-white/80 active:opacity-80 dark:bg-card/80"
@@ -180,10 +183,11 @@ type PhotoThumbProps = {
 };
 
 function PhotoThumb({ image, selected, onSelect, onDelete }: PhotoThumbProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <View className="h-13.5 w-13.5 rounded-md bg-card shadow-float">
       <Pressable
-        accessibilityLabel={selected ? 'Foto em destaque' : 'Ver esta foto'}
+        accessibilityLabel={selected ? t('nodes:photos.featured') : t('nodes:photos.viewPhoto')}
         accessibilityRole="button"
         accessibilityState={{ selected }}
         className={cn('flex-1 overflow-hidden rounded-md', selected && 'border-2 border-primary')}
@@ -198,7 +202,7 @@ function PhotoThumb({ image, selected, onSelect, onDelete }: PhotoThumbProps) {
       </Pressable>
       {selected ? (
         <Pressable
-          accessibilityLabel="Excluir esta foto"
+          accessibilityLabel={t('nodes:photos.deleteThisPhoto')}
           accessibilityRole="button"
           className="absolute -right-1.5 -top-1.5"
           hitSlop={8}

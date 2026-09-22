@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { formatReminderDue } from '@/features/reminders/services/reminder-due';
@@ -15,12 +16,13 @@ type ReminderPreviewCardProps = {
 };
 
 export function ReminderPreviewCard({ reminder, onPress }: ReminderPreviewCardProps) {
+  const { t } = useTranslation(['reminders', 'common']);
   const kind = reminderKindOption(reminder.kind);
   const due = formatReminderDue(reminder.nextTriggerAt ?? reminder.scheduledAt);
 
   return (
     <Pressable
-      accessibilityHint="Toque para abrir o item"
+      accessibilityHint={t('reminders:preview.hint')}
       accessibilityLabel={`${kind.shortLabel}: ${reminder.nodeTitle}, ${due.label}`}
       accessibilityRole="button"
       className={cn(

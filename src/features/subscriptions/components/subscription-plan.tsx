@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { ActivePlan } from '@/features/subscriptions/components/active-plan';
 import { InactivePlan } from '@/features/subscriptions/components/inactive-plan';
 import type { SubscriptionState } from '@/features/subscriptions/hooks/use-subscription';
@@ -28,6 +30,8 @@ export function SubscriptionPlan({
   setChosenPackage,
   subscription,
 }: SubscriptionPlanProps) {
+  const { t } = useTranslation(['subscriptions', 'common']);
+
   if (isActive) {
     const activePackage = subscription.packages.find(
       (item) => item.productIdentifier === entitlement?.productIdentifier,
@@ -37,12 +41,14 @@ export function SubscriptionPlan({
       <ActivePlan
         billingLine={formatBillingLine(entitlement, activePackage)}
         canManage={subscription.hasApiKey}
-        planLabel={activePackage?.period === 'annual' ? 'Plano anual' : 'Plano mensal'}
+        planLabel={
+          activePackage?.period === 'annual'
+            ? t('subscriptions:plans.annual')
+            : t('subscriptions:plans.monthly')
+        }
         storeName={getStoreName(entitlement?.store ?? null)}
         usedLabel={
-          server
-            ? `${server.usage.nodes} ${server.usage.nodes === 1 ? 'item' : 'itens'} guardados`
-            : null
+          server ? t('subscriptions:activePlan.usedLabel', { count: server.usage.nodes }) : null
         }
         onManage={subscription.openManagement}
       />

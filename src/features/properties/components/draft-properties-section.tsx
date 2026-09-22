@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { PropertyList } from '@/features/properties/components/property-list';
@@ -15,6 +16,7 @@ type DraftPropertiesSectionProps = {
 };
 
 export function DraftPropertiesSection({ sessionId, itemTitle }: DraftPropertiesSectionProps) {
+  const { t } = useTranslation('properties');
   const drafts = usePropertyDrafts(sessionId);
   const params = { sessionId, title: itemTitle };
 
@@ -30,9 +32,11 @@ export function DraftPropertiesSection({ sessionId, itemTitle }: DraftProperties
         onPress={add}>
         <AppIcon colorClassName="accent-primary" name="sparkles" size={20} />
         <View className="min-w-0 flex-1">
-          <Text className="font-sans-bold text-subhead text-foreground">Adicionar detalhes</Text>
+          <Text className="font-sans-bold text-subhead text-foreground">
+            {t('section.addDetailsTitle')}
+          </Text>
           <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">
-            Quantidade, valor, garantia… opcional
+            {t('section.addDetailsHint')}
           </Text>
         </View>
         <AppIcon colorClassName="accent-muted-foreground-2" name="chevron-right" size={14} />
@@ -42,14 +46,14 @@ export function DraftPropertiesSection({ sessionId, itemTitle }: DraftProperties
 
   return (
     <PropertyList
-      footer={<AddPropertyRow label="Adicionar detalhe" onPress={add} />}
+      footer={<AddPropertyRow label={t('section.addDetail')} onPress={add} />}
       properties={drafts}
       renderRow={(draft, index) => (
         <PropertyRow
           property={draft}
           trailing={
             <IconButton
-              accessibilityLabel={`Remover ${propertyLabel(draft)}`}
+              accessibilityLabel={t('section.removeDraft', { label: propertyLabel(draft) })}
               icon="close"
               size="sm"
               variant="ghost"

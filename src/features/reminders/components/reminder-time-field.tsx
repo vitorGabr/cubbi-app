@@ -1,9 +1,12 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { applyReminderTime } from '@/features/reminders/services/reminder-presets';
 import { AppIcon } from '@/shared/components/ui/app-icon';
+import { intlLocale } from '@/shared/i18n/intl';
+import { useLocale } from '@/shared/i18n/use-locale';
 
 type ReminderTimeFieldProps = {
   value: string;
@@ -18,6 +21,8 @@ function toReminderTime(date: Date): string {
 }
 
 export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFieldProps) {
+  const { t } = useTranslation(['reminders', 'common']);
+  const locale = useLocale();
   const [iosPickerVisible, setIosPickerVisible] = useState(false);
   const date = applyReminderTime(new Date(), value);
 
@@ -43,7 +48,7 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
   return (
     <View className="rounded-xl border border-border-soft bg-card">
       <Pressable
-        accessibilityLabel={`Horário padrão dos lembretes: ${value}`}
+        accessibilityLabel={t('reminders:timeField.accessibility', { value })}
         accessibilityRole="button"
         className="flex-row items-center gap-3.5 px-4 py-4 active:opacity-70"
         disabled={disabled}
@@ -52,9 +57,11 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
           <AppIcon colorClassName="accent-primary" name="clock" size={19} />
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="font-sans-bold text-subhead text-foreground">Horário padrão</Text>
+          <Text className="font-sans-bold text-subhead text-foreground">
+            {t('reminders:timeField.title')}
+          </Text>
           <Text className="mt-0.5 font-sans text-footnote text-muted-foreground-3">
-            usado nos atalhos "Hoje", "Amanhã" e "Em 30 dias"
+            {t('reminders:timeField.description')}
           </Text>
         </View>
         <Text className="font-sans-extrabold text-lg text-primary">{value}</Text>
@@ -63,7 +70,7 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
       {iosPickerVisible ? (
         <DateTimePicker
           display="spinner"
-          locale="pt-BR"
+          locale={intlLocale(locale)}
           mode="time"
           value={date}
           onDismiss={() => setIosPickerVisible(false)}

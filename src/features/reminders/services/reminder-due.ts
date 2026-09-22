@@ -1,8 +1,11 @@
 import { differenceInCalendarDays } from 'date-fns/differenceInCalendarDays';
 import { format } from 'date-fns/format';
 import { isValid } from 'date-fns/isValid';
-import { ptBR } from 'date-fns/locale/pt-BR';
 import { parseISO } from 'date-fns/parseISO';
+
+import { dateFnsLocale } from '@/shared/i18n/intl';
+import { getLocale } from '@/shared/i18n/locale-preference';
+import { t } from '@/shared/i18n/translate';
 
 export type ReminderDue = {
   label: string;
@@ -21,17 +24,22 @@ export function formatReminderDue(value: string, now: Date = new Date()): Remind
   const time = format(date, 'HH:mm');
 
   if (days < 0) {
-    return { label: 'Atrasado', urgent: true };
+    return { label: t('reminders:due.overdue'), urgent: true };
   }
   if (days === 0) {
-    return { label: `Hoje, ${time}`, urgent: true };
+    return { label: t('reminders:due.today', { time }), urgent: true };
   }
   if (days === 1) {
-    return { label: `Amanhã, ${time}`, urgent: false };
+    return { label: t('reminders:due.tomorrow', { time }), urgent: false };
   }
   if (days < 7) {
-    return { label: `Em ${days} dias`, urgent: false };
+    return { label: t('reminders:due.inDays', { count: days }), urgent: false };
   }
 
-  return { label: format(date, 'dd MMM', { locale: ptBR }).replace('.', ''), urgent: false };
+  return {
+    label: format(date, t('reminders:due.shortDatePattern'), {
+      locale: dateFnsLocale(getLocale()),
+    }).replace('.', ''),
+    urgent: false,
+  };
 }

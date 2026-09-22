@@ -1,15 +1,20 @@
-import { describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it } from 'bun:test';
 
 import {
   FEATURED_ITEM_ICONS,
+  ITEM_ICON_CATEGORIES,
   ITEM_ICONS,
   isItemIconName,
+  itemIconCategoryLabel,
+  itemIconLabel,
   itemIconOf,
   itemNameSuggestions,
   searchItemIcons,
   withItemIcon,
 } from '@/features/nodes/services/item-icon';
 import { isIcon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import { APP_LOCALES } from '@/shared/i18n/locale';
+import { setLocalePreference } from '@/shared/i18n/locale-preference';
 
 describe('ícones dos itens', () => {
   it('recupera o ícone salvo e usa caixa para itens antigos ou ícones desconhecidos', () => {
@@ -33,6 +38,10 @@ describe('ícones dos itens', () => {
 });
 
 describe('catálogo de ícones do cadastro', () => {
+  afterEach(() => {
+    setLocalePreference('pt-BR');
+  });
+
   it('busca ícones por rótulo ou sugestão ignorando acentos', () => {
     expect(searchItemIcons('camera')).toEqual(['camera']);
     expect(searchItemIcons('chaves do carro')).toContain('chave');
@@ -40,8 +49,42 @@ describe('catálogo de ícones do cadastro', () => {
     expect(searchItemIcons('xyz')).toEqual([]);
   });
 
+  it('busca no idioma pedido', () => {
+    setLocalePreference('en');
+    expect(searchItemIcons('house keys')).toEqual(['chave']);
+    expect(searchItemIcons('wrench', 'ferramentas')).toEqual(['chave-de-boca']);
+    setLocalePreference('es');
+    expect(searchItemIcons('llaves de casa')).toEqual(['chave']);
+  });
+
   it('lista ícones em destaque válidos e sugere nomes por ícone', () => {
     expect(FEATURED_ITEM_ICONS.every(isItemIconName)).toBeTrue();
     expect(itemNameSuggestions('chave')).toContain('Chaves de casa');
+    setLocalePreference('en');
+    expect(itemNameSuggestions('chave')).toContain('House keys');
+    setLocalePreference('es');
+    expect(itemNameSuggestions('chave')).toContain('Llaves de casa');
+  });
+
+  it('traduz rótulos de ícones e categorias', () => {
+    expect(itemIconLabel('chave')).toBe('Chave');
+    expect(itemIconCategoryLabel('eletronicos')).toBe('Eletrônicos');
+    setLocalePreference('en');
+    expect(itemIconLabel('chave')).toBe('Key');
+    setLocalePreference('es');
+    expect(itemIconCategoryLabel('eletronicos')).toBe('Electrónica');
+  });
+
+  it('tem rótulo e sugestões para todo ícone e categoria em todos os idiomas', () => {
+    for (const locale of APP_LOCALES) {
+      setLocalePreference(locale);
+      for (const icon of ITEM_ICONS) {
+        expect(itemIconLabel(icon.name).length).toBeGreaterThan(0);
+        expect(itemNameSuggestions(icon.name).length).toBeGreaterThan(0);
+      }
+      for (const category of ITEM_ICON_CATEGORIES) {
+        expect(itemIconCategoryLabel(category).length).toBeGreaterThan(0);
+      }
+    }
   });
 });

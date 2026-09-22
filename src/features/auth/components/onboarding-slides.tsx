@@ -1,36 +1,21 @@
 import { Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { cn } from '@/shared/lib/cn';
 
+export type OnboardingSlideKey = 'photo' | 'environments' | 'search';
+
 export type OnboardingSlide = {
-  key: string;
-  title: string;
-  description: string;
+  key: OnboardingSlideKey;
   illustration: () => React.JSX.Element;
 };
 
 export const ONBOARDING_SLIDES: OnboardingSlide[] = [
-  {
-    key: 'photo',
-    title: 'Fotografe e pronto',
-    description: 'Tire uma foto do item na hora de guardar. Leva menos de 10 segundos.',
-    illustration: PhotoIllustration,
-  },
-  {
-    key: 'environments',
-    title: 'Organize por ambiente',
-    description:
-      'Quarto, cozinha, garagem… crie os ambientes da sua casa e guarde cada item no lugar certo.',
-    illustration: EnvironmentsIllustration,
-  },
-  {
-    key: 'search',
-    title: 'Encontre em segundos',
-    description: 'Digite o nome e o cubbi mostra o ambiente e o lugar exato.',
-    illustration: SearchIllustration,
-  },
+  { key: 'photo', illustration: PhotoIllustration },
+  { key: 'environments', illustration: EnvironmentsIllustration },
+  { key: 'search', illustration: SearchIllustration },
 ];
 
 function Frame({ className, children }: { className: string; children: React.ReactNode }) {
@@ -42,10 +27,14 @@ function Frame({ className, children }: { className: string; children: React.Rea
 }
 
 function PhotoIllustration() {
+  const { t } = useTranslation(['auth']);
+
   return (
     <Frame className="bg-accent">
       <View className="absolute left-6 top-6 rounded-full bg-card px-4 py-2.5 shadow-card">
-        <Text className="font-sans-bold text-subhead text-primary">Foto salva</Text>
+        <Text className="font-sans-bold text-subhead text-primary">
+          {t('auth:welcome.illustrations.photoSaved')}
+        </Text>
       </View>
       <View className="flex-1 items-center justify-center">
         <Icon3D name="camera" size={220} />
@@ -58,13 +47,15 @@ function PhotoIllustration() {
 }
 
 const MINI_CARDS = [
-  { icon: 'cama', label: 'Quarto', className: 'bg-tint-blue' },
-  { icon: 'panela', label: 'Cozinha', className: 'bg-tint-peach' },
-  { icon: 'cabide', label: 'Guarda-roupa', className: 'bg-tint-mint' },
-  { icon: 'caixa-aberta', label: '+ Novo', className: 'bg-card', accent: true },
+  { icon: 'cama', label: 'bedroom', className: 'bg-tint-blue' },
+  { icon: 'panela', label: 'kitchen', className: 'bg-tint-peach' },
+  { icon: 'cabide', label: 'wardrobe', className: 'bg-tint-mint' },
+  { icon: 'caixa-aberta', label: 'newEnvironment', className: 'bg-card', accent: true },
 ] as const;
 
 function EnvironmentsIllustration() {
+  const { t } = useTranslation(['auth']);
+
   return (
     <Frame className="bg-tint-yellow p-6">
       <View className="flex-1 flex-row flex-wrap gap-3">
@@ -79,7 +70,7 @@ function EnvironmentsIllustration() {
                 'font-sans-bold text-subhead',
                 'accent' in card && card.accent ? 'text-primary' : 'text-foreground',
               )}>
-              {card.label}
+              {t(`auth:welcome.illustrations.${card.label}`)}
             </Text>
           </View>
         ))}
@@ -89,19 +80,27 @@ function EnvironmentsIllustration() {
 }
 
 function SearchIllustration() {
+  const { t } = useTranslation(['auth']);
+
   return (
     <Frame className="bg-tint-blue justify-center gap-4 p-6">
       <View className="h-14 flex-row items-center gap-3 rounded-2xl bg-card px-5 shadow-card">
         <AppIcon colorClassName="accent-foreground" name="search" size={20} />
-        <Text className="font-sans-semibold text-base text-foreground">fone de ouvido</Text>
+        <Text className="font-sans-semibold text-base text-foreground">
+          {t('auth:welcome.illustrations.searchQuery')}
+        </Text>
       </View>
       <View className="flex-row items-center gap-4 rounded-2xl bg-card p-4 shadow-card">
         <Icon3D name="fone-de-ouvido" size={64} />
         <View className="min-w-0 flex-1 gap-1">
-          <Text className="font-sans-bold text-body text-foreground">Fone de ouvido</Text>
+          <Text className="font-sans-bold text-body text-foreground">
+            {t('auth:welcome.illustrations.resultTitle')}
+          </Text>
           <View className="flex-row items-center gap-1.5">
             <Icon3D name="localizacao" size={18} />
-            <Text className="font-sans-semibold text-sm text-primary">Quarto · gaveta da mesa</Text>
+            <Text className="font-sans-semibold text-sm text-primary">
+              {t('auth:welcome.illustrations.resultLocation')}
+            </Text>
           </View>
         </View>
       </View>
@@ -110,8 +109,12 @@ function SearchIllustration() {
           <Icon3D name="livro" size={56} />
         </View>
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text className="font-sans-bold text-body text-muted-foreground">Livro: Sapiens</Text>
-          <Text className="font-sans text-sm text-muted-foreground-3">Sala</Text>
+          <Text className="font-sans-bold text-body text-muted-foreground">
+            {t('auth:welcome.illustrations.secondaryResultTitle')}
+          </Text>
+          <Text className="font-sans text-sm text-muted-foreground-3">
+            {t('auth:welcome.illustrations.secondaryResultLocation')}
+          </Text>
         </View>
       </View>
     </Frame>

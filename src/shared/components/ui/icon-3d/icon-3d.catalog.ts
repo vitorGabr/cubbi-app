@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n/translate';
+
 export const ICON_3D_NAMES = [
   'pilhas',
   'controle-remoto',
@@ -49,6 +51,10 @@ export type Icon3DVariant = (typeof ICON_3D_VARIANTS)[number];
 
 export function isIcon3DName(value: unknown): value is Icon3DName {
   return typeof value === 'string' && (ICON_3D_NAMES as readonly string[]).includes(value);
+}
+
+export function icon3DLabel(name: Icon3DName): string {
+  return t(`ui:icons3d.${name}`);
 }
 
 export const ENVIRONMENT_ICONS = [

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
@@ -12,9 +13,20 @@ type StepperProps = {
 };
 
 export function Stepper({ value, onChange, min = 0, max = 999_999, label }: StepperProps) {
+  const { t } = useTranslation('ui');
   const steps = [
-    { icon: 'minus', next: value - 1, name: 'Diminuir', raised: false },
-    { icon: 'add', next: value + 1, name: 'Aumentar', raised: true },
+    {
+      icon: 'minus',
+      next: value - 1,
+      name: t('stepper.decrease', { label: label.toLowerCase() }),
+      raised: false,
+    },
+    {
+      icon: 'add',
+      next: value + 1,
+      name: t('stepper.increase', { label: label.toLowerCase() }),
+      raised: true,
+    },
   ] as const;
 
   return (
@@ -34,7 +46,7 @@ export function Stepper({ value, onChange, min = 0, max = 999_999, label }: Step
               </Text>
             ) : null}
             <Pressable
-              accessibilityLabel={`${step.name} ${label.toLowerCase()}`}
+              accessibilityLabel={step.name}
               accessibilityRole="button"
               className={cn(
                 'h-8.5 w-8.5 items-center justify-center rounded-sm active:opacity-70',

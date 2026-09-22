@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
 import { PropertyKindGrid } from '@/features/properties/components/property-kind-grid';
@@ -10,16 +11,17 @@ import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 
 export default function AddPropertyScreen() {
+  const { t } = useTranslation(['properties', 'common']);
   const params = useLocalSearchParams<PropertyTargetParams>();
   const target = usePropertyTarget(params);
 
   return (
     <Screen edges={['left', 'right', 'bottom']}>
       <ScreenHeader
-        action={{ label: 'Fechar', onPress: () => router.back() }}
+        action={{ label: t('common:close'), onPress: () => router.back() }}
         showBack={false}
         subtitle={target.itemTitle}
-        title="Adicionar detalhe"
+        title={t('properties:screens.addTitle')}
         variant="modal"
       />
       <ScrollView

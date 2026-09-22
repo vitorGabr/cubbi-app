@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import { ReminderCard } from '@/features/reminders/components/reminder-card';
@@ -30,6 +31,7 @@ export function NodeRemindersSection({
   contextLabel,
   openRequest = 0,
 }: NodeRemindersSectionProps) {
+  const { t } = useTranslation(['reminders', 'common']);
   const remindersQuery = useNodeRemindersQuery(nodeId);
   const cancelMutation = useCancelReminderMutation(nodeId);
   const [sheet, setSheet] = useState<SheetState>({ visible: false, key: 0 });
@@ -52,14 +54,15 @@ export function NodeRemindersSection({
   }
 
   function confirmCancel(reminder: Reminder): void {
-    Alert.alert('Remover lembrete?', 'Você deixará de receber o aviso deste item.', [
-      { text: 'Manter', style: 'cancel' },
+    Alert.alert(t('reminders:node.cancelTitle'), t('reminders:node.cancelBody'), [
+      { text: t('reminders:node.keep'), style: 'cancel' },
       {
-        text: 'Remover',
+        text: t('common:remove'),
         style: 'destructive',
         onPress: () => {
           cancelMutation.mutate(reminder.id, {
-            onError: (error) => Alert.alert('Não foi possível remover', getApiErrorMessage(error)),
+            onError: (error) =>
+              Alert.alert(t('reminders:node.cancelErrorTitle'), getApiErrorMessage(error)),
           });
         },
       },
@@ -69,7 +72,7 @@ export function NodeRemindersSection({
   return (
     <View className="gap-2.5">
       <View className="flex-row items-center gap-2">
-        <SectionTitle title="Lembretes" variant="overline" />
+        <SectionTitle title={t('reminders:node.title')} variant="overline" />
         {remindersQuery.isLoading ? (
           <Spinner colorClassName="accent-muted-foreground-3" size="sm" />
         ) : null}
@@ -90,12 +93,14 @@ export function NodeRemindersSection({
       ) : null}
 
       <Pressable
-        accessibilityLabel="Adicionar lembrete"
+        accessibilityLabel={t('reminders:node.add')}
         accessibilityRole="button"
         className="flex-row items-center justify-center gap-2 rounded-lg border-[1.5px] border-dashed border-border-strong px-4 py-3.5 active:bg-secondary"
         onPress={() => open()}>
         <AppIcon colorClassName="accent-primary" name="bell" size={18} strokeWidth={2.4} />
-        <Text className="font-sans-bold text-subhead text-primary">Lembrar deste item</Text>
+        <Text className="font-sans-bold text-subhead text-primary">
+          {t('reminders:node.addLabel')}
+        </Text>
       </Pressable>
 
       <ReminderSheet

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { EnvironmentCard } from '@/features/nodes/components/environment-card';
@@ -32,6 +33,7 @@ const HOME_RECENT_ITEMS_LIMIT = 5;
 const RECENT_FETCH_LIMIT = 100;
 
 export default function HomeScreen() {
+  const { t } = useTranslation(['nodes', 'common']);
   const rootsQuery = useRootNodesQuery();
   const recentQuery = useRecentNodesQuery(RECENT_FETCH_LIMIT);
   const remindersQuery = useUpcomingRemindersQuery();
@@ -69,10 +71,10 @@ export default function HomeScreen() {
         <HomeHeader />
         <EmptyState
           actionIcon="add"
-          actionLabel="Criar primeiro ambiente"
-          description="Comece criando um ambiente, como Quarto ou Cozinha, e guarde seus itens nele."
+          actionLabel={t('nodes:home.emptyAction')}
+          description={t('nodes:home.emptyDescription')}
           icon3d="caixa-aberta"
-          title="Sua casa começa aqui"
+          title={t('nodes:home.emptyTitle')}
           onAction={openCreateEnvironment}
         />
       </Screen>
@@ -97,7 +99,7 @@ export default function HomeScreen() {
         <HomeHeader />
 
         <Pressable
-          accessibilityLabel="Buscar um item"
+          accessibilityLabel={t('nodes:home.searchLabel')}
           accessibilityRole="search"
           className="h-13 flex-row items-center gap-3 rounded-lg bg-secondary px-4 active:bg-surface-tertiary"
           onPress={openSearch}>
@@ -107,14 +109,14 @@ export default function HomeScreen() {
             tintColorClassName="accent-muted-foreground-2"
           />
           <Text className="font-sans-medium text-body text-muted-foreground-2">
-            Buscar um item...
+            {t('nodes:home.searchPlaceholder')}
           </Text>
         </Pressable>
 
         <View className="gap-3.5">
           <SectionTitle
-            actionLabel="Ver todos"
-            title="Meus ambientes"
+            actionLabel={t('nodes:home.seeAll')}
+            title={t('nodes:home.myEnvironments')}
             onAction={openEnvironments}
           />
           <View className="gap-3">
@@ -137,17 +139,17 @@ export default function HomeScreen() {
 
         <View className="gap-3">
           <SectionTitle
-            actionLabel={recentItems.length > 0 ? 'Ver todos' : undefined}
-            title="Itens recentes"
+            actionLabel={recentItems.length > 0 ? t('nodes:home.seeAll') : undefined}
+            title={t('nodes:home.recentItems')}
             onAction={openSearch}
           />
           {recentItems.length === 0 ? (
             <Card className="items-center gap-2 px-6 py-8" variant="outlined">
               <Text className="text-center font-sans-bold text-base text-foreground">
-                Nenhum item guardado ainda
+                {t('nodes:home.noItemsTitle')}
               </Text>
               <Text className="text-center font-sans text-sm leading-5 text-muted-foreground">
-                Toque em “Adicionar” para fotografar seu primeiro item.
+                {t('nodes:home.noItemsBody')}
               </Text>
             </Card>
           ) : (

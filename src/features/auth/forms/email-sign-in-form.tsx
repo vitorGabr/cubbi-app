@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import * as v from 'valibot';
 
 import { useRequestEmailSignInMutation } from '@/features/auth/hooks/use-email-sign-in-mutations';
@@ -11,6 +12,7 @@ type EmailSignInFormProps = {
 };
 
 export function EmailSignInForm({ disabled = false, onSent }: EmailSignInFormProps) {
+  const { t } = useTranslation(['auth']);
   const request = useRequestEmailSignInMutation();
   const form = useAppForm({
     defaultValues: { email: '' },
@@ -26,14 +28,14 @@ export function EmailSignInForm({ disabled = false, onSent }: EmailSignInFormPro
       <form.AppField name="email">
         {(field) => (
           <field.TextField
-            accessibilityLabel="Seu e-mail"
+            accessibilityLabel={t('auth:signIn.emailPlaceholder')}
             autoCapitalize="none"
             autoComplete="email"
             autoCorrect={false}
             disabled={disabled}
             icon="email"
             keyboardType="email-address"
-            placeholder="Seu e-mail"
+            placeholder={t('auth:signIn.emailPlaceholder')}
             returnKeyType="send"
             onSubmitEditing={() => void form.handleSubmit()}
           />
@@ -44,7 +46,7 @@ export function EmailSignInForm({ disabled = false, onSent }: EmailSignInFormPro
         <form.SubmitButton
           disabled={disabled}
           pending={request.isPending}
-          label="Continuar com e-mail"
+          label={t('auth:signIn.continueWithEmail')}
         />
       </form.AppForm>
     </View>

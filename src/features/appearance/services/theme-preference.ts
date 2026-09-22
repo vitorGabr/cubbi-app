@@ -5,16 +5,15 @@ import {
   type ThemePreference,
   writeThemePreference,
 } from '@/features/appearance/services/theme-preference-storage';
+import { t } from '@/shared/i18n/translate';
 
 export type { ThemePreference } from '@/features/appearance/services/theme-preference-storage';
 
 export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 
-export const themePreferenceLabels: Record<ThemePreference, string> = {
-  system: 'Sistema',
-  light: 'Claro',
-  dark: 'Escuro',
-};
+export function themePreferenceLabel(preference: ThemePreference): string {
+  return t(`settings:appearance.options.${preference}.title`);
+}
 
 type Listener = () => void;
 

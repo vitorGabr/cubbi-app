@@ -3,7 +3,10 @@ import { format } from 'date-fns/format';
 import { isAfter } from 'date-fns/isAfter';
 import { set } from 'date-fns/set';
 import { startOfDay } from 'date-fns/startOfDay';
-import { ptBR } from 'date-fns/locale/pt-BR';
+
+import { dateFnsLocale } from '@/shared/i18n/intl';
+import { getLocale } from '@/shared/i18n/locale-preference';
+import { t } from '@/shared/i18n/translate';
 
 export type ReminderPresetId = 'today' | 'tomorrow' | 'in30Days';
 
@@ -36,6 +39,7 @@ export function applyReminderTime(day: Date, reminderTime: string): Date {
 }
 
 export function buildReminderPresets(now: Date, reminderTime: string): ReminderPreset[] {
+  const locale = dateFnsLocale(getLocale());
   const today = applyReminderTime(now, reminderTime);
   const tomorrow = applyReminderTime(addDays(now, 1), reminderTime);
   const in30Days = applyReminderTime(addDays(now, 30), reminderTime);
@@ -43,22 +47,26 @@ export function buildReminderPresets(now: Date, reminderTime: string): ReminderP
   return [
     {
       id: 'today',
-      label: 'Hoje',
+      label: t('reminders:presets.today'),
       hint: format(today, 'HH:mm'),
       date: today,
       disabled: !isAfter(today, now),
     },
     {
       id: 'tomorrow',
-      label: 'Amanhã',
-      hint: withoutAbbreviationDots(format(tomorrow, 'EEEEEE, HH:mm', { locale: ptBR })),
+      label: t('reminders:presets.tomorrow'),
+      hint: withoutAbbreviationDots(
+        format(tomorrow, t('reminders:presets.tomorrowHintPattern'), { locale }),
+      ),
       date: tomorrow,
       disabled: false,
     },
     {
       id: 'in30Days',
-      label: 'Em 30 dias',
-      hint: withoutAbbreviationDots(format(in30Days, 'EEEEEE, d MMM', { locale: ptBR })),
+      label: t('reminders:presets.in30Days'),
+      hint: withoutAbbreviationDots(
+        format(in30Days, t('reminders:presets.in30DaysHintPattern'), { locale }),
+      ),
       date: in30Days,
       disabled: false,
     },

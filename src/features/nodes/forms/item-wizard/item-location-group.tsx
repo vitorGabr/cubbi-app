@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import {
@@ -23,6 +24,7 @@ export const ItemLocationGroup = withFieldGroup({
   defaultValues: ITEM_LOCATION_DEFAULTS,
   props: {} as ItemLocationGroupProps,
   render: function Render({ group, itemTitle }) {
+    const { t } = useTranslation(['nodes', 'common']);
     const rootsQuery = useRootNodesQuery();
     const [query, setQuery] = useState('');
     const [creating, setCreating] = useState(false);
@@ -36,12 +38,16 @@ export const ItemLocationGroup = withFieldGroup({
     return (
       <View className="gap-4">
         <StepHeading
-          subtitle="Escolha o ambiente onde você guardou."
-          title={title ? `Onde está “${title}”?` : 'Onde está o item?'}
+          subtitle={t('nodes:itemWizard.locationStep.subtitle')}
+          title={
+            title
+              ? t('nodes:itemWizard.locationStep.title', { itemTitle: title })
+              : t('nodes:itemWizard.locationStep.titleFallback')
+          }
         />
 
         <SearchBar
-          placeholder="Buscar ambiente"
+          placeholder={t('nodes:environments.picker.searchPlaceholder')}
           size="md"
           value={query}
           onChangeText={setQuery}
@@ -56,7 +62,7 @@ export const ItemLocationGroup = withFieldGroup({
             return (
               <View className="gap-3">
                 {rootsQuery.isLoading ? (
-                  <LoadingState label="Carregando ambientes..." />
+                  <LoadingState label={t('nodes:environments.loading')} />
                 ) : (
                   <View className="flex-row flex-wrap gap-3">
                     {environments.map((node) => (
@@ -78,7 +84,7 @@ export const ItemLocationGroup = withFieldGroup({
                 )}
                 {environments.length === 0 && normalizedQuery && !rootsQuery.isLoading ? (
                   <Text className="px-1 py-2 text-center font-sans text-sm text-muted-foreground">
-                    Nenhum ambiente com “{query.trim()}”.
+                    {t('nodes:environments.picker.noMatch', { query: query.trim() })}
                   </Text>
                 ) : null}
                 {creating ? (

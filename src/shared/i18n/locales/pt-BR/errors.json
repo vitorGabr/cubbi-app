@@ -1,0 +1,43 @@
+{
+  "unknown": "Não foi possível concluir a operação.",
+  "network": "Sem conexão com o servidor. Verifique sua internet e tente novamente.",
+  "server": "O servidor encontrou um problema. Tente novamente em instantes.",
+  "sessionChanged": "Sua sessão mudou. Tente novamente.",
+  "planLimit": {
+    "imagesPerNode": "Você atingiu o limite de fotos deste item no seu plano. Veja sua assinatura para liberar mais.",
+    "nodes": "Você atingiu o limite de itens do seu plano. Veja sua assinatura para liberar mais.",
+    "default": "Você atingiu um limite do seu plano. Veja sua assinatura para liberar mais."
+  },
+  "codes": {
+    "bad-request": "Não foi possível concluir a operação.",
+    "conflict": "Os dados mudaram em outro lugar. Atualize a tela e tente de novo.",
+    "forbidden": "Você não tem permissão para realizar esta ação.",
+    "internal-server-error": "O servidor encontrou um problema. Tente novamente em instantes.",
+    "invalid-node-image": "Escolha uma imagem AVIF, JPEG, PNG ou WebP de até 10 MB.",
+    "invalid-node-property": "Revise o detalhe informado e tente novamente.",
+    "invalid-parent": "O destino escolhido não pode receber este item.",
+    "invalid-reminder-date": "Escolha uma data válida para o lembrete.",
+    "invalid-reminder-time": "Escolha um horário válido para o lembrete.",
+    "invalid-reminder-timezone": "Não reconhecemos o fuso horário do aparelho. Tente novamente.",
+    "node-cycle-detected": "Não é possível mover um item para dentro dele mesmo.",
+    "node-image-not-found": "Não encontramos esta foto.",
+    "node-image-order-mismatch": "As fotos deste item mudaram. Abra o item de novo e tente outra vez.",
+    "node-image-upload-incomplete": "A foto não terminou de enviar. Tente novamente.",
+    "node-not-archived": "Este item não está na lixeira.",
+    "node-not-found": "Não encontramos este item.",
+    "node-property-already-exists": "Este item já tem um detalhe desse tipo.",
+    "node-property-limit-reached": "Este item já tem o máximo de detalhes.",
+    "node-property-not-found": "Não encontramos este detalhe.",
+    "not-found": "Não encontramos o que você procura.",
+    "parent-archived": "O destino escolhido está na lixeira. Restaure-o antes de mover.",
+    "payload-too-large": "O arquivo é grande demais. Escolha um menor e tente de novo.",
+    "push-device-not-found": "Este aparelho não está registrado para notificações.",
+    "reminder-not-found": "Não encontramos este lembrete.",
+    "request-error": "Não foi possível concluir a operação.",
+    "unauthorized": "Sua sessão expirou. Entre novamente.",
+    "user-not-found": "Não encontramos esta conta.",
+    "validation-error": "Revise os dados informados e tente novamente.",
+    "network-error": "Sem conexão com o servidor. Verifique sua internet e tente novamente.",
+    "unknown-error": "Não foi possível concluir a operação."
+  }
+}

@@ -3,22 +3,25 @@ import { format } from 'date-fns/format';
 import { formatDistanceStrict } from 'date-fns/formatDistanceStrict';
 import { isSameMinute } from 'date-fns/isSameMinute';
 import { isValid } from 'date-fns/isValid';
-import { ptBR } from 'date-fns/locale/pt-BR';
 import { parseISO } from 'date-fns/parseISO';
+
+import { dateFnsLocale } from '@/shared/i18n/intl';
+import { getLocale } from '@/shared/i18n/locale-preference';
+import { t } from '@/shared/i18n/translate';
 
 export function formatDate(value: string): string {
   const date = validDate(value);
-  return date ? format(date, "dd 'de' MMM. 'de' yyyy", { locale: ptBR }) : '';
+  return date ? formatWithPattern(date, t('dates:patterns.full')) : '';
 }
 
 export function formatCompactDate(value: string): string {
   const date = validDate(value);
-  return date ? format(date, 'dd MMM yyyy', { locale: ptBR }) : '';
+  return date ? formatWithPattern(date, t('dates:patterns.compact')) : '';
 }
 
 export function formatCompactDateTime(value: string): string {
   const date = validDate(value);
-  return date ? format(date, "dd MMM yyyy', às' HH:mm", { locale: ptBR }) : '';
+  return date ? formatWithPattern(date, t('dates:patterns.compactDateTime')) : '';
 }
 
 export function formatRelativeDate(value: string, now: Date = new Date()): string {
@@ -29,10 +32,10 @@ export function formatRelativeDate(value: string, now: Date = new Date()): strin
   }
 
   if (isSameMinute(date, now)) {
-    return 'agora mesmo';
+    return t('dates:justNow');
   }
 
-  return formatDistanceStrict(date, now, { addSuffix: true, locale: ptBR });
+  return formatDistanceStrict(date, now, { addSuffix: true, locale: currentDateFnsLocale() });
 }
 
 export function formatShortRelativeDate(value: string, now: Date = new Date()): string {
@@ -45,13 +48,13 @@ export function formatShortRelativeDate(value: string, now: Date = new Date()): 
   const days = differenceInCalendarDays(now, date);
 
   if (days <= 0) {
-    return 'Hoje';
+    return t('dates:today');
   }
   if (days === 1) {
-    return 'Ontem';
+    return t('dates:yesterday');
   }
   if (days < 7) {
-    return `${days} dias`;
+    return t('dates:daysAgo', { count: days });
   }
 
   return formatCompactDate(value);
@@ -59,7 +62,17 @@ export function formatShortRelativeDate(value: string, now: Date = new Date()): 
 
 export function formatMemberSince(value: string | Date): string {
   const date = new Date(value);
-  return isValid(date) ? format(date, 'MMM yyyy', { locale: ptBR }).replace('.', '') : '';
+  return isValid(date)
+    ? formatWithPattern(date, t('dates:patterns.monthYear')).replace('.', '')
+    : '';
+}
+
+function formatWithPattern(date: Date, pattern: string): string {
+  return format(date, pattern, { locale: currentDateFnsLocale() });
+}
+
+function currentDateFnsLocale() {
+  return dateFnsLocale(getLocale());
 }
 
 function validDate(value: string): Date | null {

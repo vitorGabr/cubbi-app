@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import * as v from 'valibot';
 
@@ -18,6 +19,7 @@ type EnvironmentFormProps = {
 };
 
 export function EnvironmentForm({ node, onSuccess }: EnvironmentFormProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const createMutation = useCreateNodeMutation();
   const updateMutation = useUpdateNodeMutation(node?.id ?? '');
   const error = createMutation.error ?? updateMutation.error;
@@ -49,9 +51,9 @@ export function EnvironmentForm({ node, onSuccess }: EnvironmentFormProps) {
           <field.TextField
             autoFocus={!node}
             icon="folder"
-            label="Nome do ambiente"
+            label={t('nodes:environments.form.nameLabel')}
             maxLength={200}
-            placeholder="Ex.: Quarto, Cozinha, Garagem"
+            placeholder={t('nodes:environments.form.namePlaceholder')}
             returnKeyType="done"
           />
         )}
@@ -70,7 +72,9 @@ export function EnvironmentForm({ node, onSuccess }: EnvironmentFormProps) {
       <FormError message={error ? getApiErrorMessage(error) : undefined} />
 
       <form.AppForm>
-        <form.SubmitButton label={node ? 'Salvar alterações' : 'Criar ambiente'} />
+        <form.SubmitButton
+          label={node ? t('nodes:environments.form.saveChanges') : t('nodes:environments.create')}
+        />
       </form.AppForm>
     </View>
   );

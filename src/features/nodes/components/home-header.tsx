@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { AppIconTile, BrandWordmark } from '@/shared/components/ui/brand-mark';
@@ -35,9 +36,10 @@ export function HomeHeader() {
 }
 
 function SettingsButton() {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <Pressable
-      accessibilityLabel="Configurações"
+      accessibilityLabel={t('nodes:home.settings')}
       accessibilityRole="button"
       className="active:opacity-60"
       hitSlop={10}

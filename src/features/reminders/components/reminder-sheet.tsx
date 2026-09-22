@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import {
@@ -16,7 +17,7 @@ import {
 } from '@/features/reminders/hooks/use-reminder-mutations';
 import { useReminderPreferencesQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { getDeviceTimezone } from '@/features/reminders/services/device-timezone';
-import { REMINDER_KIND_OPTIONS } from '@/features/reminders/services/reminder-kinds';
+import { reminderKindOptions } from '@/features/reminders/services/reminder-kinds';
 import {
   buildReminderPresets,
   defaultReminderTime,
@@ -58,6 +59,7 @@ export function ReminderSheet({
   reminder,
   onClose,
 }: ReminderSheetProps) {
+  const { t } = useTranslation(['reminders', 'common']);
   const { ref, present, dismiss, onDismiss } = useSheet();
   const preferencesQuery = useReminderPreferencesQuery();
   const createMutation = useCreateReminderMutation(nodeId);
@@ -136,7 +138,7 @@ export function ReminderSheet({
           </View>
           <View className="min-w-0 flex-1">
             <Text className="font-sans-extrabold text-2xl tracking-tight text-foreground">
-              Lembrar deste item
+              {t('reminders:sheet.title')}
             </Text>
             <Text className="mt-0.5 font-sans text-sm text-muted-foreground" numberOfLines={1}>
               {contextLabel ? `${nodeTitle} · ${contextLabel}` : nodeTitle}
@@ -145,9 +147,9 @@ export function ReminderSheet({
         </View>
 
         <View className="gap-2.5">
-          <SectionTitle title="Para que?" variant="overline" />
+          <SectionTitle title={t('reminders:sheet.purpose')} variant="overline" />
           <View className="gap-2">
-            {REMINDER_KIND_OPTIONS.map((option) => {
+            {reminderKindOptions().map((option) => {
               const selected = option.kind === kind;
               return (
                 <Pressable
@@ -176,7 +178,7 @@ export function ReminderSheet({
         </View>
 
         <View className="gap-2.5">
-          <SectionTitle title="Quando" variant="overline" />
+          <SectionTitle title={t('reminders:sheet.when')} variant="overline" />
           {datePickerVisible ? (
             <ReminderDatePicker
               value={selectedDate}
@@ -195,7 +197,7 @@ export function ReminderSheet({
         </View>
 
         <View className="gap-2.5">
-          <SectionTitle title="Repetir" variant="overline" />
+          <SectionTitle title={t('reminders:sheet.repeat')} variant="overline" />
           <ReminderRecurrencePicker value={recurrence} onChange={setRecurrence} />
         </View>
 
@@ -205,13 +207,13 @@ export function ReminderSheet({
           <Button
             className="w-27.5"
             disabled={pending}
-            label="Cancelar"
+            label={t('common:cancel')}
             variant="secondary"
             onPress={onClose}
           />
           <Button
             className="flex-1"
-            label={reminder ? 'Salvar lembrete' : 'Criar lembrete'}
+            label={reminder ? t('reminders:sheet.save') : t('reminders:sheet.create')}
             pending={pending}
             onPress={submit}
           />

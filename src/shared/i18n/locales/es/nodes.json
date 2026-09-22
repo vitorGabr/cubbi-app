@@ -1,0 +1,442 @@
+{
+  "tabs": {
+    "home": "Inicio",
+    "add": "Agregar",
+    "more": "Más"
+  },
+  "home": {
+    "searchLabel": "Buscar un objeto",
+    "searchPlaceholder": "Buscar un objeto...",
+    "myEnvironments": "Mis espacios",
+    "seeAll": "Ver todos",
+    "recentItems": "Objetos recientes",
+    "noItemsTitle": "Todavía no guardaste ningún objeto",
+    "noItemsBody": "Toca “Agregar” para fotografiar tu primer objeto.",
+    "emptyTitle": "Tu casa empieza aquí",
+    "emptyDescription": "Empieza creando un espacio, como Dormitorio o Cocina, y guarda tus objetos en él.",
+    "emptyAction": "Crear primer espacio",
+    "settings": "Ajustes"
+  },
+  "environments": {
+    "itemCount_zero": "Ningún objeto",
+    "itemCount_one": "{{count}} objeto",
+    "itemCount_other": "{{count}} objetos",
+    "environmentCount_zero": "{{count}} espacios",
+    "environmentCount_one": "{{count}} espacio",
+    "environmentCount_other": "{{count}} espacios",
+    "listTitle": "Mis espacios",
+    "loading": "Cargando espacios...",
+    "loadingOne": "Cargando espacio...",
+    "opening": "Abriendo espacio...",
+    "loadingItems": "Cargando objetos...",
+    "emptyTitle": "Todavía no hay espacios",
+    "emptyDescription": "Los espacios son los lugares de tu casa: Dormitorio, Cocina, Garaje. Crea el primero.",
+    "create": "Crear espacio",
+    "createNew": "Crear nuevo espacio",
+    "newCard": "+ Nuevo espacio",
+    "createNow": "Crear ahora",
+    "newTitle": "Nuevo espacio",
+    "newSubtitle": "Un lugar de tu casa para guardar objetos.",
+    "editTitle": "Editar espacio",
+    "open": "Abrir {{title}}",
+    "form": {
+      "nameLabel": "Nombre del espacio",
+      "namePlaceholder": "Ej.: Dormitorio, Cocina, Garaje",
+      "iconLabel": "Ícono del espacio",
+      "saveChanges": "Guardar cambios",
+      "nameRequired": "Escribe el nombre del espacio.",
+      "nameMax": "Usa como máximo 200 caracteres.",
+      "iconRequired": "Elige un ícono."
+    },
+    "quickCreate": {
+      "nameLabel": "Nombre del nuevo espacio",
+      "namePlaceholder": "Ej.: Garaje",
+      "create": "Crear"
+    },
+    "header": {
+      "moreOptions": "Más opciones",
+      "searchIn": "Buscar en {{title}}",
+      "searchHere": "Buscar en este espacio",
+      "items": "Objetos"
+    },
+    "detail": {
+      "addItem": "Agregar objeto",
+      "emptyTitle": "Todavía no hay nada guardado",
+      "emptyDescription": "Fotografía o describe el primer objeto guardado aquí."
+    },
+    "actions": {
+      "edit": "Editar espacio",
+      "editDescription": "Cambiar nombre e ícono",
+      "trash": "Eliminar",
+      "trashDescription": "Va a la papelera con todo lo que tiene dentro",
+      "confirmTitle": "¿Eliminar espacio?",
+      "confirmBody": "“{{title}}” y los objetos guardados en él van a la papelera. Puedes restaurarlos después.",
+      "trashFailed": "No se pudo eliminar"
+    },
+    "picker": {
+      "title": "¿Dónde está?",
+      "confirm": "Confirmar",
+      "searchPlaceholder": "Buscar espacio",
+      "noMatch": "Ningún espacio con “{{query}}”."
+    }
+  },
+  "items": {
+    "allTitle": "Todos los objetos",
+    "countSubtitle_zero": "{{count}}{{plus}} objetos, del más reciente al más antiguo",
+    "countSubtitle_one": "{{count}}{{plus}} objeto, del más reciente al más antiguo",
+    "countSubtitle_other": "{{count}}{{plus}} objetos, del más reciente al más antiguo",
+    "loading": "Cargando objetos...",
+    "loadingOne": "Cargando objeto...",
+    "loadingSkeleton": "Cargando este objeto",
+    "emptyTitle": "Todavía no hay objetos",
+    "emptyDescription": "Toca “Agregar” para fotografiar y guardar tu primer objeto.",
+    "addItem": "Agregar objeto",
+    "editTitle": "Editar objeto",
+    "open": "Abrir {{title}}",
+    "photoOf": "Foto de {{title}}",
+    "saved": {
+      "title": "¡Objeto guardado!",
+      "subtitle": "Ahora sabes dónde está.",
+      "addAnother": "Agregar otro",
+      "goHome": "Volver al inicio"
+    }
+  },
+  "itemDetails": {
+    "savedBadge": "Guardado {{relativeDate}}",
+    "inLabel": "Está en",
+    "inEnvironment": "Está en {{title}}",
+    "noEnvironment": "Sin espacio",
+    "insideTitle": "Dentro de este objeto",
+    "add": "Agregar",
+    "history": "Historial",
+    "movedTo": "Movido a {{title}}",
+    "createdIn": "Registrado en {{title}}",
+    "outsideEnvironment": "fuera de un espacio",
+    "move": "Cambió de lugar",
+    "edit": "Editar objeto",
+    "photoNOf": "Foto {{index}} de {{total}} de {{title}}",
+    "deletePhotoTitle": "¿Eliminar foto?",
+    "deletePhotoBody": "La foto se eliminará permanentemente.",
+    "deleteFailed": "No se pudo eliminar",
+    "moveFailed": "No se pudo mover"
+  },
+  "itemActions": {
+    "edit": "Editar objeto",
+    "editDescription": "Nombre, ícono y nota",
+    "managePhotos": "Gestionar fotos",
+    "noPhotos": "Todavía no hay fotos",
+    "photosDescription_zero": "{{count}} fotos · portada y orden",
+    "photosDescription_one": "{{count}} foto · portada y orden",
+    "photosDescription_other": "{{count}} fotos · portada y orden",
+    "move": "Cambió de lugar",
+    "moveDescription": "Elegir otro espacio",
+    "remind": "Recordarme este objeto",
+    "trash": "Eliminar objeto",
+    "trashDescription": "Va a la papelera",
+    "confirmTitle": "¿Eliminar objeto?",
+    "confirmBody": "“{{title}}” va a la papelera. Puedes restaurarlo después.",
+    "trashFailed": "No se pudo eliminar"
+  },
+  "nodeActions": {
+    "open": "Abrir",
+    "edit": "Editar",
+    "editDescription": "Nombre, ícono y nota",
+    "trash": "Eliminar",
+    "trashDescription": "Va a la papelera",
+    "confirmTitle": "¿Mover a la papelera?",
+    "confirmBody": "“{{title}}” y todo lo que esté guardado dentro van juntos. Puedes restaurarlo después.",
+    "move": "Mover",
+    "trashFailed": "No se pudo eliminar"
+  },
+  "itemForm": {
+    "iconLabel": "Ícono",
+    "iconHint": "El ícono aparece en las listas cuando el objeto no tiene foto.",
+    "nameLabel": "Nombre del objeto",
+    "namePlaceholder": "Ej.: Llaves de casa",
+    "whereLabel": "¿Dónde está?",
+    "wherePlaceholder": "Elegir espacio",
+    "noteLabel": "Nota",
+    "notePlaceholder": "Ej.: cajón de arriba, caja azul",
+    "noteHint": "La nota es opcional. Di el lugar exacto para encontrarlo más rápido.",
+    "saveChanges": "Guardar cambios",
+    "titleRequired": "Escribe el nombre del objeto.",
+    "titleMax": "Usa como máximo 200 caracteres.",
+    "descriptionMax": "Usa como máximo 2.000 caracteres.",
+    "parentRequired": "Elige en qué espacio está el objeto.",
+    "iconRequired": "Elige un ícono."
+  },
+  "itemWizard": {
+    "next": "Continuar",
+    "save": "Guardar objeto",
+    "header": {
+      "close": "Cerrar",
+      "back": "Volver",
+      "skip": "Omitir",
+      "stepOf": "{{current}} de {{total}}",
+      "stepLabel": "Paso {{current}} de {{total}}"
+    },
+    "visualStep": {
+      "title": "¿Cómo es el objeto?",
+      "subtitle": "Toma una foto o elige un ícono.",
+      "orIcon": "o un ícono",
+      "more": "Más",
+      "moreIcons": "Ver más íconos"
+    },
+    "nameStep": {
+      "title": "¿Cómo se llama el objeto?",
+      "subtitle": "Usa el nombre que recuerdas cuando lo buscas.",
+      "placeholder": "Ej.: Llaves de casa"
+    },
+    "locationStep": {
+      "title": "¿Dónde está “{{itemTitle}}”?",
+      "titleFallback": "¿Dónde está el objeto?",
+      "subtitle": "Elige el espacio donde lo guardaste."
+    },
+    "noteStep": {
+      "title": "¿Alguna nota?",
+      "subtitle": "Detalla el lugar exacto. Es opcional.",
+      "placeholder": "Ej.: cajón de arriba, dentro de la caja azul",
+      "suggestions": ["Cajón de arriba", "Estante", "Caja", "Bolsillo del abrigo"],
+      "summary": "Resumen",
+      "noName": "Sin nombre",
+      "noEnvironment": "Sin espacio"
+    },
+    "propertiesFailedTitle": "Objeto guardado, pero algunos detalles no se guardaron",
+    "propertiesFailedBody": "Abre el objeto para agregarlos de nuevo.",
+    "photosOrderFailedTitle": "Objeto guardado, pero el orden de las fotos no se guardó",
+    "photosNotSentTitle_zero": "Objeto guardado, pero {{count}} fotos no se enviaron",
+    "photosNotSentTitle_one": "Objeto guardado, pero {{count}} foto no se envió",
+    "photosNotSentTitle_other": "Objeto guardado, pero {{count}} fotos no se enviaron",
+    "continueWithoutPhotos": "Continuar sin ellas",
+    "retryPhotos": "Intentar de nuevo"
+  },
+  "itemIconPicker": {
+    "chooseIcon": "Elige el ícono del objeto",
+    "sheetTitle": "Elegir ícono",
+    "useIcon": "Usar este ícono",
+    "searchPlaceholder": "Buscar ícono",
+    "all": "Todos",
+    "recent": "Recientes",
+    "results": "Resultados",
+    "noMatch": "Ningún ícono con “{{query}}”."
+  },
+  "itemIconCategories": {
+    "casa": "Casa",
+    "eletronicos": "Electrónica",
+    "ferramentas": "Herramientas",
+    "viagem": "Viaje",
+    "pessoal": "Personal"
+  },
+  "itemIcons": {
+    "chave": {
+      "label": "Llave",
+      "suggestions": [
+        "Llaves de casa",
+        "Llaves del coche",
+        "Llaves de repuesto",
+        "Llaves del portón"
+      ]
+    },
+    "fone-de-ouvido": {
+      "label": "Auriculares",
+      "suggestions": ["Auriculares", "Auriculares bluetooth", "Auriculares del trabajo"]
+    },
+    "livro": {
+      "label": "Libro",
+      "suggestions": ["Libro", "Cuaderno", "Agenda"]
+    },
+    "caixa-de-ferramentas": {
+      "label": "Herramientas",
+      "suggestions": ["Caja de herramientas", "Taladro", "Kit de tornillos"]
+    },
+    "mochila": {
+      "label": "Mochila",
+      "suggestions": ["Mochila", "Mochila de viaje", "Bolso"]
+    },
+    "mala-de-viagem": {
+      "label": "Maleta",
+      "suggestions": ["Maleta grande", "Maleta de mano", "Equipaje de cabina"]
+    },
+    "caixa-aberta": {
+      "label": "Caja",
+      "suggestions": ["Caja de recuerdos", "Caja de cables", "Caja de fotos"]
+    },
+    "pilhas": {
+      "label": "Pilas",
+      "suggestions": ["Pilas", "Pilas AA", "Pilas recargables"]
+    },
+    "controle-remoto": {
+      "label": "Control remoto",
+      "suggestions": ["Control de la TV", "Control del aire", "Control del portón"]
+    },
+    "carregador": {
+      "label": "Cargador",
+      "suggestions": ["Cargador del celular", "Cargador del portátil", "Cable USB"]
+    },
+    "camera": {
+      "label": "Cámara",
+      "suggestions": ["Cámara", "Cámara fotográfica", "Lente de la cámara"]
+    },
+    "lanterna": {
+      "label": "Linterna",
+      "suggestions": ["Linterna", "Linterna de emergencia"]
+    },
+    "chave-de-boca": {
+      "label": "Llave fija",
+      "suggestions": ["Llave fija", "Llave inglesa", "Juego de llaves"]
+    },
+    "tesoura": {
+      "label": "Tijeras",
+      "suggestions": ["Tijeras", "Tijeras de cocina", "Cúter"]
+    },
+    "kit-de-costura": {
+      "label": "Kit de costura",
+      "suggestions": ["Kit de costura", "Hilos y agujas", "Botones"]
+    },
+    "guarda-chuva": {
+      "label": "Paraguas",
+      "suggestions": ["Paraguas", "Impermeable"]
+    },
+    "carro": {
+      "label": "Coche",
+      "suggestions": ["Documentos del coche", "Rueda de repuesto", "Gato del coche"]
+    },
+    "tenis": {
+      "label": "Zapatillas",
+      "suggestions": ["Zapatillas de correr", "Zapatillas blancas", "Chanclas"]
+    },
+    "oculos": {
+      "label": "Gafas",
+      "suggestions": ["Gafas de sol", "Gafas graduadas", "Gafas de repuesto"]
+    },
+    "documentos": {
+      "label": "Documentos",
+      "suggestions": ["Pasaporte", "Documentos", "Certificados"]
+    },
+    "remedios": {
+      "label": "Medicamentos",
+      "suggestions": ["Medicamentos", "Botiquín", "Vitaminas"]
+    },
+    "panela": {
+      "label": "Olla",
+      "suggestions": ["Olla a presión", "Sartén", "Molde para pastel"]
+    },
+    "cabide": {
+      "label": "Percha",
+      "suggestions": ["Perchas", "Ropa de fiesta", "Abrigo de invierno"]
+    },
+    "bloco-de-notas": {
+      "label": "Bloc de notas",
+      "suggestions": ["Bloc de notas", "Post-its", "Cuaderno de recetas"]
+    },
+    "lapis": {
+      "label": "Lápiz",
+      "suggestions": ["Lápiz", "Bolígrafos", "Estuche"]
+    },
+    "cama": {
+      "label": "Cama",
+      "suggestions": ["Ropa de cama", "Almohada extra", "Edredón"]
+    },
+    "sofa": {
+      "label": "Sofá",
+      "suggestions": ["Manta del sofá", "Cojines", "Funda del sofá"]
+    }
+  },
+  "photos": {
+    "addPhoto": "Agregar foto",
+    "addPhotoPremium": "Agregar foto, función Premium",
+    "addPhotos": "Agregar fotos",
+    "addPhotosPremium": "Agregar fotos, función Premium",
+    "addMore": "Agregar más fotos",
+    "addMorePremium": "Agregar más fotos, función Premium",
+    "more": "Más",
+    "stripTitle": "FOTOS DE ESTE OBJETO",
+    "reorder": "Reordenar",
+    "removePhoto": "Quitar foto",
+    "cover": "PORTADA",
+    "premium": "PREMIUM",
+    "coverPhoto": "Foto de portada",
+    "setAsCover": "Usar como portada",
+    "dragHint": "Mantén presionado y arrastra para cambiar el orden",
+    "featured": "Foto destacada",
+    "viewPhoto": "Ver esta foto",
+    "deleteThisPhoto": "Eliminar esta foto",
+    "takeItemPhoto": "Tomar foto del objeto",
+    "pickFromGallery": "Elegir foto de la galería",
+    "orGallery": "o elegir de la galería",
+    "photoNOfItem": "Foto {{current}} de {{total}} del objeto",
+    "countWithCover_zero": "{{count}} fotos · la primera es la portada",
+    "countWithCover_one": "{{count}} foto · es la portada del objeto",
+    "countWithCover_other": "{{count}} fotos · la primera es la portada",
+    "itemPhotos": "Fotos del objeto",
+    "itemPhoto": "Foto del objeto",
+    "noPhotosYet": "Todavía no hay fotos",
+    "countOfMax": "{{current}} de {{max}} fotos",
+    "count_zero": "{{count}} fotos",
+    "count_one": "{{count}} foto",
+    "count_other": "{{count}} fotos",
+    "itemPhotosLabel": "Fotos del objeto, {{summary}}",
+    "missingTitle": "Las fotos ya no están abiertas",
+    "missingDescription": "Abre el objeto de nuevo para continuar con las fotos.",
+    "saving": "Guardando…",
+    "uploading": "Enviando {{current}} de {{total}}…",
+    "discardTitle": "¿Descartar cambios?",
+    "discardBody": "Los cambios en las fotos no se guardarán.",
+    "keepEditing": "Seguir editando",
+    "discard": "Descartar",
+    "someFailedTitle": "Algunas fotos no se guardaron",
+    "notNow": "Ahora no",
+    "retry": "Intentar de nuevo",
+    "saveFailed": "No se pudieron guardar las fotos",
+    "limitTitle": "Límite de fotos",
+    "limitBody": "Cada objeto guarda hasta {{max}} fotos.",
+    "galleryUnavailableTitle": "Galería no disponible",
+    "galleryUnavailableBody": "No se pudo abrir la galería. Intenta de nuevo.",
+    "imageTooLarge": "La imagen debe tener como máximo 10 MB.",
+    "uploadIncomplete": "La foto no terminó de enviarse. Intenta de nuevo.",
+    "camera": {
+      "permissionText": "Autoriza la cámara para fotografiar el objeto. También puedes elegir fotos de la galería.",
+      "allow": "Permitir cámara",
+      "openSettings": "Abrir ajustes",
+      "openFailed": "No se pudo abrir la cámara. Puedes elegir fotos de la galería.",
+      "captureFailed": "No se pudo tomar la foto. Intenta de nuevo.",
+      "close": "Cerrar cámara",
+      "flash": "Flash: {{label}}",
+      "flashAuto": "Auto",
+      "flashOn": "Encendido",
+      "flashOff": "Apagado",
+      "flip": "Cambiar cámara",
+      "hintPremium": "Toma todas las fotos que quieras del objeto",
+      "hint": "Toma una foto del objeto",
+      "gallery": "Elegir de la galería",
+      "shoot": "Tomar foto",
+      "use_zero": "Usar {{count}} fotos",
+      "use_one": "Usar {{count}} foto",
+      "use_other": "Usar {{count}} fotos"
+    },
+    "manage": {
+      "title": "Fotos del objeto",
+      "ok": "OK",
+      "hint": "Toca una foto para usarla como portada. Mantén presionado y arrastra para reordenar.",
+      "takePhoto": "Tomar foto",
+      "gallery": "Galería"
+    }
+  },
+  "search": {
+    "title": "Buscar",
+    "placeholder": "Buscar un objeto...",
+    "recentTitle": "Búsquedas recientes",
+    "clear": "Borrar",
+    "searchFor": "Buscar {{term}}",
+    "forget": "Quitar {{term}} de las búsquedas recientes",
+    "resultCount_zero": "{{count}} resultados",
+    "resultCount_one": "{{count}} resultado",
+    "resultCount_other": "{{count}} resultados",
+    "searching": "Buscando...",
+    "emptyTitle": "No se encontró nada",
+    "emptyDescription": "Ningún objeto con “{{query}}”. Revisa la escritura o regístralo ahora para no perderlo de nuevo.",
+    "createAction": "Registrar “{{query}}”",
+    "all": "Todos",
+    "noLocation": "Sin lugar"
+  }
+}

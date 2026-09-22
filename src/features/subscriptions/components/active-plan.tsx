@@ -1,11 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { PaywallBenefits } from '@/features/subscriptions/components/paywall-benefits';
 import { PaywallHeadline } from '@/features/subscriptions/components/paywall-headline';
-import {
-  PAYWALL_BENEFITS,
-  PAYWALL_PREMIUM_BADGE,
-} from '@/features/subscriptions/services/paywall-copy';
+import { getPaywallBenefits } from '@/features/subscriptions/services/paywall-copy';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { ListDivider, ListGroup, ListRow } from '@/shared/components/ui/list-row';
 
@@ -26,35 +24,41 @@ export function ActivePlan({
   canManage,
   onManage,
 }: ActivePlanProps) {
+  const { t } = useTranslation(['subscriptions', 'common']);
+
   return (
     <View className="gap-5">
       <PaywallHeadline
-        badge={PAYWALL_PREMIUM_BADGE}
+        badge={t('subscriptions:copy.badges.premium')}
         subtitle={
           usedLabel
-            ? `${usedLabel} e espaço de sobra. Itens, ambientes e fotos sem limite.`
-            : 'Itens, ambientes e fotos sem limite, neste aparelho e em qualquer outro com a sua conta.'
+            ? t('subscriptions:activePlan.subtitleWithUsage', { usedLabel })
+            : t('subscriptions:activePlan.subtitle')
         }
-        title={'Seu cubbi é\nilimitado'}
+        title={t('subscriptions:activePlan.title')}
       />
       <View className="flex-row items-center gap-3.5 rounded-panel border-2 border-primary bg-card p-4.5">
         <View className="min-w-0 flex-1 gap-0.5">
           <Text className="font-sans-bold text-sm text-muted-foreground">{planLabel}</Text>
           <Text className="font-sans text-footnote text-muted-foreground">
-            {billingLine ?? 'Assinatura ativa'}
+            {billingLine ?? t('subscriptions:activePlan.activeLine')}
           </Text>
         </View>
         <Icon3D name="confirmacao" size={40} />
       </View>
-      <PaywallBenefits benefits={PAYWALL_BENEFITS} />
+      <PaywallBenefits benefits={getPaywallBenefits()} />
       {canManage ? (
         <ListGroup>
-          <ListRow icon="calendar" title={`Gerenciar na ${storeName}`} onPress={onManage} />
+          <ListRow
+            icon="calendar"
+            title={t('subscriptions:activePlan.manage', { storeName })}
+            onPress={onManage}
+          />
           <ListDivider />
           <ListRow
             chevron={false}
             icon="close"
-            title="Cancelar assinatura"
+            title={t('subscriptions:activePlan.cancel')}
             value={storeName}
             onPress={onManage}
           />

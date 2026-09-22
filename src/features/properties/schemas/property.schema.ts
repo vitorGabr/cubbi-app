@@ -1,6 +1,8 @@
 import * as v from 'valibot';
 
-const positive = (message: string) => v.pipe(v.number(), v.gtValue(0, message));
+import { t } from '@/shared/i18n/translate';
+
+const positive = (message: () => string) => v.pipe(v.number(), v.gtValue(0, message));
 const side = v.nullable(v.number());
 
 const propertyValueSchema = v.variant('type', [
@@ -19,22 +21,25 @@ const propertyValueSchema = v.variant('type', [
     }),
     v.check(
       (value) => [value.width, value.height, value.depth].some((current) => current !== null),
-      'Informe ao menos uma medida.',
+      () => t('properties:schema.atLeastOneDimension'),
     ),
   ),
   v.object({
     type: v.literal('weight'),
-    amount: positive('Informe o peso.'),
+    amount: positive(() => t('properties:schema.weightRequired')),
     unit: v.picklist(['g', 'kg']),
   }),
-  v.object({ type: v.literal('money'), amountCents: positive('Informe o valor.') }),
+  v.object({
+    type: v.literal('money'),
+    amountCents: positive(() => t('properties:schema.priceRequired')),
+  }),
   v.object({
     type: v.literal('text'),
     text: v.pipe(
       v.string(),
       v.trim(),
-      v.minLength(1, 'Preencha o detalhe.'),
-      v.maxLength(120, 'Use no máximo 120 caracteres.'),
+      v.minLength(1, () => t('properties:schema.textRequired')),
+      v.maxLength(120, () => t('properties:schema.textMaxLength')),
     ),
   }),
   v.object({ type: v.literal('number'), number: v.number() }),
@@ -46,7 +51,10 @@ const propertyValueSchema = v.variant('type', [
   }),
   v.object({
     type: v.literal('list'),
-    options: v.pipe(v.array(v.string()), v.minLength(1, 'Adicione ao menos uma opção.')),
+    options: v.pipe(
+      v.array(v.string()),
+      v.minLength(1, () => t('properties:schema.optionsRequired')),
+    ),
     selected: v.nullable(v.string()),
   }),
 ]);
@@ -67,14 +75,18 @@ export const propertyFormSchema = v.pipe(
       'condition',
       'custom',
     ]),
-    label: v.pipe(v.string(), v.trim(), v.maxLength(40, 'Use no máximo 40 caracteres.')),
+    label: v.pipe(
+      v.string(),
+      v.trim(),
+      v.maxLength(40, () => t('properties:schema.labelMaxLength')),
+    ),
     value: propertyValueSchema,
   }),
   v.forward(
     v.partialCheck(
       [['kind'], ['label']],
       (input) => input.kind !== 'custom' || input.label.length > 0,
-      'Dê um nome ao detalhe.',
+      () => t('properties:schema.labelRequired'),
     ),
     ['label'],
   ),

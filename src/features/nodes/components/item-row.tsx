@@ -1,4 +1,5 @@
-import { type Href, Link } from 'expo-router';
+import type { Href } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { ItemPreview, NODE_PREVIEW_SIZE } from '@/features/nodes/components/node-preview';
@@ -23,6 +24,7 @@ type ItemRowProps = {
 const THUMBNAIL_SIZE = 40;
 
 export function ItemRow({ node, subtitle, showDate = true, href, menu }: ItemRowProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <ContextMenu
       href={href}
@@ -30,25 +32,23 @@ export function ItemRow({ node, subtitle, showDate = true, href, menu }: ItemRow
       preview={<ItemPreview node={node} />}
       previewSize={NODE_PREVIEW_SIZE}>
       <Pressable
-        accessibilityLabel={`Abrir ${node.title}`}
+        accessibilityLabel={t('nodes:items.open', { title: node.title })}
         accessibilityRole="button"
         className="min-h-14.5 flex-row items-center gap-3 px-4 py-2 active:bg-secondary">
-        <Link.AppleZoom>
-          {node.thumbnailUrl ? (
-            <AppImage
-              accessibilityLabel={`Foto de ${node.title}`}
-              cachePolicy="disk"
-              className="rounded-md bg-secondary"
-              contentFit="cover"
-              recyclingKey={node.id}
-              source={{ uri: node.thumbnailUrl, cacheKey: thumbnailCacheKey(node.thumbnailUrl) }}
-              style={{ width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE }}
-              transition={150}
-            />
-          ) : (
-            <Icon3D name={itemIconOf(node)} size={THUMBNAIL_SIZE} />
-          )}
-        </Link.AppleZoom>
+        {node.thumbnailUrl ? (
+          <AppImage
+            accessibilityLabel={t('nodes:items.photoOf', { title: node.title })}
+            cachePolicy="disk"
+            className="rounded-md bg-secondary"
+            contentFit="cover"
+            recyclingKey={node.id}
+            source={{ uri: node.thumbnailUrl, cacheKey: thumbnailCacheKey(node.thumbnailUrl) }}
+            style={{ width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE }}
+            transition={150}
+          />
+        ) : (
+          <Icon3D name={itemIconOf(node)} size={THUMBNAIL_SIZE} />
+        )}
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-subhead leading-5 text-foreground" numberOfLines={1}>
             {node.title}

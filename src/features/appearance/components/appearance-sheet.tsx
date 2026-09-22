@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { useThemePreference } from '@/features/appearance/hooks/use-theme-preference';
 import {
   THEME_PREFERENCES,
   type ThemePreference,
-  themePreferenceLabels,
 } from '@/features/appearance/services/theme-preference';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Radio } from '@/shared/components/ui/radio';
@@ -24,13 +24,8 @@ const OPTION_ICONS: Record<ThemePreference, AppIconName> = {
   dark: 'moon',
 };
 
-const OPTION_DESCRIPTIONS: Record<ThemePreference, string> = {
-  system: 'Acompanha o tema do aparelho',
-  light: 'Sempre claro',
-  dark: 'Sempre escuro',
-};
-
 export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
+  const { t } = useTranslation(['settings']);
   const { ref, present, dismiss, onDismiss } = useSheet();
   const [preference, setPreference] = useThemePreference();
 
@@ -46,7 +41,7 @@ export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
     <Sheet
       actionLabel=""
       ref={ref}
-      title="Aparência"
+      title={t('settings:appearance.title')}
       onDismiss={() => {
         onDismiss();
         onClose();
@@ -57,7 +52,7 @@ export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
 
           return (
             <Pressable
-              accessibilityLabel={themePreferenceLabels[option]}
+              accessibilityLabel={t(`settings:appearance.options.${option}.title`)}
               accessibilityRole="radio"
               accessibilityState={{ selected, checked: selected }}
               key={option}
@@ -76,10 +71,10 @@ export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
               </View>
               <View className="min-w-0 flex-1">
                 <Text className="font-sans-semibold text-base text-foreground">
-                  {themePreferenceLabels[option]}
+                  {t(`settings:appearance.options.${option}.title`)}
                 </Text>
                 <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">
-                  {OPTION_DESCRIPTIONS[option]}
+                  {t(`settings:appearance.options.${option}.description`)}
                 </Text>
               </View>
               <Radio selected={selected} />

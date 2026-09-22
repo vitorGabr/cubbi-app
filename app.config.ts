@@ -4,6 +4,11 @@ const PROJECT_ID = '8bbad51b-65e6-4f3f-9212-019d0e81a167';
 const VERSION = '2.0.2';
 const WEB_DOMAINS = ['www.cubbi.site', 'cubbi.site'];
 const EMAIL_SIGN_IN_PATH = '/entrar';
+const NATIVE_LOCALES = {
+  'pt-BR': './src/shared/i18n/native/pt-BR.json',
+  en: './src/shared/i18n/native/en.json',
+  es: './src/shared/i18n/native/es.json',
+};
 
 export default (): ExpoConfig => {
   return {
@@ -15,6 +20,7 @@ export default (): ExpoConfig => {
     scheme: 'ondetaapp',
     userInterfaceStyle: 'automatic',
     owner: 'vitor-org',
+    locales: NATIVE_LOCALES,
     runtimeVersion: { policy: 'fingerprint' },
     updates: {
       url: `https://u.expo.dev/${PROJECT_ID}`,

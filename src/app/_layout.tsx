@@ -25,9 +25,11 @@ import { AppProviders } from '@/shared/components/app-providers';
 import { SplashView } from '@/shared/components/ui/splash-view';
 import { useColors } from '@/shared/hooks/use-colors';
 import { useNavigationTheme } from '@/shared/hooks/use-navigation-theme';
+import { initializeLocale } from '@/shared/i18n/locale-runtime';
 
 void SplashScreen.preventAutoHideAsync();
 initializeThemePreference();
+initializeLocale();
 
 function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

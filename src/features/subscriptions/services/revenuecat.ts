@@ -3,6 +3,7 @@ import Purchases, { LOG_LEVEL, type PurchasesStoreProduct } from 'react-native-p
 
 import { resolveRevenueCatApiKey } from '@/features/subscriptions/services/revenuecat-api-key';
 import { env } from '@/shared/config/env';
+import { t } from '@/shared/i18n/translate';
 
 export type RevenueCatPackagePeriod = 'monthly' | 'annual' | 'other';
 
@@ -162,7 +163,7 @@ export async function purchaseRevenueCatPackage(packageIdentifier: string): Prom
   );
 
   if (packageToPurchase === undefined) {
-    throw new Error('O plano selecionado não está disponível no momento.');
+    throw new Error(t('subscriptions:errors.planUnavailable'));
   }
 
   try {

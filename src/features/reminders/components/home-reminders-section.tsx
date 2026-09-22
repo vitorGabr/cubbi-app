@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
 import {
@@ -19,9 +20,11 @@ type HomeRemindersSectionProps = {
 };
 
 export function HomeRemindersSection({ reminders }: HomeRemindersSectionProps) {
+  const { t } = useTranslation(['reminders', 'common']);
+
   return (
     <View className="gap-3">
-      <SectionTitle title="Lembretes" />
+      <SectionTitle title={t('reminders:home.title')} />
       {reminders.length === 0 ? (
         <RemindersEmptyCard />
       ) : (
@@ -47,19 +50,21 @@ export function HomeRemindersSection({ reminders }: HomeRemindersSectionProps) {
 }
 
 function RemindersEmptyCard() {
+  const { t } = useTranslation(['reminders', 'common']);
+
   return (
     <Card className="flex-row items-center gap-3 py-4 pl-5 pr-3" variant="accent">
       <View className="min-w-0 flex-1 gap-1">
         <Text className="font-sans-extrabold text-body leading-5.5 tracking-snug text-foreground">
-          Nada pra lembrar por enquanto
+          {t('reminders:home.emptyTitle')}
         </Text>
         <Text className="font-sans text-footnote leading-4.5 text-muted-foreground">
-          Marque um item pra confirmar onde ele está, devolver ou não perder a validade.
+          {t('reminders:home.emptyBody')}
         </Text>
         <Button
           className="mt-2.5 self-start"
           icon="bell"
-          label="Escolher um item"
+          label={t('reminders:home.emptyAction')}
           size="sm"
           onPress={() => router.push('/search')}
         />

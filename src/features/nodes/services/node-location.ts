@@ -1,6 +1,5 @@
 import type { NodeListItem } from '@/features/nodes/types/node.types';
-
-export const noLocationLabel = 'Sem local';
+import { t } from '@/shared/i18n/translate';
 
 const locationSeparator = ' · ';
 
@@ -27,7 +26,7 @@ export function buildNodeIndex(...lists: (readonly NodeListItem[] | undefined)[]
 
 export function nodeLocationLabel(node: Pick<NodeListItem, 'parentId'>, index: NodeIndex): string {
   if (!node.parentId) {
-    return noLocationLabel;
+    return t('nodes:search.noLocation');
   }
 
   const titles: string[] = [];

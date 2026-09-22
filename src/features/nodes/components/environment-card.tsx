@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { EnvironmentPreview, NODE_PREVIEW_SIZE } from '@/features/nodes/components/node-preview';
@@ -20,6 +21,7 @@ type EnvironmentCardProps = {
 };
 
 export function EnvironmentCard({ node, menu }: EnvironmentCardProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <ContextMenu
       href={`/environments/${node.id}`}
@@ -27,7 +29,7 @@ export function EnvironmentCard({ node, menu }: EnvironmentCardProps) {
       preview={<EnvironmentPreview node={node} />}
       previewSize={NODE_PREVIEW_SIZE}>
       <Pressable
-        accessibilityLabel={`Abrir ${node.title}`}
+        accessibilityLabel={t('nodes:environments.open', { title: node.title })}
         accessibilityRole="button"
         className={cn(
           'flex-1 gap-2 rounded-xl px-3.5 py-3 active:opacity-80',

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { signOut } from '@/features/auth/services/apis';
@@ -17,6 +18,7 @@ import { openUrl } from '@/shared/lib/open-url';
 import { ApiRequestError } from '@/shared/services/api-error';
 
 export default function DeleteAccountScreen() {
+  const { t } = useTranslation(['settings', 'common']);
   const deletion = useDeleteAccountMutation();
   const { refreshSession } = useAuthSession();
   const [deleted, setDeleted] = useState(false);
@@ -25,26 +27,26 @@ export default function DeleteAccountScreen() {
   async function removeAccount(): Promise<void> {
     setError(undefined);
     try {
-      await deletion.mutateAsync();
+      await deletion.mutateAsync(t('settings:deleteAccount.confirmationWord'));
       setDeleted(true);
     } catch (cause: unknown) {
       setError(
         cause instanceof ApiRequestError && cause.statusCode === 409
-          ? 'Entre novamente com Apple e volte aqui para excluir sua conta.'
-          : 'Não foi possível concluir a exclusão. Verifique sua conexão e tente novamente.',
+          ? t('settings:deleteAccount.appleReauthError')
+          : t('settings:deleteAccount.genericError'),
       );
     }
   }
 
   function confirmDeletion(): void {
-    Alert.alert(
-      'Excluir sua conta definitivamente?',
-      'Seus ambientes, itens, fotos e lembretes serão excluídos. Esta ação não pode ser desfeita.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Excluir conta', style: 'destructive', onPress: () => void removeAccount() },
-      ],
-    );
+    Alert.alert(t('settings:deleteAccount.confirmTitle'), t('settings:deleteAccount.confirmBody'), [
+      { text: t('common:cancel'), style: 'cancel' },
+      {
+        text: t('settings:deleteAccount.confirmAction'),
+        style: 'destructive',
+        onPress: () => void removeAccount(),
+      },
+    ]);
   }
 
   async function finish(): Promise<void> {
@@ -63,38 +65,42 @@ export default function DeleteAccountScreen() {
         <ScreenHeader
           showBack={!deleted}
           subtitle={
-            deleted ? 'Seu acesso e seus dados foram removidos.' : 'A exclusão é permanente.'
+            deleted
+              ? t('settings:deleteAccount.deletedSubtitle')
+              : t('settings:deleteAccount.subtitle')
           }
-          title={deleted ? 'Conta excluída' : 'Excluir conta'}
+          title={
+            deleted ? t('settings:deleteAccount.deletedTitle') : t('settings:deleteAccount.title')
+          }
         />
         {deleted ? (
           <>
             <Text className="font-sans text-subhead leading-6 text-muted-foreground">
-              As fotos serão apagadas do armazenamento em segundo plano. Uma assinatura ativa deve
-              ser cancelada na loja.
+              {t('settings:deleteAccount.deletedBody')}
             </Text>
             <View className="flex-1" />
-            <Button label="Voltar para entrar" onPress={() => void finish()} />
+            <Button
+              label={t('settings:deleteAccount.backToSignIn')}
+              onPress={() => void finish()}
+            />
           </>
         ) : (
           <>
             <Text className="font-sans text-subhead leading-6 text-muted-foreground">
-              Vamos excluir sua conta, seus ambientes, itens, fotos, lixeira e lembretes. Você será
-              desconectado de todos os dispositivos e não poderá recuperar esses dados.
+              {t('settings:deleteAccount.intro')}
             </Text>
             <Card className="gap-3 p-4" variant="outlined">
               <View className="flex-row items-center gap-3">
                 <Icon3D name="caixa-aberta" size={36} />
                 <Text className="min-w-0 flex-1 font-sans-bold text-subhead text-foreground">
-                  Tem uma assinatura ativa?
+                  {t('settings:deleteAccount.subscriptionTitle')}
                 </Text>
               </View>
               <Text className="font-sans text-sm leading-5 text-muted-foreground">
-                Excluir a conta não cancela a cobrança da App Store ou Google Play. Cancele a
-                assinatura na loja para evitar novas cobranças.
+                {t('settings:deleteAccount.subscriptionBody')}
               </Text>
               <Button
-                label="Gerenciar assinatura na loja"
+                label={t('settings:deleteAccount.manageSubscription')}
                 size="md"
                 variant="secondary"
                 onPress={() => void openUrl(STORE_SUBSCRIPTIONS_URL)}
@@ -103,7 +109,7 @@ export default function DeleteAccountScreen() {
             <FormError message={error} />
             <View className="flex-1" />
             <Button
-              label="Excluir minha conta"
+              label={t('settings:deleteAccount.submit')}
               pending={deletion.isPending}
               variant="danger"
               onPress={confirmDeletion}

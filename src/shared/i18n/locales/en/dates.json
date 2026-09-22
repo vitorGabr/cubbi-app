@@ -1,0 +1,14 @@
+{
+  "patterns": {
+    "full": "MMM d, yyyy",
+    "compact": "MMM d, yyyy",
+    "compactDateTime": "MMM d, yyyy', at' HH:mm",
+    "monthYear": "MMM yyyy"
+  },
+  "justNow": "just now",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "daysAgo_zero": "{{count}} days",
+  "daysAgo_one": "{{count}} day",
+  "daysAgo_other": "{{count}} days"
+}

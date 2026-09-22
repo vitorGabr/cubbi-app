@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import type { ReminderPreset } from '@/features/reminders/services/reminder-presets';
@@ -22,6 +23,7 @@ export function ReminderWhenGrid({
   onSelectPreset,
   onPickCustom,
 }: ReminderWhenGridProps) {
+  const { t } = useTranslation(['reminders', 'common']);
   const customSelected = selection.kind === 'custom';
 
   return (
@@ -38,7 +40,7 @@ export function ReminderWhenGrid({
       ))}
 
       <Pressable
-        accessibilityLabel="Escolher data"
+        accessibilityLabel={t('reminders:whenGrid.pickDate')}
         accessibilityRole="button"
         accessibilityState={{ selected: customSelected }}
         className={cn(
@@ -57,7 +59,7 @@ export function ReminderWhenGrid({
             customSelected ? 'text-primary' : 'text-foreground',
           )}
           numberOfLines={2}>
-          {customSelected && customHint ? customHint : 'Escolher data'}
+          {customSelected && customHint ? customHint : t('reminders:whenGrid.pickDate')}
         </Text>
       </Pressable>
     </View>

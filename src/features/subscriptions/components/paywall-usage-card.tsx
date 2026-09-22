@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import type { PaywallUsage } from '@/features/subscriptions/services/paywall-copy';
@@ -14,6 +15,7 @@ const tiles: { name: Icon3DName; faded: boolean }[] = [
 ];
 
 export function PaywallUsageCard({ usage }: { usage: PaywallUsage }) {
+  const { t } = useTranslation(['subscriptions', 'common']);
   const full = usage.used >= usage.limit;
   const percent = Math.round(Math.min(1, Math.max(0, usage.used / usage.limit)) * 100);
 
@@ -21,7 +23,7 @@ export function PaywallUsageCard({ usage }: { usage: PaywallUsage }) {
     <View className="rounded-panel bg-surface-usage px-4.5 pb-4.5 pt-4">
       <View className="flex-row items-baseline justify-between gap-3">
         <Text className="font-sans-bold text-footnote text-muted-foreground">
-          Itens cadastrados
+          {t('subscriptions:usageCard.title')}
         </Text>
         <Text className="font-sans-extrabold text-subhead text-foreground">
           {usage.used} / {formatUsageLimit(usage.limit)}
@@ -61,7 +63,7 @@ export function PaywallUsageCard({ usage }: { usage: PaywallUsage }) {
             strokeWidth={2.2}
           />
           <Text className="font-sans-bold text-xs text-muted-foreground-2" numberOfLines={1}>
-            Bloqueado
+            {t('subscriptions:usageCard.locked')}
           </Text>
         </View>
       </View>

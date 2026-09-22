@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { ItemPreview, NODE_PREVIEW_SIZE } from '@/features/nodes/components/node-preview';
@@ -29,6 +30,7 @@ export function SearchResultCard({
   onPress,
   menu,
 }: SearchResultCardProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <ContextMenu
       href={`/nodes/${node.id}`}
@@ -37,12 +39,12 @@ export function SearchResultCard({
       previewSize={NODE_PREVIEW_SIZE}
       onPress={onPress}>
       <Pressable
-        accessibilityLabel={`Abrir ${node.title}`}
+        accessibilityLabel={t('nodes:items.open', { title: node.title })}
         accessibilityRole="button"
         className="flex-row items-center gap-3.5 rounded-xl border border-border-soft bg-card px-3.5 py-3 shadow-card active:bg-secondary">
         {node.thumbnailUrl ? (
           <AppImage
-            accessibilityLabel={`Foto de ${node.title}`}
+            accessibilityLabel={t('nodes:items.photoOf', { title: node.title })}
             cachePolicy="disk"
             className="rounded-md bg-secondary"
             contentFit="cover"

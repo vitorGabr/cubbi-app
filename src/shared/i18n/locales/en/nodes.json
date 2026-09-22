@@ -1,0 +1,437 @@
+{
+  "tabs": {
+    "home": "Home",
+    "add": "Add",
+    "more": "More"
+  },
+  "home": {
+    "searchLabel": "Search for an item",
+    "searchPlaceholder": "Search for an item...",
+    "myEnvironments": "My spaces",
+    "seeAll": "See all",
+    "recentItems": "Recent items",
+    "noItemsTitle": "No items stored yet",
+    "noItemsBody": "Tap “Add” to photograph your first item.",
+    "emptyTitle": "Your home starts here",
+    "emptyDescription": "Start by creating a space, like Bedroom or Kitchen, and store your items in it.",
+    "emptyAction": "Create first space",
+    "settings": "Settings"
+  },
+  "environments": {
+    "itemCount_zero": "No items",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "environmentCount_zero": "{{count}} spaces",
+    "environmentCount_one": "{{count}} space",
+    "environmentCount_other": "{{count}} spaces",
+    "listTitle": "My spaces",
+    "loading": "Loading spaces...",
+    "loadingOne": "Loading space...",
+    "opening": "Opening space...",
+    "loadingItems": "Loading items...",
+    "emptyTitle": "No spaces yet",
+    "emptyDescription": "Spaces are the places in your home: Bedroom, Kitchen, Garage. Create the first one.",
+    "create": "Create space",
+    "createNew": "Create new space",
+    "newCard": "+ New space",
+    "createNow": "Create now",
+    "newTitle": "New space",
+    "newSubtitle": "A place in your home to store items.",
+    "editTitle": "Edit space",
+    "open": "Open {{title}}",
+    "form": {
+      "nameLabel": "Space name",
+      "namePlaceholder": "E.g. Bedroom, Kitchen, Garage",
+      "iconLabel": "Space icon",
+      "saveChanges": "Save changes",
+      "nameRequired": "Enter the space name.",
+      "nameMax": "Use at most 200 characters.",
+      "iconRequired": "Choose an icon."
+    },
+    "quickCreate": {
+      "nameLabel": "New space name",
+      "namePlaceholder": "E.g. Garage",
+      "create": "Create"
+    },
+    "header": {
+      "moreOptions": "More options",
+      "searchIn": "Search in {{title}}",
+      "searchHere": "Search in this space",
+      "items": "Items"
+    },
+    "detail": {
+      "addItem": "Add item",
+      "emptyTitle": "Nothing stored yet",
+      "emptyDescription": "Photograph or describe the first item stored here."
+    },
+    "actions": {
+      "edit": "Edit space",
+      "editDescription": "Change name and icon",
+      "trash": "Delete",
+      "trashDescription": "Goes to the trash with everything inside",
+      "confirmTitle": "Delete space?",
+      "confirmBody": "“{{title}}” and the items stored in it will go to the trash. You can restore them later.",
+      "trashFailed": "Could not delete"
+    },
+    "picker": {
+      "title": "Where is it?",
+      "confirm": "Confirm",
+      "searchPlaceholder": "Search spaces",
+      "noMatch": "No space matching “{{query}}”."
+    }
+  },
+  "items": {
+    "allTitle": "All items",
+    "countSubtitle_zero": "{{count}}{{plus}} items, newest to oldest",
+    "countSubtitle_one": "{{count}}{{plus}} item, newest to oldest",
+    "countSubtitle_other": "{{count}}{{plus}} items, newest to oldest",
+    "loading": "Loading items...",
+    "loadingOne": "Loading item...",
+    "loadingSkeleton": "Loading this item",
+    "emptyTitle": "No items yet",
+    "emptyDescription": "Tap “Add” to photograph and store your first item.",
+    "addItem": "Add item",
+    "editTitle": "Edit item",
+    "open": "Open {{title}}",
+    "photoOf": "Photo of {{title}}",
+    "saved": {
+      "title": "Item saved!",
+      "subtitle": "Now you know where it is.",
+      "addAnother": "Add another",
+      "goHome": "Back to home"
+    }
+  },
+  "itemDetails": {
+    "savedBadge": "Saved {{relativeDate}}",
+    "inLabel": "Stored in",
+    "inEnvironment": "Stored in {{title}}",
+    "noEnvironment": "No space",
+    "insideTitle": "Inside this item",
+    "add": "Add",
+    "history": "History",
+    "movedTo": "Moved to {{title}}",
+    "createdIn": "Added in {{title}}",
+    "outsideEnvironment": "outside any space",
+    "move": "Moved somewhere else",
+    "edit": "Edit item",
+    "photoNOf": "Photo {{index}} of {{total}} of {{title}}",
+    "deletePhotoTitle": "Delete photo?",
+    "deletePhotoBody": "The photo will be removed permanently.",
+    "deleteFailed": "Could not delete",
+    "moveFailed": "Could not move"
+  },
+  "itemActions": {
+    "edit": "Edit item",
+    "editDescription": "Name, icon and note",
+    "managePhotos": "Manage photos",
+    "noPhotos": "No photos yet",
+    "photosDescription_zero": "{{count}} photos · cover and order",
+    "photosDescription_one": "{{count}} photo · cover and order",
+    "photosDescription_other": "{{count}} photos · cover and order",
+    "move": "Moved somewhere else",
+    "moveDescription": "Choose another space",
+    "remind": "Remind me about this item",
+    "trash": "Delete item",
+    "trashDescription": "Goes to the trash",
+    "confirmTitle": "Delete item?",
+    "confirmBody": "“{{title}}” will go to the trash. You can restore it later.",
+    "trashFailed": "Could not delete"
+  },
+  "nodeActions": {
+    "open": "Open",
+    "edit": "Edit",
+    "editDescription": "Name, icon and note",
+    "trash": "Delete",
+    "trashDescription": "Goes to the trash",
+    "confirmTitle": "Move to trash?",
+    "confirmBody": "“{{title}}” and everything stored inside will go with it. You can restore it later.",
+    "move": "Move",
+    "trashFailed": "Could not delete"
+  },
+  "itemForm": {
+    "iconLabel": "Icon",
+    "iconHint": "The icon shows up in lists when the item has no photo.",
+    "nameLabel": "Item name",
+    "namePlaceholder": "E.g. House keys",
+    "whereLabel": "Where is it?",
+    "wherePlaceholder": "Choose a space",
+    "noteLabel": "Note",
+    "notePlaceholder": "E.g. top drawer, blue box",
+    "noteHint": "The note is optional. Say the exact spot to find it faster.",
+    "saveChanges": "Save changes",
+    "titleRequired": "Enter the item name.",
+    "titleMax": "Use at most 200 characters.",
+    "descriptionMax": "Use at most 2,000 characters.",
+    "parentRequired": "Choose which space the item is in.",
+    "iconRequired": "Choose an icon."
+  },
+  "itemWizard": {
+    "next": "Continue",
+    "save": "Save item",
+    "header": {
+      "close": "Close",
+      "back": "Back",
+      "skip": "Skip",
+      "stepOf": "{{current}} of {{total}}",
+      "stepLabel": "Step {{current}} of {{total}}"
+    },
+    "visualStep": {
+      "title": "What does it look like?",
+      "subtitle": "Take a photo or choose an icon.",
+      "orIcon": "or an icon",
+      "more": "More",
+      "moreIcons": "See more icons"
+    },
+    "nameStep": {
+      "title": "What is the item called?",
+      "subtitle": "Use the name you remember when looking for it.",
+      "placeholder": "E.g. House keys"
+    },
+    "locationStep": {
+      "title": "Where is “{{itemTitle}}”?",
+      "titleFallback": "Where is the item?",
+      "subtitle": "Choose the space where you stored it."
+    },
+    "noteStep": {
+      "title": "Any notes?",
+      "subtitle": "Describe the exact spot. This is optional.",
+      "placeholder": "E.g. top drawer, inside the blue box",
+      "suggestions": ["Top drawer", "Shelf", "Box", "Coat pocket"],
+      "summary": "Summary",
+      "noName": "No name",
+      "noEnvironment": "No space"
+    },
+    "propertiesFailedTitle": "Item saved, but some details were not",
+    "propertiesFailedBody": "Open the item to add them again.",
+    "photosOrderFailedTitle": "Item saved, but the photo order was not",
+    "photosNotSentTitle_zero": "Item saved, but {{count}} photos were not uploaded",
+    "photosNotSentTitle_one": "Item saved, but {{count}} photo was not uploaded",
+    "photosNotSentTitle_other": "Item saved, but {{count}} photos were not uploaded",
+    "continueWithoutPhotos": "Continue without them",
+    "retryPhotos": "Try again"
+  },
+  "itemIconPicker": {
+    "chooseIcon": "Choose the item icon",
+    "sheetTitle": "Choose icon",
+    "useIcon": "Use this icon",
+    "searchPlaceholder": "Search icons",
+    "all": "All",
+    "recent": "Recent",
+    "results": "Results",
+    "noMatch": "No icon matching “{{query}}”."
+  },
+  "itemIconCategories": {
+    "casa": "Home",
+    "eletronicos": "Electronics",
+    "ferramentas": "Tools",
+    "viagem": "Travel",
+    "pessoal": "Personal"
+  },
+  "itemIcons": {
+    "chave": {
+      "label": "Key",
+      "suggestions": ["House keys", "Car keys", "Spare keys", "Gate keys"]
+    },
+    "fone-de-ouvido": {
+      "label": "Headphones",
+      "suggestions": ["Headphones", "Bluetooth earbuds", "Work headset"]
+    },
+    "livro": {
+      "label": "Book",
+      "suggestions": ["Book", "Notebook", "Planner"]
+    },
+    "caixa-de-ferramentas": {
+      "label": "Tools",
+      "suggestions": ["Toolbox", "Drill", "Screw kit"]
+    },
+    "mochila": {
+      "label": "Backpack",
+      "suggestions": ["Backpack", "Travel backpack", "Bag"]
+    },
+    "mala-de-viagem": {
+      "label": "Suitcase",
+      "suggestions": ["Large suitcase", "Hand luggage", "Carry-on"]
+    },
+    "caixa-aberta": {
+      "label": "Box",
+      "suggestions": ["Memory box", "Cable box", "Photo box"]
+    },
+    "pilhas": {
+      "label": "Batteries",
+      "suggestions": ["Batteries", "AA batteries", "Rechargeable batteries"]
+    },
+    "controle-remoto": {
+      "label": "Remote control",
+      "suggestions": ["TV remote", "AC remote", "Gate remote"]
+    },
+    "carregador": {
+      "label": "Charger",
+      "suggestions": ["Phone charger", "Laptop charger", "USB cable"]
+    },
+    "camera": {
+      "label": "Camera",
+      "suggestions": ["Camera", "Photo camera", "Camera lens"]
+    },
+    "lanterna": {
+      "label": "Flashlight",
+      "suggestions": ["Flashlight", "Emergency flashlight"]
+    },
+    "chave-de-boca": {
+      "label": "Wrench",
+      "suggestions": ["Wrench", "Adjustable wrench", "Wrench set"]
+    },
+    "tesoura": {
+      "label": "Scissors",
+      "suggestions": ["Scissors", "Kitchen scissors", "Box cutter"]
+    },
+    "kit-de-costura": {
+      "label": "Sewing kit",
+      "suggestions": ["Sewing kit", "Needles and thread", "Buttons"]
+    },
+    "guarda-chuva": {
+      "label": "Umbrella",
+      "suggestions": ["Umbrella", "Raincoat"]
+    },
+    "carro": {
+      "label": "Car",
+      "suggestions": ["Car documents", "Spare tire", "Car jack"]
+    },
+    "tenis": {
+      "label": "Sneakers",
+      "suggestions": ["Running shoes", "White sneakers", "Flip-flops"]
+    },
+    "oculos": {
+      "label": "Glasses",
+      "suggestions": ["Sunglasses", "Prescription glasses", "Spare glasses"]
+    },
+    "documentos": {
+      "label": "Documents",
+      "suggestions": ["Passport", "Documents", "Certificates"]
+    },
+    "remedios": {
+      "label": "Medicine",
+      "suggestions": ["Medicine", "Medicine box", "Vitamins"]
+    },
+    "panela": {
+      "label": "Pot",
+      "suggestions": ["Pressure cooker", "Frying pan", "Cake pan"]
+    },
+    "cabide": {
+      "label": "Hanger",
+      "suggestions": ["Hangers", "Party outfit", "Winter coat"]
+    },
+    "bloco-de-notas": {
+      "label": "Notepad",
+      "suggestions": ["Notepad", "Sticky notes", "Recipe notebook"]
+    },
+    "lapis": {
+      "label": "Pencil",
+      "suggestions": ["Pencil", "Pens", "Pencil case"]
+    },
+    "cama": {
+      "label": "Bed",
+      "suggestions": ["Bed sheets", "Extra pillow", "Duvet"]
+    },
+    "sofa": {
+      "label": "Sofa",
+      "suggestions": ["Sofa blanket", "Cushions", "Sofa cover"]
+    }
+  },
+  "photos": {
+    "addPhoto": "Add photo",
+    "addPhotoPremium": "Add photo, Premium feature",
+    "addPhotos": "Add photos",
+    "addPhotosPremium": "Add photos, Premium feature",
+    "addMore": "Add more photos",
+    "addMorePremium": "Add more photos, Premium feature",
+    "more": "More",
+    "stripTitle": "PHOTOS OF THIS ITEM",
+    "reorder": "Reorder",
+    "removePhoto": "Remove photo",
+    "cover": "COVER",
+    "premium": "PREMIUM",
+    "coverPhoto": "Cover photo",
+    "setAsCover": "Set as cover",
+    "dragHint": "Press and hold, then drag to change the order",
+    "featured": "Featured photo",
+    "viewPhoto": "View this photo",
+    "deleteThisPhoto": "Delete this photo",
+    "takeItemPhoto": "Take a photo of the item",
+    "pickFromGallery": "Choose photo from gallery",
+    "orGallery": "or choose from gallery",
+    "photoNOfItem": "Photo {{current}} of {{total}} of the item",
+    "countWithCover_zero": "{{count}} photos · the first one is the cover",
+    "countWithCover_one": "{{count}} photo · it is the cover",
+    "countWithCover_other": "{{count}} photos · the first one is the cover",
+    "itemPhotos": "Item photos",
+    "itemPhoto": "Item photo",
+    "noPhotosYet": "No photos yet",
+    "countOfMax": "{{current}} of {{max}} photos",
+    "count_zero": "{{count}} photos",
+    "count_one": "{{count}} photo",
+    "count_other": "{{count}} photos",
+    "itemPhotosLabel": "Item photos, {{summary}}",
+    "missingTitle": "The photos are no longer open",
+    "missingDescription": "Open the item again to continue with the photos.",
+    "saving": "Saving…",
+    "uploading": "Uploading {{current}} of {{total}}…",
+    "discardTitle": "Discard changes?",
+    "discardBody": "The changes to the photos will not be saved.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard",
+    "someFailedTitle": "Some photos were not saved",
+    "notNow": "Not now",
+    "retry": "Try again",
+    "saveFailed": "Could not save the photos",
+    "limitTitle": "Photo limit",
+    "limitBody": "Each item holds up to {{max}} photos.",
+    "galleryUnavailableTitle": "Gallery unavailable",
+    "galleryUnavailableBody": "Could not open the gallery. Try again.",
+    "imageTooLarge": "The image must be at most 10 MB.",
+    "uploadIncomplete": "The photo did not finish uploading. Try again.",
+    "camera": {
+      "permissionText": "Allow the camera to photograph the item. You can also choose photos from the gallery.",
+      "allow": "Allow camera",
+      "openSettings": "Open settings",
+      "openFailed": "Could not open the camera. You can choose photos from the gallery.",
+      "captureFailed": "Could not take the photo. Try again.",
+      "close": "Close camera",
+      "flash": "Flash: {{label}}",
+      "flashAuto": "Auto",
+      "flashOn": "On",
+      "flashOff": "Off",
+      "flip": "Switch camera",
+      "hintPremium": "Take as many photos of the item as you like",
+      "hint": "Take a photo of the item",
+      "gallery": "Choose from gallery",
+      "shoot": "Take photo",
+      "use_zero": "Use {{count}} photos",
+      "use_one": "Use {{count}} photo",
+      "use_other": "Use {{count}} photos"
+    },
+    "manage": {
+      "title": "Item photos",
+      "ok": "OK",
+      "hint": "Tap a photo to set it as the cover. Press and hold, then drag to reorder.",
+      "takePhoto": "Take photo",
+      "gallery": "Gallery"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search for an item...",
+    "recentTitle": "Recent searches",
+    "clear": "Clear",
+    "searchFor": "Search {{term}}",
+    "forget": "Remove {{term}} from recent searches",
+    "resultCount_zero": "{{count}} results",
+    "resultCount_one": "{{count}} result",
+    "resultCount_other": "{{count}} results",
+    "searching": "Searching...",
+    "emptyTitle": "Nothing found",
+    "emptyDescription": "No item matching “{{query}}”. Check the spelling or add it now so you never lose it again.",
+    "createAction": "Add “{{query}}”",
+    "all": "All",
+    "noLocation": "No location"
+  }
+}

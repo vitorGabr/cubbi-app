@@ -1,0 +1,96 @@
+{
+  "home": {
+    "title": "Reminders",
+    "emptyTitle": "Nothing to remember for now",
+    "emptyBody": "Flag an item to confirm where it is, return it or not miss its expiry date.",
+    "emptyAction": "Pick an item"
+  },
+  "node": {
+    "title": "Reminders",
+    "add": "Add reminder",
+    "addLabel": "Remind me about this item",
+    "cancelTitle": "Remove reminder?",
+    "cancelBody": "You'll stop getting the alert for this item.",
+    "keep": "Keep",
+    "cancelErrorTitle": "Could not remove"
+  },
+  "card": {
+    "hint": "Tap to change this reminder",
+    "remove": "Remove reminder",
+    "recurrence": {
+      "never": "Once",
+      "monthly": "Every month",
+      "yearly": "Every year"
+    }
+  },
+  "preview": {
+    "hint": "Tap to open the item"
+  },
+  "datePicker": {
+    "title": "Pick date and time",
+    "done": "Done"
+  },
+  "recurrence": {
+    "never": "Never",
+    "monthly": "Monthly",
+    "yearly": "Yearly"
+  },
+  "sheet": {
+    "title": "Remind me about this item",
+    "purpose": "What for?",
+    "when": "When",
+    "repeat": "Repeat",
+    "save": "Save reminder",
+    "create": "Create reminder"
+  },
+  "timeField": {
+    "accessibility": "Default reminder time: {{value}}",
+    "title": "Default time",
+    "description": "used by the \"Today\", \"Tomorrow\" and \"In 30 days\" shortcuts"
+  },
+  "whenGrid": {
+    "pickDate": "Pick a date"
+  },
+  "kinds": {
+    "confirm": {
+      "label": "Confirm it's still here",
+      "shortLabel": "Confirm the place",
+      "description": "Keeps the record from going stale"
+    },
+    "return": {
+      "label": "Return / use the item",
+      "shortLabel": "Return or use",
+      "description": "E.g. return the drill to the neighbor"
+    },
+    "expiry": {
+      "label": "Expiry / due date",
+      "shortLabel": "Expiry",
+      "description": "Medicine, documents, food"
+    }
+  },
+  "due": {
+    "overdue": "Overdue",
+    "today": "Today, {{time}}",
+    "tomorrow": "Tomorrow, {{time}}",
+    "inDays_zero": "In {{count}} days",
+    "inDays_one": "In {{count}} day",
+    "inDays_other": "In {{count}} days",
+    "shortDatePattern": "MMM d"
+  },
+  "presets": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "in30Days": "In 30 days",
+    "tomorrowHintPattern": "EEEEEE, HH:mm",
+    "in30DaysHintPattern": "EEEEEE, MMM d"
+  },
+  "preferences": {
+    "title": "Reminders",
+    "subtitle": "When to alert you about your items.",
+    "savedTitle": "Reminders updated",
+    "savedBody": "Upcoming reminders will use this time.",
+    "timezone": "Time zone",
+    "timezoneChanged": "Saved as {{saved}}. Save to switch to this device's time zone.",
+    "timezoneDetected": "Detected from this device."
+  }
+}

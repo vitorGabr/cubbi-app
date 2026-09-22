@@ -1,5 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { Alert, FlatList, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { useTrashNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import {
@@ -29,6 +30,7 @@ import { formatRelativeDate } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export default function TrashScreen() {
+  const { t } = useTranslation(['settings', 'common']);
   const trashQuery = useTrashNodesQuery();
   const pullToRefresh = usePullToRefresh(() => trashQuery.refetch());
   const restoreMutation = useRestoreNodeMutation();
@@ -38,24 +40,24 @@ export default function TrashScreen() {
     void restoreMutation
       .mutateAsync(node.id)
       .catch((error: unknown) =>
-        Alert.alert('Não foi possível restaurar', getApiErrorMessage(error)),
+        Alert.alert(t('settings:trash.restoreErrorTitle'), getApiErrorMessage(error)),
       );
   }
 
   function confirmPurge(node: NodeListItem): void {
     Alert.alert(
-      'Excluir de vez?',
-      `“${node.title}” e tudo o que está dentro serão apagados permanentemente.`,
+      t('settings:trash.purgeTitle'),
+      t('settings:trash.purgeBody', { title: node.title }),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('common:cancel'), style: 'cancel' },
         {
-          text: 'Excluir',
+          text: t('common:delete'),
           style: 'destructive',
           onPress: () => {
             void purgeMutation
               .mutateAsync(node.id)
               .catch((error: unknown) =>
-                Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
+                Alert.alert(t('settings:trash.purgeErrorTitle'), getApiErrorMessage(error)),
               );
           },
         },
@@ -107,8 +109,14 @@ export default function TrashScreen() {
                   <Text
                     className="mt-0.5 font-sans text-footnote text-muted-foreground"
                     numberOfLines={1}>
-                    {environment ? `Ambiente · ${itemCountLabel(item.childrenCount)}` : 'Item'}
-                    {item.archivedAt ? ` · excluído ${formatRelativeDate(item.archivedAt)}` : ''}
+                    {environment
+                      ? `${t('settings:trash.environment')} · ${itemCountLabel(item.childrenCount)}`
+                      : t('settings:trash.item')}
+                    {item.archivedAt
+                      ? t('settings:trash.deletedAt', {
+                          relativeDate: formatRelativeDate(item.archivedAt),
+                        })
+                      : ''}
                   </Text>
                 </View>
               </View>
@@ -117,7 +125,7 @@ export default function TrashScreen() {
                   className="flex-1"
                   disabled={isBusy}
                   icon="restore"
-                  label="Restaurar"
+                  label={t('settings:trash.restore')}
                   pending={restoringId === item.id}
                   size="sm"
                   variant="secondary"
@@ -127,7 +135,7 @@ export default function TrashScreen() {
                   className="flex-1"
                   disabled={isBusy}
                   icon="delete"
-                  label="Excluir de vez"
+                  label={t('settings:trash.purge')}
                   pending={purgingId === item.id}
                   size="sm"
                   variant="outline"
@@ -140,21 +148,18 @@ export default function TrashScreen() {
         showsVerticalScrollIndicator={false}
         onRefresh={pullToRefresh.onRefresh}
         ListHeaderComponent={
-          <ScreenHeader
-            subtitle="O que está aqui pode ser restaurado ou apagado de vez."
-            title="Lixeira"
-          />
+          <ScreenHeader subtitle={t('settings:trash.subtitle')} title={t('settings:trash.title')} />
         }
         ListEmptyComponent={
           trashQuery.isLoading ? (
-            <LoadingState label="Abrindo a lixeira..." />
+            <LoadingState label={t('settings:trash.loading')} />
           ) : trashQuery.isError ? (
             <ErrorState error={trashQuery.error} onRetry={() => void trashQuery.refetch()} />
           ) : (
             <EmptyState
-              description="Itens e ambientes excluídos aparecem aqui até você apagá-los de vez."
+              description={t('settings:trash.emptyDescription')}
               icon3d="caixa-aberta"
-              title="Lixeira vazia"
+              title={t('settings:trash.emptyTitle')}
             />
           )
         }

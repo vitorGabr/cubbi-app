@@ -5,6 +5,7 @@ import {
   environmentIconFor,
   environmentTintFor,
 } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import { t } from '@/shared/i18n/translate';
 
 export function isEnvironment(node: Pick<Node, 'parentId'>): boolean {
   return node.parentId === null;
@@ -19,8 +20,5 @@ export function environmentTintOf(node: Pick<Node, 'metadata'>): EnvironmentTint
 }
 
 export function itemCountLabel(count: number): string {
-  if (count === 0) {
-    return 'Nenhum item';
-  }
-  return count === 1 ? '1 item' : `${count} itens`;
+  return t('nodes:environments.itemCount', { count });
 }

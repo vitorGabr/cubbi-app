@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { SubscriptionCta } from '@/features/subscriptions/components/subscription-cta';
@@ -10,6 +11,7 @@ import { LegalFooter } from '@/shared/components/ui/legal-footer';
 import { Screen } from '@/shared/components/ui/screen';
 
 export default function SubscriptionRoute() {
+  const { t } = useTranslation(['subscriptions', 'common']);
   const {
     copy,
     entitlement,
@@ -54,7 +56,7 @@ export default function SubscriptionRoute() {
         <SubscriptionError message={errorMessage} />
         <View className="flex-1" />
         <SubscriptionCta {...{ isActive, plans, selectedPlan, subscription }} />
-        <LegalFooter action="Ao assinar" />
+        <LegalFooter action={t('subscriptions:screen.legalAction')} />
       </ScrollView>
     </Screen>
   );

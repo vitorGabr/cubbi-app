@@ -1,5 +1,6 @@
 import { CameraView } from 'expo-camera';
 import type { RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, Text, View } from 'react-native';
 
 import type { CameraCapture } from '@/features/nodes/hooks/use-camera-capture';
@@ -12,6 +13,7 @@ type CameraViewfinderProps = {
 };
 
 export function CameraViewfinder({ camera, cameraRef }: CameraViewfinderProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const { permission } = camera;
 
   if (permission && !permission.granted) {
@@ -19,7 +21,7 @@ export function CameraViewfinder({ camera, cameraRef }: CameraViewfinderProps) {
       <View className="flex-1 items-center justify-center gap-4 px-8">
         <Icon3D name="camera" size={88} />
         <Text className="text-center font-sans-semibold text-subhead leading-5.5 text-white/90">
-          Autorize a câmera para fotografar o item. Você também pode escolher fotos da galeria.
+          {t('nodes:photos.camera.permissionText')}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -30,7 +32,9 @@ export function CameraViewfinder({ camera, cameraRef }: CameraViewfinderProps) {
               : void Linking.openSettings().catch(() => undefined)
           }>
           <Text className="font-sans-bold text-subhead text-camera-ink">
-            {permission.canAskAgain ? 'Permitir câmera' : 'Abrir ajustes'}
+            {permission.canAskAgain
+              ? t('nodes:photos.camera.allow')
+              : t('nodes:photos.camera.openSettings')}
           </Text>
         </Pressable>
       </View>
@@ -50,9 +54,7 @@ export function CameraViewfinder({ camera, cameraRef }: CameraViewfinderProps) {
           onCameraReady={() => camera.setReady(true)}
           onMountError={() => {
             camera.setReady(false);
-            camera.setError(
-              'Não foi possível abrir a câmera. Você pode escolher fotos da galeria.',
-            );
+            camera.setError(t('nodes:photos.camera.openFailed'));
           }}
         />
       ) : null}

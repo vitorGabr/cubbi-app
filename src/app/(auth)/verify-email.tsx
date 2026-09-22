@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { EmailCodeVerification } from '@/features/auth/components/email-code-verification';
 import { OpenMailAppCard } from '@/features/auth/components/open-mail-app-card';
@@ -16,6 +17,7 @@ function leave(): void {
 }
 
 export default function VerifyEmailScreen() {
+  const { t } = useTranslation(['auth', 'common']);
   const { email, code } = useLocalSearchParams<{ email?: string; code?: string }>();
 
   if (!email) {
@@ -33,16 +35,17 @@ export default function VerifyEmailScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <View className="pt-4">
-            <IconButton accessibilityLabel="Voltar" icon="back" onPress={leave} />
+            <IconButton accessibilityLabel={t('common:back')} icon="back" onPress={leave} />
           </View>
 
           <View className="gap-1.5 pt-6">
             <Text className="font-sans-extrabold text-4xl leading-9 tracking-tighter text-foreground">
-              Verifique seu e-mail
+              {t('auth:verifyEmail.title')}
             </Text>
             <Text className="font-sans text-subhead leading-5.5 text-muted-foreground">
-              Enviamos um link para <Text className="font-sans-bold text-foreground">{email}</Text>.
-              Toque nele para entrar direto no app.
+              {t('auth:verifyEmail.sentLinkBefore')}
+              <Text className="font-sans-bold text-foreground">{email}</Text>
+              {t('auth:verifyEmail.sentLinkAfter')}
             </Text>
           </View>
 

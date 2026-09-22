@@ -1,5 +1,6 @@
 import { type CameraType, type CameraView, useCameraPermissions } from 'expo-camera';
 import { type RefObject, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppState } from 'react-native';
 
 import type { LocalNodeImage } from '@/features/nodes/types/node.types';
@@ -8,13 +9,8 @@ export type FlashSetting = 'auto' | 'on' | 'off';
 
 const nextFlash: Record<FlashSetting, FlashSetting> = { auto: 'on', on: 'off', off: 'auto' };
 
-export const flashLabels: Record<FlashSetting, string> = {
-  auto: 'Auto',
-  on: 'Ligado',
-  off: 'Desligado',
-};
-
 export function useCameraCapture(cameraRef: RefObject<CameraView | null>) {
+  const { t } = useTranslation(['nodes', 'common']);
   const capturingRef = useRef(false);
   const askedRef = useRef(false);
   const [permission, requestPermission] = useCameraPermissions();
@@ -51,13 +47,19 @@ export function useCameraCapture(cameraRef: RefObject<CameraView | null>) {
       const picture = await cameraRef.current.takePictureAsync({ quality: 0.8 });
       return { uri: picture.uri };
     } catch {
-      setError('Não foi possível tirar a foto. Tente novamente.');
+      setError(t('nodes:photos.camera.captureFailed'));
       return undefined;
     } finally {
       capturingRef.current = false;
       setCapturing(false);
     }
   }
+
+  const flashLabels: Record<FlashSetting, string> = {
+    auto: t('nodes:photos.camera.flashAuto'),
+    on: t('nodes:photos.camera.flashOn'),
+    off: t('nodes:photos.camera.flashOff'),
+  };
 
   return {
     active,
@@ -66,6 +68,7 @@ export function useCameraCapture(cameraRef: RefObject<CameraView | null>) {
     error,
     facing,
     flash,
+    flashLabel: flashLabels[flash],
     permission,
     ready,
     requestPermission,

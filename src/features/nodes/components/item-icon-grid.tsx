@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { type ItemIconName, itemIconEntry } from '@/features/nodes/services/item-icon';
+import { type ItemIconName, itemIconLabel } from '@/features/nodes/services/item-icon';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { cn } from '@/shared/lib/cn';
@@ -30,7 +30,7 @@ export function ItemIconGrid({ icons, value, onChange, trailing }: ItemIconGridP
             const selected = icon === value;
             return (
               <Pressable
-                accessibilityLabel={itemIconEntry(icon).label}
+                accessibilityLabel={itemIconLabel(icon)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
                 className={cn(

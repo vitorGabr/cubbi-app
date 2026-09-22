@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { FlatList, View } from 'react-native';
 
 import { CreateEnvironmentRow } from '@/features/nodes/components/create-environment-row';
@@ -15,6 +16,7 @@ import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
 export default function EnvironmentsScreen() {
+  const { t } = useTranslation(['nodes', 'common']);
   const rootsQuery = useRootNodesQuery();
   const { environmentMenu, environmentActionsSheet } = useEnvironmentActions();
   const pullToRefresh = usePullToRefresh(() => rootsQuery.refetch());
@@ -38,10 +40,10 @@ export default function EnvironmentsScreen() {
             <ScreenHeader
               subtitle={
                 rootsQuery.data
-                  ? `${environments.length} ${environments.length === 1 ? 'ambiente' : 'ambientes'} · ${itemCountLabel(totalItems)}`
+                  ? `${t('nodes:environments.environmentCount', { count: environments.length })} · ${itemCountLabel(totalItems)}`
                   : undefined
               }
-              title="Meus ambientes"
+              title={t('nodes:environments.listTitle')}
             />
           </View>
         }
@@ -52,16 +54,16 @@ export default function EnvironmentsScreen() {
         }
         ListEmptyComponent={
           rootsQuery.isLoading ? (
-            <LoadingState label="Carregando ambientes..." />
+            <LoadingState label={t('nodes:environments.loading')} />
           ) : rootsQuery.isError ? (
             <ErrorState error={rootsQuery.error} onRetry={() => void rootsQuery.refetch()} />
           ) : (
             <EmptyState
               actionIcon="add"
-              actionLabel="Criar ambiente"
-              description="Ambientes são os lugares da sua casa: Quarto, Cozinha, Garagem. Crie o primeiro."
+              actionLabel={t('nodes:environments.create')}
+              description={t('nodes:environments.emptyDescription')}
               icon3d="caixa-aberta"
-              title="Nenhum ambiente ainda"
+              title={t('nodes:environments.emptyTitle')}
               onAction={openCreateEnvironment}
             />
           )

@@ -1,4 +1,6 @@
+import type { TFunction } from 'i18next';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
 import { ItemIconGrid } from '@/features/nodes/components/item-icon-grid';
@@ -7,6 +9,7 @@ import {
   ITEM_ICON_CATEGORIES,
   type ItemIconCategory,
   type ItemIconName,
+  itemIconCategoryLabel,
   searchItemIcons,
 } from '@/features/nodes/services/item-icon';
 import { Button } from '@/shared/components/ui/button';
@@ -25,6 +28,7 @@ type ItemIconSheetProps = {
 const SNAP_POINTS = ['88%'];
 
 export function ItemIconSheet({ visible, value, onConfirm, onClose }: ItemIconSheetProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const { ref, present, dismiss, onDismiss } = useSheet();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ItemIconCategory | 'all'>('all');
@@ -46,13 +50,13 @@ export function ItemIconSheet({ visible, value, onConfirm, onClose }: ItemIconSh
     }
   }, [visible, present, dismiss]);
 
-  const sections = buildSections(query, category, recentIcons);
+  const sections = buildSections(query, category, recentIcons, t);
 
   return (
     <Sheet
       footer={
         <Button
-          label="Usar este ícone"
+          label={t('nodes:itemIconPicker.useIcon')}
           onPress={() => {
             onConfirm(pending);
           }}
@@ -61,7 +65,7 @@ export function ItemIconSheet({ visible, value, onConfirm, onClose }: ItemIconSh
       ref={ref}
       scrollable
       snapPoints={SNAP_POINTS}
-      title="Escolher ícone"
+      title={t('nodes:itemIconPicker.sheetTitle')}
       onDismiss={() => {
         onDismiss();
         setQuery('');
@@ -71,7 +75,7 @@ export function ItemIconSheet({ visible, value, onConfirm, onClose }: ItemIconSh
       }}>
       <View className="gap-3.5 pb-2">
         <SearchBar
-          placeholder="Buscar ícone"
+          placeholder={t('nodes:itemIconPicker.searchPlaceholder')}
           size="md"
           value={query}
           onChangeText={setQuery}
@@ -84,25 +88,25 @@ export function ItemIconSheet({ visible, value, onConfirm, onClose }: ItemIconSh
           keyboardShouldPersistTaps="handled"
           showsHorizontalScrollIndicator={false}>
           <Chip
-            label="Todos"
+            label={t('nodes:itemIconPicker.all')}
             selected={category === 'all'}
             size="sm"
             onPress={() => setCategory('all')}
           />
           {ITEM_ICON_CATEGORIES.map((entry) => (
             <Chip
-              key={entry.key}
-              label={entry.label}
-              selected={category === entry.key}
+              key={entry}
+              label={itemIconCategoryLabel(entry)}
+              selected={category === entry}
               size="sm"
-              onPress={() => setCategory(entry.key)}
+              onPress={() => setCategory(entry)}
             />
           ))}
         </ScrollView>
 
         {sections.length === 0 ? (
           <Text className="py-6 text-center font-sans text-sm text-muted-foreground">
-            Nenhum ícone com “{query.trim()}”.
+            {t('nodes:itemIconPicker.noMatch', { query: query.trim() })}
           </Text>
         ) : (
           sections.map((section) => (
@@ -125,20 +129,23 @@ function buildSections(
   query: string,
   category: ItemIconCategory | 'all',
   recentIcons: ItemIconName[],
+  t: TFunction<['nodes', 'common']>,
 ): IconSection[] {
   const sections: IconSection[] = [];
   if (recentIcons.length > 0 && category === 'all') {
-    sections.push({ key: 'recent', label: 'Recentes', icons: recentIcons });
+    sections.push({ key: 'recent', label: t('nodes:itemIconPicker.recent'), icons: recentIcons });
   }
   if (query.trim()) {
     const icons = searchItemIcons(query, category);
-    return icons.length > 0 ? [{ key: 'results', label: 'Resultados', icons }] : [];
+    return icons.length > 0
+      ? [{ key: 'results', label: t('nodes:itemIconPicker.results'), icons }]
+      : [];
   }
   for (const entry of ITEM_ICON_CATEGORIES) {
-    if (category !== 'all' && category !== entry.key) continue;
-    const icons = searchItemIcons('', entry.key);
+    if (category !== 'all' && category !== entry) continue;
+    const icons = searchItemIcons('', entry);
     if (icons.length > 0) {
-      sections.push({ key: entry.key, label: entry.label, icons });
+      sections.push({ key: entry, label: itemIconCategoryLabel(entry), icons });
     }
   }
   return sections;

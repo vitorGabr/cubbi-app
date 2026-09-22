@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import type { ValueEditorProps } from '@/features/properties/components/editors/editor.types';
@@ -10,6 +11,7 @@ import { cn } from '@/shared/lib/cn';
 const MAX_OPTIONS = 12;
 
 export function ListEditor({ value, onChange }: ValueEditorProps<'list'>) {
+  const { t } = useTranslation('properties');
   const colors = useColors();
   const [option, setOption] = useState('');
   const candidate = option.trim();
@@ -39,7 +41,7 @@ export function ListEditor({ value, onChange }: ValueEditorProps<'list'>) {
 
   return (
     <View className="gap-2.5">
-      <SectionTitle title="Opções" variant="overline" />
+      <SectionTitle title={t('editors.list.options')} variant="overline" />
       <View className="flex-row flex-wrap gap-2">
         {value.options.map((current) => {
           const selected = current === value.selected;
@@ -64,7 +66,7 @@ export function ListEditor({ value, onChange }: ValueEditorProps<'list'>) {
                 </Text>
               </Pressable>
               <Pressable
-                accessibilityLabel={`Remover opção ${current}`}
+                accessibilityLabel={t('editors.list.removeOption', { option: current })}
                 accessibilityRole="button"
                 className="h-8 w-8 items-center justify-center"
                 hitSlop={4}
@@ -83,9 +85,9 @@ export function ListEditor({ value, onChange }: ValueEditorProps<'list'>) {
       </View>
       <View className="h-12 flex-row items-center gap-2 rounded-md border-[1.5px] border-dashed border-border-strong pl-4 pr-2">
         <TextInput
-          accessibilityLabel="Nova opção"
+          accessibilityLabel={t('editors.list.newOption')}
           maxLength={40}
-          placeholder="Adicionar opção"
+          placeholder={t('editors.list.addOption')}
           placeholderTextColor={colors.mutedForeground3}
           returnKeyType="done"
           style={{ color: colors.foreground, flex: 1, fontSize: 15, padding: 0 }}
@@ -95,7 +97,7 @@ export function ListEditor({ value, onChange }: ValueEditorProps<'list'>) {
           onSubmitEditing={add}
         />
         <Pressable
-          accessibilityLabel="Adicionar opção"
+          accessibilityLabel={t('editors.list.addOption')}
           accessibilityRole="button"
           className={cn('h-8 w-8 items-center justify-center', !canAdd && 'opacity-40')}
           disabled={!canAdd}

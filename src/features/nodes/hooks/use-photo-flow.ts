@@ -1,5 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, BackHandler } from 'react-native';
 
 import { hitPhotoLimit, useCommitPhotos } from '@/features/nodes/hooks/use-commit-photos';
@@ -27,6 +28,7 @@ function leave(): void {
 }
 
 export function usePhotoFlow(sessionId: string | undefined, mode: PhotoFlowMode) {
+  const { t } = useTranslation(['nodes', 'common']);
   const editor = usePhotoSessionEditor(sessionId);
   const committer = useCommitPhotos();
   const [snapshot] = useState(() => editor.session?.photos);
@@ -52,9 +54,9 @@ export function usePhotoFlow(sessionId: string | undefined, mode: PhotoFlowMode)
       return;
     }
 
-    Alert.alert('Descartar alterações?', 'As mudanças nas fotos não serão salvas.', [
-      { text: 'Continuar editando', style: 'cancel' },
-      { text: 'Descartar', style: 'destructive', onPress: discard },
+    Alert.alert(t('nodes:photos.discardTitle'), t('nodes:photos.discardBody'), [
+      { text: t('nodes:photos.keepEditing'), style: 'cancel' },
+      { text: t('nodes:photos.discard'), style: 'destructive', onPress: discard },
     ]);
   }
 
@@ -85,16 +87,16 @@ export function usePhotoFlow(sessionId: string | undefined, mode: PhotoFlowMode)
         openPhotosPaywall();
       } else {
         Alert.alert(
-          'Algumas fotos não foram salvas',
+          t('nodes:photos.someFailedTitle'),
           getApiErrorMessage(result.failures[0]?.error),
           [
-            { text: 'Agora não', style: 'cancel', onPress: leave },
-            { text: 'Tentar de novo', onPress: () => void confirm() },
+            { text: t('nodes:photos.notNow'), style: 'cancel', onPress: leave },
+            { text: t('nodes:photos.retry'), onPress: () => void confirm() },
           ],
         );
       }
     } catch (error) {
-      Alert.alert('Não foi possível salvar as fotos', getApiErrorMessage(error));
+      Alert.alert(t('nodes:photos.saveFailed'), getApiErrorMessage(error));
     }
   }
 

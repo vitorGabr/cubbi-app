@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/shared/i18n/locale';
+
 export const reminderRecurrences = ['never', 'monthly', 'yearly'] as const;
 
 export type ReminderRecurrence = (typeof reminderRecurrences)[number];
@@ -56,4 +58,5 @@ export type PushDevice = {
 export type RegisterPushDeviceInput = {
   token: string;
   platform: PushDevicePlatform;
+  locale: AppLocale;
 };

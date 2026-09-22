@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { FlatList } from 'react-native';
 
 import type { NodeListItem } from '@/features/nodes/types/node.types';
@@ -10,6 +11,7 @@ type SearchScopesProps = {
 };
 
 export function SearchScopes({ environments, scopeId, onSelect }: SearchScopesProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   if (environments.length === 0) return null;
   return (
     <FlatList
@@ -22,7 +24,12 @@ export function SearchScopes({ environments, scopeId, onSelect }: SearchScopesPr
       keyExtractor={(environment) => environment.id}
       showsHorizontalScrollIndicator={false}
       ListHeaderComponent={
-        <Chip label="Todos" selected={scopeId === ''} size="sm" onPress={() => onSelect('')} />
+        <Chip
+          label={t('nodes:search.all')}
+          selected={scopeId === ''}
+          size="sm"
+          onPress={() => onSelect('')}
+        />
       }
       renderItem={({ item: environment }) => (
         <Chip

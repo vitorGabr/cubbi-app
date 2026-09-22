@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import type { ProfileState } from '@/features/users/hooks/use-profile';
 import { FormError } from '@/shared/components/form';
@@ -25,6 +26,8 @@ export function ProfileContent({
   serverError,
   setName,
 }: ProfileState) {
+  const { t } = useTranslation(['settings']);
+
   return (
     <ScrollView
       contentContainerClassName="gap-5 pb-8"
@@ -32,7 +35,11 @@ export function ProfileContent({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
       <View className="items-center gap-2 pt-4">
-        <Avatar imageUri={image} name={currentName || 'Usuário'} size="xl" />
+        <Avatar
+          imageUri={image}
+          name={currentName || t('settings:more.defaultUserName')}
+          size="xl"
+        />
       </View>
 
       <View className="gap-3">
@@ -41,8 +48,8 @@ export function ProfileContent({
           className="border-border-soft bg-card"
           errorMessage={nameError}
           icon="person"
-          label="Nome"
-          placeholder="Como podemos chamar você?"
+          label={t('settings:profile.nameLabel')}
+          placeholder={t('settings:profile.namePlaceholder')}
           returnKeyType="done"
           value={currentName}
           onChangeText={setName}
@@ -52,10 +59,14 @@ export function ProfileContent({
           className="border-border-soft bg-card"
           editable={false}
           icon="email"
-          label="E-mail"
+          label={t('settings:profile.emailLabel')}
           trailing={
             emailVerified ? (
-              <Badge className="self-center" label="Verificado" variant="accent" />
+              <Badge
+                className="self-center"
+                label={t('settings:profile.verified')}
+                variant="accent"
+              />
             ) : undefined
           }
           value={email}
@@ -64,37 +75,47 @@ export function ProfileContent({
       </View>
 
       <View className="gap-2">
-        <SectionTitle title="Plano" variant="overline" />
+        <SectionTitle title={t('settings:profile.planSection')} variant="overline" />
         <Card
-          accessibilityLabel="Abrir assinatura"
+          accessibilityLabel={t('settings:profile.openSubscription')}
           className="flex-row items-center gap-3 px-3.5 py-3"
           variant="outlined"
           onPress={() => router.push('/subscription')}>
           <Icon3D name="caixa-aberta" size={40} />
           <View className="min-w-0 flex-1">
             <Text className="font-sans-bold text-subhead text-foreground">
-              {isPro ? 'Premium' : 'Plano gratuito'}
+              {isPro ? t('settings:profile.premium') : t('settings:profile.freePlan')}
             </Text>
             <Text
               className="mt-0.5 font-sans text-footnote text-muted-foreground"
               numberOfLines={1}>
-              {[planLine, memberSince ? `membro desde ${memberSince}` : '']
+              {[
+                planLine,
+                memberSince ? t('settings:profile.memberSince', { date: memberSince }) : '',
+              ]
                 .filter(Boolean)
                 .join(' · ')}
             </Text>
           </View>
           {!isPro ? (
             <View className="rounded-xs bg-primary px-3 py-1.5">
-              <Text className="font-sans-bold text-footnote text-primary-foreground">Premium</Text>
+              <Text className="font-sans-bold text-footnote text-primary-foreground">
+                {t('settings:profile.premium')}
+              </Text>
             </View>
           ) : null}
         </Card>
       </View>
 
       <View className="gap-2">
-        <SectionTitle title="Conta" variant="overline" />
+        <SectionTitle title={t('settings:profile.accountSection')} variant="overline" />
         <ListGroup>
-          <ListRow chevron={false} icon="logout" title="Sair da conta" onPress={confirmSignOut} />
+          <ListRow
+            chevron={false}
+            icon="logout"
+            title={t('settings:profile.signOut')}
+            onPress={confirmSignOut}
+          />
         </ListGroup>
       </View>
 
@@ -102,7 +123,9 @@ export function ProfileContent({
         accessibilityRole="button"
         className="items-center py-3"
         onPress={() => router.push('/profile/delete-account')}>
-        <Text className="font-sans-semibold text-sm text-destructive">Excluir minha conta</Text>
+        <Text className="font-sans-semibold text-sm text-destructive">
+          {t('settings:profile.deleteAccount')}
+        </Text>
       </Pressable>
     </ScrollView>
   );

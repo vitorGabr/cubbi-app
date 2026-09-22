@@ -1,5 +1,6 @@
 import { router, Stack } from 'expo-router';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
 
@@ -13,6 +14,7 @@ const MAX_QUERY_LENGTH = 200;
 type SearchHeaderProps = Pick<SearchState, 'rememberSearch' | 'setQuery' | 'setText' | 'text'>;
 
 export function SearchHeader(props: SearchHeaderProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   if (hasNativeHeader) {
     return <NativeSearchHeader {...props} />;
   }
@@ -25,20 +27,21 @@ export function SearchHeader(props: SearchHeaderProps) {
         autoFocus
         className="flex-1"
         maxLength={MAX_QUERY_LENGTH}
-        placeholder="Buscar um item..."
+        placeholder={t('nodes:search.placeholder')}
         value={text}
         onChangeText={setText}
         onClear={() => setText('')}
         onSubmitEditing={() => submitSearch(text, props)}
       />
       <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()}>
-        <Text className="font-sans-semibold text-subhead text-primary">Cancelar</Text>
+        <Text className="font-sans-semibold text-subhead text-primary">{t('common:cancel')}</Text>
       </Pressable>
     </View>
   );
 }
 
 function NativeSearchHeader(props: SearchHeaderProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const { setText, text } = props;
   const searchBarRef = useRef<SearchBarCommands>(null);
   const nativeText = useRef(text);
@@ -61,7 +64,7 @@ function NativeSearchHeader(props: SearchHeaderProps) {
 
   return (
     <>
-      <NativeHeader title="Buscar" />
+      <NativeHeader title={t('nodes:search.title')} />
       <Stack.SearchBar
         ref={searchBarRef}
         autoCapitalize="none"
@@ -69,7 +72,7 @@ function NativeSearchHeader(props: SearchHeaderProps) {
         hideNavigationBar={false}
         hideWhenScrolling={false}
         obscureBackground={false}
-        placeholder="Buscar um item..."
+        placeholder={t('nodes:search.placeholder')}
         placement="stacked"
         onChangeText={(event) => changeText(event.nativeEvent.text)}
         onSearchButtonPress={(event) => submitSearch(event.nativeEvent.text, props)}

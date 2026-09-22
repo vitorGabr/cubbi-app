@@ -7,43 +7,37 @@ import type {
   WeightUnit,
 } from '@/features/properties/types/property.types';
 import type { AppIconName } from '@/shared/components/ui/app-icon';
+import { t } from '@/shared/i18n/translate';
 
 export type PropertyGroup = 'details' | 'measures' | 'purchase' | 'custom';
 
 type PropertyKindSpec = {
   kind: PropertyKind;
-  label: string;
   icon: AppIconName;
   group: PropertyGroup;
   compact: boolean;
 };
 
 export const PROPERTY_KINDS: readonly PropertyKindSpec[] = [
-  { kind: 'quantity', label: 'Quantidade', icon: 'copy', group: 'details', compact: false },
-  { kind: 'dimensions', label: 'Dimensões', icon: 'box', group: 'measures', compact: true },
-  { kind: 'weight', label: 'Peso', icon: 'weight', group: 'measures', compact: true },
-  { kind: 'price', label: 'Valor', icon: 'money', group: 'purchase', compact: true },
-  { kind: 'brand', label: 'Marca', icon: 'tag', group: 'details', compact: false },
-  { kind: 'model', label: 'Modelo', icon: 'hash', group: 'details', compact: false },
-  {
-    kind: 'purchase-date',
-    label: 'Data da compra',
-    icon: 'calendar',
-    group: 'purchase',
-    compact: true,
-  },
-  { kind: 'warranty', label: 'Garantia', icon: 'shield', group: 'purchase', compact: true },
-  { kind: 'expiry', label: 'Validade', icon: 'clock', group: 'purchase', compact: true },
-  { kind: 'color', label: 'Cor', icon: 'palette', group: 'details', compact: true },
-  { kind: 'condition', label: 'Condição', icon: 'star', group: 'details', compact: true },
-  { kind: 'custom', label: 'Personalizado', icon: 'add', group: 'custom', compact: false },
+  { kind: 'quantity', icon: 'copy', group: 'details', compact: false },
+  { kind: 'dimensions', icon: 'box', group: 'measures', compact: true },
+  { kind: 'weight', icon: 'weight', group: 'measures', compact: true },
+  { kind: 'price', icon: 'money', group: 'purchase', compact: true },
+  { kind: 'brand', icon: 'tag', group: 'details', compact: false },
+  { kind: 'model', icon: 'hash', group: 'details', compact: false },
+  { kind: 'purchase-date', icon: 'calendar', group: 'purchase', compact: true },
+  { kind: 'warranty', icon: 'shield', group: 'purchase', compact: true },
+  { kind: 'expiry', icon: 'clock', group: 'purchase', compact: true },
+  { kind: 'color', icon: 'palette', group: 'details', compact: true },
+  { kind: 'condition', icon: 'star', group: 'details', compact: true },
+  { kind: 'custom', icon: 'add', group: 'custom', compact: false },
 ];
 
-export const PROPERTY_GROUPS: readonly { group: PropertyGroup; title: string }[] = [
-  { group: 'details', title: 'Detalhes' },
-  { group: 'measures', title: 'Medidas' },
-  { group: 'purchase', title: 'Compra' },
-  { group: 'custom', title: 'Personalizado' },
+export const PROPERTY_GROUPS: readonly PropertyGroup[] = [
+  'details',
+  'measures',
+  'purchase',
+  'custom',
 ];
 
 export const GROUPING_THRESHOLD = 6;
@@ -63,29 +57,19 @@ export const DIMENSION_UNITS: readonly DimensionUnit[] = ['mm', 'cm', 'm'];
 export const WEIGHT_UNITS: readonly WeightUnit[] = ['g', 'kg'];
 export const WARRANTY_YEARS = [1, 2, 3, 5] as const;
 
-export const CONDITIONS: readonly { condition: ItemCondition; label: string; hint: string }[] = [
-  { condition: 'new', label: 'Novo', hint: 'Nunca usado, como saiu da loja.' },
-  { condition: 'excellent', label: 'Excelente', hint: 'Quase sem sinais de uso.' },
-  { condition: 'good', label: 'Bom', hint: 'Funciona bem, com marcas leves de uso.' },
-  { condition: 'used', label: 'Usado', hint: 'Marcas visíveis, mas cumpre o papel.' },
-  { condition: 'damaged', label: 'Danificado', hint: 'Precisa de reparo ou tem defeito.' },
-];
+export const CONDITIONS: readonly ItemCondition[] = ['new', 'excellent', 'good', 'used', 'damaged'];
 
 export type CustomValueType = Extract<
   PropertyValueType,
   'text' | 'number' | 'date' | 'boolean' | 'list'
 >;
 
-export const CUSTOM_VALUE_TYPES: readonly {
-  type: CustomValueType;
-  label: string;
-  icon: AppIconName;
-}[] = [
-  { type: 'text', label: 'Texto', icon: 'text' },
-  { type: 'number', label: 'Número', icon: 'hash' },
-  { type: 'date', label: 'Data', icon: 'calendar' },
-  { type: 'boolean', label: 'Sim / Não', icon: 'toggle' },
-  { type: 'list', label: 'Lista', icon: 'list' },
+export const CUSTOM_VALUE_TYPES: readonly { type: CustomValueType; icon: AppIconName }[] = [
+  { type: 'text', icon: 'text' },
+  { type: 'number', icon: 'hash' },
+  { type: 'date', icon: 'calendar' },
+  { type: 'boolean', icon: 'toggle' },
+  { type: 'list', icon: 'list' },
 ];
 
 const DEFAULT_TYPE_BY_KIND: Record<PropertyKind, PropertyValueType> = {
@@ -111,6 +95,38 @@ export function propertyKindSpec(kind: PropertyKind): PropertyKindSpec {
   }
 
   return spec;
+}
+
+export function propertyKindLabel(kind: PropertyKind): string {
+  return t(`properties:kinds.${kind}`);
+}
+
+export function propertyGroupTitle(group: PropertyGroup): string {
+  return t(`properties:groups.${group}`);
+}
+
+export function conditionLabel(condition: ItemCondition): string {
+  return t(`properties:conditions.${condition}.label`);
+}
+
+export function conditionHint(condition: ItemCondition): string {
+  return t(`properties:conditions.${condition}.hint`);
+}
+
+export function customValueTypeLabel(type: CustomValueType): string {
+  return t(`properties:customTypes.${type}`);
+}
+
+function isKnownQuantityUnit(unit: string): unit is (typeof QUANTITY_UNITS)[number] {
+  return (QUANTITY_UNITS as readonly string[]).includes(unit);
+}
+
+export function quantityUnitLabel(unit: string, amount = 2): string {
+  if (!isKnownQuantityUnit(unit)) {
+    return unit;
+  }
+
+  return t(`properties:quantityUnits.${unit}`, { count: amount });
 }
 
 export function emptyValue(type: PropertyValueType, today: string): PropertyValue {

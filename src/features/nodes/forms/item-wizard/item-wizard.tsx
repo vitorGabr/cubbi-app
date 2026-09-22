@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import * as v from 'valibot';
@@ -42,6 +43,7 @@ import { FormError, useAppForm } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
+import { t as translate } from '@/shared/i18n/translate';
 import { cn } from '@/shared/lib/cn';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 import { getApiErrorMessage } from '@/shared/services/api-error';
@@ -66,6 +68,7 @@ export function ItemWizard({
   onClose,
   onSuccess,
 }: ItemWizardProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const [stepIndex, setStepIndex] = useState(0);
   const [serverError, setServerError] = useState<string>();
   const [propertySessionId] = useState(startPropertyDraftSession);
@@ -247,10 +250,12 @@ export function ItemWizard({
       <View className="pb-2 pt-2">
         {isLast ? (
           <form.AppForm>
-            <form.SubmitButton label={committer.isPending ? committer.label : 'Salvar item'} />
+            <form.SubmitButton
+              label={committer.isPending ? committer.label : t('nodes:itemWizard.save')}
+            />
           </form.AppForm>
         ) : (
-          <Button label="Continuar" onPress={() => void goNext()} />
+          <Button label={t('nodes:itemWizard.next')} onPress={() => void goNext()} />
         )}
       </View>
     </View>
@@ -271,8 +276,8 @@ async function saveProperties(node: Node, drafts: readonly PropertyDraft[]): Pro
 
   if (failure) {
     Alert.alert(
-      'Item salvo, mas alguns detalhes não foram salvos',
-      'Abra o item para adicionar de novo.',
+      translate('nodes:itemWizard.propertiesFailedTitle'),
+      translate('nodes:itemWizard.propertiesFailedBody'),
     );
   }
 }
@@ -281,16 +286,20 @@ function askToRetryPhotos(result: PhotoCommitResult): Promise<boolean> {
   const missing = result.photos.filter((photo) => photo.source === 'new').length;
   const title =
     missing === 0
-      ? 'Item salvo, mas a ordem das fotos não foi salva'
-      : `Item salvo, mas ${missing === 1 ? '1 foto não foi enviada' : `${missing} fotos não foram enviadas`}`;
+      ? translate('nodes:itemWizard.photosOrderFailedTitle')
+      : translate('nodes:itemWizard.photosNotSentTitle', { count: missing });
 
   return new Promise((resolve) => {
     Alert.alert(
       title,
       getApiErrorMessage(result.failures[0]?.error),
       [
-        { text: 'Continuar sem elas', style: 'cancel', onPress: () => resolve(false) },
-        { text: 'Tentar de novo', onPress: () => resolve(true) },
+        {
+          text: translate('nodes:itemWizard.continueWithoutPhotos'),
+          style: 'cancel',
+          onPress: () => resolve(false),
+        },
+        { text: translate('nodes:itemWizard.retryPhotos'), onPress: () => resolve(true) },
       ],
       { cancelable: false },
     );
@@ -305,35 +314,40 @@ type WizardHeaderProps = {
 };
 
 function WizardHeader({ current, total, onBack, onSkip }: WizardHeaderProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const first = current === 0;
-  const backLabel = first ? 'Fechar' : 'Voltar';
+  const backLabel = first ? t('nodes:itemWizard.header.close') : t('nodes:itemWizard.header.back');
   const backIcon = first ? 'close' : 'back';
 
   return (
     <View className="gap-3.5 pt-2">
       {/* No iOS fechar/voltar, a etapa e "Pular" vão para o header nativo do modal. */}
       <NativeHeader
-        actions={onSkip ? [{ label: 'Pular', onPress: onSkip }] : undefined}
+        actions={
+          onSkip ? [{ label: t('nodes:itemWizard.header.skip'), onPress: onSkip }] : undefined
+        }
         leftAction={{ label: backLabel, icon: backIcon, onPress: onBack }}
-        title={`${current + 1} de ${total}`}
+        title={t('nodes:itemWizard.header.stepOf', { current: current + 1, total })}
       />
       {hasNativeHeader ? null : (
         <View className="flex-row items-center justify-between">
           <IconButton accessibilityLabel={backLabel} icon={backIcon} onPress={onBack} />
           <Text className="font-sans-bold text-footnote text-muted-foreground">
-            {current + 1} de {total}
+            {t('nodes:itemWizard.header.stepOf', { current: current + 1, total })}
           </Text>
           <View className="min-w-10 items-end">
             {onSkip ? (
               <Pressable accessibilityRole="button" hitSlop={8} onPress={onSkip}>
-                <Text className="font-sans-semibold text-subhead text-primary">Pular</Text>
+                <Text className="font-sans-semibold text-subhead text-primary">
+                  {t('nodes:itemWizard.header.skip')}
+                </Text>
               </Pressable>
             ) : null}
           </View>
         </View>
       )}
       <View
-        accessibilityLabel={`Etapa ${current + 1} de ${total}`}
+        accessibilityLabel={t('nodes:itemWizard.header.stepLabel', { current: current + 1, total })}
         accessibilityRole="progressbar"
         accessibilityValue={{ min: 0, max: total, now: current + 1 }}
         className="flex-row gap-1.5">

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
@@ -14,6 +15,7 @@ type EnvironmentQuickCreateProps = {
 };
 
 export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuickCreateProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const createMutation = useCreateNodeMutation();
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState<string>();
@@ -22,7 +24,7 @@ export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuick
   function create(): void {
     const title = name.trim();
     if (!title) {
-      setNameError('Informe o nome do ambiente.');
+      setNameError(t('nodes:environments.form.nameRequired'));
       return;
     }
     setNameError(undefined);
@@ -38,8 +40,8 @@ export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuick
         autoFocus
         errorMessage={nameError ?? serverError}
         icon="folder"
-        label="Nome do novo ambiente"
-        placeholder="Ex.: Garagem"
+        label={t('nodes:environments.quickCreate.nameLabel')}
+        placeholder={t('nodes:environments.quickCreate.namePlaceholder')}
         returnKeyType="done"
         value={name}
         onChangeText={setName}
@@ -48,14 +50,14 @@ export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuick
       <View className="flex-row gap-2">
         <Button
           className="flex-1"
-          label="Cancelar"
+          label={t('common:cancel')}
           size="md"
           variant="secondary"
           onPress={onCancel}
         />
         <Button
           className="flex-1"
-          label="Criar"
+          label={t('nodes:environments.quickCreate.create')}
           pending={createMutation.isPending}
           size="md"
           onPress={create}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
@@ -10,6 +11,7 @@ type CreateEnvironmentRowProps = {
 };
 
 export function CreateEnvironmentRow({ onPress, className }: CreateEnvironmentRowProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,7 +21,9 @@ export function CreateEnvironmentRow({ onPress, className }: CreateEnvironmentRo
       )}
       onPress={onPress}>
       <Icon3D name="caixa-aberta" size={44} />
-      <Text className="flex-1 font-sans-bold text-subhead text-primary">Criar novo ambiente</Text>
+      <Text className="flex-1 font-sans-bold text-subhead text-primary">
+        {t('nodes:environments.createNew')}
+      </Text>
       <AppIcon colorClassName="accent-primary" name="add" size={20} strokeWidth={2.4} />
     </Pressable>
   );

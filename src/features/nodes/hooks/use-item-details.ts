@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +16,7 @@ import { getApiErrorMessage } from '@/shared/services/api-error';
 const INLINE_NOTE_MAX_LENGTH = 48;
 
 export function useItemDetails({ node, images, history }: NodeDetails, onRefresh: () => void) {
+  const { t } = useTranslation(['nodes', 'common']);
   const insets = useSafeAreaInsets();
   const gate = usePhotoGate();
   const environmentQuery = useNodeQuery(node.parentId ?? undefined);
@@ -39,14 +41,15 @@ export function useItemDetails({ node, images, history }: NodeDetails, onRefresh
   }
 
   function confirmDeletePhoto(image: NodeImage): void {
-    Alert.alert('Excluir foto?', 'A foto será removida permanentemente.', [
-      { text: 'Cancelar', style: 'cancel' },
+    Alert.alert(t('nodes:itemDetails.deletePhotoTitle'), t('nodes:itemDetails.deletePhotoBody'), [
+      { text: t('common:cancel'), style: 'cancel' },
       {
-        text: 'Excluir',
+        text: t('common:delete'),
         style: 'destructive',
         onPress: () => {
           deleteImageMutation.mutate(image.id, {
-            onError: (error) => Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
+            onError: (error) =>
+              Alert.alert(t('nodes:itemDetails.deleteFailed'), getApiErrorMessage(error)),
           });
         },
       },
@@ -68,7 +71,8 @@ export function useItemDetails({ node, images, history }: NodeDetails, onRefresh
       { parentId },
       {
         onSuccess: onRefresh,
-        onError: (error) => Alert.alert('Não foi possível mover', getApiErrorMessage(error)),
+        onError: (error) =>
+          Alert.alert(t('nodes:itemDetails.moveFailed'), getApiErrorMessage(error)),
       },
     );
   }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import * as v from 'valibot';
 
@@ -25,6 +26,7 @@ type ItemFormProps = {
 };
 
 export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const [iconDraft, setIconDraft] = useState<ItemIconName>();
   const selectedIcon = iconDraft ?? itemIconOf(node);
   const moveMutation = useMoveNodeMutation(node.id, node.parentId);
@@ -65,12 +67,12 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
 
       <View className="gap-2 pt-1">
         <Text className="px-1 font-sans-semibold text-xs leading-4 text-muted-foreground">
-          Ícone
+          {t('nodes:itemForm.iconLabel')}
         </Text>
         <ItemIconPicker value={selectedIcon} onChange={setIconDraft} />
         {images.length > 0 ? (
           <Text className="px-1 font-sans text-xs text-muted-foreground-3">
-            O ícone aparece nas listas quando o item fica sem foto.
+            {t('nodes:itemForm.iconHint')}
           </Text>
         ) : null}
       </View>
@@ -79,10 +81,10 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
         <form.AppField name="title">
           {(field) => (
             <field.TextField
-              label="Nome do item"
+              label={t('nodes:itemForm.nameLabel')}
               leading={<Icon3D name="etiqueta" size={36} />}
               maxLength={200}
-              placeholder="Ex.: Chaves de casa"
+              placeholder={t('nodes:itemForm.namePlaceholder')}
               returnKeyType="next"
             />
           )}
@@ -95,9 +97,9 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
               <Input
                 editable={false}
                 errorMessage={firstFormError(field.state.meta.errors)}
-                label="Onde está?"
+                label={t('nodes:itemForm.whereLabel')}
                 leading={<Icon3D name="localizacao" size={36} />}
-                placeholder="Escolher ambiente"
+                placeholder={t('nodes:itemForm.wherePlaceholder')}
                 trailing={
                   <AppIcon
                     colorClassName="accent-muted-foreground-3"
@@ -115,16 +117,16 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
         <form.AppField name="description">
           {(field) => (
             <field.TextField
-              label="Observação"
+              label={t('nodes:itemForm.noteLabel')}
               leading={<Icon3D name="bloco-de-notas" size={36} />}
               maxLength={2000}
               multiline
-              placeholder="Ex.: gaveta de cima, caixa azul"
+              placeholder={t('nodes:itemForm.notePlaceholder')}
             />
           )}
         </form.AppField>
         <Text className="-mt-1 px-1 font-sans text-xs text-muted-foreground-3">
-          Observação é opcional. Diga o lugar exato para achar mais rápido.
+          {t('nodes:itemForm.noteHint')}
         </Text>
       </View>
 
@@ -132,7 +134,7 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
 
       <form.AppForm>
         <View className="pt-3">
-          <form.SubmitButton label="Salvar alterações" />
+          <form.SubmitButton label={t('nodes:itemForm.saveChanges')} />
         </View>
       </form.AppForm>
 

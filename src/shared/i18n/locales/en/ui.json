@@ -1,0 +1,89 @@
+{
+  "icons3d": {
+    "pilhas": "Batteries",
+    "controle-remoto": "Remote control",
+    "guarda-chuva": "Umbrella",
+    "mochila": "Backpack",
+    "tenis": "Sneakers",
+    "tesoura": "Scissors",
+    "lanterna": "Flashlight",
+    "kit-de-costura": "Sewing kit",
+    "remedios": "Medicine",
+    "documentos": "Documents",
+    "carregador": "Charger",
+    "oculos": "Glasses",
+    "banheiro": "Bathroom",
+    "bloco-de-notas": "Notepad",
+    "cabide": "Hanger",
+    "caixa-aberta": "Box",
+    "caixa-com-lupa": "Box with magnifier",
+    "caixa-de-ferramentas": "Tools",
+    "cama": "Bed",
+    "camera": "Camera",
+    "carro": "Car",
+    "chave-de-boca": "Wrench",
+    "chave": "Key",
+    "confirmacao": "Confirmation",
+    "etiqueta": "Tag",
+    "fone-de-ouvido": "Headphones",
+    "galeria-de-imagens": "Image gallery",
+    "lapis": "Pencil",
+    "lixeira": "Trash",
+    "livro": "Book",
+    "localizacao": "Location",
+    "mala-de-viagem": "Suitcase",
+    "panela": "Pot",
+    "sofa": "Sofa",
+    "lembrete": "Reminder"
+  },
+  "tabBar": {
+    "home": "Home",
+    "add": "Add",
+    "more": "More"
+  },
+  "splash": {
+    "loading": "LOADING"
+  },
+  "legalFooter": {
+    "defaultAction": "By continuing",
+    "agreement": "{{action}}, you agree to the ",
+    "termsOfUse": "Terms of Use",
+    "and": " and the ",
+    "privacyPolicy": "Privacy Policy",
+    "end": "."
+  },
+  "searchBar": {
+    "clear": "Clear search"
+  },
+  "screenHeader": {
+    "close": "Close",
+    "back": "Back"
+  },
+  "contextMenu": {
+    "longPressHint": "Press and hold for more options"
+  },
+  "errorState": {
+    "title": "Something went wrong"
+  },
+  "loadingState": {
+    "label": "Loading..."
+  },
+  "progressBar": {
+    "loading": "Loading"
+  },
+  "stepper": {
+    "decrease": "Decrease {{label}}",
+    "increase": "Increase {{label}}"
+  },
+  "stepProgress": {
+    "label": "Step {{current}} of {{total}}",
+    "counter": "{{current}} of {{total}}"
+  },
+  "avatar": {
+    "label": "{{name}}'s avatar"
+  },
+  "openUrl": {
+    "failedTitle": "Couldn't open the link",
+    "failedBody": "Check your connection and try again."
+  }
+}

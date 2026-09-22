@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import type { SubscriptionState } from '@/features/subscriptions/hooks/use-subscription';
@@ -7,8 +8,11 @@ import { NativeHeader } from '@/shared/components/ui/native-header';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 
 export function SubscriptionHeader({ subscription }: Pick<SubscriptionState, 'subscription'>) {
+  const { t } = useTranslation(['subscriptions', 'common']);
   const canRestore = subscription.hasApiKey;
-  const restoreLabel = subscription.isRestoring ? 'Restaurando…' : 'Restaurar compra';
+  const restoreLabel = subscription.isRestoring
+    ? t('subscriptions:header.restoring')
+    : t('subscriptions:header.restore');
 
   if (hasNativeHeader) {
     return (
@@ -24,14 +28,14 @@ export function SubscriptionHeader({ subscription }: Pick<SubscriptionState, 'su
               ]
             : undefined
         }
-        leftAction={{ label: 'Fechar', icon: 'close', onPress: closeSubscription }}
+        leftAction={{ label: t('common:close'), icon: 'close', onPress: closeSubscription }}
       />
     );
   }
 
   return (
     <View className="flex-row items-center justify-between py-3">
-      <IconButton accessibilityLabel="Fechar" icon="close" onPress={closeSubscription} />
+      <IconButton accessibilityLabel={t('common:close')} icon="close" onPress={closeSubscription} />
       {canRestore ? (
         <Pressable
           accessibilityRole="button"

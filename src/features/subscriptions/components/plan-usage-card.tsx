@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import type { Subscription } from '@/features/subscriptions/types/subscription.types';
@@ -20,13 +21,14 @@ type PlanUsageCardProps = {
 };
 
 export function PlanUsageCard({ subscription, isPremium, onPress }: PlanUsageCardProps) {
+  const { t } = useTranslation(['subscriptions', 'common']);
   const gradient = usePrimaryGradient();
   const used = subscription?.usage.nodes ?? 0;
   const limit = subscription?.limits.nodes ?? 0;
   const unlimited = isUnlimited(limit);
   const title = isPremium
-    ? `Premium · ${used} ${used === 1 ? 'item' : 'itens'}`
-    : `Plano gratuito · ${used} de ${formatUsageLimit(limit)} itens`;
+    ? t('subscriptions:planUsage.premiumTitle', { count: used })
+    : t('subscriptions:planUsage.freeTitle', { used, limit: formatUsageLimit(limit) });
 
   return (
     <Pressable
@@ -43,7 +45,7 @@ export function PlanUsageCard({ subscription, isPremium, onPress }: PlanUsageCar
           <Icon3D name="caixa-aberta" size={PLAN_ICON_SIZE} />
           <View className="min-w-0 flex-1">
             <Text className="font-sans-extrabold text-subhead text-white" numberOfLines={1}>
-              {subscription ? title : 'Carregando plano...'}
+              {subscription ? title : t('subscriptions:planUsage.loading')}
             </Text>
             {!unlimited && !isPremium ? (
               <ProgressBar
@@ -54,8 +56,8 @@ export function PlanUsageCard({ subscription, isPremium, onPress }: PlanUsageCar
             ) : null}
             <Text className="mt-1.5 font-sans text-xs text-white/90">
               {isPremium
-                ? 'Itens e ambientes ilimitados'
-                : 'Assine o Premium para itens ilimitados e mais fotos'}
+                ? t('subscriptions:planUsage.premiumSubtitle')
+                : t('subscriptions:planUsage.freeSubtitle')}
             </Text>
           </View>
           <AppIcon colorClassName="accent-card" name="chevron-right" size={16} />

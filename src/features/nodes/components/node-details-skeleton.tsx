@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -5,10 +6,14 @@ import { Skeleton } from '@/shared/components/feedback/skeleton';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 
 export function NodeDetailsSkeleton() {
+  const { t } = useTranslation(['nodes', 'common']);
   const insets = useSafeAreaInsets();
 
   return (
-    <View accessible accessibilityLabel="Carregando este item" className="bg-background">
+    <View
+      accessible
+      accessibilityLabel={t('nodes:items.loadingSkeleton')}
+      className="bg-background">
       <View className="h-92.5 w-full bg-accent">
         {hasNativeHeader ? null : (
           <>

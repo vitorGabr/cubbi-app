@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { ITEM_NAME_DEFAULTS } from '@/features/nodes/forms/item-wizard/item-wizard.types';
@@ -21,6 +22,7 @@ export const ItemNameGroup = withFieldGroup({
   defaultValues: ITEM_NAME_DEFAULTS,
   props: {} as ItemNameGroupProps,
   render: function Render({ group, icon, photo, onSubmitEditing }) {
+    const { t } = useTranslation(['nodes', 'common']);
     return (
       <View className="gap-6">
         <View className="items-center">
@@ -28,8 +30,8 @@ export const ItemNameGroup = withFieldGroup({
         </View>
         <StepHeading
           align="center"
-          subtitle="Use o nome que você lembra na hora de procurar."
-          title="Qual o nome do item?"
+          subtitle={t('nodes:itemWizard.nameStep.subtitle')}
+          title={t('nodes:itemWizard.nameStep.title')}
         />
 
         <group.AppField name="title" validators={{ onSubmit: itemNameStepSchema.entries.title }}>
@@ -41,7 +43,7 @@ export const ItemNameGroup = withFieldGroup({
                 inputClassName="text-xl leading-6.5 font-sans-bold"
                 leading={<Icon3D name="etiqueta" size={36} />}
                 maxLength={200}
-                placeholder="Ex.: Chaves de casa"
+                placeholder={t('nodes:itemWizard.nameStep.placeholder')}
                 returnKeyType="next"
                 onSubmitEditing={onSubmitEditing}
               />

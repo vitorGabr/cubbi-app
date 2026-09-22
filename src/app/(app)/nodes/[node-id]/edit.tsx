@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 import { ItemForm } from '@/features/nodes/forms/item-form';
@@ -10,6 +11,7 @@ import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 
 export default function EditNodeScreen() {
+  const { t } = useTranslation(['nodes', 'common']);
   const { 'node-id': nodeId } = useLocalSearchParams<{ 'node-id': string }>();
   const nodeQuery = useNodeQuery(nodeId);
   const imagesQuery = useNodeImagesQuery(nodeId);
@@ -20,9 +22,9 @@ export default function EditNodeScreen() {
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScreenHeader title="Editar item" variant="modal" />
+        <ScreenHeader title={t('nodes:items.editTitle')} variant="modal" />
         {nodeQuery.isLoading || imagesQuery.isLoading ? (
-          <LoadingState label="Carregando item..." />
+          <LoadingState label={t('nodes:items.loadingOne')} />
         ) : nodeQuery.isError || imagesQuery.isError || !nodeQuery.data || !imagesQuery.data ? (
           <ErrorState
             error={nodeQuery.error ?? imagesQuery.error}

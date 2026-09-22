@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
 import { usePlanAccess } from '@/features/subscriptions/hooks/use-plan-access';
@@ -10,6 +11,7 @@ export function openPhotosPaywall(): void {
 
 /** Decide se cabe mais uma foto no item e, se não couber, leva ao plano ou avisa do limite. */
 export function usePhotoGate() {
+  const { t } = useTranslation(['nodes', 'common']);
   const access = usePlanAccess();
 
   function slotFor(photoCount: number): PhotoSlot {
@@ -32,7 +34,10 @@ export function usePhotoGate() {
       if (slot === 'premium-required') {
         openPhotosPaywall();
       } else if (slot === 'limit-reached') {
-        Alert.alert('Limite de fotos', `Cada item guarda até ${access.imagesPerNode} fotos.`);
+        Alert.alert(
+          t('nodes:photos.limitTitle'),
+          t('nodes:photos.limitBody', { max: access.imagesPerNode }),
+        );
       }
 
       return slot === 'available';

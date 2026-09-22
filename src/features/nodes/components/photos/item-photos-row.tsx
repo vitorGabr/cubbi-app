@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { usePhotoGate } from '@/features/nodes/hooks/use-photo-gate';
@@ -15,18 +16,19 @@ type ItemPhotosRowProps = {
 
 /** Atalho da edição para "Fotos do item", onde capa, ordem e fotos novas são salvas. */
 export function ItemPhotosRow({ node, images }: ItemPhotosRowProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const gate = usePhotoGate();
   const cover = images[0];
   const summary =
     images.length === 0
-      ? 'Nenhuma foto ainda'
+      ? t('nodes:photos.noPhotosYet')
       : gate.isPremium
-        ? `${images.length} de ${gate.imagesPerNode} fotos`
-        : `${images.length} ${images.length === 1 ? 'foto' : 'fotos'}`;
+        ? t('nodes:photos.countOfMax', { current: images.length, max: gate.imagesPerNode })
+        : t('nodes:photos.count', { count: images.length });
 
   return (
     <Card
-      accessibilityLabel={`Fotos do item, ${summary}`}
+      accessibilityLabel={t('nodes:photos.itemPhotosLabel', { summary })}
       className="flex-row items-center gap-3 px-3.5 py-3"
       variant="outlined"
       onPress={() => openItemPhotos('manage', node, images)}>
@@ -44,7 +46,9 @@ export function ItemPhotosRow({ node, images }: ItemPhotosRowProps) {
         </View>
       )}
       <View className="min-w-0 flex-1">
-        <Text className="font-sans-bold text-subhead text-foreground">Fotos do item</Text>
+        <Text className="font-sans-bold text-subhead text-foreground">
+          {t('nodes:photos.itemPhotos')}
+        </Text>
         <Text className="mt-0.5 font-sans text-footnote text-muted-foreground" numberOfLines={1}>
           {summary}
         </Text>

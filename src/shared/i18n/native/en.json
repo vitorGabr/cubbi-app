@@ -1,0 +1,4 @@
+{
+  "NSPhotoLibraryUsageDescription": "Allow cubbi to access your photos to record where your items are.",
+  "NSCameraUsageDescription": "Allow cubbi to use the camera to photograph where your items are."
+}

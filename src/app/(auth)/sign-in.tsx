@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -40,6 +41,7 @@ const HERO_ICONS: HeroIcon[] = [
 const HERO_BACKDROP_RATIO = 0.6;
 
 function SignInHero() {
+  const { t } = useTranslation(['auth']);
   const keyboardVisible = useKeyboardVisible();
 
   return (
@@ -61,10 +63,10 @@ function SignInHero() {
       <View className="gap-2.5">
         <AppIconTile transparent size={56} className="-m-1.75" />
         <Text className="mt-2 font-sans-extrabold text-6xl leading-9.25 tracking-tightest text-white">
-          Tudo tem{'\n'}um lugar.
+          {t('auth:signIn.heroTitle')}
         </Text>
         <Text className="font-sans text-subhead leading-5.5 text-hero-muted">
-          Guarde onde ficam suas coisas e encontre em segundos.
+          {t('auth:signIn.heroSubtitle')}
         </Text>
       </View>
     </View>
@@ -72,6 +74,7 @@ function SignInHero() {
 }
 
 export default function SignInScreen() {
+  const { t } = useTranslation(['auth']);
   const social = useSocialSignIn();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -102,7 +105,7 @@ export default function SignInScreen() {
             style={{ paddingBottom: insets.bottom + 10 }}>
             <SocialButton
               disabled={social.pending === 'apple'}
-              label="Continuar com Google"
+              label={t('auth:signIn.continueWithGoogle')}
               pending={social.pending === 'google'}
               onPress={social.signInWithGoogle}
             />
@@ -111,7 +114,7 @@ export default function SignInScreen() {
               onPress={social.signInWithApple}
             />
             <FormError message={social.error} />
-            <Divider className="py-1.5" label="ou" />
+            <Divider className="py-1.5" label={t('auth:signIn.or')} />
             <EmailSignInForm
               disabled={social.pending !== null}
               onSent={(email) => router.push({ pathname: '/verify-email', params: { email } })}

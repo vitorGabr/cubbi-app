@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
@@ -16,12 +17,13 @@ type PhotoGridTileProps = {
 };
 
 export function PhotoGridTile({ photo, isCover, onMakeCover, onRemove }: PhotoGridTileProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <Sortable.Handle>
       <View style={{ height: PHOTO_TILE_HEIGHT }}>
         <Sortable.Touchable
-          accessibilityHint="Segure e arraste para mudar a ordem"
-          accessibilityLabel={isCover ? 'Foto de capa' : 'Definir como capa'}
+          accessibilityHint={t('nodes:photos.dragHint')}
+          accessibilityLabel={isCover ? t('nodes:photos.coverPhoto') : t('nodes:photos.setAsCover')}
           accessibilityRole="button"
           style={{ flex: 1 }}
           onTap={() => onMakeCover(photo.key)}>
@@ -35,7 +37,7 @@ export function PhotoGridTile({ photo, isCover, onMakeCover, onRemove }: PhotoGr
         </Sortable.Touchable>
         {isCover ? <CoverBadge /> : null}
         <Sortable.Touchable
-          accessibilityLabel="Remover foto"
+          accessibilityLabel={t('nodes:photos.removePhoto')}
           accessibilityRole="button"
           style={{ position: 'absolute', top: 8, right: 8 }}
           onTap={() => onRemove(photo.key)}>

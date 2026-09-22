@@ -1,0 +1,172 @@
+{
+  "kinds": {
+    "quantity": "Quantity",
+    "dimensions": "Dimensions",
+    "weight": "Weight",
+    "price": "Price",
+    "brand": "Brand",
+    "model": "Model",
+    "purchase-date": "Purchase date",
+    "warranty": "Warranty",
+    "expiry": "Expiry",
+    "color": "Color",
+    "condition": "Condition",
+    "custom": "Custom"
+  },
+  "groups": {
+    "details": "Details",
+    "measures": "Measurements",
+    "purchase": "Purchase",
+    "custom": "Custom"
+  },
+  "conditions": {
+    "new": {
+      "label": "New",
+      "hint": "Never used, fresh from the store."
+    },
+    "excellent": {
+      "label": "Excellent",
+      "hint": "Almost no signs of use."
+    },
+    "good": {
+      "label": "Good",
+      "hint": "Works well, with light signs of use."
+    },
+    "used": {
+      "label": "Used",
+      "hint": "Visible marks, but does the job."
+    },
+    "damaged": {
+      "label": "Damaged",
+      "hint": "Needs repair or has a defect."
+    }
+  },
+  "customTypes": {
+    "text": "Text",
+    "number": "Number",
+    "date": "Date",
+    "boolean": "Yes / No",
+    "list": "List"
+  },
+  "quantityUnits": {
+    "unidades_zero": "units",
+    "unidades_one": "unit",
+    "unidades_other": "units",
+    "peças_zero": "pieces",
+    "peças_one": "piece",
+    "peças_other": "pieces",
+    "caixas_zero": "boxes",
+    "caixas_one": "box",
+    "caixas_other": "boxes",
+    "pacotes_zero": "packs",
+    "pacotes_one": "pack",
+    "pacotes_other": "packs",
+    "rolos_zero": "rolls",
+    "rolos_one": "roll",
+    "rolos_other": "rolls",
+    "kg_zero": "kg",
+    "kg_one": "kg",
+    "kg_other": "kg",
+    "litros_zero": "liters",
+    "litros_one": "liter",
+    "litros_other": "liters",
+    "pares_zero": "pairs",
+    "pares_one": "pair",
+    "pares_other": "pairs",
+    "metros_zero": "meters",
+    "metros_one": "meter",
+    "metros_other": "meters"
+  },
+  "values": {
+    "yes": "Yes",
+    "no": "No",
+    "warrantyUntil": "Until {{date}}"
+  },
+  "schema": {
+    "atLeastOneDimension": "Enter at least one measurement.",
+    "weightRequired": "Enter the weight.",
+    "priceRequired": "Enter the price.",
+    "textRequired": "Fill in the detail.",
+    "textMaxLength": "Use at most 120 characters.",
+    "optionsRequired": "Add at least one option.",
+    "labelMaxLength": "Use at most 40 characters.",
+    "labelRequired": "Give the detail a name."
+  },
+  "form": {
+    "nameLabel": "Name",
+    "nameAccessibilityLabel": "Detail name",
+    "namePlaceholder": "E.g. Voltage",
+    "typeTitle": "Type",
+    "valuePlaceholder": "Value"
+  },
+  "editors": {
+    "dateCaptions": {
+      "purchase-date": "Purchased on",
+      "warranty": "Valid until",
+      "expiry": "Expires on",
+      "default": "Date"
+    },
+    "date": {
+      "shortcuts": "Shortcuts",
+      "years_zero": "{{count}} years",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "fromPurchaseDate": "Counted from the purchase date · {{date}}",
+      "fromToday": "Counted from today",
+      "pickAnother": "Choose another date",
+      "pick": "Choose date"
+    },
+    "dimensions": {
+      "width": "Width",
+      "height": "Height",
+      "depth": "Depth"
+    },
+    "unit": "Unit",
+    "list": {
+      "options": "Options",
+      "removeOption": "Remove option {{option}}",
+      "newOption": "New option",
+      "addOption": "Add option"
+    },
+    "quantity": {
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity",
+      "hint": "Tap the number to type"
+    },
+    "money": {
+      "label": "Amount",
+      "hint": "We use the price to add up what you have in each environment."
+    },
+    "number": "Number"
+  },
+  "section": {
+    "addDetailsTitle": "Add details",
+    "addDetailsHint": "Quantity, price, warranty… optional",
+    "addMoreTitle": "Add more details",
+    "addMoreHint": "Quantity, dimensions, price, warranty…",
+    "add": "Add",
+    "addDetail": "Add detail",
+    "removeDraft": "Remove {{label}}",
+    "updateFailedTitle": "Couldn't update"
+  },
+  "row": {
+    "editHint": "Tap to edit"
+  },
+  "grid": {
+    "searchPlaceholder": "Search detail",
+    "empty": "No detail found."
+  },
+  "target": {
+    "newItem": "New item"
+  },
+  "screens": {
+    "addTitle": "Add detail",
+    "editTitle": "Edit detail",
+    "newCustomTitle": "New detail",
+    "newCustomSubtitle": "Create a piece of info of your own",
+    "createCustom": "Create detail",
+    "removeDetail": "Remove detail",
+    "removeConfirmTitle": "Remove {{label}}?",
+    "removeConfirmBody": "“{{value}}” will leave {{itemTitle}}. You can add it again later."
+  }
+}

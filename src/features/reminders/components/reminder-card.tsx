@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { reminderKindOption } from '@/features/reminders/services/reminder-kinds';
@@ -5,12 +6,6 @@ import type { Reminder } from '@/features/reminders/types/reminder.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { formatCompactDateTime } from '@/shared/lib/date';
-
-const recurrenceLabels: Record<Reminder['recurrence'], string> = {
-  never: 'Uma vez',
-  monthly: 'Todo mês',
-  yearly: 'Todo ano',
-};
 
 type ReminderCardProps = {
   reminder: Reminder;
@@ -20,12 +15,13 @@ type ReminderCardProps = {
 };
 
 export function ReminderCard({ reminder, cancelPending, onPress, onCancel }: ReminderCardProps) {
+  const { t } = useTranslation(['reminders', 'common']);
   const triggerAt = reminder.nextTriggerAt ?? reminder.scheduledAt;
   const kind = reminderKindOption(reminder.kind);
 
   return (
     <Pressable
-      accessibilityHint="Toque para alterar este lembrete"
+      accessibilityHint={t('reminders:card.hint')}
       accessibilityLabel={`${kind.label}, ${formatCompactDateTime(triggerAt)}`}
       accessibilityRole="button"
       className="flex-row items-center gap-3 rounded-lg bg-inset px-3.5 py-3 active:opacity-70"
@@ -36,11 +32,12 @@ export function ReminderCard({ reminder, cancelPending, onPress, onCancel }: Rem
           {kind.label}
         </Text>
         <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">
-          {formatCompactDateTime(triggerAt)} · {recurrenceLabels[reminder.recurrence]}
+          {formatCompactDateTime(triggerAt)} ·{' '}
+          {t(`reminders:card.recurrence.${reminder.recurrence}`)}
         </Text>
       </View>
       <Pressable
-        accessibilityLabel="Remover lembrete"
+        accessibilityLabel={t('reminders:card.remove')}
         accessibilityRole="button"
         accessibilityState={{ busy: cancelPending }}
         className="p-2 active:opacity-60"

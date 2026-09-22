@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, type TextInputProps, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
@@ -22,6 +23,7 @@ export function SearchBar({
   onBlur,
   ...props
 }: SearchBarProps) {
+  const { t } = useTranslation('ui');
   const [focused, setFocused] = useState(false);
   const showClear = !!value && !!onClear;
 
@@ -60,7 +62,7 @@ export function SearchBar({
       />
       {showClear ? (
         <Pressable
-          accessibilityLabel="Limpar busca"
+          accessibilityLabel={t('searchBar.clear')}
           accessibilityRole="button"
           className="h-6 w-6 items-center justify-center rounded-full bg-border-strong"
           hitSlop={8}

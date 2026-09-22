@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 import { EnvironmentForm } from '@/features/nodes/forms/environment-form';
@@ -10,6 +11,7 @@ import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 
 export default function EditEnvironmentScreen() {
+  const { t } = useTranslation(['nodes', 'common']);
   const { 'environment-id': environmentId } = useLocalSearchParams<{ 'environment-id': string }>();
   const nodeQuery = useNodeQuery(environmentId);
 
@@ -24,9 +26,9 @@ export default function EditEnvironmentScreen() {
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <ScreenHeader title="Editar ambiente" />
+          <ScreenHeader title={t('nodes:environments.editTitle')} />
           {nodeQuery.isLoading ? (
-            <LoadingState label="Carregando ambiente..." />
+            <LoadingState label={t('nodes:environments.loadingOne')} />
           ) : nodeQuery.isError || !nodeQuery.data ? (
             <ErrorState error={nodeQuery.error} onRetry={() => void nodeQuery.refetch()} />
           ) : (

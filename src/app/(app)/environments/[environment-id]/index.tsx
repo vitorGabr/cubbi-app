@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { FlatList, View } from 'react-native';
 
 import { EnvironmentHeader } from '@/features/nodes/components/environment-header';
@@ -17,6 +18,7 @@ import { Screen } from '@/shared/components/ui/screen';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 
 export default function EnvironmentScreen() {
+  const { t } = useTranslation(['nodes', 'common']);
   const { 'environment-id': environmentId } = useLocalSearchParams<{ 'environment-id': string }>();
   const nodeQuery = useNodeQuery(environmentId);
   const childrenQuery = useNodeChildrenQuery(environmentId);
@@ -31,7 +33,7 @@ export default function EnvironmentScreen() {
   if (nodeQuery.isLoading) {
     return (
       <Screen edges={['top', 'left', 'right']}>
-        <LoadingState label="Abrindo ambiente..." />
+        <LoadingState label={t('nodes:environments.opening')} />
       </Screen>
     );
   }
@@ -84,21 +86,25 @@ export default function EnvironmentScreen() {
         }
         ListEmptyComponent={
           childrenQuery.isLoading ? (
-            <LoadingState label="Carregando itens..." />
+            <LoadingState label={t('nodes:environments.loadingItems')} />
           ) : childrenQuery.isError ? (
             <ErrorState error={childrenQuery.error} onRetry={() => void childrenQuery.refetch()} />
           ) : (
             <EmptyState
-              description="Fotografe ou descreva o primeiro item guardado aqui."
+              description={t('nodes:environments.detail.emptyDescription')}
               icon3d="caixa-aberta"
-              title="Nada guardado ainda"
+              title={t('nodes:environments.detail.emptyTitle')}
             />
           )
         }
       />
 
       <View className="absolute inset-x-5 bottom-6">
-        <Button icon="add" label="Adicionar item" onPress={openCreateItem} />
+        <Button
+          icon="add"
+          label={t('nodes:environments.detail.addItem')}
+          onPress={openCreateItem}
+        />
       </View>
 
       {nodeActionsSheet}

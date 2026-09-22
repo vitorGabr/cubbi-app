@@ -1,0 +1,43 @@
+{
+  "unknown": "The operation could not be completed.",
+  "network": "No connection to the server. Check your internet and try again.",
+  "server": "The server ran into a problem. Try again in a moment.",
+  "sessionChanged": "Your session changed. Try again.",
+  "planLimit": {
+    "imagesPerNode": "You've reached this item's photo limit on your plan. Check your subscription to unlock more.",
+    "nodes": "You've reached your plan's item limit. Check your subscription to unlock more.",
+    "default": "You've reached a limit of your plan. Check your subscription to unlock more."
+  },
+  "codes": {
+    "bad-request": "The operation could not be completed.",
+    "conflict": "The data changed somewhere else. Refresh the screen and try again.",
+    "forbidden": "You don't have permission to do this.",
+    "internal-server-error": "The server ran into a problem. Try again in a moment.",
+    "invalid-node-image": "Choose an AVIF, JPEG, PNG or WebP image up to 10 MB.",
+    "invalid-node-property": "Review the detail you entered and try again.",
+    "invalid-parent": "The chosen destination can't hold this item.",
+    "invalid-reminder-date": "Choose a valid date for the reminder.",
+    "invalid-reminder-time": "Choose a valid time for the reminder.",
+    "invalid-reminder-timezone": "We couldn't recognize the device time zone. Try again.",
+    "node-cycle-detected": "You can't move an item inside itself.",
+    "node-image-not-found": "We couldn't find this photo.",
+    "node-image-order-mismatch": "This item's photos changed. Open the item again and try once more.",
+    "node-image-upload-incomplete": "The photo didn't finish uploading. Try again.",
+    "node-not-archived": "This item is not in the trash.",
+    "node-not-found": "We couldn't find this item.",
+    "node-property-already-exists": "This item already has a detail of that type.",
+    "node-property-limit-reached": "This item already has the maximum number of details.",
+    "node-property-not-found": "We couldn't find this detail.",
+    "not-found": "We couldn't find what you're looking for.",
+    "parent-archived": "The chosen destination is in the trash. Restore it before moving.",
+    "payload-too-large": "The file is too large. Choose a smaller one and try again.",
+    "push-device-not-found": "This device is not registered for notifications.",
+    "reminder-not-found": "We couldn't find this reminder.",
+    "request-error": "The operation could not be completed.",
+    "unauthorized": "Your session expired. Sign in again.",
+    "user-not-found": "We couldn't find this account.",
+    "validation-error": "Review the information and try again.",
+    "network-error": "No connection to the server. Check your internet and try again.",
+    "unknown-error": "The operation could not be completed."
+  }
+}

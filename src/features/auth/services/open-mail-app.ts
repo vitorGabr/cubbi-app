@@ -1,6 +1,8 @@
 import * as IntentLauncher from 'expo-intent-launcher';
 import { Alert, Linking, Platform } from 'react-native';
 
+import { t } from '@/shared/i18n/translate';
+
 const ANDROID_MAIN_ACTION = 'android.intent.action.MAIN';
 const ANDROID_EMAIL_CATEGORY = 'android.intent.category.APP_EMAIL';
 const ANDROID_NEW_TASK_FLAG = 268_435_456;
@@ -21,9 +23,6 @@ export async function openMailApp(): Promise<void> {
   try {
     await launchMailApp();
   } catch {
-    Alert.alert(
-      'Não foi possível abrir o e-mail',
-      'Abra seu app de e-mail manualmente para encontrar o link.',
-    );
+    Alert.alert(t('auth:openMailApp.errorTitle'), t('auth:openMailApp.errorBody'));
   }
 }

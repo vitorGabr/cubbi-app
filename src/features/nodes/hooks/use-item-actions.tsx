@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
 import { useTrashNodeItemMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
@@ -26,6 +27,7 @@ export function useItemActions({
   onMove,
   onRemind,
 }: ItemActionsOptions) {
+  const { t } = useTranslation(['nodes', 'common']);
   const [visible, setVisible] = useState(false);
   const trashMutation = useTrashNodeItemMutation();
 
@@ -35,12 +37,12 @@ export function useItemActions({
 
   function confirmTrash(): void {
     Alert.alert(
-      'Excluir item?',
-      `“${node.title}” vai para a lixeira. Você pode restaurar depois.`,
+      t('nodes:itemActions.confirmTitle'),
+      t('nodes:itemActions.confirmBody', { title: node.title }),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('common:cancel'), style: 'cancel' },
         {
-          text: 'Excluir',
+          text: t('common:delete'),
           style: 'destructive',
           onPress: () => {
             void trashMutation
@@ -50,7 +52,7 @@ export function useItemActions({
                 router.back();
               })
               .catch((error: unknown) =>
-                Alert.alert('Não foi possível excluir', getApiErrorMessage(error)),
+                Alert.alert(t('nodes:itemActions.trashFailed'), getApiErrorMessage(error)),
               );
           },
         },
@@ -61,8 +63,8 @@ export function useItemActions({
   const items: ActionSheetItem[] = [
     {
       key: 'edit',
-      label: 'Editar item',
-      description: 'Nome, ícone e observação',
+      label: t('nodes:itemActions.edit'),
+      description: t('nodes:itemActions.editDescription'),
       icon: 'edit',
       symbol: 'pencil',
       onPress: () => {
@@ -72,11 +74,11 @@ export function useItemActions({
     },
     {
       key: 'photos',
-      label: 'Gerenciar fotos',
+      label: t('nodes:itemActions.managePhotos'),
       description:
         photoCount === 0
-          ? 'Nenhuma foto ainda'
-          : `${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'} · capa e ordem`,
+          ? t('nodes:itemActions.noPhotos')
+          : t('nodes:itemActions.photosDescription', { count: photoCount }),
       icon: 'gallery',
       symbol: 'photo.on.rectangle',
       onPress: () => {
@@ -86,8 +88,8 @@ export function useItemActions({
     },
     {
       key: 'move',
-      label: 'Mudou de lugar',
-      description: 'Escolher outro ambiente',
+      label: t('nodes:itemActions.move'),
+      description: t('nodes:itemActions.moveDescription'),
       icon: 'location',
       symbol: 'mappin.and.ellipse',
       onPress: () => {
@@ -97,7 +99,7 @@ export function useItemActions({
     },
     {
       key: 'remind',
-      label: 'Lembrar deste item',
+      label: t('nodes:itemActions.remind'),
       icon: 'bell',
       symbol: 'bell',
       onPress: () => {
@@ -107,8 +109,8 @@ export function useItemActions({
     },
     {
       key: 'trash',
-      label: 'Excluir item',
-      description: 'Vai para a lixeira',
+      label: t('nodes:itemActions.trash'),
+      description: t('nodes:itemActions.trashDescription'),
       icon: 'delete',
       symbol: 'trash',
       destructive: true,

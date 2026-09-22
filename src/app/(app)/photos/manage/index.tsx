@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
@@ -26,6 +27,7 @@ type GridEntry = {
 const ADD_TILE_KEY = 'adicionar-foto';
 
 export default function PhotoManagerRoute() {
+  const { t } = useTranslation(['nodes', 'common']);
   const params = useLocalSearchParams<{ session?: string; mode?: string }>();
   const flow = usePhotoFlow(params.session, parsePhotoFlowMode(params.mode));
   const scrollableRef = useAnimatedRef<Animated.ScrollView>();
@@ -42,8 +44,8 @@ export default function PhotoManagerRoute() {
     ...(reachedPremiumCap ? [] : [{ key: ADD_TILE_KEY, photo: null }]),
   ];
   const countLabel = gate.isPremium
-    ? `${photos.length} de ${gate.imagesPerNode} fotos`
-    : `${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}`;
+    ? t('nodes:photos.countOfMax', { current: photos.length, max: gate.imagesPerNode })
+    : t('nodes:photos.count', { count: photos.length });
 
   function addFromCamera(): void {
     if (flow.isSaving || !gate.requestSlot(photos.length)) {
@@ -68,19 +70,25 @@ export default function PhotoManagerRoute() {
       <NativeHeader
         actions={[
           {
-            label: 'OK',
+            label: t('nodes:photos.manage.ok'),
             disabled: flow.isSaving,
             prominent: true,
             onPress: () => void flow.confirm(),
           },
         ]}
-        leftAction={{ label: 'Voltar', icon: 'back', onPress: flow.requestClose }}
-        title="Fotos do item"
+        leftAction={{ label: t('common:back'), icon: 'back', onPress: flow.requestClose }}
+        title={t('nodes:photos.manage.title')}
       />
       {hasNativeHeader ? null : (
         <View className="flex-row items-center justify-between pt-3">
-          <IconButton accessibilityLabel="Voltar" icon="back" onPress={flow.requestClose} />
-          <Text className="font-sans-extrabold text-lg text-foreground">Fotos do item</Text>
+          <IconButton
+            accessibilityLabel={t('common:back')}
+            icon="back"
+            onPress={flow.requestClose}
+          />
+          <Text className="font-sans-extrabold text-lg text-foreground">
+            {t('nodes:photos.manage.title')}
+          </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: flow.isSaving }}
@@ -93,7 +101,7 @@ export default function PhotoManagerRoute() {
                 'font-sans-bold text-subhead text-primary',
                 flow.isSaving && 'opacity-50',
               )}>
-              OK
+              {t('nodes:photos.manage.ok')}
             </Text>
           </Pressable>
         </View>
@@ -137,7 +145,7 @@ export default function PhotoManagerRoute() {
         <View className="mt-4 flex-row items-center gap-2.5 rounded-lg bg-inset px-3.5 py-3">
           <Icon3D name="etiqueta" size={28} />
           <Text className="min-w-0 flex-1 font-sans text-footnote leading-4.75 text-muted-foreground">
-            Toque em uma foto para definir como capa. Segure e arraste para reordenar.
+            {t('nodes:photos.manage.hint')}
           </Text>
         </View>
       </Animated.ScrollView>
@@ -149,13 +157,13 @@ export default function PhotoManagerRoute() {
           <>
             <Button
               className="flex-1"
-              label="Tirar foto"
+              label={t('nodes:photos.manage.takePhoto')}
               leading={<Icon3D name="camera" size={26} />}
               onPress={addFromCamera}
             />
             <Button
               className="w-29.5"
-              label="Galeria"
+              label={t('nodes:photos.manage.gallery')}
               leading={<Icon3D name="galeria-de-imagens" size={24} />}
               variant="secondary"
               onPress={() => void addFromGallery()}

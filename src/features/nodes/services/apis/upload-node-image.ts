@@ -8,6 +8,7 @@ import type {
   NodeImageMimeType,
   NodeImageUpload,
 } from '@/features/nodes/types/node.types';
+import { t } from '@/shared/i18n/translate';
 import { apiClient } from '@/shared/services/api-client';
 import { ApiRequestError } from '@/shared/services/api-error';
 
@@ -25,7 +26,7 @@ export async function uploadNodeImage(
     throw new ApiRequestError({
       statusCode: 0,
       code: 'invalid-node-image',
-      message: 'A imagem deve ter no máximo 10 MB.',
+      message: t('nodes:photos.imageTooLarge'),
     });
   }
 
@@ -45,7 +46,7 @@ export async function uploadNodeImage(
     throw new ApiRequestError({
       statusCode: putResponse.status,
       code: 'node-image-upload-incomplete',
-      message: 'A foto não terminou de enviar. Tente novamente.',
+      message: t('nodes:photos.uploadIncomplete'),
     });
   }
 

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import type { ItemIconName } from '@/features/nodes/services/item-icon';
@@ -15,11 +16,12 @@ type ItemVisualPreviewProps = {
 
 /** Miniatura do item em cadastro: a foto, se houver, senão o ícone escolhido. */
 export function ItemVisualPreview({ icon, photo, size, className }: ItemVisualPreviewProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const radius = Math.round(size * 0.29);
   if (photo) {
     return (
       <AppImage
-        accessibilityLabel="Foto do item"
+        accessibilityLabel={t('nodes:photos.itemPhoto')}
         className={cn('bg-secondary', className)}
         contentFit="cover"
         source={photo.uri}

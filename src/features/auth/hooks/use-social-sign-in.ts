@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 
 import { signInWithApple, signInWithGoogle } from '@/features/auth/services/apis';
@@ -10,6 +11,7 @@ const providerLabel: Record<SocialProvider, string> = {
 };
 
 export function useSocialSignIn() {
+  const { t } = useTranslation(['auth']);
   const [pending, setPending] = useState<SocialProvider | null>(null);
   const [error, setError] = useState<string>();
 
@@ -26,7 +28,7 @@ export function useSocialSignIn() {
       setError(
         caught instanceof Error
           ? caught.message
-          : `Não foi possível entrar com ${providerLabel[provider]}. Tente novamente.`,
+          : t('auth:signIn.socialError', { provider: providerLabel[provider] }),
       );
     }
     setPending(null);

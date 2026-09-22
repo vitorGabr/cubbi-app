@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import {
   useRequestEmailSignInMutation,
@@ -19,6 +20,7 @@ type EmailCodeVerificationProps = {
 };
 
 export function EmailCodeVerification({ email, linkedCode }: EmailCodeVerificationProps) {
+  const { t } = useTranslation(['auth']);
   const initialCode = digitsOnly(linkedCode ?? '', EMAIL_SIGN_IN_CODE_LENGTH);
   const [code, setCode] = useState(initialCode);
   const verification = useVerifyEmailSignInMutation();
@@ -47,9 +49,9 @@ export function EmailCodeVerification({ email, linkedCode }: EmailCodeVerificati
 
   return (
     <View className="flex-1">
-      <Divider className="pt-7" label="ou digite o código do e-mail" />
+      <Divider className="pt-7" label={t('auth:verifyEmail.codeDivider')} />
       <CodeInput
-        accessibilityLabel="Código de 6 dígitos"
+        accessibilityLabel={t('auth:verifyEmail.codeAccessibilityLabel')}
         autoFocus={initialCode.length === 0}
         className="mt-5"
         disabled={verification.isPending}
@@ -70,7 +72,9 @@ export function EmailCodeVerification({ email, linkedCode }: EmailCodeVerificati
       <View className="flex-1" />
 
       <View className="flex-row items-center justify-center gap-1 pb-5.5">
-        <Text className="font-sans text-subhead text-muted-foreground">Não recebeu?</Text>
+        <Text className="font-sans text-subhead text-muted-foreground">
+          {t('auth:verifyEmail.notReceived')}
+        </Text>
         {countdown.canResend ? (
           <Pressable
             accessibilityRole="button"
@@ -78,12 +82,14 @@ export function EmailCodeVerification({ email, linkedCode }: EmailCodeVerificati
             hitSlop={8}
             onPress={resendEmail}>
             <Text className="font-sans-bold text-subhead text-primary">
-              {resend.isPending ? 'Reenviando…' : 'Reenviar e-mail'}
+              {resend.isPending ? t('auth:verifyEmail.resending') : t('auth:verifyEmail.resend')}
             </Text>
           </Pressable>
         ) : (
           <Text className="font-sans-bold text-subhead text-primary">
-            Reenviar em {formatCountdown(countdown.remainingSeconds)}
+            {t('auth:verifyEmail.resendIn', {
+              countdown: formatCountdown(countdown.remainingSeconds),
+            })}
           </Text>
         )}
       </View>

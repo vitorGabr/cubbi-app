@@ -1,0 +1,96 @@
+{
+  "home": {
+    "title": "Lembretes",
+    "emptyTitle": "Nada pra lembrar por enquanto",
+    "emptyBody": "Marque um item pra confirmar onde ele está, devolver ou não perder a validade.",
+    "emptyAction": "Escolher um item"
+  },
+  "node": {
+    "title": "Lembretes",
+    "add": "Adicionar lembrete",
+    "addLabel": "Lembrar deste item",
+    "cancelTitle": "Remover lembrete?",
+    "cancelBody": "Você deixará de receber o aviso deste item.",
+    "keep": "Manter",
+    "cancelErrorTitle": "Não foi possível remover"
+  },
+  "card": {
+    "hint": "Toque para alterar este lembrete",
+    "remove": "Remover lembrete",
+    "recurrence": {
+      "never": "Uma vez",
+      "monthly": "Todo mês",
+      "yearly": "Todo ano"
+    }
+  },
+  "preview": {
+    "hint": "Toque para abrir o item"
+  },
+  "datePicker": {
+    "title": "Escolher data e hora",
+    "done": "Pronto"
+  },
+  "recurrence": {
+    "never": "Nunca",
+    "monthly": "Mensal",
+    "yearly": "Anual"
+  },
+  "sheet": {
+    "title": "Lembrar deste item",
+    "purpose": "Para que?",
+    "when": "Quando",
+    "repeat": "Repetir",
+    "save": "Salvar lembrete",
+    "create": "Criar lembrete"
+  },
+  "timeField": {
+    "accessibility": "Horário padrão dos lembretes: {{value}}",
+    "title": "Horário padrão",
+    "description": "usado nos atalhos \"Hoje\", \"Amanhã\" e \"Em 30 dias\""
+  },
+  "whenGrid": {
+    "pickDate": "Escolher data"
+  },
+  "kinds": {
+    "confirm": {
+      "label": "Confirmar que ainda tá aqui",
+      "shortLabel": "Confirmar o lugar",
+      "description": "Evita que o cadastro fique desatualizado"
+    },
+    "return": {
+      "label": "Devolver / usar o item",
+      "shortLabel": "Devolver ou usar",
+      "description": "Ex.: devolver furadeira ao vizinho"
+    },
+    "expiry": {
+      "label": "Validade / vencimento",
+      "shortLabel": "Validade",
+      "description": "Remédios, documentos, alimentos"
+    }
+  },
+  "due": {
+    "overdue": "Atrasado",
+    "today": "Hoje, {{time}}",
+    "tomorrow": "Amanhã, {{time}}",
+    "inDays_zero": "Em {{count}} dias",
+    "inDays_one": "Em {{count}} dia",
+    "inDays_other": "Em {{count}} dias",
+    "shortDatePattern": "dd MMM"
+  },
+  "presets": {
+    "today": "Hoje",
+    "tomorrow": "Amanhã",
+    "in30Days": "Em 30 dias",
+    "tomorrowHintPattern": "EEEEEE, HH:mm",
+    "in30DaysHintPattern": "EEEEEE, d MMM"
+  },
+  "preferences": {
+    "title": "Lembretes",
+    "subtitle": "Quando avisar sobre seus itens.",
+    "savedTitle": "Lembretes atualizados",
+    "savedBody": "Os próximos lembretes vão usar esse horário.",
+    "timezone": "Fuso horário",
+    "timezoneChanged": "Salvo como {{saved}}. Salve para passar a usar o fuso deste aparelho.",
+    "timezoneDetected": "Detectado a partir deste aparelho."
+  }
+}

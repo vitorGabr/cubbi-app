@@ -1,5 +1,6 @@
 import { type Href, Link } from 'expo-router';
 import { cloneElement, type ReactElement, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { hasNativeContextMenu } from '@/shared/lib/native-header';
@@ -27,6 +28,8 @@ export function ContextMenu({
   previewSize,
   children,
 }: ContextMenuProps) {
+  const { t } = useTranslation('ui');
+
   if (!menu) {
     return (
       <Link asChild push href={href} onPress={onPress}>
@@ -39,7 +42,7 @@ export function ContextMenu({
     return (
       <Link asChild push href={href} onPress={onPress}>
         {cloneElement(children, {
-          accessibilityHint: 'Segure para ver mais opções',
+          accessibilityHint: t('contextMenu.longPressHint'),
           delayLongPress: 300,
           onLongPress: menu.open,
         })}

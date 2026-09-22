@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PlanNotice } from '@/features/subscriptions/components/plan-notice';
@@ -17,10 +18,10 @@ export function PlanAvailability({
   setChosenPackage,
   subscription,
 }: PlanAvailabilityProps) {
+  const { t } = useTranslation(['subscriptions', 'common']);
+
   if (!subscription.hasApiKey)
-    return (
-      <PlanNotice text="As assinaturas estão indisponíveis no momento. Tente novamente mais tarde." />
-    );
+    return <PlanNotice text={t('subscriptions:availability.unavailable')} />;
   if (subscription.isLoading)
     return (
       <View className="items-center py-6">
@@ -30,9 +31,9 @@ export function PlanAvailability({
   if (plans.length === 0)
     return (
       <View className="gap-3">
-        <PlanNotice text="Não foi possível carregar as opções da loja. Verifique sua conexão e tente novamente." />
+        <PlanNotice text={t('subscriptions:availability.loadFailed')} />
         <Button
-          label="Tentar novamente"
+          label={t('common:retry')}
           size="md"
           variant="secondary"
           onPress={() => void subscription.refresh()}

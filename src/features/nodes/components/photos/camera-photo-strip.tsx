@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import {
@@ -31,15 +32,18 @@ export function CameraPhotoStrip({
   onRemove,
   onReorder,
 }: CameraPhotoStripProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <View className="mx-3 mt-3 rounded-panel bg-white/10 px-3 pb-3 pt-3">
       <View className="flex-row items-center justify-between px-1">
         <Text className="font-sans-bold text-xs tracking-wider text-white/70">
-          FOTOS DESTE ITEM
+          {t('nodes:photos.stripTitle')}
         </Text>
         {showReorder ? (
           <Pressable accessibilityRole="button" disabled={disabled} hitSlop={8} onPress={onReorder}>
-            <Text className="font-sans-bold text-xs text-camera-accent">Reordenar</Text>
+            <Text className="font-sans-bold text-xs text-camera-accent">
+              {t('nodes:photos.reorder')}
+            </Text>
           </Pressable>
         ) : null}
       </View>
@@ -59,7 +63,7 @@ export function CameraPhotoStrip({
             </View>
             {index === 0 ? <CoverBadge size="sm" /> : null}
             <Pressable
-              accessibilityLabel="Remover foto"
+              accessibilityLabel={t('nodes:photos.removePhoto')}
               accessibilityRole="button"
               className="absolute -right-1.5 -top-1.5"
               disabled={disabled}
@@ -72,14 +76,14 @@ export function CameraPhotoStrip({
         {canAdd ? (
           <Pressable
             accessibilityLabel={
-              needsPremium ? 'Adicionar mais fotos, recurso Premium' : 'Adicionar mais fotos'
+              needsPremium ? t('nodes:photos.addMorePremium') : t('nodes:photos.addMore')
             }
             accessibilityRole="button"
             className="h-17 w-17 items-center justify-center gap-0.5 rounded-lg border-2 border-dashed border-white/35 active:bg-white/10"
             disabled={disabled}
             onPress={onAdd}>
             <AppIcon color="rgba(255,255,255,0.85)" name="add" size={18} strokeWidth={2.5} />
-            <Text className="font-sans-bold text-2xs text-white/80">Mais</Text>
+            <Text className="font-sans-bold text-2xs text-white/80">{t('nodes:photos.more')}</Text>
             {needsPremium ? <PremiumBadge /> : null}
           </Pressable>
         ) : null}

@@ -1,0 +1,172 @@
+{
+  "kinds": {
+    "quantity": "Cantidad",
+    "dimensions": "Dimensiones",
+    "weight": "Peso",
+    "price": "Valor",
+    "brand": "Marca",
+    "model": "Modelo",
+    "purchase-date": "Fecha de compra",
+    "warranty": "Garantía",
+    "expiry": "Vencimiento",
+    "color": "Color",
+    "condition": "Estado",
+    "custom": "Personalizado"
+  },
+  "groups": {
+    "details": "Detalles",
+    "measures": "Medidas",
+    "purchase": "Compra",
+    "custom": "Personalizado"
+  },
+  "conditions": {
+    "new": {
+      "label": "Nuevo",
+      "hint": "Nunca usado, como salió de la tienda."
+    },
+    "excellent": {
+      "label": "Excelente",
+      "hint": "Casi sin señales de uso."
+    },
+    "good": {
+      "label": "Bueno",
+      "hint": "Funciona bien, con marcas leves de uso."
+    },
+    "used": {
+      "label": "Usado",
+      "hint": "Marcas visibles, pero cumple su función."
+    },
+    "damaged": {
+      "label": "Dañado",
+      "hint": "Necesita reparación o tiene un defecto."
+    }
+  },
+  "customTypes": {
+    "text": "Texto",
+    "number": "Número",
+    "date": "Fecha",
+    "boolean": "Sí / No",
+    "list": "Lista"
+  },
+  "quantityUnits": {
+    "unidades_zero": "unidades",
+    "unidades_one": "unidad",
+    "unidades_other": "unidades",
+    "peças_zero": "piezas",
+    "peças_one": "pieza",
+    "peças_other": "piezas",
+    "caixas_zero": "cajas",
+    "caixas_one": "caja",
+    "caixas_other": "cajas",
+    "pacotes_zero": "paquetes",
+    "pacotes_one": "paquete",
+    "pacotes_other": "paquetes",
+    "rolos_zero": "rollos",
+    "rolos_one": "rollo",
+    "rolos_other": "rollos",
+    "kg_zero": "kg",
+    "kg_one": "kg",
+    "kg_other": "kg",
+    "litros_zero": "litros",
+    "litros_one": "litro",
+    "litros_other": "litros",
+    "pares_zero": "pares",
+    "pares_one": "par",
+    "pares_other": "pares",
+    "metros_zero": "metros",
+    "metros_one": "metro",
+    "metros_other": "metros"
+  },
+  "values": {
+    "yes": "Sí",
+    "no": "No",
+    "warrantyUntil": "Hasta {{date}}"
+  },
+  "schema": {
+    "atLeastOneDimension": "Indica al menos una medida.",
+    "weightRequired": "Indica el peso.",
+    "priceRequired": "Indica el valor.",
+    "textRequired": "Completa el detalle.",
+    "textMaxLength": "Usa como máximo 120 caracteres.",
+    "optionsRequired": "Añade al menos una opción.",
+    "labelMaxLength": "Usa como máximo 40 caracteres.",
+    "labelRequired": "Dale un nombre al detalle."
+  },
+  "form": {
+    "nameLabel": "Nombre",
+    "nameAccessibilityLabel": "Nombre del detalle",
+    "namePlaceholder": "Ej.: Voltaje",
+    "typeTitle": "Tipo",
+    "valuePlaceholder": "Valor"
+  },
+  "editors": {
+    "dateCaptions": {
+      "purchase-date": "Comprado el",
+      "warranty": "Válida hasta",
+      "expiry": "Vence el",
+      "default": "Fecha"
+    },
+    "date": {
+      "shortcuts": "Atajos",
+      "years_zero": "{{count}} años",
+      "years_one": "{{count}} año",
+      "years_other": "{{count}} años",
+      "fromPurchaseDate": "Contado desde la fecha de compra · {{date}}",
+      "fromToday": "Contado desde hoy",
+      "pickAnother": "Elegir otra fecha",
+      "pick": "Elegir fecha"
+    },
+    "dimensions": {
+      "width": "Ancho",
+      "height": "Alto",
+      "depth": "Profund."
+    },
+    "unit": "Unidad",
+    "list": {
+      "options": "Opciones",
+      "removeOption": "Quitar opción {{option}}",
+      "newOption": "Nueva opción",
+      "addOption": "Añadir opción"
+    },
+    "quantity": {
+      "decrease": "Disminuir cantidad",
+      "increase": "Aumentar cantidad",
+      "hint": "Toca el número para escribir"
+    },
+    "money": {
+      "label": "Importe",
+      "hint": "Usamos el valor para sumar lo que tienes en cada ambiente."
+    },
+    "number": "Número"
+  },
+  "section": {
+    "addDetailsTitle": "Añadir detalles",
+    "addDetailsHint": "Cantidad, valor, garantía… opcional",
+    "addMoreTitle": "Añade más detalles",
+    "addMoreHint": "Cantidad, dimensiones, valor, garantía…",
+    "add": "Añadir",
+    "addDetail": "Añadir detalle",
+    "removeDraft": "Quitar {{label}}",
+    "updateFailedTitle": "No se pudo actualizar"
+  },
+  "row": {
+    "editHint": "Toca para editar"
+  },
+  "grid": {
+    "searchPlaceholder": "Buscar detalle",
+    "empty": "No se encontró ningún detalle."
+  },
+  "target": {
+    "newItem": "Nuevo artículo"
+  },
+  "screens": {
+    "addTitle": "Añadir detalle",
+    "editTitle": "Editar detalle",
+    "newCustomTitle": "Nuevo detalle",
+    "newCustomSubtitle": "Crea una información solo tuya",
+    "createCustom": "Crear detalle",
+    "removeDetail": "Quitar detalle",
+    "removeConfirmTitle": "¿Quitar {{label}}?",
+    "removeConfirmBody": "“{{value}}” saldrá de {{itemTitle}}. Puedes añadirlo de nuevo después."
+  }
+}

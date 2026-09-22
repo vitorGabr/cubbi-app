@@ -1,5 +1,6 @@
 import { type Href, router, Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,7 +9,7 @@ import { cn } from '@/shared/lib/cn';
 
 type TabItem = {
   route: string | null;
-  label: string;
+  labelKey: 'home' | 'add' | 'more';
   icon: NavIconName;
   /** O ícone de "Adicionar" tem duas cores próprias: não recebe tint. */
   tinted: boolean;
@@ -18,15 +19,16 @@ type TabItem = {
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 const TAB_ITEMS: TabItem[] = [
-  { route: '(home)', label: 'Início', icon: 'home', tinted: true },
-  { route: null, label: 'Adicionar', icon: 'add', tinted: false, href: '/nodes/create' },
-  { route: 'settings', label: 'Mais', icon: 'more', tinted: true },
+  { route: '(home)', labelKey: 'home', icon: 'home', tinted: true },
+  { route: null, labelKey: 'add', icon: 'add', tinted: false, href: '/nodes/create' },
+  { route: 'settings', labelKey: 'more', icon: 'more', tinted: true },
 ];
 
 const MIN_BOTTOM_PADDING = 10;
 const ICON_SIZE = 28;
 
 export function TabBar({ state, navigation }: TabBarProps) {
+  const { t } = useTranslation('ui');
   const insets = useSafeAreaInsets();
   const activeRoute = state.routes[state.index]?.name;
 
@@ -36,6 +38,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
       style={{ paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING) }}>
       {TAB_ITEMS.map((item) => {
         const focused = item.route !== null && item.route === activeRoute;
+        const label = t(`tabBar.${item.labelKey}`);
 
         function onPress(): void {
           if (item.route === null) {
@@ -60,11 +63,11 @@ export function TabBar({ state, navigation }: TabBarProps) {
 
         return (
           <Pressable
-            accessibilityLabel={item.label}
+            accessibilityLabel={label}
             accessibilityRole={item.route === null ? 'button' : 'tab'}
             accessibilityState={{ selected: focused }}
             className="w-20 items-center gap-0.5 py-1 active:opacity-70"
-            key={item.label}
+            key={item.labelKey}
             onPress={onPress}>
             <View className="h-9 items-center justify-center">
               <NavIcon
@@ -80,7 +83,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
                 'text-xs leading-4',
                 focused ? 'font-sans-bold text-primary' : 'font-sans-medium text-muted-foreground',
               )}>
-              {item.label}
+              {label}
             </Text>
           </Pressable>
         );

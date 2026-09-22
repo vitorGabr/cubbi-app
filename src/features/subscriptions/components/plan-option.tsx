@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import type { PaywallPlan } from '@/features/subscriptions/services/paywall-plans';
@@ -10,6 +11,8 @@ type PlanOptionProps = {
 };
 
 export function PlanOption({ plan, selected, onSelect }: PlanOptionProps) {
+  const { t } = useTranslation(['subscriptions', 'common']);
+
   return (
     <Pressable
       accessibilityRole="radio"
@@ -36,7 +39,9 @@ export function PlanOption({ plan, selected, onSelect }: PlanOptionProps) {
         <Text className="font-sans-extrabold text-3xl tracking-tightest text-foreground">
           {plan.monthlyPriceString}
         </Text>
-        <Text className="font-sans text-xs text-muted-foreground">por mês</Text>
+        <Text className="font-sans text-xs text-muted-foreground">
+          {t('subscriptions:planOption.perMonth')}
+        </Text>
       </View>
     </Pressable>
   );

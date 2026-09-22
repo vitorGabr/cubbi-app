@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { propertyKindLabel } from '@/features/properties/services/property-catalog';
 import { availableKinds } from '@/features/properties/services/property-rules';
 import type { PropertyDraft, PropertyKind } from '@/features/properties/types/property.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
@@ -13,13 +15,14 @@ type PropertyKindGridProps = {
 };
 
 export function PropertyKindGrid({ existing, onSelect }: PropertyKindGridProps) {
+  const { t } = useTranslation('properties');
   const [search, setSearch] = useState('');
   const kinds = availableKinds(existing, search);
 
   return (
     <View className="gap-3.5">
       <SearchBar
-        placeholder="Buscar detalhe"
+        placeholder={t('grid.searchPlaceholder')}
         size="md"
         value={search}
         onChangeText={setSearch}
@@ -27,7 +30,7 @@ export function PropertyKindGrid({ existing, onSelect }: PropertyKindGridProps) 
       />
       {kinds.length === 0 ? (
         <Text className="py-6 text-center font-sans text-sm text-muted-foreground">
-          Nenhum detalhe encontrado.
+          {t('grid.empty')}
         </Text>
       ) : (
         <View className="-m-1.25 flex-row flex-wrap">
@@ -46,7 +49,7 @@ export function PropertyKindGrid({ existing, onSelect }: PropertyKindGridProps) 
                 <Text
                   className="text-center font-sans-semibold text-footnote text-foreground"
                   numberOfLines={2}>
-                  {spec.label}
+                  {propertyKindLabel(spec.kind)}
                 </Text>
               </Pressable>
             </View>

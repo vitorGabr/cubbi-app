@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 
 import {
@@ -20,6 +21,7 @@ type ItemPhotosFieldProps = {
 
 /** Fotos do item durante o cadastro: ficam só no rascunho e sobem quando o item é salvo. */
 export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const { gate, photos, addFiles, setPhotos } = usePhotoSessionEditor(sessionId);
   const [selected, setSelected] = useState(0);
   const current = Math.min(selected, Math.max(photos.length - 1, 0));
@@ -42,14 +44,16 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
   if (!previewed) {
     return (
       <Pressable
-        accessibilityLabel="Tirar foto do item"
+        accessibilityLabel={t('nodes:photos.takeItemPhoto')}
         accessibilityRole="button"
         className="h-[188px] items-center justify-center gap-2 rounded-panel border-2 border-dashed border-accent-border/40 bg-success-subtle active:bg-accent"
         onPress={openCamera}>
         <Icon3D name="camera" size={88} />
-        <Text className="font-sans-bold text-base text-foreground">Tirar foto do item</Text>
+        <Text className="font-sans-bold text-base text-foreground">
+          {t('nodes:photos.takeItemPhoto')}
+        </Text>
         <Pressable
-          accessibilityLabel="Escolher foto da galeria"
+          accessibilityLabel={t('nodes:photos.pickFromGallery')}
           accessibilityRole="button"
           className="flex-row items-center gap-1.5 py-1 active:opacity-70"
           hitSlop={8}
@@ -58,7 +62,9 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
             void openGallery();
           }}>
           <Icon3D name="galeria-de-imagens" size={22} />
-          <Text className="font-sans-semibold text-sm text-primary">ou escolher da galeria</Text>
+          <Text className="font-sans-semibold text-sm text-primary">
+            {t('nodes:photos.orGallery')}
+          </Text>
         </Pressable>
       </Pressable>
     );
@@ -70,7 +76,10 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
     <View className="gap-3">
       <View className="h-[220px] overflow-hidden rounded-2xl bg-secondary">
         <PhotoImage
-          accessibilityLabel={`Foto ${current + 1} de ${photos.length} do item`}
+          accessibilityLabel={t('nodes:photos.photoNOfItem', {
+            current: current + 1,
+            total: photos.length,
+          })}
           className="h-full w-full"
           photo={previewed}
         />
@@ -90,7 +99,9 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
         {photos.map((photo, index) => (
           <View key={photo.key} className="h-16 w-16">
             <Pressable
-              accessibilityLabel={index === current ? 'Foto em destaque' : 'Ver esta foto'}
+              accessibilityLabel={
+                index === current ? t('nodes:photos.featured') : t('nodes:photos.viewPhoto')
+              }
               accessibilityRole="button"
               accessibilityState={{ selected: index === current }}
               className={cn(
@@ -101,7 +112,7 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
               <PhotoImage className="h-full w-full" photo={photo} />
             </Pressable>
             <Pressable
-              accessibilityLabel="Remover foto"
+              accessibilityLabel={t('nodes:photos.removePhoto')}
               accessibilityRole="button"
               className="absolute -right-1.5 -top-1.5"
               hitSlop={8}
@@ -114,8 +125,8 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
           <Pressable
             accessibilityLabel={
               gate.needsPremium(photos.length)
-                ? 'Adicionar fotos, recurso Premium'
-                : 'Adicionar fotos'
+                ? t('nodes:photos.addPhotosPremium')
+                : t('nodes:photos.addPhotos')
             }
             accessibilityRole="button"
             className="h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-accent-border/40 bg-success-subtle active:bg-accent"
@@ -128,9 +139,7 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
 
       <View className="flex-row items-center justify-between gap-3">
         <Text className="min-w-0 flex-1 font-sans text-footnote text-muted-foreground">
-          {photos.length === 1
-            ? '1 foto · é a capa do item'
-            : `${photos.length} fotos · a primeira é a capa`}
+          {t('nodes:photos.countWithCover', { count: photos.length })}
         </Text>
         {photos.length > 1 ? (
           <Pressable
@@ -142,7 +151,9 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
                 params: { session: sessionId, mode: 'draft' },
               })
             }>
-            <Text className="font-sans-bold text-footnote text-primary">Reordenar</Text>
+            <Text className="font-sans-bold text-footnote text-primary">
+              {t('nodes:photos.reorder')}
+            </Text>
           </Pressable>
         ) : null}
       </View>

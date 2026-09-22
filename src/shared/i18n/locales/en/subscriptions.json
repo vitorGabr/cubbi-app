@@ -1,0 +1,102 @@
+{
+  "activePlan": {
+    "title": "Your cubbi is\nunlimited",
+    "subtitle": "Unlimited items, rooms and photos, on this device and on any other with your account.",
+    "subtitleWithUsage": "{{usedLabel}} and room to spare. Unlimited items, rooms and photos.",
+    "activeLine": "Active subscription",
+    "manage": "Manage on {{storeName}}",
+    "cancel": "Cancel subscription",
+    "usedLabel_zero": "{{count}} items stored",
+    "usedLabel_one": "{{count}} item stored",
+    "usedLabel_other": "{{count}} items stored"
+  },
+  "usageCard": {
+    "title": "Items saved",
+    "locked": "Locked"
+  },
+  "availability": {
+    "unavailable": "Subscriptions are unavailable right now. Try again later.",
+    "loadFailed": "Could not load the store options. Check your connection and try again."
+  },
+  "planOption": {
+    "perMonth": "per month"
+  },
+  "planUsage": {
+    "premiumTitle_zero": "Premium · {{count}} items",
+    "premiumTitle_one": "Premium · {{count}} item",
+    "premiumTitle_other": "Premium · {{count}} items",
+    "freeTitle": "Free plan · {{used}} of {{limit}} items",
+    "loading": "Loading plan...",
+    "premiumSubtitle": "Unlimited items and rooms",
+    "freeSubtitle": "Go Premium for unlimited items and more photos"
+  },
+  "header": {
+    "restoring": "Restoring…",
+    "restore": "Restore purchase"
+  },
+  "copy": {
+    "benefits": {
+      "photos": "Multiple photos per item",
+      "items": "Unlimited items",
+      "environments": "Unlimited rooms",
+      "cancel": "Cancel anytime"
+    },
+    "badges": {
+      "free": "FREE PLAN",
+      "limit": "LIMIT REACHED",
+      "premium": "PREMIUM ACTIVE"
+    },
+    "photos": {
+      "title": "Up to {{premiumPhotos}} photos per item",
+      "subtitle": "On the free plan each item keeps {{freePhotos}} photo. With Premium it's up to {{premiumPhotos}}, and you choose the cover."
+    },
+    "items": {
+      "title": "Store as many items as you want",
+      "subtitleWithLimit": "The free plan goes up to {{limit}} items. With Premium you add as many as you want.",
+      "subtitle": "With Premium you add as many items as you want."
+    },
+    "limitReached": {
+      "title_zero": "You've already stored\n{{count}} items in cubbi",
+      "title_one": "You've already stored\n{{count}} item in cubbi",
+      "title_other": "You've already stored\n{{count}} items in cubbi",
+      "subtitle": "That's the free plan limit. Unlock unlimited space and keep adding."
+    }
+  },
+  "plans": {
+    "annual": "Annual plan",
+    "monthly": "Monthly plan",
+    "perYearSuffix": "/year",
+    "perMonthSuffix": "/month",
+    "trialDays_zero": "{{count}} days",
+    "trialDays_one": "{{count}} day",
+    "trialDays_other": "{{count}} days",
+    "ctaTrial": "Start {{trial}} free",
+    "ctaPrice": "Subscribe for {{price}}/month",
+    "footnoteTrial": "No charge until the trial ends. Then, recurring billing through the App Store or Google Play.",
+    "footnote": "Recurring billing through the App Store or Google Play.",
+    "subtitleTrial": "{{trial}} free, then {{cycle}}",
+    "subtitleMonthly": "Renews every month · no commitment",
+    "subtitleAnnual": "Billed {{cycle}}",
+    "savings": "SAVE {{percent}}%"
+  },
+  "summary": {
+    "unlimited": "unlimited",
+    "billingDayPattern": "MMMM d",
+    "accessUntil": "Access until {{day}}",
+    "renewsOn": "Renews on {{day}}",
+    "renewsOnWithPrice": "Renews on {{day}} · {{price}}",
+    "stores": {
+      "web": "web",
+      "promotional": "courtesy",
+      "test": "test store",
+      "fallback": "app store"
+    }
+  },
+  "errors": {
+    "generic": "The subscription operation could not be completed.",
+    "planUnavailable": "The selected plan is not available right now."
+  },
+  "screen": {
+    "legalAction": "By subscribing"
+  }
+}

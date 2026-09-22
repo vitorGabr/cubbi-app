@@ -1,0 +1,101 @@
+{
+  "more": {
+    "title": "Más",
+    "openProfile": "Abrir perfil",
+    "defaultUserName": "Usuario",
+    "organization": "Organización",
+    "myEnvironments": "Mis espacios",
+    "allItems": "Todos los objetos",
+    "preferences": "Preferencias",
+    "reminders": "Recordatorios",
+    "appearance": "Apariencia",
+    "trash": "Papelera",
+    "support": "Soporte",
+    "help": "Ayuda",
+    "helpMailSubject": "Ayuda cubbi",
+    "privacyPolicy": "Política de privacidad"
+  },
+  "appearance": {
+    "title": "Apariencia",
+    "options": {
+      "system": {
+        "title": "Sistema",
+        "description": "Sigue el tema del dispositivo"
+      },
+      "light": {
+        "title": "Claro",
+        "description": "Siempre claro"
+      },
+      "dark": {
+        "title": "Oscuro",
+        "description": "Siempre oscuro"
+      }
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "saving": "Guardando…",
+    "nameLabel": "Nombre",
+    "namePlaceholder": "¿Cómo te llamamos?",
+    "emailLabel": "Correo",
+    "verified": "Verificado",
+    "planSection": "Plan",
+    "openSubscription": "Abrir suscripción",
+    "premium": "Premium",
+    "freePlan": "Plan gratuito",
+    "memberSince": "miembro desde {{date}}",
+    "itemsCount_zero": "{{count}} objetos",
+    "itemsCount_one": "{{count}} objeto",
+    "itemsCount_other": "{{count}} objetos",
+    "itemsOfLimit_zero": "{{count}} de {{limit}} objetos",
+    "itemsOfLimit_one": "{{count}} de {{limit}} objetos",
+    "itemsOfLimit_other": "{{count}} de {{limit}} objetos",
+    "accountSection": "Cuenta",
+    "signOut": "Cerrar sesión",
+    "deleteAccount": "Eliminar mi cuenta",
+    "updatedTitle": "Perfil actualizado",
+    "updatedBody": "Tu nombre se guardó."
+  },
+  "deleteAccount": {
+    "confirmationWord": "ELIMINAR",
+    "title": "Eliminar cuenta",
+    "subtitle": "La eliminación es permanente.",
+    "deletedTitle": "Cuenta eliminada",
+    "deletedSubtitle": "Tu acceso y tus datos fueron eliminados.",
+    "deletedBody": "Las fotos se borrarán del almacenamiento en segundo plano. Una suscripción activa debe cancelarse en la tienda.",
+    "backToSignIn": "Volver a iniciar sesión",
+    "intro": "Vamos a eliminar tu cuenta, tus espacios, objetos, fotos, papelera y recordatorios. Se cerrará tu sesión en todos los dispositivos y no podrás recuperar esos datos.",
+    "subscriptionTitle": "¿Tienes una suscripción activa?",
+    "subscriptionBody": "Eliminar la cuenta no cancela el cobro de App Store o Google Play. Cancela la suscripción en la tienda para evitar nuevos cobros.",
+    "manageSubscription": "Gestionar suscripción en la tienda",
+    "submit": "Eliminar mi cuenta",
+    "confirmTitle": "¿Eliminar tu cuenta definitivamente?",
+    "confirmBody": "Tus espacios, objetos, fotos y recordatorios serán eliminados. Esta acción no se puede deshacer.",
+    "confirmAction": "Eliminar cuenta",
+    "appleReauthError": "Vuelve a entrar con Apple y regresa aquí para eliminar tu cuenta.",
+    "genericError": "No se pudo completar la eliminación. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "trash": {
+    "title": "Papelera",
+    "subtitle": "Lo que está aquí se puede restaurar o borrar definitivamente.",
+    "environment": "Espacio",
+    "item": "Objeto",
+    "deletedAt": " · eliminado {{relativeDate}}",
+    "restore": "Restaurar",
+    "purge": "Borrar definitivamente",
+    "purgeTitle": "¿Borrar definitivamente?",
+    "purgeBody": "“{{title}}” y todo lo que contiene se borrará de forma permanente.",
+    "restoreErrorTitle": "No se pudo restaurar",
+    "purgeErrorTitle": "No se pudo eliminar",
+    "loading": "Abriendo la papelera...",
+    "emptyTitle": "Papelera vacía",
+    "emptyDescription": "Los objetos y espacios eliminados aparecen aquí hasta que los borres definitivamente."
+  },
+  "appUpdate": {
+    "defaultTitle": "Nueva versión disponible",
+    "defaultMessage": "Actualiza cubbi para que todo siga funcionando bien.",
+    "version": "Versión {{version}}",
+    "updateNow": "Actualizar ahora",
+    "notNow": "Ahora no"
+  }
+}

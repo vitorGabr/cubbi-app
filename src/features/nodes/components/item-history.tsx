@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { buildHistoryEntries } from '@/features/nodes/services/item-history';
@@ -13,11 +14,12 @@ type ItemHistoryProps = {
 };
 
 export function ItemHistory({ history, createdAt, currentParentTitle }: ItemHistoryProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const entries = buildHistoryEntries(history, createdAt, currentParentTitle);
 
   return (
     <View className="gap-2.5">
-      <SectionTitle title="Histórico" variant="overline" />
+      <SectionTitle title={t('nodes:itemDetails.history')} variant="overline" />
       <View>
         {entries.map((entry, index) => {
           const isLast = index === entries.length - 1;

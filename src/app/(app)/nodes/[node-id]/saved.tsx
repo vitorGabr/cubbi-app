@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { useNodeImagesQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
@@ -16,6 +17,7 @@ function goHome(): void {
 }
 
 export default function NodeSavedScreen() {
+  const { t } = useTranslation(['nodes', 'common']);
   const { 'node-id': nodeId } = useLocalSearchParams<{ 'node-id': string }>();
   const nodeQuery = useNodeQuery(nodeId);
   const imagesQuery = useNodeImagesQuery(nodeId);
@@ -35,10 +37,10 @@ export default function NodeSavedScreen() {
         <Icon3D name="confirmacao" size={120} />
         <View className="items-center gap-2">
           <Text className="text-center font-sans-extrabold text-3xl tracking-tight text-foreground">
-            Item salvo!
+            {t('nodes:items.saved.title')}
           </Text>
           <Text className="text-center font-sans text-base leading-6 text-muted-foreground">
-            Agora você sabe onde tá.
+            {t('nodes:items.saved.subtitle')}
           </Text>
         </View>
 
@@ -72,8 +74,8 @@ export default function NodeSavedScreen() {
       </View>
 
       <View className="gap-2.5 pb-2">
-        <Button label="Adicionar outro" onPress={addAnother} />
-        <Button label="Voltar ao início" variant="secondary" onPress={goHome} />
+        <Button label={t('nodes:items.saved.addAnother')} onPress={addAnother} />
+        <Button label={t('nodes:items.saved.goHome')} variant="secondary" onPress={goHome} />
       </View>
     </Screen>
   );

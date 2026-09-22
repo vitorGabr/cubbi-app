@@ -1,40 +1,67 @@
 import {
-  CONDITIONS,
+  conditionLabel,
   GROUPING_THRESHOLD,
   PROPERTY_GROUPS,
   PROPERTY_KINDS,
   type PropertyGroup,
+  propertyGroupTitle,
+  propertyKindLabel,
   propertyKindSpec,
+  quantityUnitLabel,
 } from '@/features/properties/services/property-catalog';
 import type {
   PropertyDraft,
   PropertyKind,
   PropertyValue,
 } from '@/features/properties/types/property.types';
+import { intlLocale } from '@/shared/i18n/intl';
+import type { AppLocale } from '@/shared/i18n/locale';
+import { getLocale } from '@/shared/i18n/locale-preference';
+import { t } from '@/shared/i18n/translate';
 import { formatCompactDate } from '@/shared/lib/date';
 
-const numberFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
-const moneyFormat = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const DEFAULT_CURRENCY = 'BRL';
 
-const SINGULAR_UNITS: Record<string, string> = {
-  unidades: 'unidade',
-  peças: 'peça',
-  caixas: 'caixa',
-  pacotes: 'pacote',
-  rolos: 'rolo',
-  litros: 'litro',
-  pares: 'par',
-  metros: 'metro',
-};
+const numberFormats = new Map<AppLocale, Intl.NumberFormat>();
+const moneyFormats = new Map<string, Intl.NumberFormat>();
+
+function numberFormat(): Intl.NumberFormat {
+  const locale = getLocale();
+  let format = numberFormats.get(locale);
+
+  if (!format) {
+    format = new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 3 });
+    numberFormats.set(locale, format);
+  }
+
+  return format;
+}
+
+function moneyFormat(currency: string): Intl.NumberFormat {
+  const locale = getLocale();
+  const key = `${locale}:${currency}`;
+  let format = moneyFormats.get(key);
+
+  if (!format) {
+    format = new Intl.NumberFormat(intlLocale(locale), { style: 'currency', currency });
+    moneyFormats.set(key, format);
+  }
+
+  return format;
+}
 
 export function formatNumber(value: number): string {
-  return numberFormat.format(value);
+  return numberFormat().format(value);
+}
+
+export function formatMoney(amountCents: number, currency = DEFAULT_CURRENCY): string {
+  return moneyFormat(currency).format(amountCents / 100);
 }
 
 export function formatPropertyValue(kind: PropertyKind, value: PropertyValue): string {
   switch (value.type) {
     case 'quantity':
-      return `${formatNumber(value.amount)} ${value.amount === 1 ? (SINGULAR_UNITS[value.unit] ?? value.unit) : value.unit}`;
+      return `${formatNumber(value.amount)} ${quantityUnitLabel(value.unit, value.amount)}`;
     case 'dimensions':
       return `${[value.width, value.height, value.depth]
         .map((side) => (side === null ? '—' : formatNumber(side)))
@@ -42,19 +69,19 @@ export function formatPropertyValue(kind: PropertyKind, value: PropertyValue): s
     case 'weight':
       return `${formatNumber(value.amount)} ${value.unit}`;
     case 'money':
-      return moneyFormat.format(value.amountCents / 100);
+      return formatMoney(value.amountCents);
     case 'text':
       return value.text;
     case 'number':
       return formatNumber(value.number);
     case 'date':
       return kind === 'warranty'
-        ? `Até ${formatCompactDate(value.date)}`
+        ? t('properties:values.warrantyUntil', { date: formatCompactDate(value.date) })
         : formatCompactDate(value.date);
     case 'boolean':
-      return value.checked ? 'Sim' : 'Não';
+      return value.checked ? t('properties:values.yes') : t('properties:values.no');
     case 'condition':
-      return CONDITIONS.find((option) => option.condition === value.condition)?.label ?? '';
+      return conditionLabel(value.condition);
     case 'list':
       return value.selected ?? '—';
   }
@@ -63,7 +90,7 @@ export function formatPropertyValue(kind: PropertyKind, value: PropertyValue): s
 export function propertyLabel(property: Pick<PropertyDraft, 'kind' | 'label'>): string {
   return property.kind === 'custom' && property.label
     ? property.label
-    : propertyKindSpec(property.kind).label;
+    : propertyKindLabel(property.kind);
 }
 
 export function availableKinds(
@@ -75,7 +102,8 @@ export function availableKinds(
 
   return PROPERTY_KINDS.filter(
     (spec) =>
-      (spec.kind === 'custom' || !used.has(spec.kind)) && normalize(spec.label).includes(term),
+      (spec.kind === 'custom' || !used.has(spec.kind)) &&
+      normalize(propertyKindLabel(spec.kind)).includes(term),
   );
 }
 
@@ -96,10 +124,18 @@ export function groupProperties<Property extends Pick<PropertyDraft, 'kind'>>(
   if (ordered.length <= GROUPING_THRESHOLD) {
     return ordered.length === 0
       ? []
-      : [{ group: 'details', title: 'Detalhes', columns: 1, properties: ordered }];
+      : [
+          {
+            group: 'details',
+            title: propertyGroupTitle('details'),
+            columns: 1,
+            properties: ordered,
+          },
+        ];
   }
 
-  return PROPERTY_GROUPS.flatMap(({ group, title }): PropertySection<Property>[] => {
+  return PROPERTY_GROUPS.flatMap((group): PropertySection<Property>[] => {
+    const title = propertyGroupTitle(group);
     const members = ordered.filter((property) => propertyKindSpec(property.kind).group === group);
 
     if (members.length === 0) {
@@ -140,8 +176,18 @@ export function addYears(isoDate: string, years: number): string {
   return toIsoDate(date);
 }
 
+export function decimalSeparator(): string {
+  return (
+    numberFormat()
+      .formatToParts(1.1)
+      .find((part) => part.type === 'decimal')?.value ?? ','
+  );
+}
+
 export function parseDecimal(text: string): number | null {
-  const parsed = Number(text.replace(/\./g, '').replace(',', '.'));
+  const separator = decimalSeparator();
+  const grouping = separator === ',' ? '.' : ',';
+  const parsed = Number(text.split(grouping).join('').replace(separator, '.'));
 
   return text.trim().length > 0 && Number.isFinite(parsed) ? parsed : null;
 }

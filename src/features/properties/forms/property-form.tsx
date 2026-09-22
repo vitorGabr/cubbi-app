@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import * as v from 'valibot';
 
@@ -9,7 +10,9 @@ import {
 } from '@/features/properties/schemas/property.schema';
 import {
   CUSTOM_VALUE_TYPES,
+  customValueTypeLabel,
   emptyValue,
+  propertyKindLabel,
   propertyKindSpec,
 } from '@/features/properties/services/property-catalog';
 import { toIsoDate } from '@/features/properties/services/property-rules';
@@ -40,6 +43,7 @@ export function PropertyForm({
   errorMessage,
   onSubmit,
 }: PropertyFormProps) {
+  const { t } = useTranslation('properties');
   const colors = useColors();
   const custom = initial.kind === 'custom';
   const spec = propertyKindSpec(initial.kind);
@@ -65,13 +69,15 @@ export function PropertyForm({
           {(field) => (
             <View className="gap-1.5">
               <View className="gap-1 rounded-lg bg-secondary px-4 py-3">
-                <Text className="font-sans-semibold text-xs text-muted-foreground">Nome</Text>
+                <Text className="font-sans-semibold text-xs text-muted-foreground">
+                  {t('form.nameLabel')}
+                </Text>
                 <TextInput
-                  accessibilityLabel="Nome do detalhe"
+                  accessibilityLabel={t('form.nameAccessibilityLabel')}
                   autoCapitalize="sentences"
                   autoFocus={!initial.label}
                   maxLength={40}
-                  placeholder="Ex.: Voltagem"
+                  placeholder={t('form.namePlaceholder')}
                   placeholderTextColor={colors.mutedForeground3}
                   style={{ color: colors.foreground, fontSize: 17, padding: 0 }}
                   value={field.state.value}
@@ -88,7 +94,9 @@ export function PropertyForm({
           <View className="h-9 w-9 items-center justify-center rounded-sm bg-accent">
             <AppIcon colorClassName="accent-primary" name={spec.icon} size={20} />
           </View>
-          <Text className="font-sans-bold text-subhead text-foreground">{spec.label}</Text>
+          <Text className="font-sans-bold text-subhead text-foreground">
+            {propertyKindLabel(initial.kind)}
+          </Text>
         </View>
       )}
 
@@ -97,7 +105,7 @@ export function PropertyForm({
           <View className="gap-4.5">
             {custom && !typeLocked ? (
               <View className="gap-2.5">
-                <SectionTitle title="Tipo" variant="overline" />
+                <SectionTitle title={t('form.typeTitle')} variant="overline" />
                 <ScrollView
                   horizontal
                   contentContainerClassName="gap-2"
@@ -109,7 +117,7 @@ export function PropertyForm({
                     return (
                       <Chip
                         key={option.type}
-                        label={option.label}
+                        label={customValueTypeLabel(option.type)}
                         selected={selected}
                         start={
                           <AppIcon
@@ -131,7 +139,7 @@ export function PropertyForm({
             ) : null}
             <PropertyValueEditor
               kind={initial.kind}
-              placeholder={custom ? 'Valor' : spec.label}
+              placeholder={custom ? t('form.valuePlaceholder') : propertyKindLabel(initial.kind)}
               value={field.state.value}
               warrantyOrigin={warrantyOrigin}
               onChange={field.handleChange}

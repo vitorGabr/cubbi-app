@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 
 import { authRequestError } from '@/features/auth/services/apis/auth-error';
 import { authClient } from '@/features/auth/services/auth-client';
+import { t } from '@/shared/i18n/translate';
 
 export async function signInWithApple(): Promise<void> {
   const nonce = Crypto.randomUUID();
@@ -15,7 +16,7 @@ export async function signInWithApple(): Promise<void> {
       nonce,
     });
     if (!credential.identityToken || !credential.authorizationCode) {
-      throw new Error('A Apple não retornou os dados necessários. Tente novamente.');
+      throw new Error(t('auth:errors.appleMissingData'));
     }
     const result = await authClient.signIn.social({
       provider: 'apple',

@@ -2,18 +2,19 @@ import * as v from 'valibot';
 
 import { ITEM_ICONS } from '@/features/nodes/services/item-icon';
 import { ENVIRONMENT_ICONS } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import { t } from '@/shared/i18n/translate';
 
 const itemTitleSchema = v.pipe(
   v.string(),
   v.trim(),
-  v.minLength(1, 'Informe o nome do item.'),
-  v.maxLength(200, 'Use no máximo 200 caracteres.'),
+  v.minLength(1, () => t('nodes:itemForm.titleRequired')),
+  v.maxLength(200, () => t('nodes:itemForm.titleMax')),
 );
 
 const itemDescriptionSchema = v.pipe(
   v.string(),
   v.trim(),
-  v.maxLength(2000, 'Use no máximo 2.000 caracteres.'),
+  v.maxLength(2000, () => t('nodes:itemForm.descriptionMax')),
 );
 
 const environmentIconNames = ENVIRONMENT_ICONS.map((entry) => entry.name);
@@ -22,22 +23,25 @@ export const environmentFormSchema = v.object({
   title: v.pipe(
     v.string(),
     v.trim(),
-    v.minLength(1, 'Informe o nome do ambiente.'),
-    v.maxLength(200, 'Use no máximo 200 caracteres.'),
+    v.minLength(1, () => t('nodes:environments.form.nameRequired')),
+    v.maxLength(200, () => t('nodes:environments.form.nameMax')),
   ),
-  icon: v.picklist(environmentIconNames, 'Escolha um ícone.'),
+  icon: v.picklist(environmentIconNames, () => t('nodes:environments.form.iconRequired')),
 });
 
 export const itemFormSchema = v.object({
   title: itemTitleSchema,
-  parentId: v.pipe(v.string(), v.minLength(1, 'Escolha em qual ambiente o item está.')),
+  parentId: v.pipe(
+    v.string(),
+    v.minLength(1, () => t('nodes:itemForm.parentRequired')),
+  ),
   description: itemDescriptionSchema,
 });
 
 const itemIconNames = ITEM_ICONS.map((icon) => icon.name);
 
 export const itemVisualStepSchema = v.object({
-  icon: v.picklist(itemIconNames, 'Escolha um ícone.'),
+  icon: v.picklist(itemIconNames, () => t('nodes:itemForm.iconRequired')),
 });
 
 export const itemNameStepSchema = v.object({

@@ -1,4 +1,5 @@
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import type { PlatformUpdate } from '@/features/app-update/schemas/app-update.schema';
 import { Button } from '@/shared/components/ui/button';
@@ -11,6 +12,7 @@ type AppUpdateModalProps = {
 };
 
 export function AppUpdateModal({ update, onUpdate, onDismiss }: AppUpdateModalProps) {
+  const { t } = useTranslation(['settings', 'common']);
   const isRequired = update?.required ?? false;
 
   return (
@@ -22,7 +24,7 @@ export function AppUpdateModal({ update, onUpdate, onDismiss }: AppUpdateModalPr
       onRequestClose={isRequired ? undefined : onDismiss}>
       <View className="flex-1 items-center justify-center bg-backdrop px-6">
         <Pressable
-          accessibilityLabel="Fechar"
+          accessibilityLabel={t('common:close')}
           className="absolute inset-0"
           disabled={isRequired}
           onPress={onDismiss}
@@ -36,11 +38,13 @@ export function AppUpdateModal({ update, onUpdate, onDismiss }: AppUpdateModalPr
             {update?.message}
           </Text>
           <Text className="font-sans-semibold text-footnote text-muted-foreground-3">
-            Versão {update?.latestVersion}
+            {t('settings:appUpdate.version', { version: update?.latestVersion ?? '' })}
           </Text>
           <View className="mt-5 w-full gap-1.5">
-            <Button label="Atualizar agora" onPress={onUpdate} />
-            {!isRequired ? <Button label="Agora não" variant="ghost" onPress={onDismiss} /> : null}
+            <Button label={t('settings:appUpdate.updateNow')} onPress={onUpdate} />
+            {!isRequired ? (
+              <Button label={t('settings:appUpdate.notNow')} variant="ghost" onPress={onDismiss} />
+            ) : null}
           </View>
         </View>
       </View>

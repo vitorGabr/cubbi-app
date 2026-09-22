@@ -1,6 +1,8 @@
 import { create, isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 import { env } from '@/shared/config/env';
+import { getLocale } from '@/shared/i18n/locale-preference';
+import { t } from '@/shared/i18n/translate';
 import {
   getApiAuthCookie,
   getApiSessionUserId,
@@ -29,6 +31,8 @@ apiClient.interceptors.request.use(async (config: RetryableRequestConfig) => {
   if (config.sessionRetried && config.sessionUserId !== getApiSessionUserId()) {
     throw sessionChangedError();
   }
+  config.headers.set('Accept-Language', getLocale());
+
   if (cookie) {
     config.headers.set('Cookie', cookie);
   } else {
@@ -61,6 +65,6 @@ function sessionChangedError(): ApiRequestError {
   return new ApiRequestError({
     statusCode: 401,
     code: 'unauthorized',
-    message: 'Sua sessão mudou. Tente novamente.',
+    message: t('errors:sessionChanged'),
   });
 }

@@ -2,6 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Alert } from 'react-native';
 
 import type { LocalNodeImage } from '@/features/nodes/types/node.types';
+import { t } from '@/shared/i18n/translate';
 
 /** Abre a galeria já limitada às vagas que sobram no item. */
 export async function pickPhotosFromGallery(remainingSlots: number): Promise<LocalNodeImage[]> {
@@ -20,7 +21,10 @@ export async function pickPhotosFromGallery(remainingSlots: number): Promise<Loc
 
     return result.canceled ? [] : result.assets.map((asset) => ({ uri: asset.uri }));
   } catch {
-    Alert.alert('Galeria indisponível', 'Não foi possível abrir a galeria. Tente novamente.');
+    Alert.alert(
+      t('nodes:photos.galleryUnavailableTitle'),
+      t('nodes:photos.galleryUnavailableBody'),
+    );
     return [];
   }
 }

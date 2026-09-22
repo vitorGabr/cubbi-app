@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import type { ItemDetailsState } from '@/features/nodes/hooks/use-item-details';
@@ -17,19 +18,20 @@ export function ItemDetailsActions({
   paddingBottom,
   onMove,
 }: ItemDetailsActionsProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <View
       className="absolute inset-x-0 bottom-0 flex-row gap-2.5 bg-card px-5 pt-3"
       style={{ paddingBottom }}>
       <Button
         className="flex-1"
-        label="Mudou de lugar"
+        label={t('nodes:itemDetails.move')}
         leading={<Icon3D name="localizacao" size={22} />}
         pending={moveMutation.isPending}
         onPress={onMove}
       />
       <IconButton
-        accessibilityLabel="Editar item"
+        accessibilityLabel={t('nodes:itemDetails.edit')}
         icon="edit"
         size="lg"
         variant="primary"

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { cn } from '@/shared/lib/cn';
@@ -9,9 +10,11 @@ type StepProgressProps = {
 };
 
 export function StepProgress({ current, total, className }: StepProgressProps) {
+  const { t } = useTranslation('ui');
+
   return (
     <View
-      accessibilityLabel={`Passo ${current} de ${total}`}
+      accessibilityLabel={t('stepProgress.label', { current, total })}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 1, max: total, now: current }}
       className={cn('flex-row items-center justify-between', className)}>
@@ -24,7 +27,7 @@ export function StepProgress({ current, total, className }: StepProgressProps) {
         ))}
       </View>
       <Text className="font-sans-semibold text-[13px] text-muted-foreground-3">
-        {current} de {total}
+        {t('stepProgress.counter', { current, total })}
       </Text>
     </View>
   );

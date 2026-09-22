@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
@@ -20,10 +21,11 @@ export function EnvironmentIconPicker({
   onChange,
   errorMessage,
 }: EnvironmentIconPickerProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <View className="gap-2.5">
       <Text className="font-sans-semibold text-footnote text-muted-foreground">
-        Ícone do ambiente
+        {t('nodes:environments.form.iconLabel')}
       </Text>
       <View className="flex-row flex-wrap gap-3">
         {ENVIRONMENT_ICONS.map((entry) => {

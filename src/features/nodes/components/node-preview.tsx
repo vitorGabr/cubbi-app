@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import {
@@ -20,10 +21,11 @@ type NodePreviewProps = {
 };
 
 export function ItemPreview({ node }: NodePreviewProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   if (node.thumbnailUrl) {
     return (
       <AppImage
-        accessibilityLabel={`Foto de ${node.title}`}
+        accessibilityLabel={t('nodes:items.photoOf', { title: node.title })}
         cachePolicy="disk"
         className="bg-secondary"
         contentFit="cover"

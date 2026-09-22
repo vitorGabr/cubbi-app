@@ -1,5 +1,6 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 
@@ -10,6 +11,8 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { useColors } from '@/shared/hooks/use-colors';
+import { intlLocale } from '@/shared/i18n/intl';
+import { useLocale } from '@/shared/i18n/use-locale';
 import { formatCompactDate } from '@/shared/lib/date';
 
 export type DateShortcutOrigin = { date: string; isPurchaseDate: boolean };
@@ -20,6 +23,8 @@ type DateEditorProps = ValueEditorProps<'date'> & {
 };
 
 export function DateEditor({ value, onChange, caption, shortcutsFrom }: DateEditorProps) {
+  const { t } = useTranslation('properties');
+  const locale = useLocale();
   const colors = useColors();
   const { theme } = useUniwind();
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -53,7 +58,7 @@ export function DateEditor({ value, onChange, caption, shortcutsFrom }: DateEdit
 
       {shortcutsFrom ? (
         <View className="gap-2.5">
-          <SectionTitle title="Atalhos" variant="overline" />
+          <SectionTitle title={t('editors.date.shortcuts')} variant="overline" />
           <ScrollView
             horizontal
             contentContainerClassName="gap-2"
@@ -65,7 +70,7 @@ export function DateEditor({ value, onChange, caption, shortcutsFrom }: DateEdit
               return (
                 <Chip
                   key={years}
-                  label={years === 1 ? '1 ano' : `${years} anos`}
+                  label={t('editors.date.years', { count: years })}
                   selected={date === value.date}
                   onPress={() => onChange({ type: 'date', date })}
                 />
@@ -74,8 +79,10 @@ export function DateEditor({ value, onChange, caption, shortcutsFrom }: DateEdit
           </ScrollView>
           <Text className="font-sans text-xs text-muted-foreground-2">
             {shortcutsFrom.isPurchaseDate
-              ? `Contado a partir da data da compra · ${formatCompactDate(shortcutsFrom.date)}`
-              : 'Contado a partir de hoje'}
+              ? t('editors.date.fromPurchaseDate', {
+                  date: formatCompactDate(shortcutsFrom.date),
+                })
+              : t('editors.date.fromToday')}
           </Text>
         </View>
       ) : null}
@@ -86,7 +93,7 @@ export function DateEditor({ value, onChange, caption, shortcutsFrom }: DateEdit
         onPress={openPicker}>
         <AppIcon colorClassName="accent-foreground" name="calendar" size={18} />
         <Text className="flex-1 font-sans-bold text-subhead text-foreground">
-          {shortcutsFrom ? 'Escolher outra data' : 'Escolher data'}
+          {shortcutsFrom ? t('editors.date.pickAnother') : t('editors.date.pick')}
         </Text>
         <AppIcon
           colorClassName="accent-muted-foreground-2"
@@ -99,7 +106,7 @@ export function DateEditor({ value, onChange, caption, shortcutsFrom }: DateEdit
         <DateTimePicker
           accentColor={colors.primary}
           display="inline"
-          locale="pt-BR"
+          locale={intlLocale(locale)}
           mode="date"
           themeVariant={theme}
           value={fromIsoDate(value.date)}

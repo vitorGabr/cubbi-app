@@ -1,10 +1,13 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { useUniwind } from 'uniwind';
 
 import { Button } from '@/shared/components/ui/button';
 import { useColors } from '@/shared/hooks/use-colors';
+import { intlLocale } from '@/shared/i18n/intl';
+import { useLocale } from '@/shared/i18n/use-locale';
 
 export function openAndroidReminderDatePicker(value: Date, onConfirm: (date: Date) => void): void {
   DateTimePickerAndroid.open({
@@ -41,17 +44,21 @@ type ReminderDatePickerProps = {
 };
 
 export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDatePickerProps) {
+  const { t } = useTranslation(['reminders', 'common']);
+  const locale = useLocale();
   const colors = useColors();
   const [draft, setDraft] = useState(value);
   const { theme } = useUniwind();
 
   return (
     <View className="gap-3 rounded-xl border border-border bg-background p-4">
-      <Text className="font-sans-bold text-body text-foreground">Escolher data e hora</Text>
+      <Text className="font-sans-bold text-body text-foreground">
+        {t('reminders:datePicker.title')}
+      </Text>
 
       <DateTimePicker
         display="spinner"
-        locale="pt-BR"
+        locale={intlLocale(locale)}
         minimumDate={new Date()}
         mode="datetime"
         textColor={colors.foreground}
@@ -66,8 +73,17 @@ export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDateP
       />
 
       <View className="flex-row gap-3">
-        <Button className="flex-1" label="Cancelar" variant="secondary" onPress={onCancel} />
-        <Button className="flex-1" label="Pronto" onPress={() => onConfirm(draft)} />
+        <Button
+          className="flex-1"
+          label={t('common:cancel')}
+          variant="secondary"
+          onPress={onCancel}
+        />
+        <Button
+          className="flex-1"
+          label={t('reminders:datePicker.done')}
+          onPress={() => onConfirm(draft)}
+        />
       </View>
     </View>
   );

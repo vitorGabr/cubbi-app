@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { ItemHistory } from '@/features/nodes/components/item-history';
@@ -26,6 +27,7 @@ export function ItemDetailsBody({
   nodeMenu,
   remindRequest,
 }: ItemDetailsState) {
+  const { t } = useTranslation(['nodes', 'common']);
   return (
     <View className="-mt-7 gap-4 rounded-t-3xl bg-card px-5 pb-6 pt-6">
       <View className="flex-row items-start justify-between gap-3">
@@ -36,12 +38,18 @@ export function ItemDetailsBody({
         </Text>
         <Badge
           className="mt-1"
-          label={`Salvo ${formatShortRelativeDate(node.createdAt).toLowerCase()}`}
+          label={t('nodes:itemDetails.savedBadge', {
+            relativeDate: formatShortRelativeDate(node.createdAt).toLowerCase(),
+          })}
         />
       </View>
 
       <Card
-        accessibilityLabel={environmentTitle ? `Tá em ${environmentTitle}` : 'Sem ambiente'}
+        accessibilityLabel={
+          environmentTitle
+            ? t('nodes:itemDetails.inEnvironment', { title: environmentTitle })
+            : t('nodes:itemDetails.noEnvironment')
+        }
         className="flex-row items-center gap-3.5 px-4 py-3.5"
         variant="accent"
         onPress={node.parentId ? () => router.push(`/environments/${node.parentId}`) : undefined}>
@@ -51,11 +59,13 @@ export function ItemDetailsBody({
           <Icon3D name="caixa-aberta" size={52} />
         )}
         <View className="min-w-0 flex-1">
-          <Text className="font-sans-bold text-xs uppercase tracking-wide text-primary">Tá em</Text>
+          <Text className="font-sans-bold text-xs uppercase tracking-wide text-primary">
+            {t('nodes:itemDetails.inLabel')}
+          </Text>
           <Text
             className="mt-0.5 font-sans-extrabold text-lg tracking-snug text-foreground"
             numberOfLines={1}>
-            {environmentTitle ?? 'Sem ambiente'}
+            {environmentTitle ?? t('nodes:itemDetails.noEnvironment')}
           </Text>
           {inlineNote ? (
             <View className="mt-0.5 flex-row items-center gap-1">
@@ -87,8 +97,8 @@ export function ItemDetailsBody({
       {node.childrenCount > 0 ? (
         <View className="gap-2.5">
           <SectionTitle
-            actionLabel="Adicionar"
-            title="Dentro deste item"
+            actionLabel={t('nodes:itemDetails.add')}
+            title={t('nodes:itemDetails.insideTitle')}
             variant="overline"
             onAction={() =>
               router.push({ pathname: '/nodes/create', params: { parentId: node.id } })

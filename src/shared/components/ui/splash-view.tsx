@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -45,6 +46,7 @@ export function SplashView() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const gradient = usePrimaryGradient();
+  const { t } = useTranslation('ui');
   const compact = height < 650;
   const iconSize = compact ? 112 : 128;
   const ringSize = Math.min(width * 0.93, 440);
@@ -106,7 +108,7 @@ export function SplashView() {
         style={{ paddingBottom: insets.bottom + (compact ? 28 : 50) }}>
         <ProgressBar variant="inverse" className="h-1 w-30" />
         <Text className="text-center font-sans-semibold text-xs tracking-[1.4px] text-white/70">
-          CARREGANDO
+          {t('splash.loading')}
         </Text>
       </View>
     </LinearGradient>

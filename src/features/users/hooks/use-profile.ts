@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import * as v from 'valibot';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
@@ -16,6 +17,7 @@ import {
 import { formatMemberSince } from '@/shared/lib/date';
 
 export function useProfile() {
+  const { t } = useTranslation(['auth', 'settings']);
   const { session } = useAuthSession();
   const subscriptionQuery = useSubscriptionQuery();
   const planAccess = usePlanAccess();
@@ -39,21 +41,24 @@ export function useProfile() {
     updateMutation.reset();
     const parsed = v.safeParse(updateUserSchema, { name: currentName });
     if (!parsed.success) {
-      setNameError(parsed.issues[0]?.message ?? 'Informe seu nome.');
+      setNameError(parsed.issues[0]?.message ?? t('auth:validation.nameRequired'));
       return;
     }
     updateMutation.mutate(parsed.output, {
       onSuccess: () => {
         setName(null);
-        Alert.alert('Perfil atualizado', 'Seu nome foi salvo.');
+        Alert.alert(t('settings:profile.updatedTitle'), t('settings:profile.updatedBody'));
       },
     });
   }
 
   const planLine = subscription
     ? isPro || isUnlimited(subscription.limits.nodes)
-      ? `${subscription.usage.nodes} itens`
-      : `${subscription.usage.nodes} de ${formatUsageLimit(subscription.limits.nodes)} itens`
+      ? t('settings:profile.itemsCount', { count: subscription.usage.nodes })
+      : t('settings:profile.itemsOfLimit', {
+          count: subscription.usage.nodes,
+          limit: formatUsageLimit(subscription.limits.nodes),
+        })
     : '';
   const memberSince = user ? formatMemberSince(user.createdAt) : '';
 

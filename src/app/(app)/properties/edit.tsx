@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useNavigation } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 
 import { PropertyForm } from '@/features/properties/forms/property-form';
@@ -20,6 +21,7 @@ import { ScreenHeader } from '@/shared/components/ui/screen-header';
 type EditPropertyParams = PropertyTargetParams & { kind?: PropertyKind };
 
 export default function EditPropertyScreen() {
+  const { t } = useTranslation(['properties', 'common']);
   const params = useLocalSearchParams<EditPropertyParams>();
   const navigation = useNavigation();
   const target = usePropertyTarget(params);
@@ -40,11 +42,14 @@ export default function EditPropertyScreen() {
     const { remove } = target;
 
     Alert.alert(
-      `Remover ${propertyLabel(editing)}?`,
-      `“${formatPropertyValue(editing.kind, editing.value)}” sai de ${target.itemTitle}. Você pode adicionar de novo depois.`,
+      t('properties:screens.removeConfirmTitle', { label: propertyLabel(editing) }),
+      t('properties:screens.removeConfirmBody', {
+        value: formatPropertyValue(editing.kind, editing.value),
+        itemTitle: target.itemTitle,
+      }),
       [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Remover', style: 'destructive', onPress: () => remove(close) },
+        { text: t('common:cancel'), style: 'cancel' },
+        { text: t('common:remove'), style: 'destructive', onPress: () => remove(close) },
       ],
     );
   }
@@ -55,11 +60,17 @@ export default function EditPropertyScreen() {
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScreenHeader
-          action={{ label: 'Cancelar', onPress: close }}
+          action={{ label: t('common:cancel'), onPress: close }}
           icon="back"
           showBack={!!params.kind}
-          subtitle={newCustom ? 'Crie uma informação só sua' : target.itemTitle}
-          title={editing ? 'Editar detalhe' : newCustom ? 'Novo detalhe' : 'Adicionar detalhe'}
+          subtitle={newCustom ? t('properties:screens.newCustomSubtitle') : target.itemTitle}
+          title={
+            editing
+              ? t('properties:screens.editTitle')
+              : newCustom
+                ? t('properties:screens.newCustomTitle')
+                : t('properties:screens.addTitle')
+          }
           variant="modal"
         />
         {initial ? (
@@ -72,7 +83,7 @@ export default function EditPropertyScreen() {
                 errorMessage={target.errorMessage}
                 initial={initial}
                 pending={target.pending}
-                submitLabel={newCustom ? 'Criar detalhe' : 'Salvar'}
+                submitLabel={newCustom ? t('properties:screens.createCustom') : t('common:save')}
                 typeLocked={!!editing}
                 warrantyOrigin={
                   purchase?.type === 'date'
@@ -85,7 +96,7 @@ export default function EditPropertyScreen() {
                 <Button
                   disabled={target.pending}
                   icon="delete"
-                  label="Remover detalhe"
+                  label={t('properties:screens.removeDetail')}
                   variant="link"
                   onPress={confirmRemove}
                 />

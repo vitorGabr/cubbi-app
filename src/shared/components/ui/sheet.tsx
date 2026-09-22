@@ -14,6 +14,7 @@ import {
   useMemo,
   useRef,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -51,7 +52,7 @@ function Backdrop(props: BottomSheetBackdropProps) {
 export function Sheet({
   ref,
   title,
-  actionLabel = 'Cancelar',
+  actionLabel,
   onAction,
   footer,
   scrollable = false,
@@ -60,6 +61,7 @@ export function Sheet({
   contentClassName,
   children,
 }: SheetProps) {
+  const { t } = useTranslation('common');
   const colors = useColors();
   const { top: topInset } = useSafeAreaInsets();
   const innerRef = useRef<BottomSheetModal>(null);
@@ -106,7 +108,7 @@ export function Sheet({
         scrollable={scrollable}
         title={title}
         onAction={handleAction}
-        actionLabel={actionLabel}>
+        actionLabel={actionLabel ?? t('cancel')}>
         {children}
       </SheetBody>
     </BottomSheetModal>

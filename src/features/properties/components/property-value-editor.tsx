@@ -14,12 +14,15 @@ import {
   WeightEditor,
 } from '@/features/properties/components/editors/simple-editors';
 import type { PropertyKind, PropertyValue } from '@/features/properties/types/property.types';
+import { useTranslation } from 'react-i18next';
 
-const DATE_CAPTIONS: Partial<Record<PropertyKind, string>> = {
-  'purchase-date': 'Comprado em',
-  warranty: 'Válida até',
-  expiry: 'Vence em',
-};
+const DATE_CAPTION_KINDS = ['purchase-date', 'warranty', 'expiry'] as const;
+
+type DateCaptionKind = (typeof DATE_CAPTION_KINDS)[number];
+
+function isDateCaptionKind(kind: PropertyKind): kind is DateCaptionKind {
+  return (DATE_CAPTION_KINDS as readonly PropertyKind[]).includes(kind);
+}
 
 type PropertyValueEditorProps = {
   kind: PropertyKind;
@@ -36,6 +39,8 @@ export function PropertyValueEditor({
   warrantyOrigin,
   onChange,
 }: PropertyValueEditorProps) {
+  const { t } = useTranslation('properties');
+
   switch (value.type) {
     case 'quantity':
       return <QuantityEditor value={value} onChange={onChange} />;
@@ -52,7 +57,11 @@ export function PropertyValueEditor({
     case 'date':
       return (
         <DateEditor
-          caption={DATE_CAPTIONS[kind] ?? 'Data'}
+          caption={
+            isDateCaptionKind(kind)
+              ? t(`editors.dateCaptions.${kind}`)
+              : t('editors.dateCaptions.default')
+          }
           shortcutsFrom={kind === 'warranty' ? warrantyOrigin : undefined}
           value={value}
           onChange={onChange}

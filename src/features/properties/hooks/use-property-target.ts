@@ -11,6 +11,7 @@ import {
   savePropertyDraft,
 } from '@/features/properties/services/property-draft-session';
 import type { NodeProperty, PropertyDraft } from '@/features/properties/types/property.types';
+import { t } from '@/shared/i18n/translate';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export type PropertyTargetParams = {
@@ -49,7 +50,7 @@ export function usePropertyTarget(params: PropertyTargetParams): PropertyTarget 
     const index = params.index === undefined ? undefined : Number(params.index);
 
     return {
-      itemTitle: params.title?.trim() || 'Novo item',
+      itemTitle: params.title?.trim() || t('properties:target.newItem'),
       properties: drafts,
       editing: index === undefined ? undefined : drafts[index],
       pending: false,

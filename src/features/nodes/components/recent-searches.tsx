@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import type { SearchState } from '@/features/nodes/hooks/use-search';
@@ -15,13 +16,18 @@ export function RecentSearches({
   setQuery,
   setText,
 }: RecentSearchesProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   if (recent.length === 0) return null;
   return (
     <View className="gap-1 pt-4">
       <View className="flex-row items-baseline justify-between">
-        <Text className="font-sans-bold text-subhead text-foreground">Buscas recentes</Text>
+        <Text className="font-sans-bold text-subhead text-foreground">
+          {t('nodes:search.recentTitle')}
+        </Text>
         <Pressable accessibilityRole="button" hitSlop={8} onPress={clearRecent}>
-          <Text className="font-sans-semibold text-footnote text-muted-foreground">Limpar</Text>
+          <Text className="font-sans-semibold text-footnote text-muted-foreground">
+            {t('nodes:search.clear')}
+          </Text>
         </Pressable>
       </View>
       {recent.map((term, index) => (
@@ -30,7 +36,7 @@ export function RecentSearches({
           key={term}>
           <AppIcon colorClassName="accent-muted-foreground-3" name="clock" size={18} />
           <Pressable
-            accessibilityLabel={`Buscar ${term}`}
+            accessibilityLabel={t('nodes:search.searchFor', { term })}
             accessibilityRole="button"
             className="flex-1 py-0.5"
             onPress={() => {
@@ -40,7 +46,7 @@ export function RecentSearches({
             <Text className="font-sans text-subhead text-foreground">{term}</Text>
           </Pressable>
           <Pressable
-            accessibilityLabel={`Remover ${term} das buscas recentes`}
+            accessibilityLabel={t('nodes:search.forget', { term })}
             accessibilityRole="button"
             hitSlop={8}
             onPress={() => forgetSearch(term)}>

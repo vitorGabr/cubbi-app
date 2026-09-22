@@ -1,0 +1,26 @@
+{
+  "ok": "OK",
+  "cancel": "Cancelar",
+  "save": "Salvar",
+  "delete": "Excluir",
+  "remove": "Remover",
+  "edit": "Editar",
+  "back": "Voltar",
+  "next": "Continuar",
+  "done": "Concluir",
+  "close": "Fechar",
+  "retry": "Tentar novamente",
+  "search": "Buscar",
+  "loading": "Carregando…",
+  "yes": "Sim",
+  "no": "Não",
+  "unknownError": "Não foi possível concluir a operação.",
+  "language": {
+    "title": "Idioma",
+    "system": "Sistema",
+    "systemDescription": "Acompanha o idioma do aparelho",
+    "pt-BR": "Português (Brasil)",
+    "en": "English",
+    "es": "Español"
+  }
+}

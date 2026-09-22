@@ -1,5 +1,6 @@
 import type { ReminderKind } from '@/features/reminders/types/reminder.types';
 import type { EnvironmentTint, Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import { t } from '@/shared/i18n/translate';
 
 export type ReminderKindOption = {
   kind: ReminderKind;
@@ -12,33 +13,30 @@ export type ReminderKindOption = {
   tint: EnvironmentTint;
 };
 
-export const REMINDER_KIND_OPTIONS: ReminderKindOption[] = [
-  {
-    kind: 'confirm',
-    label: 'Confirmar que ainda tá aqui',
-    shortLabel: 'Confirmar o lugar',
-    description: 'Evita que o cadastro fique desatualizado',
-    icon: 'localizacao',
-    tint: 'mint',
-  },
-  {
-    kind: 'return',
-    label: 'Devolver / usar o item',
-    shortLabel: 'Devolver ou usar',
-    description: 'Ex.: devolver furadeira ao vizinho',
-    icon: 'caixa-aberta',
-    tint: 'peach',
-  },
-  {
-    kind: 'expiry',
-    label: 'Validade / vencimento',
-    shortLabel: 'Validade',
-    description: 'Remédios, documentos, alimentos',
-    icon: 'bloco-de-notas',
-    tint: 'yellow',
-  },
+type ReminderKindVisual = Pick<ReminderKindOption, 'kind' | 'icon' | 'tint'>;
+
+const REMINDER_KIND_VISUALS: ReminderKindVisual[] = [
+  { kind: 'confirm', icon: 'localizacao', tint: 'mint' },
+  { kind: 'return', icon: 'caixa-aberta', tint: 'peach' },
+  { kind: 'expiry', icon: 'bloco-de-notas', tint: 'yellow' },
 ];
 
+function withLabels(visual: ReminderKindVisual): ReminderKindOption {
+  return {
+    ...visual,
+    label: t(`reminders:kinds.${visual.kind}.label`),
+    shortLabel: t(`reminders:kinds.${visual.kind}.shortLabel`),
+    description: t(`reminders:kinds.${visual.kind}.description`),
+  };
+}
+
+export function reminderKindOptions(): ReminderKindOption[] {
+  return REMINDER_KIND_VISUALS.map(withLabels);
+}
+
 export function reminderKindOption(kind: ReminderKind): ReminderKindOption {
-  return REMINDER_KIND_OPTIONS.find((option) => option.kind === kind) ?? REMINDER_KIND_OPTIONS[0]!;
+  const visual =
+    REMINDER_KIND_VISUALS.find((option) => option.kind === kind) ?? REMINDER_KIND_VISUALS[0]!;
+
+  return withLabels(visual);
 }

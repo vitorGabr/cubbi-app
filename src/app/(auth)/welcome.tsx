@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
@@ -11,7 +12,10 @@ import {
   View,
 } from 'react-native';
 
-import { ONBOARDING_SLIDES } from '@/features/auth/components/onboarding-slides';
+import {
+  ONBOARDING_SLIDES,
+  type OnboardingSlide,
+} from '@/features/auth/components/onboarding-slides';
 import { hasSeenWelcome, markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
 import { Button } from '@/shared/components/ui/button';
 import { Screen } from '@/shared/components/ui/screen';
@@ -25,9 +29,10 @@ function finish(): void {
 }
 
 export default function WelcomeScreen() {
+  const { t } = useTranslation(['auth', 'common']);
   const [seenWelcome] = useState(hasSeenWelcome);
   const [index, setIndex] = useState(0);
-  const listRef = useRef<FlatList>(null);
+  const listRef = useRef<FlatList<OnboardingSlide>>(null);
   const { width } = useWindowDimensions();
   const slideWidth = width;
   const isLast = index === ONBOARDING_SLIDES.length - 1;
@@ -53,7 +58,9 @@ export default function WelcomeScreen() {
       <StatusBar style="auto" />
       <View className="h-12 flex-row items-center justify-end px-5">
         <Pressable accessibilityRole="button" hitSlop={8} onPress={finish}>
-          <Text className="font-sans-medium text-body text-muted-foreground">Pular</Text>
+          <Text className="font-sans-medium text-body text-muted-foreground">
+            {t('auth:welcome.skip')}
+          </Text>
         </Pressable>
       </View>
 
@@ -78,10 +85,10 @@ export default function WelcomeScreen() {
               <Illustration />
               <View className="items-center gap-3 px-2">
                 <Text className="text-center font-sans-extrabold text-5xl leading-9 tracking-tighter text-foreground">
-                  {item.title}
+                  {t(`auth:welcome.slides.${item.key}.title`)}
                 </Text>
                 <Text className="text-center font-sans text-body leading-7 text-muted-foreground">
-                  {item.description}
+                  {t(`auth:welcome.slides.${item.key}.description`)}
                 </Text>
               </View>
             </View>
@@ -103,7 +110,7 @@ export default function WelcomeScreen() {
             />
           ))}
         </View>
-        <Button label={isLast ? 'Começar' : 'Continuar'} onPress={next} />
+        <Button label={isLast ? t('auth:welcome.start') : t('common:next')} onPress={next} />
       </View>
     </Screen>
   );

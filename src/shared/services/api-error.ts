@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
 
+import { t } from '@/shared/i18n/translate';
 import {
   apiErrorCodes,
   type ApiErrorDetail,
@@ -35,7 +36,7 @@ export function normalizeApiError(error: unknown): ApiRequestError {
     return new ApiRequestError({
       statusCode: 0,
       code: 'unknown-error',
-      message: 'Não foi possível concluir a operação.',
+      message: t('errors:unknown'),
       cause: error,
     });
   }
@@ -44,7 +45,7 @@ export function normalizeApiError(error: unknown): ApiRequestError {
     return new ApiRequestError({
       statusCode: 0,
       code: 'network-error',
-      message: 'Sem conexão com o servidor. Verifique sua internet e tente novamente.',
+      message: t('errors:network'),
       cause: error,
     });
   }
@@ -64,10 +65,7 @@ export function normalizeApiError(error: unknown): ApiRequestError {
   return new ApiRequestError({
     statusCode: error.response.status,
     code: error.response.status === 401 ? 'unauthorized' : 'request-error',
-    message:
-      error.response.status >= 500
-        ? 'O servidor encontrou um problema. Tente novamente em instantes.'
-        : 'Não foi possível concluir a operação.',
+    message: error.response.status >= 500 ? t('errors:server') : t('errors:unknown'),
     cause: error,
   });
 }
@@ -79,34 +77,22 @@ export function getApiErrorMessage(error: unknown): string {
     return planLimitMessage(normalized.details);
   }
 
-  const messages: Partial<Record<ClientErrorCode, string>> = {
-    forbidden: 'Você não tem permissão para realizar esta ação.',
-    'invalid-node-image': 'Escolha uma imagem AVIF, JPEG, PNG ou WebP de até 10 MB.',
-    'invalid-parent': 'O destino escolhido não pode receber este item.',
-    'network-error': normalized.message,
-    'node-cycle-detected': 'Não é possível mover um item para dentro dele mesmo.',
-    'node-image-order-mismatch':
-      'As fotos deste item mudaram. Abra o item de novo e tente outra vez.',
-    'node-image-upload-incomplete': 'A foto não terminou de enviar. Tente novamente.',
-    'node-not-archived': 'Este item não está na lixeira.',
-    'node-not-found': 'Não encontramos este item.',
-    'parent-archived': 'O destino escolhido está na lixeira. Restaure-o antes de mover.',
-    unauthorized: 'Sua sessão expirou. Entre novamente.',
-    'user-not-found': 'Não encontramos esta conta.',
-    'validation-error': 'Revise os dados informados e tente novamente.',
-  };
-
-  return messages[normalized.code] ?? normalized.message;
+  return t(`errors:codes.${normalized.code}`);
 }
 
-function planLimitMessage(details: readonly ApiErrorDetail[] | undefined): string {
-  const messages: Record<string, string> = {
-    imagesPerNode: 'Você atingiu o limite de fotos deste item no seu plano.',
-    nodes: 'Você atingiu o limite de itens do seu plano.',
-  };
-  const field = details?.find((detail) => detail.field && detail.field in messages)?.field;
+const PLAN_LIMIT_FIELDS = ['imagesPerNode', 'nodes'] as const;
 
-  return `${field ? messages[field] : 'Você atingiu um limite do seu plano.'} Veja sua assinatura para liberar mais.`;
+type PlanLimitField = (typeof PLAN_LIMIT_FIELDS)[number];
+
+function planLimitMessage(details: readonly ApiErrorDetail[] | undefined): string {
+  const field =
+    details
+      ?.map((detail) => detail.field)
+      .find((candidate): candidate is PlanLimitField =>
+        PLAN_LIMIT_FIELDS.some((known) => known === candidate),
+      ) ?? 'default';
+
+  return t(`errors:planLimit.${field}`);
 }
 
 function isApiErrorResponse(value: unknown): value is ApiErrorResponse {

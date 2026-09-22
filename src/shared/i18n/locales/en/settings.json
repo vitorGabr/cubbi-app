@@ -1,0 +1,101 @@
+{
+  "more": {
+    "title": "More",
+    "openProfile": "Open profile",
+    "defaultUserName": "User",
+    "organization": "Organization",
+    "myEnvironments": "My rooms",
+    "allItems": "All items",
+    "preferences": "Preferences",
+    "reminders": "Reminders",
+    "appearance": "Appearance",
+    "trash": "Trash",
+    "support": "Support",
+    "help": "Help",
+    "helpMailSubject": "cubbi help",
+    "privacyPolicy": "Privacy policy"
+  },
+  "appearance": {
+    "title": "Appearance",
+    "options": {
+      "system": {
+        "title": "System",
+        "description": "Follows the device theme"
+      },
+      "light": {
+        "title": "Light",
+        "description": "Always light"
+      },
+      "dark": {
+        "title": "Dark",
+        "description": "Always dark"
+      }
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "saving": "Saving…",
+    "nameLabel": "Name",
+    "namePlaceholder": "What should we call you?",
+    "emailLabel": "Email",
+    "verified": "Verified",
+    "planSection": "Plan",
+    "openSubscription": "Open subscription",
+    "premium": "Premium",
+    "freePlan": "Free plan",
+    "memberSince": "member since {{date}}",
+    "itemsCount_zero": "{{count}} items",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} items",
+    "itemsOfLimit_zero": "{{count}} of {{limit}} items",
+    "itemsOfLimit_one": "{{count}} of {{limit}} items",
+    "itemsOfLimit_other": "{{count}} of {{limit}} items",
+    "accountSection": "Account",
+    "signOut": "Sign out",
+    "deleteAccount": "Delete my account",
+    "updatedTitle": "Profile updated",
+    "updatedBody": "Your name has been saved."
+  },
+  "deleteAccount": {
+    "confirmationWord": "DELETE",
+    "title": "Delete account",
+    "subtitle": "Deletion is permanent.",
+    "deletedTitle": "Account deleted",
+    "deletedSubtitle": "Your access and your data have been removed.",
+    "deletedBody": "Photos will be erased from storage in the background. An active subscription must be cancelled in the store.",
+    "backToSignIn": "Back to sign in",
+    "intro": "We will delete your account, your rooms, items, photos, trash and reminders. You will be signed out of every device and will not be able to recover this data.",
+    "subscriptionTitle": "Have an active subscription?",
+    "subscriptionBody": "Deleting your account does not cancel App Store or Google Play billing. Cancel the subscription in the store to avoid new charges.",
+    "manageSubscription": "Manage subscription in the store",
+    "submit": "Delete my account",
+    "confirmTitle": "Delete your account permanently?",
+    "confirmBody": "Your rooms, items, photos and reminders will be deleted. This action cannot be undone.",
+    "confirmAction": "Delete account",
+    "appleReauthError": "Sign in with Apple again and come back here to delete your account.",
+    "genericError": "Could not complete the deletion. Check your connection and try again."
+  },
+  "trash": {
+    "title": "Trash",
+    "subtitle": "Anything here can be restored or erased for good.",
+    "environment": "Room",
+    "item": "Item",
+    "deletedAt": " · deleted {{relativeDate}}",
+    "restore": "Restore",
+    "purge": "Erase for good",
+    "purgeTitle": "Erase for good?",
+    "purgeBody": "“{{title}}” and everything inside it will be permanently erased.",
+    "restoreErrorTitle": "Could not restore",
+    "purgeErrorTitle": "Could not delete",
+    "loading": "Opening the trash...",
+    "emptyTitle": "Trash is empty",
+    "emptyDescription": "Deleted items and rooms show up here until you erase them for good."
+  },
+  "appUpdate": {
+    "defaultTitle": "New version available",
+    "defaultMessage": "Update cubbi to keep everything running smoothly.",
+    "version": "Version {{version}}",
+    "updateNow": "Update now",
+    "notNow": "Not now"
+  }
+}

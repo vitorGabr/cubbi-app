@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useEffect } from 'react';
 import Animated, {
@@ -23,6 +24,7 @@ type ProgressBarProps = {
 };
 
 export function ProgressBar({ value, variant = 'primary', className }: ProgressBarProps) {
+  const { t } = useTranslation('ui');
   const indeterminate = value === undefined;
   const percent = Math.round(Math.min(1, Math.max(0, value ?? 0)) * 100);
   const reducedMotion = useReducedMotion();
@@ -47,7 +49,7 @@ export function ProgressBar({ value, variant = 'primary', className }: ProgressB
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel={indeterminate ? 'Carregando' : undefined}
+      accessibilityLabel={indeterminate ? t('progressBar.loading') : undefined}
       accessibilityValue={indeterminate ? undefined : { min: 0, max: 100, now: percent }}
       accessibilityState={{ busy: indeterminate }}
       className={cn(

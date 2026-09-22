@@ -1,0 +1,89 @@
+{
+  "icons3d": {
+    "pilhas": "Pilas",
+    "controle-remoto": "Control remoto",
+    "guarda-chuva": "Paraguas",
+    "mochila": "Mochila",
+    "tenis": "Zapatillas",
+    "tesoura": "Tijeras",
+    "lanterna": "Linterna",
+    "kit-de-costura": "Kit de costura",
+    "remedios": "Medicamentos",
+    "documentos": "Documentos",
+    "carregador": "Cargador",
+    "oculos": "Gafas",
+    "banheiro": "Baño",
+    "bloco-de-notas": "Bloc de notas",
+    "cabide": "Percha",
+    "caixa-aberta": "Caja",
+    "caixa-com-lupa": "Caja con lupa",
+    "caixa-de-ferramentas": "Herramientas",
+    "cama": "Cama",
+    "camera": "Cámara",
+    "carro": "Coche",
+    "chave-de-boca": "Llave inglesa",
+    "chave": "Llave",
+    "confirmacao": "Confirmación",
+    "etiqueta": "Etiqueta",
+    "fone-de-ouvido": "Auriculares",
+    "galeria-de-imagens": "Galería de imágenes",
+    "lapis": "Lápiz",
+    "lixeira": "Papelera",
+    "livro": "Libro",
+    "localizacao": "Ubicación",
+    "mala-de-viagem": "Maleta",
+    "panela": "Olla",
+    "sofa": "Sofá",
+    "lembrete": "Recordatorio"
+  },
+  "tabBar": {
+    "home": "Inicio",
+    "add": "Añadir",
+    "more": "Más"
+  },
+  "splash": {
+    "loading": "CARGANDO"
+  },
+  "legalFooter": {
+    "defaultAction": "Al continuar",
+    "agreement": "{{action}}, aceptas los ",
+    "termsOfUse": "Términos de Uso",
+    "and": " y la ",
+    "privacyPolicy": "Política de Privacidad",
+    "end": "."
+  },
+  "searchBar": {
+    "clear": "Limpiar búsqueda"
+  },
+  "screenHeader": {
+    "close": "Cerrar",
+    "back": "Volver"
+  },
+  "contextMenu": {
+    "longPressHint": "Mantén presionado para ver más opciones"
+  },
+  "errorState": {
+    "title": "Algo salió mal"
+  },
+  "loadingState": {
+    "label": "Cargando..."
+  },
+  "progressBar": {
+    "loading": "Cargando"
+  },
+  "stepper": {
+    "decrease": "Disminuir {{label}}",
+    "increase": "Aumentar {{label}}"
+  },
+  "stepProgress": {
+    "label": "Paso {{current}} de {{total}}",
+    "counter": "{{current}} de {{total}}"
+  },
+  "avatar": {
+    "label": "Avatar de {{name}}"
+  },
+  "openUrl": {
+    "failedTitle": "No se pudo abrir el enlace",
+    "failedBody": "Revisa tu conexión e inténtalo de nuevo."
+  }
+}

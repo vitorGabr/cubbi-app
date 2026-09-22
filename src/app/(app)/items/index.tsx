@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { ItemRow } from '@/features/nodes/components/item-row';
@@ -20,6 +21,7 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 const FETCH_LIMIT = 100;
 
 export default function AllItemsScreen() {
+  const { t } = useTranslation(['nodes', 'common']);
   const rootsQuery = useRootNodesQuery();
   const recentQuery = useRecentNodesQuery(FETCH_LIMIT);
   const { nodeMenu, nodeActionsSheet } = useNodeActions();
@@ -65,20 +67,23 @@ export default function AllItemsScreen() {
             <ScreenHeader
               subtitle={
                 recentQuery.data
-                  ? `${items.length}${items.length >= FETCH_LIMIT ? '+' : ''} ${items.length === 1 ? 'item' : 'itens'}, do mais recente ao mais antigo`
+                  ? t('nodes:items.countSubtitle', {
+                      count: items.length,
+                      plus: items.length >= FETCH_LIMIT ? '+' : '',
+                    })
                   : undefined
               }
-              title="Todos os itens"
+              title={t('nodes:items.allTitle')}
             />
             {items.length > 0 ? (
               <Pressable
-                accessibilityLabel="Buscar um item"
+                accessibilityLabel={t('nodes:home.searchLabel')}
                 accessibilityRole="search"
                 className="h-12 flex-row items-center gap-3 rounded-md bg-input px-4 active:bg-surface-tertiary"
                 onPress={() => router.push('/search')}>
                 <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={20} />
                 <Text className="font-sans-medium text-subhead text-muted-foreground-2">
-                  Buscar um item...
+                  {t('nodes:home.searchPlaceholder')}
                 </Text>
               </Pressable>
             ) : null}
@@ -86,16 +91,16 @@ export default function AllItemsScreen() {
         }
         ListEmptyComponent={
           recentQuery.isLoading ? (
-            <LoadingState label="Carregando itens..." />
+            <LoadingState label={t('nodes:items.loading')} />
           ) : recentQuery.isError ? (
             <ErrorState error={recentQuery.error} onRetry={() => void recentQuery.refetch()} />
           ) : (
             <EmptyState
               actionIcon="add"
-              actionLabel="Adicionar item"
-              description="Toque em “Adicionar” para fotografar e guardar seu primeiro item."
+              actionLabel={t('nodes:items.addItem')}
+              description={t('nodes:items.emptyDescription')}
               icon3d="caixa-aberta"
-              title="Nenhum item ainda"
+              title={t('nodes:items.emptyTitle')}
               onAction={() => router.push('/nodes/create')}
             />
           )

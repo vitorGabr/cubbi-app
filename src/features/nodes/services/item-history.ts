@@ -1,4 +1,8 @@
+import { differenceInCalendarDays } from 'date-fns/differenceInCalendarDays';
+import { parseISO } from 'date-fns/parseISO';
+
 import type { NodeMove } from '@/features/nodes/types/node.types';
+import { t } from '@/shared/i18n/translate';
 import { formatCompactDate, formatShortRelativeDate } from '@/shared/lib/date';
 
 export type HistoryEntry = {
@@ -7,8 +11,6 @@ export type HistoryEntry = {
   date: string;
 };
 
-const TOP_LEVEL_LABEL = 'fora de um ambiente';
-
 export function buildHistoryEntries(
   history: NodeMove[],
   createdAt: string,
@@ -16,7 +18,9 @@ export function buildHistoryEntries(
 ): HistoryEntry[] {
   const moves = history.map((move) => ({
     key: move.id,
-    title: `Movido para ${move.toParent?.title ?? TOP_LEVEL_LABEL}`,
+    title: t('nodes:itemDetails.movedTo', {
+      title: move.toParent?.title ?? t('nodes:itemDetails.outsideEnvironment'),
+    }),
     date: historyDate(move.movedAt),
   }));
 
@@ -27,13 +31,15 @@ export function buildHistoryEntries(
     ...moves,
     {
       key: 'created',
-      title: `Cadastrado em ${origin ?? TOP_LEVEL_LABEL}`,
+      title: t('nodes:itemDetails.createdIn', {
+        title: origin ?? t('nodes:itemDetails.outsideEnvironment'),
+      }),
       date: historyDate(createdAt),
     },
   ];
 }
 
 function historyDate(value: string): string {
-  const relative = formatShortRelativeDate(value);
-  return relative === 'Hoje' || relative === 'Ontem' ? relative : formatCompactDate(value);
+  const days = differenceInCalendarDays(new Date(), parseISO(value));
+  return days <= 1 ? formatShortRelativeDate(value) : formatCompactDate(value);
 }

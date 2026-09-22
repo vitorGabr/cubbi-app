@@ -1,0 +1,172 @@
+{
+  "kinds": {
+    "quantity": "Quantidade",
+    "dimensions": "Dimensões",
+    "weight": "Peso",
+    "price": "Valor",
+    "brand": "Marca",
+    "model": "Modelo",
+    "purchase-date": "Data da compra",
+    "warranty": "Garantia",
+    "expiry": "Validade",
+    "color": "Cor",
+    "condition": "Condição",
+    "custom": "Personalizado"
+  },
+  "groups": {
+    "details": "Detalhes",
+    "measures": "Medidas",
+    "purchase": "Compra",
+    "custom": "Personalizado"
+  },
+  "conditions": {
+    "new": {
+      "label": "Novo",
+      "hint": "Nunca usado, como saiu da loja."
+    },
+    "excellent": {
+      "label": "Excelente",
+      "hint": "Quase sem sinais de uso."
+    },
+    "good": {
+      "label": "Bom",
+      "hint": "Funciona bem, com marcas leves de uso."
+    },
+    "used": {
+      "label": "Usado",
+      "hint": "Marcas visíveis, mas cumpre o papel."
+    },
+    "damaged": {
+      "label": "Danificado",
+      "hint": "Precisa de reparo ou tem defeito."
+    }
+  },
+  "customTypes": {
+    "text": "Texto",
+    "number": "Número",
+    "date": "Data",
+    "boolean": "Sim / Não",
+    "list": "Lista"
+  },
+  "quantityUnits": {
+    "unidades_zero": "unidades",
+    "unidades_one": "unidade",
+    "unidades_other": "unidades",
+    "peças_zero": "peças",
+    "peças_one": "peça",
+    "peças_other": "peças",
+    "caixas_zero": "caixas",
+    "caixas_one": "caixa",
+    "caixas_other": "caixas",
+    "pacotes_zero": "pacotes",
+    "pacotes_one": "pacote",
+    "pacotes_other": "pacotes",
+    "rolos_zero": "rolos",
+    "rolos_one": "rolo",
+    "rolos_other": "rolos",
+    "kg_zero": "kg",
+    "kg_one": "kg",
+    "kg_other": "kg",
+    "litros_zero": "litros",
+    "litros_one": "litro",
+    "litros_other": "litros",
+    "pares_zero": "pares",
+    "pares_one": "par",
+    "pares_other": "pares",
+    "metros_zero": "metros",
+    "metros_one": "metro",
+    "metros_other": "metros"
+  },
+  "values": {
+    "yes": "Sim",
+    "no": "Não",
+    "warrantyUntil": "Até {{date}}"
+  },
+  "schema": {
+    "atLeastOneDimension": "Informe ao menos uma medida.",
+    "weightRequired": "Informe o peso.",
+    "priceRequired": "Informe o valor.",
+    "textRequired": "Preencha o detalhe.",
+    "textMaxLength": "Use no máximo 120 caracteres.",
+    "optionsRequired": "Adicione ao menos uma opção.",
+    "labelMaxLength": "Use no máximo 40 caracteres.",
+    "labelRequired": "Dê um nome ao detalhe."
+  },
+  "form": {
+    "nameLabel": "Nome",
+    "nameAccessibilityLabel": "Nome do detalhe",
+    "namePlaceholder": "Ex.: Voltagem",
+    "typeTitle": "Tipo",
+    "valuePlaceholder": "Valor"
+  },
+  "editors": {
+    "dateCaptions": {
+      "purchase-date": "Comprado em",
+      "warranty": "Válida até",
+      "expiry": "Vence em",
+      "default": "Data"
+    },
+    "date": {
+      "shortcuts": "Atalhos",
+      "years_zero": "{{count}} anos",
+      "years_one": "{{count}} ano",
+      "years_other": "{{count}} anos",
+      "fromPurchaseDate": "Contado a partir da data da compra · {{date}}",
+      "fromToday": "Contado a partir de hoje",
+      "pickAnother": "Escolher outra data",
+      "pick": "Escolher data"
+    },
+    "dimensions": {
+      "width": "Largura",
+      "height": "Altura",
+      "depth": "Profund."
+    },
+    "unit": "Unidade",
+    "list": {
+      "options": "Opções",
+      "removeOption": "Remover opção {{option}}",
+      "newOption": "Nova opção",
+      "addOption": "Adicionar opção"
+    },
+    "quantity": {
+      "decrease": "Diminuir quantidade",
+      "increase": "Aumentar quantidade",
+      "hint": "Toque no número para digitar"
+    },
+    "money": {
+      "label": "Valor em reais",
+      "hint": "Usamos o valor para somar o que você tem em cada ambiente."
+    },
+    "number": "Número"
+  },
+  "section": {
+    "addDetailsTitle": "Adicionar detalhes",
+    "addDetailsHint": "Quantidade, valor, garantia… opcional",
+    "addMoreTitle": "Adicione mais detalhes",
+    "addMoreHint": "Quantidade, dimensões, valor, garantia…",
+    "add": "Adicionar",
+    "addDetail": "Adicionar detalhe",
+    "removeDraft": "Remover {{label}}",
+    "updateFailedTitle": "Não foi possível atualizar"
+  },
+  "row": {
+    "editHint": "Toque para editar"
+  },
+  "grid": {
+    "searchPlaceholder": "Buscar detalhe",
+    "empty": "Nenhum detalhe encontrado."
+  },
+  "target": {
+    "newItem": "Novo item"
+  },
+  "screens": {
+    "addTitle": "Adicionar detalhe",
+    "editTitle": "Editar detalhe",
+    "newCustomTitle": "Novo detalhe",
+    "newCustomSubtitle": "Crie uma informação só sua",
+    "createCustom": "Criar detalhe",
+    "removeDetail": "Remover detalhe",
+    "removeConfirmTitle": "Remover {{label}}?",
+    "removeConfirmBody": "“{{value}}” sai de {{itemTitle}}. Você pode adicionar de novo depois."
+  }
+}

@@ -2,6 +2,7 @@ import type { CameraView } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +10,7 @@ import { CameraPhotoStrip } from '@/features/nodes/components/photos/camera-phot
 import { CameraRoundButton } from '@/features/nodes/components/photos/camera-round-button';
 import { CameraViewfinder } from '@/features/nodes/components/photos/camera-viewfinder';
 import { MissingPhotoSession } from '@/features/nodes/components/photos/missing-photo-session';
-import { flashLabels, useCameraCapture } from '@/features/nodes/hooks/use-camera-capture';
+import { useCameraCapture } from '@/features/nodes/hooks/use-camera-capture';
 import { parsePhotoFlowMode, usePhotoFlow } from '@/features/nodes/hooks/use-photo-flow';
 import { removePhoto } from '@/features/nodes/services/photo-draft';
 import { pickPhotosFromGallery } from '@/features/nodes/services/photo-gallery';
@@ -28,6 +29,7 @@ export default function PhotoCameraRoute() {
 
 /** Separada da rota para que `useSafeAreaInsets` rode dentro do SafeAreaProvider do modal. */
 function PhotoCamera() {
+  const { t } = useTranslation(['nodes', 'common']);
   const params = useLocalSearchParams<{ session?: string; mode?: string; reorder?: string }>();
   const flow = usePhotoFlow(params.session, parsePhotoFlowMode(params.mode));
   const cameraRef = useRef<CameraView>(null);
@@ -66,13 +68,13 @@ function PhotoCamera() {
       <StatusBar style="light" />
       <View className="flex-row items-center justify-between px-5 pt-3">
         <CameraRoundButton
-          accessibilityLabel="Fechar câmera"
+          accessibilityLabel={t('nodes:photos.camera.close')}
           icon="close"
           onPress={flow.requestClose}
         />
         <View className="flex-row gap-2">
           <Pressable
-            accessibilityLabel={`Flash: ${flashLabels[camera.flash]}`}
+            accessibilityLabel={t('nodes:photos.camera.flash', { label: camera.flashLabel })}
             accessibilityRole="button"
             className="h-8.5 flex-row items-center gap-1.5 rounded-full bg-white/15 px-3.5 active:bg-white/25"
             onPress={camera.cycleFlash}>
@@ -81,12 +83,10 @@ function PhotoCamera() {
               name={camera.flash === 'off' ? 'flash-off' : 'flash'}
               size={15}
             />
-            <Text className="font-sans-bold text-footnote text-white">
-              {flashLabels[camera.flash]}
-            </Text>
+            <Text className="font-sans-bold text-footnote text-white">{camera.flashLabel}</Text>
           </Pressable>
           <CameraRoundButton
-            accessibilityLabel="Alternar câmera"
+            accessibilityLabel={t('nodes:photos.camera.flip')}
             icon="flip-camera"
             size="sm"
             onPress={camera.flip}
@@ -102,8 +102,8 @@ function PhotoCamera() {
               {flow.isSaving
                 ? flow.savingLabel
                 : gate.isPremium
-                  ? 'Tire quantas fotos quiser do item'
-                  : 'Tire uma foto do item'}
+                  ? t('nodes:photos.camera.hintPremium')
+                  : t('nodes:photos.camera.hint')}
             </Text>
           </View>
         </View>
@@ -136,7 +136,7 @@ function PhotoCamera() {
 
       <View className="flex-row items-center justify-between px-6.5 pt-4.5">
         <Pressable
-          accessibilityLabel="Escolher da galeria"
+          accessibilityLabel={t('nodes:photos.camera.gallery')}
           accessibilityRole="button"
           className="h-13 w-13 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
           disabled={busy}
@@ -144,7 +144,7 @@ function PhotoCamera() {
           <Icon3D name="galeria-de-imagens" size={32} />
         </Pressable>
         <Pressable
-          accessibilityLabel="Tirar foto"
+          accessibilityLabel={t('nodes:photos.camera.shoot')}
           accessibilityRole="button"
           accessibilityState={{ disabled: !camera.ready || busy, busy: camera.capturing }}
           className="h-19 w-19 items-center justify-center rounded-full border-4 border-white active:opacity-70 disabled:opacity-50"
@@ -158,7 +158,7 @@ function PhotoCamera() {
           accessibilityLabel={
             flow.isSaving
               ? flow.savingLabel
-              : `Usar ${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}`
+              : t('nodes:photos.camera.use', { count: photos.length })
           }
           accessibilityRole="button"
           accessibilityState={{ busy: flow.isSaving }}
