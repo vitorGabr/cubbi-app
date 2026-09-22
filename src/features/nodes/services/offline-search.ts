@@ -8,20 +8,12 @@ import type {
 } from '@/features/nodes/types/node.types';
 import type { NodeProperty } from '@/features/properties/types/property.types';
 
+import { normalizeText } from '@/shared/lib/normalize-text';
+
 type CachedNodes = {
   nodes: NodeListItem[];
   propertyTexts: ReadonlyMap<string, readonly string[]>;
 };
-
-const TRASH_SEGMENT = 'trash';
-
-export function normalizeSearchText(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
-}
 
 function isListItem(value: unknown): value is NodeListItem {
   return (
@@ -79,6 +71,12 @@ function propertyText(property: NodeProperty): string | null {
   }
 }
 
+function isTrashKey(queryKey: readonly unknown[]): boolean {
+  const trashKey = nodeKeys.trash();
+
+  return trashKey.every((segment, index) => queryKey[index] === segment);
+}
+
 export function collectCachedNodes(queryClient: QueryClient): CachedNodes {
   const nodes = new Map<string, NodeListItem>();
   const propertyTexts = new Map<string, string[]>();
@@ -90,7 +88,7 @@ export function collectCachedNodes(queryClient: QueryClient): CachedNodes {
   }
 
   for (const [queryKey, data] of queryClient.getQueriesData({ queryKey: nodeKeys.all })) {
-    if (queryKey.includes(TRASH_SEGMENT)) {
+    if (isTrashKey(queryKey)) {
       continue;
     }
 
@@ -117,15 +115,15 @@ export function collectCachedNodes(queryClient: QueryClient): CachedNodes {
 }
 
 function matchRank(node: NodeListItem, term: string, propertyTexts: readonly string[]): number {
-  if (normalizeSearchText(node.title).includes(term)) {
+  if (normalizeText(node.title).includes(term)) {
     return 3;
   }
 
-  if (node.description && normalizeSearchText(node.description).includes(term)) {
+  if (node.description && normalizeText(node.description).includes(term)) {
     return 2;
   }
 
-  return propertyTexts.some((text) => normalizeSearchText(text).includes(term)) ? 1 : 0;
+  return propertyTexts.some((text) => normalizeText(text).includes(term)) ? 1 : 0;
 }
 
 export function rankCachedNodes(
@@ -133,7 +131,7 @@ export function rankCachedNodes(
   query: string,
   rootId?: string,
 ): NodeListItem[] {
-  const term = normalizeSearchText(query);
+  const term = normalizeText(query);
 
   if (term.length === 0) {
     return [];

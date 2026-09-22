@@ -9,6 +9,7 @@ import {
 } from '@/features/insights/components/insights-sections';
 import { useInsightsQuery } from '@/features/insights/hooks/use-insights-query';
 import { hasInsights } from '@/features/insights/services/insights-sections';
+import { toIsoDate } from '@/features/properties/services/property-rules';
 import { CenteredInView } from '@/shared/components/feedback/centered-in-view';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
@@ -56,7 +57,7 @@ export default function InsightsScreen() {
           </CenteredInView>
         ) : hasInsights(insights) ? (
           <View className="gap-7">
-            <DeadlinesSection deadlines={insights.deadlines} today={insights.today} />
+            <DeadlinesSection deadlines={insights.deadlines} today={toIsoDate(new Date())} />
             <ValueSection value={insights.value} />
             <NodeListSection nodes={insights.outOfStock} title={t('insights:outOfStock.title')} />
             <NodeListSection nodes={insights.damaged} title={t('insights:damaged.title')} />

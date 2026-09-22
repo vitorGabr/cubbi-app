@@ -19,6 +19,7 @@ import type { AppLocale } from '@/shared/i18n/locale';
 import { getLocale } from '@/shared/i18n/locale-preference';
 import { t } from '@/shared/i18n/translate';
 import { formatCompactDate } from '@/shared/lib/date';
+import { normalizeText } from '@/shared/lib/normalize-text';
 
 const DEFAULT_CURRENCY = 'BRL';
 
@@ -98,12 +99,12 @@ export function availableKinds(
   search = '',
 ): typeof PROPERTY_KINDS {
   const used = new Set(properties.map((property) => property.kind));
-  const term = normalize(search);
+  const term = normalizeText(search);
 
   return PROPERTY_KINDS.filter(
     (spec) =>
       (spec.kind === 'custom' || !used.has(spec.kind)) &&
-      normalize(propertyKindLabel(spec.kind)).includes(term),
+      normalizeText(propertyKindLabel(spec.kind)).includes(term),
   );
 }
 
@@ -186,12 +187,4 @@ export function parseDecimal(text: string): number | null {
   const parsed = Number(text.split(grouping).join('').replace(separator, '.'));
 
   return text.trim().length > 0 && Number.isFinite(parsed) ? parsed : null;
-}
-
-function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036F]/g, '')
-    .toLowerCase()
-    .trim();
 }

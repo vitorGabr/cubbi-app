@@ -1,4 +1,3 @@
-import type { Query } from '@tanstack/react-query';
 import type {
   PersistedClient,
   PersistQueryClientOptions,
@@ -6,13 +5,17 @@ import type {
 } from '@tanstack/react-query-persist-client';
 import * as Application from 'expo-application';
 import { File, Paths } from 'expo-file-system';
+import * as Updates from 'expo-updates';
+import { AppState } from 'react-native';
+
+import {
+  cacheBuster,
+  PERSISTED_CACHE_MAX_AGE_MS,
+  shouldPersistQuery,
+} from '@/shared/lib/query-persist-policy';
 
 const FILE_NAME = 'query-cache.json';
-const CACHE_SCHEMA_VERSION = '1';
-const WRITE_THROTTLE_MS = 1_000;
-const PERSISTED_QUERY_ROOTS = new Set(['nodes', 'reminders', 'insights']);
-
-export const PERSISTED_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60_000;
+const WRITE_DEBOUNCE_MS = 3_000;
 
 function cacheFile(): File {
   return new File(Paths.document, FILE_NAME);
@@ -36,6 +39,7 @@ export function createFilePersister(): Persister {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   function flush(): void {
+    clearTimeout(timer);
     timer = undefined;
     const snapshot = pending;
     pending = undefined;
@@ -49,10 +53,17 @@ export function createFilePersister(): Persister {
     } catch {}
   }
 
+  AppState.addEventListener('change', (status) => {
+    if (status !== 'active') {
+      flush();
+    }
+  });
+
   return {
     persistClient: (client) => {
       pending = client;
-      timer ??= setTimeout(flush, WRITE_THROTTLE_MS);
+      clearTimeout(timer);
+      timer = setTimeout(flush, WRITE_DEBOUNCE_MS);
     },
     restoreClient: async () => {
       try {
@@ -85,19 +96,11 @@ export function createFilePersister(): Persister {
   };
 }
 
-export function shouldPersistQuery(query: Pick<Query, 'queryKey' | 'state'>): boolean {
-  const [root] = query.queryKey;
-
-  return (
-    query.state.status === 'success' && typeof root === 'string' && PERSISTED_QUERY_ROOTS.has(root)
-  );
-}
-
 export function queryPersistOptions(): Omit<PersistQueryClientOptions, 'queryClient'> {
   return {
     persister: createFilePersister(),
     maxAge: PERSISTED_CACHE_MAX_AGE_MS,
-    buster: `${CACHE_SCHEMA_VERSION}:${Application.nativeApplicationVersion ?? 'dev'}`,
+    buster: cacheBuster(Application.nativeApplicationVersion, Updates.updateId),
     dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
   };
 }

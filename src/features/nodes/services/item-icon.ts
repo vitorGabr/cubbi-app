@@ -2,6 +2,7 @@ import type { Node, NodeMetadata } from '@/features/nodes/types/node.types';
 import type { Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
 import type { resources } from '@/shared/i18n/locales';
 import { t } from '@/shared/i18n/translate';
+import { normalizeText } from '@/shared/lib/normalize-text';
 
 export const ITEM_ICON_CATEGORIES = [
   'casa',
@@ -117,12 +118,4 @@ export function searchItemIcons(
 
 function itemIconCatalog(): ItemIconCatalogCheck {
   return t('nodes:itemIcons', { returnObjects: true });
-}
-
-function normalizeText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .trim()
-    .toLocaleLowerCase();
 }

@@ -89,6 +89,16 @@ describe('collectCachedNodes', () => {
 
     expect(collectCachedNodes(queryClient).nodes.some((entry) => entry.id === 'velho')).toBe(false);
   });
+
+  it('ainda usa a busca salva por quem procurou a palavra trash', () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(nodeKeys.search('trash'), {
+      data: [node('lixo', 'Trash bag')],
+      meta: { total: 1, limit: 50, offset: 0 },
+    });
+
+    expect(collectCachedNodes(queryClient).nodes.map((entry) => entry.id)).toEqual(['lixo']);
+  });
 });
 
 describe('rankCachedNodes', () => {

@@ -3,6 +3,7 @@ import { onlineManager, type QueryClient, queryOptions } from '@tanstack/react-q
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 import { searchCachedNodes } from '@/features/nodes/services/offline-search';
 import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
+import { isDeviceSearchResult } from '@/shared/lib/query-persist-policy';
 import { ApiRequestError } from '@/shared/services/api-error';
 import {
   getNode,
@@ -80,7 +81,7 @@ export function nodeSearchQueryOptions(query: string, queryClient: QueryClient, 
 
     enabled: query.length > 0,
     networkMode: 'always',
-    staleTime: 60_000,
+    staleTime: (cached) => (isDeviceSearchResult(cached.state.data) ? 0 : 60_000),
   });
 }
 

@@ -17,6 +17,7 @@ import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { CenteredInView } from '@/shared/components/feedback/centered-in-view';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
+import { OfflineState } from '@/shared/components/feedback/offline-state';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
@@ -29,6 +30,7 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 import { formatRelativeDate } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
+import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 
 export default function TrashScreen() {
   const { t } = useTranslation(['settings', 'common']);
@@ -153,8 +155,10 @@ export default function TrashScreen() {
         }
         ListEmptyComponent={
           <CenteredInView>
-            {trashQuery.isLoading ? (
+            {isFirstLoad(trashQuery) ? (
               <LoadingState label={t('settings:trash.loading')} />
+            ) : isWaitingForNetwork(trashQuery) ? (
+              <OfflineState />
             ) : trashQuery.isError ? (
               <ErrorState error={trashQuery.error} onRetry={() => void trashQuery.refetch()} />
             ) : (

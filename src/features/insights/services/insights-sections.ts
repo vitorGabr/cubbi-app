@@ -1,3 +1,6 @@
+import { differenceInCalendarDays } from 'date-fns/differenceInCalendarDays';
+import { parseISO } from 'date-fns/parseISO';
+
 import type {
   Deadline,
   EnvironmentValue,
@@ -5,12 +8,8 @@ import type {
 } from '@/features/insights/types/insights.types';
 import { t } from '@/shared/i18n/translate';
 
-const DAY_MS = 24 * 60 * 60_000;
-
 export function daysBetween(fromIsoDate: string, toIsoDate: string): number {
-  return Math.round(
-    (Date.parse(`${toIsoDate}T00:00:00Z`) - Date.parse(`${fromIsoDate}T00:00:00Z`)) / DAY_MS,
-  );
+  return differenceInCalendarDays(parseISO(toIsoDate), parseISO(fromIsoDate));
 }
 
 export function deadlineLabel(deadline: Deadline, today: string): string {

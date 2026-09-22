@@ -14,6 +14,7 @@ export const nodeKeys = {
   children: (nodeId: string) => [...nodeKeys.detail(nodeId), 'children'] as const,
   images: (nodeId: string) => [...nodeKeys.detail(nodeId), 'images'] as const,
   properties: (nodeId: string) => [...nodeKeys.detail(nodeId), 'properties'] as const,
+  path: (nodeId: string) => [...nodeKeys.detail(nodeId), 'path'] as const,
   searches: () => [...nodeKeys.all, 'search'] as const,
 
   search: (query: string, rootId?: string) =>
