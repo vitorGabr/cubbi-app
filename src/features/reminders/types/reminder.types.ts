@@ -4,7 +4,7 @@ export const reminderRecurrences = ['never', 'monthly', 'yearly'] as const;
 
 export type ReminderRecurrence = (typeof reminderRecurrences)[number];
 
-export const reminderKinds = ['confirm', 'return', 'expiry'] as const;
+export const reminderKinds = ['confirm', 'return', 'expiry', 'warranty'] as const;
 
 export type ReminderKind = (typeof reminderKinds)[number];
 

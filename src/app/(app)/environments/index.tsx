@@ -10,7 +10,10 @@ import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { itemCountLabel } from '@/features/nodes/services/environment';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
+import { CenteredInView } from '@/shared/components/feedback/centered-in-view';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
+import { OfflineState } from '@/shared/components/feedback/offline-state';
+import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
@@ -53,20 +56,24 @@ export default function EnvironmentsScreen() {
           ) : null
         }
         ListEmptyComponent={
-          rootsQuery.isLoading ? (
-            <LoadingState label={t('nodes:environments.loading')} />
-          ) : rootsQuery.isError ? (
-            <ErrorState error={rootsQuery.error} onRetry={() => void rootsQuery.refetch()} />
-          ) : (
-            <EmptyState
-              actionIcon="add"
-              actionLabel={t('nodes:environments.create')}
-              description={t('nodes:environments.emptyDescription')}
-              icon3d="caixa-aberta"
-              title={t('nodes:environments.emptyTitle')}
-              onAction={openCreateEnvironment}
-            />
-          )
+          <CenteredInView>
+            {isFirstLoad(rootsQuery) ? (
+              <LoadingState label={t('nodes:environments.loading')} />
+            ) : isWaitingForNetwork(rootsQuery) ? (
+              <OfflineState />
+            ) : rootsQuery.isError ? (
+              <ErrorState error={rootsQuery.error} onRetry={() => void rootsQuery.refetch()} />
+            ) : (
+              <EmptyState
+                actionIcon="add"
+                actionLabel={t('nodes:environments.create')}
+                description={t('nodes:environments.emptyDescription')}
+                icon3d="caixa-aberta"
+                title={t('nodes:environments.emptyTitle')}
+                onAction={openCreateEnvironment}
+              />
+            )}
+          </CenteredInView>
         }
       />
 

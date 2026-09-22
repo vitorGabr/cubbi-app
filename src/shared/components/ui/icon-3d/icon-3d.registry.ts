@@ -211,6 +211,12 @@ const registry: Record<Icon3DName, Record<Icon3DVariant, number>> = {
     384: require('@/assets/icons-3d/384/lembrete.webp'),
     768: require('@/assets/icons-3d/768/lembrete.webp'),
   },
+  'resumo-da-casa': {
+    96: require('@/assets/icons-3d/96/resumo-da-casa.webp'),
+    256: require('@/assets/icons-3d/256/resumo-da-casa.webp'),
+    384: require('@/assets/icons-3d/384/resumo-da-casa.webp'),
+    768: require('@/assets/icons-3d/768/resumo-da-casa.webp'),
+  },
 };
 
 export function icon3DSource(name: Icon3DName, variant: Icon3DVariant): number {

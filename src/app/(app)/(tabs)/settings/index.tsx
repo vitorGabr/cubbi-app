@@ -47,9 +47,8 @@ export default function MoreScreen() {
   const environmentsCount = rootsQuery.data?.length;
 
   const itemsCount =
-    subscriptionQuery.data !== undefined && environmentsCount !== undefined
-      ? Math.max(subscriptionQuery.data.usage.nodes - environmentsCount, 0)
-      : recentQuery.data?.filter((node) => !isEnvironment(node)).length;
+    subscriptionQuery.data?.usage.nodes ??
+    recentQuery.data?.filter((node) => !isEnvironment(node)).length;
 
   return (
     <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
@@ -99,6 +98,12 @@ export default function MoreScreen() {
               title={t('settings:more.allItems')}
               value={itemsCount !== undefined ? String(itemsCount) : undefined}
               onPress={() => router.push('/items')}
+            />
+            <ListDivider />
+            <ListRow
+              icon3d="resumo-da-casa"
+              title={t('settings:more.insights')}
+              onPress={() => router.push('/insights')}
             />
           </ListGroup>
         </View>

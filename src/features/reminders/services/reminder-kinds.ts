@@ -13,15 +13,20 @@ export type ReminderKindOption = {
   tint: EnvironmentTint;
 };
 
-type ReminderKindVisual = Pick<ReminderKindOption, 'kind' | 'icon' | 'tint'>;
+type ReminderKindVisual = Pick<ReminderKindOption, 'kind' | 'icon' | 'tint'> & {
+  manual: boolean;
+};
 
 const REMINDER_KIND_VISUALS: ReminderKindVisual[] = [
-  { kind: 'confirm', icon: 'localizacao', tint: 'mint' },
-  { kind: 'return', icon: 'caixa-aberta', tint: 'peach' },
-  { kind: 'expiry', icon: 'bloco-de-notas', tint: 'yellow' },
+  { kind: 'confirm', icon: 'localizacao', tint: 'mint', manual: true },
+  { kind: 'return', icon: 'caixa-aberta', tint: 'peach', manual: true },
+  { kind: 'expiry', icon: 'bloco-de-notas', tint: 'yellow', manual: true },
+  { kind: 'warranty', icon: 'documentos', tint: 'blue', manual: false },
 ];
 
-function withLabels(visual: ReminderKindVisual): ReminderKindOption {
+function withLabels({ kind, icon, tint }: ReminderKindVisual): ReminderKindOption {
+  const visual = { kind, icon, tint };
+
   return {
     ...visual,
     label: t(`reminders:kinds.${visual.kind}.label`),
@@ -31,7 +36,7 @@ function withLabels(visual: ReminderKindVisual): ReminderKindOption {
 }
 
 export function reminderKindOptions(): ReminderKindOption[] {
-  return REMINDER_KIND_VISUALS.map(withLabels);
+  return REMINDER_KIND_VISUALS.filter((visual) => visual.manual).map(withLabels);
 }
 
 export function reminderKindOption(kind: ReminderKind): ReminderKindOption {

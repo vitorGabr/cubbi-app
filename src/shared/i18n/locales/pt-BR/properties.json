@@ -114,7 +114,11 @@
       "fromPurchaseDate": "Contado a partir da data da compra · {{date}}",
       "fromToday": "Contado a partir de hoje",
       "pickAnother": "Escolher outra data",
-      "pick": "Escolher data"
+      "pick": "Escolher data",
+      "reminderHints": {
+        "warranty": "Vamos te lembrar 30 dias antes de a garantia acabar.",
+        "expiry": "Vamos te lembrar 7 dias antes de vencer."
+      }
     },
     "dimensions": {
       "width": "Largura",

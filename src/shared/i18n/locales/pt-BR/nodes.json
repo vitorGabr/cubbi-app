@@ -118,7 +118,11 @@
     "deletePhotoTitle": "Excluir foto?",
     "deletePhotoBody": "A foto será removida permanentemente.",
     "deleteFailed": "Não foi possível excluir",
-    "moveFailed": "Não foi possível mover"
+    "moveFailed": "Não foi possível mover",
+    "inPathLabel": "Tá em · {{path}}",
+    "addInsideTitle": "Guardar algo aqui dentro",
+    "addInsideHint": "Use como caixa, gaveta ou pasta",
+    "addInsideLabel": "Guardar algo dentro de {{title}}"
   },
   "itemActions": {
     "edit": "Editar item",
@@ -129,7 +133,7 @@
     "photosDescription_one": "{{count}} foto · capa e ordem",
     "photosDescription_other": "{{count}} fotos · capa e ordem",
     "move": "Mudou de lugar",
-    "moveDescription": "Escolher outro ambiente",
+    "moveDescription": "Escolher outro lugar",
     "remind": "Lembrar deste item",
     "trash": "Excluir item",
     "trashDescription": "Vai para a lixeira",
@@ -190,7 +194,7 @@
     "locationStep": {
       "title": "Onde está “{{itemTitle}}”?",
       "titleFallback": "Onde está o item?",
-      "subtitle": "Escolha o ambiente onde você guardou."
+      "subtitle": "Escolha o ambiente e, se quiser, o móvel, a gaveta ou a caixa."
     },
     "noteStep": {
       "title": "Alguma observação?",
@@ -432,6 +436,27 @@
     "emptyDescription": "Nenhum item com “{{query}}”. Confira a escrita ou cadastre agora para não perder de novo.",
     "createAction": "Cadastrar “{{query}}”",
     "all": "Todos",
-    "noLocation": "Sem local"
+    "noLocation": "Sem local",
+    "deviceResults": "Sem conexão: resultados do que já está salvo neste aparelho."
+  },
+  "location": {
+    "loading": "Carregando lugares...",
+    "searchPlaceholder": "Buscar ambiente, móvel, caixa...",
+    "allEnvironments": "Ambientes",
+    "chooseEnvironmentHint": "Toque num ambiente para guardar lá ou entrar nele.",
+    "inside": "Dentro de {{title}}",
+    "emptyInside": "Nada guardado dentro de {{title}} ainda. Pode guardar aqui mesmo ou criar um lugar dentro.",
+    "storeHere": "Vai ficar em",
+    "selectedLabel": "Vai ficar em {{path}}",
+    "createInside": "Novo lugar dentro de {{title}}",
+    "createInsideHint": "Gaveta, prateleira, caixa, pasta…",
+    "noMatch": "Nenhum lugar com “{{query}}”.",
+    "openHint": "Guarda aqui e mostra o que tem dentro",
+    "confirmTo": "Mover para {{title}}",
+    "quickCreate": {
+      "nameLabel": "Novo lugar dentro de {{title}}",
+      "namePlaceholder": "Ex.: Gaveta de cima, Caixa azul",
+      "nameRequired": "Dê um nome ao lugar."
+    }
   }
 }

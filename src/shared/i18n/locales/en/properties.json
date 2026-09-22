@@ -114,7 +114,11 @@
       "fromPurchaseDate": "Counted from the purchase date · {{date}}",
       "fromToday": "Counted from today",
       "pickAnother": "Choose another date",
-      "pick": "Choose date"
+      "pick": "Choose date",
+      "reminderHints": {
+        "warranty": "We will remind you 30 days before the warranty ends.",
+        "expiry": "We will remind you 7 days before it expires."
+      }
     },
     "dimensions": {
       "width": "Width",

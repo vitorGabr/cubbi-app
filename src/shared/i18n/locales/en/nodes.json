@@ -118,7 +118,11 @@
     "deletePhotoTitle": "Delete photo?",
     "deletePhotoBody": "The photo will be removed permanently.",
     "deleteFailed": "Could not delete",
-    "moveFailed": "Could not move"
+    "moveFailed": "Could not move",
+    "inPathLabel": "In · {{path}}",
+    "addInsideTitle": "Store something in here",
+    "addInsideHint": "Use it as a box, drawer or folder",
+    "addInsideLabel": "Store something inside {{title}}"
   },
   "itemActions": {
     "edit": "Edit item",
@@ -129,7 +133,7 @@
     "photosDescription_one": "{{count}} photo · cover and order",
     "photosDescription_other": "{{count}} photos · cover and order",
     "move": "Moved somewhere else",
-    "moveDescription": "Choose another space",
+    "moveDescription": "Choose another place",
     "remind": "Remind me about this item",
     "trash": "Delete item",
     "trashDescription": "Goes to the trash",
@@ -190,7 +194,7 @@
     "locationStep": {
       "title": "Where is “{{itemTitle}}”?",
       "titleFallback": "Where is the item?",
-      "subtitle": "Choose the space where you stored it."
+      "subtitle": "Choose the space and, if you like, the furniture, drawer or box."
     },
     "noteStep": {
       "title": "Any notes?",
@@ -432,6 +436,27 @@
     "emptyDescription": "No item matching “{{query}}”. Check the spelling or add it now so you never lose it again.",
     "createAction": "Add “{{query}}”",
     "all": "All",
-    "noLocation": "No location"
+    "noLocation": "No location",
+    "deviceResults": "Offline: results from what is already saved on this device."
+  },
+  "location": {
+    "loading": "Loading places...",
+    "searchPlaceholder": "Search space, furniture, box...",
+    "allEnvironments": "Spaces",
+    "chooseEnvironmentHint": "Tap a space to store it there or look inside.",
+    "inside": "Inside {{title}}",
+    "emptyInside": "Nothing stored inside {{title}} yet. Keep it right here or create a place inside.",
+    "storeHere": "It will be in",
+    "selectedLabel": "It will be in {{path}}",
+    "createInside": "New place inside {{title}}",
+    "createInsideHint": "Drawer, shelf, box, folder…",
+    "noMatch": "No place matching “{{query}}”.",
+    "openHint": "Stores it here and shows what is inside",
+    "confirmTo": "Move to {{title}}",
+    "quickCreate": {
+      "nameLabel": "New place inside {{title}}",
+      "namePlaceholder": "E.g. Top drawer, Blue box",
+      "nameRequired": "Give the place a name."
+    }
   }
 }

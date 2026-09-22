@@ -1,3 +1,5 @@
+import { useStore } from '@tanstack/react-form';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, BackHandler, Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
@@ -18,7 +20,7 @@ import {
 } from '@/features/nodes/forms/item-wizard/item-wizard.types';
 import { useCommitPhotos } from '@/features/nodes/hooks/use-commit-photos';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
-import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
+import { useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { usePhotoSession } from '@/features/nodes/hooks/use-photo-session';
 import { itemWizardSchema, type ItemWizardValues } from '@/features/nodes/schemas/node.schema';
 import { withItemIcon } from '@/features/nodes/services/item-icon';
@@ -32,6 +34,7 @@ import {
 } from '@/features/nodes/services/photo-session';
 import type { LocalNodeImage, Node } from '@/features/nodes/types/node.types';
 import { DraftPropertiesSection } from '@/features/properties/components/draft-properties-section';
+import { refreshPropertyDependents } from '@/features/properties/hooks/refresh-property-dependents';
 import { createNodeProperty } from '@/features/properties/services/apis/node-properties';
 import {
   endPropertyDraftSession,
@@ -76,9 +79,9 @@ export function ItemWizard({
     startPhotoSession({ nodeId: null, parentId: null, title: '', savedImages: [], photos: [] }),
   );
   const photoSession = usePhotoSession(photoSessionId);
+  const queryClient = useQueryClient();
   const createMutation = useCreateNodeMutation();
   const committer = useCommitPhotos();
-  const rootsQuery = useRootNodesQuery();
 
   const step = ITEM_WIZARD_STEPS[stepIndex] ?? 'visual';
   const isLast = stepIndex === ITEM_WIZARD_STEPS.length - 1;
@@ -123,7 +126,7 @@ export function ItemWizard({
         return;
       }
 
-      await saveProperties(saved, getPropertyDrafts(propertySessionId));
+      await saveProperties(queryClient, saved, getPropertyDrafts(propertySessionId));
 
       const photos = getPhotoSession(photoSessionId);
       if (photos && photos.photos.length > 0) {
@@ -161,6 +164,9 @@ export function ItemWizard({
     form.setFieldValue('note.description', '');
     void form.handleSubmit();
   }
+
+  const locationId = useStore(form.store, (state) => state.values.location.parentId);
+  const locationQuery = useNodeQuery(locationId || undefined);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -216,17 +222,11 @@ export function ItemWizard({
 
           {step === 'note' ? (
             <form.Subscribe
-              selector={(state) =>
-                [
-                  state.values.visual,
-                  state.values.name.title,
-                  state.values.location.parentId,
-                ] as const
-              }>
-              {([visual, title, parentId]) => (
+              selector={(state) => [state.values.visual, state.values.name.title] as const}>
+              {([visual, title]) => (
                 <View className="gap-5">
                   <ItemNoteGroup
-                    environmentTitle={rootsQuery.data?.find((root) => root.id === parentId)?.title}
+                    environmentTitle={locationQuery.data?.title}
                     fields="note"
                     form={form}
                     icon={visual.icon}
@@ -268,10 +268,22 @@ function coverFileOf(session: PhotoSession | undefined): LocalNodeImage | null {
   return cover?.source === 'new' ? cover.file : null;
 }
 
-async function saveProperties(node: Node, drafts: readonly PropertyDraft[]): Promise<void> {
+async function saveProperties(
+  queryClient: QueryClient,
+  node: Node,
+  drafts: readonly PropertyDraft[],
+): Promise<void> {
   const results = await Promise.allSettled(
     drafts.map((draft) => createNodeProperty(node.id, draft)),
   );
+
+  if (drafts.length > 0) {
+    void refreshPropertyDependents(
+      queryClient,
+      node.id,
+      drafts.map((draft) => draft.kind),
+    );
+  }
   const failure = results.find((result) => result.status === 'rejected');
 
   if (failure) {

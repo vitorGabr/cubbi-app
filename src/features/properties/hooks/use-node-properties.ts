@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
+import { refreshPropertyDependents } from '@/features/properties/hooks/refresh-property-dependents';
 import {
   createNodeProperty,
   deleteNodeProperty,
@@ -38,7 +39,10 @@ export function useCreatePropertyMutation(nodeId: string) {
 
   return useMutation({
     mutationFn: (draft: PropertyDraft) => createNodeProperty(nodeId, draft),
-    onSuccess: (created) => cache.write((properties) => [...properties, created]),
+    onSuccess: async (created) => {
+      cache.write((properties) => [...properties, created]);
+      await refreshPropertyDependents(cache.queryClient, nodeId, [created.kind]);
+    },
   });
 }
 
@@ -65,10 +69,12 @@ export function useUpdatePropertyMutation(nodeId: string) {
     onError: (_error, _variables, context) => {
       cache.queryClient.setQueryData(cache.queryKey, context?.previous);
     },
-    onSuccess: (updated) =>
+    onSuccess: async (updated) => {
       cache.write((properties) =>
         properties.map((property) => (property.id === updated.id ? updated : property)),
-      ),
+      );
+      await refreshPropertyDependents(cache.queryClient, nodeId, [updated.kind]);
+    },
   });
 }
 
@@ -77,7 +83,13 @@ export function useDeletePropertyMutation(nodeId: string) {
 
   return useMutation({
     mutationFn: (propertyId: string) => deleteNodeProperty(nodeId, propertyId),
-    onSuccess: (_result, propertyId) =>
-      cache.write((properties) => properties.filter((property) => property.id !== propertyId)),
+    onSuccess: async (_result, propertyId) => {
+      const removed = cache.queryClient
+        .getQueryData<NodeProperty[]>(cache.queryKey)
+        ?.find((property) => property.id === propertyId);
+
+      cache.write((properties) => properties.filter((property) => property.id !== propertyId));
+      await refreshPropertyDependents(cache.queryClient, nodeId, removed ? [removed.kind] : []);
+    },
   });
 }

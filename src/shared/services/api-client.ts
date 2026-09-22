@@ -1,5 +1,6 @@
 import { create, isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 
+import { getDeviceTimezone } from '@/shared/lib/device-timezone';
 import { env } from '@/shared/config/env';
 import { getLocale } from '@/shared/i18n/locale-preference';
 import { t } from '@/shared/i18n/translate';
@@ -32,6 +33,7 @@ apiClient.interceptors.request.use(async (config: RetryableRequestConfig) => {
     throw sessionChangedError();
   }
   config.headers.set('Accept-Language', getLocale());
+  config.headers.set('X-Timezone', getDeviceTimezone());
 
   if (cookie) {
     config.headers.set('Cookie', cookie);

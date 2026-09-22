@@ -16,6 +16,7 @@ function node(id: string, title: string, parentId: string | null): NodeListItem 
     createdAt: '2026-08-10T12:00:00.000Z',
     updatedAt: '2026-08-10T12:00:00.000Z',
     thumbnailUrl: null,
+    ancestors: [],
   };
 }
 
@@ -25,6 +26,18 @@ const gaveta = node('gaveta', '1ª gaveta', 'comoda');
 const chave = node('chave', 'Chave reserva', 'gaveta');
 
 describe('nodeLocationLabel', () => {
+  it('usa o caminho que a API manda junto com o item', () => {
+    const passaporte = {
+      ...node('passaporte', 'Passaporte', 'caixa'),
+      ancestors: [
+        { id: 'quarto', title: 'Quarto' },
+        { id: 'caixa', title: 'Caixa azul' },
+      ],
+    };
+
+    expect(nodeLocationLabel(passaporte, buildNodeIndex())).toBe('Quarto · Caixa azul');
+  });
+
   it('escreve o caminho do topo até o pai direto do item', () => {
     const index = buildNodeIndex([quarto, comoda, gaveta, chave]);
 

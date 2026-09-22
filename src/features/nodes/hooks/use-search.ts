@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
@@ -23,8 +23,9 @@ export function useSearch() {
   const [scopeId, setScopeId] = useState(params['root-id'] ?? '');
   const [recent, setRecent] = useState(loadRecentSearches);
 
+  const queryClient = useQueryClient();
   const rootsQuery = useRootNodesQuery();
-  const searchQuery = useQuery(nodeSearchQueryOptions(query, scopeId || undefined));
+  const searchQuery = useQuery(nodeSearchQueryOptions(query, queryClient, scopeId || undefined));
   const { nodeMenu, nodeActionsSheet } = useNodeActions();
 
   useEffect(() => {
@@ -35,6 +36,7 @@ export function useSearch() {
   const environments = rootsQuery.data ?? [];
   const results = searchQuery.data?.data ?? [];
   const total = searchQuery.data?.meta.total ?? 0;
+  const searchedOnDevice = searchQuery.data?.source === 'device';
   const isTyping = text.trim() !== query;
   const isSearching = query.length > 0 && (isTyping || searchQuery.isPending);
   const nodeIndex = buildNodeIndex(environments, results);
@@ -78,6 +80,7 @@ export function useSearch() {
     recent,
     rememberSearch,
     results,
+    searchedOnDevice,
     scopeId,
     searchQuery,
     setQuery,

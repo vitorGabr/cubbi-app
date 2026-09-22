@@ -15,6 +15,7 @@ import {
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
+import { CenteredInView } from '@/shared/components/feedback/centered-in-view';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Button } from '@/shared/components/ui/button';
@@ -151,17 +152,19 @@ export default function TrashScreen() {
           <ScreenHeader subtitle={t('settings:trash.subtitle')} title={t('settings:trash.title')} />
         }
         ListEmptyComponent={
-          trashQuery.isLoading ? (
-            <LoadingState label={t('settings:trash.loading')} />
-          ) : trashQuery.isError ? (
-            <ErrorState error={trashQuery.error} onRetry={() => void trashQuery.refetch()} />
-          ) : (
-            <EmptyState
-              description={t('settings:trash.emptyDescription')}
-              icon3d="caixa-aberta"
-              title={t('settings:trash.emptyTitle')}
-            />
-          )
+          <CenteredInView>
+            {trashQuery.isLoading ? (
+              <LoadingState label={t('settings:trash.loading')} />
+            ) : trashQuery.isError ? (
+              <ErrorState error={trashQuery.error} onRetry={() => void trashQuery.refetch()} />
+            ) : (
+              <EmptyState
+                description={t('settings:trash.emptyDescription')}
+                icon3d="caixa-aberta"
+                title={t('settings:trash.emptyTitle')}
+              />
+            )}
+          </CenteredInView>
         }
       />
     </Screen>

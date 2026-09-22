@@ -9,13 +9,17 @@ import { useNodeActions } from '@/features/nodes/hooks/use-node-actions';
 import { useDeleteNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
 import { useNodeChildrenQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { usePhotoGate } from '@/features/nodes/hooks/use-photo-gate';
+import { parentTrail } from '@/features/nodes/services/location-trail';
 import { openItemPhotos } from '@/features/nodes/services/open-item-photos';
 import type { NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 const INLINE_NOTE_MAX_LENGTH = 48;
 
-export function useItemDetails({ node, images, history }: NodeDetails, onRefresh: () => void) {
+export function useItemDetails(
+  { node, images, history, path }: NodeDetails,
+  onRefresh: () => void,
+) {
   const { t } = useTranslation(['nodes', 'common']);
   const insets = useSafeAreaInsets();
   const gate = usePhotoGate();
@@ -57,14 +61,15 @@ export function useItemDetails({ node, images, history }: NodeDetails, onRefresh
   }
 
   const environment = environmentQuery.data;
-  const environmentTitle = environment?.title ?? null;
+  const location = parentTrail(path);
+  const environmentTitle = environment?.title ?? location.at(-1)?.title ?? null;
   const note = node.description?.trim() ?? '';
   const inlineNote = note.length > 0 && note.length <= INLINE_NOTE_MAX_LENGTH;
   const children = childrenQuery.data ?? [];
 
   function moveTo(parentId: string): void {
     setPickerVisible(false);
-    if (parentId === node.parentId) {
+    if (!parentId || parentId === node.parentId) {
       return;
     }
     moveMutation.mutate(
@@ -90,6 +95,7 @@ export function useItemDetails({ node, images, history }: NodeDetails, onRefresh
     inlineNote,
     itemActionsSheet,
     itemMenu,
+    location,
     moveMutation,
     moveTo,
     node,

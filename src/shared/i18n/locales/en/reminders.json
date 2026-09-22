@@ -66,6 +66,11 @@
       "label": "Expiry / due date",
       "shortLabel": "Expiry",
       "description": "Medicine, documents, food"
+    },
+    "warranty": {
+      "label": "Warranty ending",
+      "shortLabel": "Warranty",
+      "description": "Created from the item warranty"
     }
   },
   "due": {

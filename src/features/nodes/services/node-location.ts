@@ -24,9 +24,16 @@ export function buildNodeIndex(...lists: (readonly NodeListItem[] | undefined)[]
   return index;
 }
 
-export function nodeLocationLabel(node: Pick<NodeListItem, 'parentId'>, index: NodeIndex): string {
+export function nodeLocationLabel(
+  node: Pick<NodeListItem, 'parentId' | 'ancestors'>,
+  index: NodeIndex,
+): string {
   if (!node.parentId) {
     return t('nodes:search.noLocation');
+  }
+
+  if (node.ancestors.length > 0) {
+    return node.ancestors.map((ancestor) => ancestor.title).join(locationSeparator);
   }
 
   const titles: string[] = [];

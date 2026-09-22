@@ -66,6 +66,11 @@
       "label": "Validade / vencimento",
       "shortLabel": "Validade",
       "description": "Remédios, documentos, alimentos"
+    },
+    "warranty": {
+      "label": "Fim da garantia",
+      "shortLabel": "Garantia",
+      "description": "Criado a partir da garantia do item"
     }
   },
   "due": {

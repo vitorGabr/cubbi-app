@@ -10,6 +10,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import CirclePlus from 'lucide-react-native/icons/circle-plus';
 import CircleQuestionMark from 'lucide-react-native/icons/circle-question-mark';
 import Clock from 'lucide-react-native/icons/clock';
+import CloudOff from 'lucide-react-native/icons/cloud-off';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
 import EllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
 import Eye from 'lucide-react-native/icons/eye';
@@ -66,6 +67,7 @@ export type AppIconName =
   | 'chevron-right'
   | 'clock'
   | 'close'
+  | 'cloud-off'
   | 'delete'
   | 'device'
   | 'edit'
@@ -126,6 +128,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   'chevron-right': ChevronRight,
   clock: Clock,
   close: X,
+  'cloud-off': CloudOff,
   delete: Trash2,
   device: Smartphone,
   edit: Pencil,

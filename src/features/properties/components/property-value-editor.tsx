@@ -62,6 +62,11 @@ export function PropertyValueEditor({
               ? t(`editors.dateCaptions.${kind}`)
               : t('editors.dateCaptions.default')
           }
+          reminderHint={
+            kind === 'warranty' || kind === 'expiry'
+              ? t(`editors.date.reminderHints.${kind}`)
+              : undefined
+          }
           shortcutsFrom={kind === 'warranty' ? warrantyOrigin : undefined}
           value={value}
           onChange={onChange}

@@ -16,7 +16,7 @@ import {
   useUpdateReminderMutation,
 } from '@/features/reminders/hooks/use-reminder-mutations';
 import { useReminderPreferencesQuery } from '@/features/reminders/hooks/use-reminder-query';
-import { getDeviceTimezone } from '@/features/reminders/services/device-timezone';
+import { getDeviceTimezone } from '@/shared/lib/device-timezone';
 import { reminderKindOptions } from '@/features/reminders/services/reminder-kinds';
 import {
   buildReminderPresets,

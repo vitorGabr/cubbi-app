@@ -8,6 +8,7 @@ import type { SearchState } from '@/features/nodes/hooks/use-search';
 import { nodeLocationLabel } from '@/features/nodes/services/node-location';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
+import { CenteredInView } from '@/shared/components/feedback/centered-in-view';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 
 type SearchResultsProps = SearchState & {
@@ -26,6 +27,7 @@ export function SearchResults({
   query,
   recent,
   results,
+  searchedOnDevice,
   searchQuery,
   setQuery,
   setText,
@@ -68,23 +70,33 @@ export function SearchResults({
               {t('nodes:search.resultCount', { count: total })}
             </Text>
           ) : null}
+          {query.length > 0 && !isSearching && searchedOnDevice ? (
+            <Text className="font-sans text-footnote text-muted-foreground">
+              {t('nodes:search.deviceResults')}
+            </Text>
+          ) : null}
+          {query.length === 0 ? recentList : null}
         </View>
       }
-      ListFooterComponent={query.length === 0 || results.length > 0 ? recentList : null}
+      ListFooterComponent={query.length > 0 && results.length > 0 ? recentList : null}
       ListEmptyComponent={
-        isSearching ? (
-          <LoadingState label={t('nodes:search.searching')} />
-        ) : query.length === 0 ? null : searchQuery.isError ? (
-          <ErrorState error={searchQuery.error} onRetry={() => void searchQuery.refetch()} />
-        ) : (
-          <EmptyState
-            actionIcon="add"
-            actionLabel={t('nodes:search.createAction', { query })}
-            description={t('nodes:search.emptyDescription', { query })}
-            icon3d="caixa-com-lupa"
-            title={t('nodes:search.emptyTitle')}
-            onAction={createFromQuery}
-          />
+        query.length === 0 ? null : (
+          <CenteredInView>
+            {isSearching ? (
+              <LoadingState label={t('nodes:search.searching')} />
+            ) : searchQuery.isError ? (
+              <ErrorState error={searchQuery.error} onRetry={() => void searchQuery.refetch()} />
+            ) : (
+              <EmptyState
+                actionIcon="add"
+                actionLabel={t('nodes:search.createAction', { query })}
+                description={t('nodes:search.emptyDescription', { query })}
+                icon3d="caixa-com-lupa"
+                title={t('nodes:search.emptyTitle')}
+                onAction={createFromQuery}
+              />
+            )}
+          </CenteredInView>
         )
       }
     />

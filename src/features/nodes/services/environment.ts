@@ -22,3 +22,14 @@ export function environmentTintOf(node: Pick<Node, 'metadata'>): EnvironmentTint
 export function itemCountLabel(count: number): string {
   return t('nodes:environments.itemCount', { count });
 }
+
+export function nodeRowSubtitle(
+  node: Pick<Node, 'childrenCount' | 'description'>,
+): string | undefined {
+  const parts = [
+    node.childrenCount > 0 ? itemCountLabel(node.childrenCount) : null,
+    node.description,
+  ].filter(Boolean);
+
+  return parts.length > 0 ? parts.join(' · ') : undefined;
+}

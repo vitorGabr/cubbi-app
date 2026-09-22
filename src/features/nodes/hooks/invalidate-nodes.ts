@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 
+import { insightsKeys } from '@/features/insights/hooks/insights.keys';
 import { nodeKeys, nodeListKey } from '@/features/nodes/hooks/node.keys';
 
 export function invalidateNodeLists(
@@ -13,6 +14,7 @@ export function invalidateNodeLists(
     queryClient.invalidateQueries({ queryKey: nodeKeys.searches() }),
 
     queryClient.invalidateQueries({ queryKey: nodeKeys.recents() }),
+    queryClient.invalidateQueries({ queryKey: insightsKeys.all }),
   ]);
 }
 

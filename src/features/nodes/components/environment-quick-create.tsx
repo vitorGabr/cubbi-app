@@ -3,18 +3,24 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
-import type { Node } from '@/features/nodes/types/node.types';
+import { DEFAULT_ITEM_ICON } from '@/features/nodes/services/item-icon';
+import type { Node, NodePathItem } from '@/features/nodes/types/node.types';
 import { Button } from '@/shared/components/ui/button';
 import { DEFAULT_ENVIRONMENT_ICON } from '@/shared/components/ui/icon-3d';
 import { Input } from '@/shared/components/ui/input';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type EnvironmentQuickCreateProps = {
+  parent?: NodePathItem;
   onCreated: (node: Node) => void;
   onCancel: () => void;
 };
 
-export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuickCreateProps) {
+export function EnvironmentQuickCreate({
+  parent,
+  onCreated,
+  onCancel,
+}: EnvironmentQuickCreateProps) {
   const { t } = useTranslation(['nodes', 'common']);
   const createMutation = useCreateNodeMutation();
   const [name, setName] = useState('');
@@ -24,12 +30,18 @@ export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuick
   function create(): void {
     const title = name.trim();
     if (!title) {
-      setNameError(t('nodes:environments.form.nameRequired'));
+      setNameError(
+        parent
+          ? t('nodes:location.quickCreate.nameRequired')
+          : t('nodes:environments.form.nameRequired'),
+      );
       return;
     }
     setNameError(undefined);
     createMutation.mutate(
-      { title, parentId: null, metadata: { icon: DEFAULT_ENVIRONMENT_ICON } },
+      parent
+        ? { title, parentId: parent.id, metadata: { icon: DEFAULT_ITEM_ICON } }
+        : { title, parentId: null, metadata: { icon: DEFAULT_ENVIRONMENT_ICON } },
       { onSuccess: onCreated },
     );
   }
@@ -39,9 +51,17 @@ export function EnvironmentQuickCreate({ onCreated, onCancel }: EnvironmentQuick
       <Input
         autoFocus
         errorMessage={nameError ?? serverError}
-        icon="folder"
-        label={t('nodes:environments.quickCreate.nameLabel')}
-        placeholder={t('nodes:environments.quickCreate.namePlaceholder')}
+        icon={parent ? 'box' : 'folder'}
+        label={
+          parent
+            ? t('nodes:location.quickCreate.nameLabel', { title: parent.title })
+            : t('nodes:environments.quickCreate.nameLabel')
+        }
+        placeholder={
+          parent
+            ? t('nodes:location.quickCreate.namePlaceholder')
+            : t('nodes:environments.quickCreate.namePlaceholder')
+        }
         returnKeyType="done"
         value={name}
         onChangeText={setName}

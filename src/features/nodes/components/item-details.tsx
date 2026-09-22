@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { ScrollView } from 'react-native';
 
-import { EnvironmentPickerSheet } from '@/features/nodes/components/environment-picker-sheet';
+import { LocationPickerSheet } from '@/features/nodes/components/location-picker-sheet';
 import { ItemDetailsActions } from '@/features/nodes/components/item-details-actions';
 import { ItemDetailsBody } from '@/features/nodes/components/item-details-body';
 import { ItemPhotoHero } from '@/features/nodes/components/item-photo-hero';
@@ -57,11 +57,12 @@ export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
         paddingBottom={Math.max(insets.bottom, 12)}
         onMove={() => setPickerVisible(true)}
       />
-      <EnvironmentPickerSheet
+      <LocationPickerSheet
+        excludeId={node.id}
         selectedId={node.parentId ?? ''}
         visible={pickerVisible}
         onClose={() => setPickerVisible(false)}
-        onConfirm={(target) => moveTo(target.id)}
+        onConfirm={(trail) => moveTo(trail.at(-1)?.id ?? '')}
       />
       {itemActionsSheet}
       {nodeActionsSheet}

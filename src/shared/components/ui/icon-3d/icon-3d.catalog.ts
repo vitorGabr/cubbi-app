@@ -36,6 +36,7 @@ export const ICON_3D_NAMES = [
   'panela',
   'sofa',
   'lembrete',
+  'resumo-da-casa',
 ] as const;
 
 export type Icon3DName = (typeof ICON_3D_NAMES)[number];

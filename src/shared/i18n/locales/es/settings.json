@@ -13,7 +13,8 @@
     "support": "Soporte",
     "help": "Ayuda",
     "helpMailSubject": "Ayuda cubbi",
-    "privacyPolicy": "Política de privacidad"
+    "privacyPolicy": "Política de privacidad",
+    "insights": "Resumen de la casa"
   },
   "appearance": {
     "title": "Apariencia",

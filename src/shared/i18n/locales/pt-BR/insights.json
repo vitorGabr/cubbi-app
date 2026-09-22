@@ -1,0 +1,46 @@
+{
+  "title": "Resumo da casa",
+  "subtitle": "O que vence, quanto vale e o que precisa de atenção.",
+  "loading": "Montando o resumo...",
+  "summary": {
+    "title": "Resumo da casa",
+    "value": "{{value}} em itens",
+    "attention_one": "{{count}} item pede atenção",
+    "attention_other": "{{count}} itens pedem atenção"
+  },
+  "value": {
+    "title": "Quanto vale",
+    "subtitle_one": "Soma do valor de {{count}} item",
+    "subtitle_other": "Soma do valor de {{count}} itens",
+    "environmentLabel": "{{title}}: {{value}}"
+  },
+  "deadlines": {
+    "title": "Vencimentos",
+    "overdue": "Já venceu",
+    "upcoming": "Nos próximos dias",
+    "expiry": {
+      "today": "Vence hoje",
+      "past_one": "Venceu há {{count}} dia",
+      "past_other": "Venceu há {{count}} dias",
+      "future_one": "Vence amanhã",
+      "future_other": "Vence em {{count}} dias"
+    },
+    "warranty": {
+      "today": "Garantia acaba hoje",
+      "past_one": "Garantia acabou há {{count}} dia",
+      "past_other": "Garantia acabou há {{count}} dias",
+      "future_one": "Garantia acaba amanhã",
+      "future_other": "Garantia acaba em {{count}} dias"
+    }
+  },
+  "outOfStock": {
+    "title": "Acabaram"
+  },
+  "damaged": {
+    "title": "Precisam de reparo"
+  },
+  "empty": {
+    "title": "Seu resumo aparece aqui",
+    "description": "Adicione valor, validade, garantia, quantidade ou condição aos itens e o cubbi soma e avisa por você."
+  }
+}

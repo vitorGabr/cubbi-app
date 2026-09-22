@@ -20,9 +20,16 @@ export type DateShortcutOrigin = { date: string; isPurchaseDate: boolean };
 type DateEditorProps = ValueEditorProps<'date'> & {
   caption: string;
   shortcutsFrom?: DateShortcutOrigin;
+  reminderHint?: string;
 };
 
-export function DateEditor({ value, onChange, caption, shortcutsFrom }: DateEditorProps) {
+export function DateEditor({
+  value,
+  onChange,
+  caption,
+  shortcutsFrom,
+  reminderHint,
+}: DateEditorProps) {
   const { t } = useTranslation('properties');
   const locale = useLocale();
   const colors = useColors();
@@ -101,6 +108,13 @@ export function DateEditor({ value, onChange, caption, shortcutsFrom }: DateEdit
           size={14}
         />
       </Pressable>
+
+      {reminderHint ? (
+        <View className="flex-row items-center gap-2 px-1">
+          <AppIcon colorClassName="accent-primary" name="bell" size={14} />
+          <Text className="flex-1 font-sans text-xs text-muted-foreground">{reminderHint}</Text>
+        </View>
+      ) : null}
 
       {pickerVisible ? (
         <DateTimePicker

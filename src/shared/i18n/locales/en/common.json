@@ -22,5 +22,10 @@
     "pt-BR": "Português (Brasil)",
     "en": "English",
     "es": "Español"
+  },
+  "offline": {
+    "banner": "Offline · showing what is already saved",
+    "notCachedTitle": "You are offline",
+    "notCachedDescription": "This has not been opened on this device yet. Connect to the internet to load it."
   }
 }

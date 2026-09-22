@@ -7,7 +7,7 @@ import { Alert, ScrollView, Text, View } from 'react-native';
 import { ReminderTimeField } from '@/features/reminders/components/reminder-time-field';
 import { useReminderPreferencesQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { useUpdateReminderPreferencesMutation } from '@/features/reminders/hooks/use-update-reminder-preferences-mutation';
-import { getDeviceTimezone } from '@/features/reminders/services/device-timezone';
+import { getDeviceTimezone } from '@/shared/lib/device-timezone';
 import { defaultReminderTime } from '@/features/reminders/services/reminder-presets';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';

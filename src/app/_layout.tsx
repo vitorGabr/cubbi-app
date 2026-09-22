@@ -22,6 +22,7 @@ import { useClearCacheOnUserChange } from '@/features/auth/hooks/use-clear-cache
 import { markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
 import { AppProviders } from '@/shared/components/app-providers';
+import { OfflineBanner } from '@/shared/components/feedback/offline-banner';
 import { SplashView } from '@/shared/components/ui/splash-view';
 import { useColors } from '@/shared/hooks/use-colors';
 import { useNavigationTheme } from '@/shared/hooks/use-navigation-theme';
@@ -101,6 +102,7 @@ function AppNavigator() {
           </Stack.Protected>
         </Stack>
       </ThemeProvider>
+      {isAuthenticated ? <OfflineBanner /> : null}
       {isBooting ? <SplashView /> : <AppUpdateGate />}
     </View>
   );

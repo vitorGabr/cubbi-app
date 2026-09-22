@@ -1,0 +1,46 @@
+{
+  "title": "Home summary",
+  "subtitle": "What expires, what it is worth and what needs attention.",
+  "loading": "Building your summary...",
+  "summary": {
+    "title": "Home summary",
+    "value": "{{value}} in items",
+    "attention_one": "{{count}} item needs attention",
+    "attention_other": "{{count}} items need attention"
+  },
+  "value": {
+    "title": "What it is worth",
+    "subtitle_one": "Total value of {{count}} item",
+    "subtitle_other": "Total value of {{count}} items",
+    "environmentLabel": "{{title}}: {{value}}"
+  },
+  "deadlines": {
+    "title": "Deadlines",
+    "overdue": "Already expired",
+    "upcoming": "Coming up",
+    "expiry": {
+      "today": "Expires today",
+      "past_one": "Expired {{count}} day ago",
+      "past_other": "Expired {{count}} days ago",
+      "future_one": "Expires tomorrow",
+      "future_other": "Expires in {{count}} days"
+    },
+    "warranty": {
+      "today": "Warranty ends today",
+      "past_one": "Warranty ended {{count}} day ago",
+      "past_other": "Warranty ended {{count}} days ago",
+      "future_one": "Warranty ends tomorrow",
+      "future_other": "Warranty ends in {{count}} days"
+    }
+  },
+  "outOfStock": {
+    "title": "Ran out"
+  },
+  "damaged": {
+    "title": "Need repair"
+  },
+  "empty": {
+    "title": "Your summary shows up here",
+    "description": "Add value, expiry, warranty, quantity or condition to your items and cubbi adds it up and reminds you."
+  }
+}

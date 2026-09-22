@@ -22,5 +22,10 @@
     "pt-BR": "Português (Brasil)",
     "en": "English",
     "es": "Español"
+  },
+  "offline": {
+    "banner": "Sin conexión · mostrando lo que ya está guardado",
+    "notCachedTitle": "Sin conexión",
+    "notCachedDescription": "Esto todavía no se abrió en este dispositivo. Conéctate a internet para cargarlo."
   }
 }

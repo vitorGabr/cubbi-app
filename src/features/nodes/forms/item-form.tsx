@@ -3,15 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import * as v from 'valibot';
 
-import { EnvironmentPickerSheet } from '@/features/nodes/components/environment-picker-sheet';
+import { LocationPickerSheet } from '@/features/nodes/components/location-picker-sheet';
 import { ItemIconPicker } from '@/features/nodes/components/item-icon-picker';
 import { ItemPhotosRow } from '@/features/nodes/components/photos/item-photos-row';
 import { itemIconOf, withItemIcon, type ItemIconName } from '@/features/nodes/services/item-icon';
 import { useMoveNodeMutation } from '@/features/nodes/hooks/use-move-node-mutation';
-import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
+import { useNodePathQuery } from '@/features/nodes/hooks/use-node-path-query';
+import { trailLabel } from '@/features/nodes/services/location-trail';
 import { useUpdateNodeMutation } from '@/features/nodes/hooks/use-update-node-mutation';
 import { itemFormSchema } from '@/features/nodes/schemas/node.schema';
-import type { Node, NodeImage } from '@/features/nodes/types/node.types';
+import type { Node, NodeImage, NodePathItem } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
@@ -31,8 +32,10 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
   const selectedIcon = iconDraft ?? itemIconOf(node);
   const moveMutation = useMoveNodeMutation(node.id, node.parentId);
   const updateMutation = useUpdateNodeMutation(node.id);
-  const rootsQuery = useRootNodesQuery();
+  const parentPathQuery = useNodePathQuery(node.parentId);
+  const [pickedTrail, setPickedTrail] = useState<NodePathItem[]>();
   const [pickerVisible, setPickerVisible] = useState(false);
+  const locationLabel = trailLabel(pickedTrail ?? parentPathQuery.data ?? []);
   const error = moveMutation.error ?? updateMutation.error;
 
   const form = useAppForm({
@@ -92,7 +95,6 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
 
         <form.Field name="parentId">
           {(field) => {
-            const environment = rootsQuery.data?.find((root) => root.id === field.state.value);
             return (
               <Input
                 editable={false}
@@ -107,7 +109,7 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
                     size={18}
                   />
                 }
-                value={environment?.title ?? ''}
+                value={locationLabel}
                 onPress={() => setPickerVisible(true)}
               />
             );
@@ -140,12 +142,14 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
 
       <form.Subscribe selector={(state) => state.values.parentId}>
         {(parentId) => (
-          <EnvironmentPickerSheet
+          <LocationPickerSheet
+            excludeId={node.id}
             selectedId={parentId}
             visible={pickerVisible}
             onClose={() => setPickerVisible(false)}
-            onConfirm={(environment) => {
-              form.setFieldValue('parentId', environment.id);
+            onConfirm={(trail) => {
+              form.setFieldValue('parentId', trail.at(-1)?.id ?? '');
+              setPickedTrail(trail);
               setPickerVisible(false);
             }}
           />

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { InsightsSummaryCard } from '@/features/insights/components/insights-summary-card';
 import { EnvironmentCard } from '@/features/nodes/components/environment-card';
 import { HomeHeader } from '@/features/nodes/components/home-header';
 import { ItemRow } from '@/features/nodes/components/item-row';
@@ -16,6 +17,7 @@ import { HomeRemindersSection } from '@/features/reminders/components/home-remin
 import { useUpcomingRemindersQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
+import { OfflineState } from '@/shared/components/feedback/offline-state';
 import { Card } from '@/shared/components/ui/card';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { NavIcon } from '@/shared/components/ui/nav-icon';
@@ -24,6 +26,7 @@ import { SectionTitle } from '@/shared/components/ui/section-title';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { cn } from '@/shared/lib/cn';
 import { hasNativeHeader } from '@/shared/lib/native-header';
+import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 
 const SEARCH_ICON_SIZE = 32;
 
@@ -43,7 +46,17 @@ export default function HomeScreen() {
     Promise.all([rootsQuery.refetch(), recentQuery.refetch(), remindersQuery.refetch()]),
   );
 
-  if (rootsQuery.isLoading || recentQuery.isLoading || remindersQuery.isLoading) {
+  if (isWaitingForNetwork(rootsQuery)) {
+    return (
+      <Screen edges={['top', 'left', 'right']}>
+        <StatusBar style="auto" />
+        <HomeHeader />
+        <OfflineState />
+      </Screen>
+    );
+  }
+
+  if (isFirstLoad(rootsQuery) || isFirstLoad(recentQuery) || isFirstLoad(remindersQuery)) {
     return <NodesHomeSkeleton />;
   }
 
@@ -134,6 +147,8 @@ export default function HomeScreen() {
             ))}
           </View>
         </View>
+
+        <InsightsSummaryCard />
 
         {recentItems.length > 0 ? <HomeRemindersSection reminders={upcomingReminders} /> : null}
 

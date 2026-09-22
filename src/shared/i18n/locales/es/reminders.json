@@ -66,6 +66,11 @@
       "label": "Vencimiento / caducidad",
       "shortLabel": "Vencimiento",
       "description": "Medicamentos, documentos, alimentos"
+    },
+    "warranty": {
+      "label": "Fin de la garantía",
+      "shortLabel": "Garantía",
+      "description": "Creado a partir de la garantía del artículo"
     }
   },
   "due": {

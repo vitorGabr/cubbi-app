@@ -1,0 +1,46 @@
+{
+  "title": "Resumen de la casa",
+  "subtitle": "Lo que vence, cuánto vale y lo que necesita atención.",
+  "loading": "Armando el resumen...",
+  "summary": {
+    "title": "Resumen de la casa",
+    "value": "{{value}} en artículos",
+    "attention_one": "{{count}} artículo necesita atención",
+    "attention_other": "{{count}} artículos necesitan atención"
+  },
+  "value": {
+    "title": "Cuánto vale",
+    "subtitle_one": "Suma del valor de {{count}} artículo",
+    "subtitle_other": "Suma del valor de {{count}} artículos",
+    "environmentLabel": "{{title}}: {{value}}"
+  },
+  "deadlines": {
+    "title": "Vencimientos",
+    "overdue": "Ya vencido",
+    "upcoming": "En los próximos días",
+    "expiry": {
+      "today": "Vence hoy",
+      "past_one": "Venció hace {{count}} día",
+      "past_other": "Venció hace {{count}} días",
+      "future_one": "Vence mañana",
+      "future_other": "Vence en {{count}} días"
+    },
+    "warranty": {
+      "today": "La garantía termina hoy",
+      "past_one": "La garantía terminó hace {{count}} día",
+      "past_other": "La garantía terminó hace {{count}} días",
+      "future_one": "La garantía termina mañana",
+      "future_other": "La garantía termina en {{count}} días"
+    }
+  },
+  "outOfStock": {
+    "title": "Se acabaron"
+  },
+  "damaged": {
+    "title": "Necesitan reparación"
+  },
+  "empty": {
+    "title": "Tu resumen aparece aquí",
+    "description": "Agrega valor, vencimiento, garantía, cantidad o estado a tus artículos y cubbi lo suma y te avisa."
+  }
+}

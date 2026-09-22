@@ -1,7 +1,9 @@
-import { type QueryClient, queryOptions } from '@tanstack/react-query';
+import { onlineManager, type QueryClient, queryOptions } from '@tanstack/react-query';
 
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
+import { searchCachedNodes } from '@/features/nodes/services/offline-search';
 import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
+import { ApiRequestError } from '@/shared/services/api-error';
 import {
   getNode,
   getNodeChildren,
@@ -57,12 +59,27 @@ export function nodeImagesQueryOptions(nodeId: string) {
   });
 }
 
-export function nodeSearchQueryOptions(query: string, rootId?: string) {
+export function nodeSearchQueryOptions(query: string, queryClient: QueryClient, rootId?: string) {
   return queryOptions({
     queryKey: nodeKeys.search(query, rootId),
-    queryFn: ({ signal }) => searchNodes(query, { rootId, signal }),
+    queryFn: async ({ signal }) => {
+      if (!onlineManager.isOnline()) {
+        return searchCachedNodes(queryClient, query, rootId);
+      }
+
+      try {
+        return await searchNodes(query, { rootId, signal });
+      } catch (error) {
+        if (error instanceof ApiRequestError && error.code === 'network-error') {
+          return searchCachedNodes(queryClient, query, rootId);
+        }
+
+        throw error;
+      }
+    },
 
     enabled: query.length > 0,
+    networkMode: 'always',
     staleTime: 60_000,
   });
 }

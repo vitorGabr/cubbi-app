@@ -13,7 +13,8 @@
     "support": "Support",
     "help": "Help",
     "helpMailSubject": "cubbi help",
-    "privacyPolicy": "Privacy policy"
+    "privacyPolicy": "Privacy policy",
+    "insights": "Home summary"
   },
   "appearance": {
     "title": "Appearance",

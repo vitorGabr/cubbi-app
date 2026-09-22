@@ -10,7 +10,10 @@ import { isEnvironment } from '@/features/nodes/services/environment';
 import { buildNodeIndex, nodeLocationLabel } from '@/features/nodes/services/node-location';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
+import { CenteredInView } from '@/shared/components/feedback/centered-in-view';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
+import { OfflineState } from '@/shared/components/feedback/offline-state';
+import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
 import { ListDivider } from '@/shared/components/ui/list-row';
@@ -90,20 +93,24 @@ export default function AllItemsScreen() {
           </View>
         }
         ListEmptyComponent={
-          recentQuery.isLoading ? (
-            <LoadingState label={t('nodes:items.loading')} />
-          ) : recentQuery.isError ? (
-            <ErrorState error={recentQuery.error} onRetry={() => void recentQuery.refetch()} />
-          ) : (
-            <EmptyState
-              actionIcon="add"
-              actionLabel={t('nodes:items.addItem')}
-              description={t('nodes:items.emptyDescription')}
-              icon3d="caixa-aberta"
-              title={t('nodes:items.emptyTitle')}
-              onAction={() => router.push('/nodes/create')}
-            />
-          )
+          <CenteredInView>
+            {isFirstLoad(recentQuery) ? (
+              <LoadingState label={t('nodes:items.loading')} />
+            ) : isWaitingForNetwork(recentQuery) ? (
+              <OfflineState />
+            ) : recentQuery.isError ? (
+              <ErrorState error={recentQuery.error} onRetry={() => void recentQuery.refetch()} />
+            ) : (
+              <EmptyState
+                actionIcon="add"
+                actionLabel={t('nodes:items.addItem')}
+                description={t('nodes:items.emptyDescription')}
+                icon3d="caixa-aberta"
+                title={t('nodes:items.emptyTitle')}
+                onAction={() => router.push('/nodes/create')}
+              />
+            )}
+          </CenteredInView>
         }
       />
       {nodeActionsSheet}

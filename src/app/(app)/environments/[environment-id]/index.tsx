@@ -8,14 +8,18 @@ import { ItemRow } from '@/features/nodes/components/item-row';
 import { useEnvironmentActions } from '@/features/nodes/hooks/use-environment-actions';
 import { useNodeActions } from '@/features/nodes/hooks/use-node-actions';
 import { useNodeChildrenQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
+import { nodeRowSubtitle } from '@/features/nodes/services/environment';
 import type { Node, NodeListItem } from '@/features/nodes/types/node.types';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
+import { CenteredInView } from '@/shared/components/feedback/centered-in-view';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
+import { OfflineState } from '@/shared/components/feedback/offline-state';
 import { Button } from '@/shared/components/ui/button';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
+import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 
 export default function EnvironmentScreen() {
   const { t } = useTranslation(['nodes', 'common']);
@@ -30,7 +34,15 @@ export default function EnvironmentScreen() {
     Promise.all([nodeQuery.refetch(), childrenQuery.refetch()]),
   );
 
-  if (nodeQuery.isLoading) {
+  if (isWaitingForNetwork(nodeQuery)) {
+    return (
+      <Screen edges={['top', 'left', 'right']}>
+        <OfflineState />
+      </Screen>
+    );
+  }
+
+  if (isFirstLoad(nodeQuery)) {
     return (
       <Screen edges={['top', 'left', 'right']}>
         <LoadingState label={t('nodes:environments.opening')} />
@@ -70,7 +82,7 @@ export default function EnvironmentScreen() {
         renderItem={({ item }) => (
           <ItemRow
             node={item}
-            subtitle={item.description ?? undefined}
+            subtitle={nodeRowSubtitle(item)}
             menu={nodeMenu(item)}
             href={`/nodes/${item.id}`}
           />
@@ -85,17 +97,24 @@ export default function EnvironmentScreen() {
           />
         }
         ListEmptyComponent={
-          childrenQuery.isLoading ? (
-            <LoadingState label={t('nodes:environments.loadingItems')} />
-          ) : childrenQuery.isError ? (
-            <ErrorState error={childrenQuery.error} onRetry={() => void childrenQuery.refetch()} />
-          ) : (
-            <EmptyState
-              description={t('nodes:environments.detail.emptyDescription')}
-              icon3d="caixa-aberta"
-              title={t('nodes:environments.detail.emptyTitle')}
-            />
-          )
+          <CenteredInView>
+            {isFirstLoad(childrenQuery) ? (
+              <LoadingState label={t('nodes:environments.loadingItems')} />
+            ) : isWaitingForNetwork(childrenQuery) ? (
+              <OfflineState />
+            ) : childrenQuery.isError ? (
+              <ErrorState
+                error={childrenQuery.error}
+                onRetry={() => void childrenQuery.refetch()}
+              />
+            ) : (
+              <EmptyState
+                description={t('nodes:environments.detail.emptyDescription')}
+                icon3d="caixa-aberta"
+                title={t('nodes:environments.detail.emptyTitle')}
+              />
+            )}
+          </CenteredInView>
         }
       />
 
@@ -114,5 +133,5 @@ export default function EnvironmentScreen() {
 }
 
 function toListItem(node: Node): NodeListItem {
-  return { ...node, thumbnailUrl: null };
+  return { ...node, thumbnailUrl: null, ancestors: [] };
 }

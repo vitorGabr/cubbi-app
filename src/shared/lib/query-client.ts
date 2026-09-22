@@ -6,7 +6,7 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
-      gcTime: 5 * 60_000,
+      gcTime: 24 * 60 * 60_000,
       refetchOnReconnect: true,
       retry: (failureCount, error) => {
         if (error instanceof ApiRequestError && error.statusCode > 0 && error.statusCode < 500) {
@@ -17,6 +17,7 @@ export const queryClient = new QueryClient({
       },
     },
     mutations: {
+      networkMode: 'always',
       retry: false,
     },
   },

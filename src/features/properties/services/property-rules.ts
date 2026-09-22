@@ -177,11 +177,7 @@ export function addYears(isoDate: string, years: number): string {
 }
 
 export function decimalSeparator(): string {
-  return (
-    numberFormat()
-      .formatToParts(1.1)
-      .find((part) => part.type === 'decimal')?.value ?? ','
-  );
+  return numberFormat().format(1.5).replace(/\d/g, '').at(0) ?? ',';
 }
 
 export function parseDecimal(text: string): number | null {

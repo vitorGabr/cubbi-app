@@ -24,6 +24,7 @@ export type Node = {
 
 export type NodeListItem = Node & {
   thumbnailUrl: string | null;
+  ancestors: NodePathItem[];
 };
 
 export type NodeSearchResult = {
@@ -33,6 +34,7 @@ export type NodeSearchResult = {
     limit: number;
     offset: number;
   };
+  source?: 'device';
 };
 
 export type CreateNodeInput = {
