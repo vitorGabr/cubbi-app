@@ -76,9 +76,7 @@ export function SplashView() {
           size={width * DARK_HALO.size}
           style={{ bottom: height * DARK_HALO.bottom, right: width * DARK_HALO.right }}
         />
-        <View
-          className="absolute inset-0 items-center justify-center"
-          style={{ transform: [{ translateY: -height * 0.062 }] }}>
+        <View className="absolute inset-0 items-center justify-center">
           {RING_SCALES.map(({ scale, opacity }) => (
             <View
               key={scale}
@@ -92,19 +90,13 @@ export function SplashView() {
           ))}
         </View>
       </View>
-      <View
-        className="flex-1 items-center justify-center px-6"
-        style={{
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom + (compact ? 36 : 64),
-          transform: [{ translateY: -height * 0.047 }],
-        }}>
+      <View className="absolute inset-0 items-center justify-center">
         <View style={{ boxShadow: '0px 24px 40px rgba(1, 45, 40, 0.35)' }}>
           <AppIconTile inverted transparent size={iconSize} />
         </View>
       </View>
       <View
-        className="items-center gap-3.5 px-6"
+        className="absolute inset-x-0 bottom-0 items-center gap-3.5 px-6"
         style={{ paddingBottom: insets.bottom + (compact ? 28 : 50) }}>
         <ProgressBar variant="inverse" className="h-1 w-30" />
         <Text className="text-center font-sans-semibold text-xs tracking-[1.4px] text-white/70">
