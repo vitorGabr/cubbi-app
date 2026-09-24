@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import { belongsToAnotherUser } from '@/features/auth/services/cache-owner';
 import { readCacheOwner, writeCacheOwner } from '@/features/auth/services/cache-owner-storage';
+import { discardCachedData } from '@/features/auth/services/discard-cached-data';
 
 export function useClearCacheOnUserChange(userId: string | null | undefined): void {
   const queryClient = useQueryClient();
@@ -14,7 +15,7 @@ export function useClearCacheOnUserChange(userId: string | null | undefined): vo
     }
 
     if (belongsToAnotherUser(readCacheOwner(), userId)) {
-      queryClient.clear();
+      discardCachedData(queryClient);
       writeCacheOwner(userId);
     }
   }, [isRestoring, queryClient, userId]);
