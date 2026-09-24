@@ -35,8 +35,12 @@ export function useItemDetails(
     photoCount: images.length,
     onManagePhotos: () => openItemPhotos('manage', node, images),
     onMove: () => setPickerVisible(true),
-    onRemind: () => setRemindRequest((current) => current + 1),
+    onRemind: requestReminder,
   });
+
+  function requestReminder(): void {
+    setRemindRequest((current) => current + 1);
+  }
 
   function addPhotos(): void {
     if (gate.requestSlot(images.length)) {
@@ -104,6 +108,7 @@ export function useItemDetails(
     nodeMenu,
     pickerVisible,
     remindRequest,
+    requestReminder,
     setPickerVisible,
   };
 }

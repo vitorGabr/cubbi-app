@@ -14,7 +14,7 @@ export function NodeDetailsSkeleton() {
       accessible
       accessibilityLabel={t('nodes:items.loadingSkeleton')}
       className="bg-background">
-      <View className="h-92.5 w-full bg-accent">
+      <View className="h-72 w-full bg-accent">
         {hasNativeHeader ? null : (
           <>
             <View className="absolute left-6" style={{ top: insets.top + 12 }}>

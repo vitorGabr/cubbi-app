@@ -146,9 +146,6 @@
   "section": {
     "addDetailsTitle": "Add details",
     "addDetailsHint": "Quantity, price, warranty… optional",
-    "addMoreTitle": "Add more details",
-    "addMoreHint": "Quantity, dimensions, price, warranty…",
-    "add": "Add",
     "addDetail": "Add detail",
     "removeDraft": "Remove {{label}}",
     "updateFailedTitle": "Couldn't update"

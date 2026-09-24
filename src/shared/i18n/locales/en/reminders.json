@@ -8,11 +8,11 @@
   "node": {
     "title": "Reminders",
     "add": "Add reminder",
-    "addLabel": "Remind me about this item",
     "cancelTitle": "Remove reminder?",
     "cancelBody": "You'll stop getting the alert for this item.",
     "keep": "Keep",
-    "cancelErrorTitle": "Could not remove"
+    "cancelErrorTitle": "Could not remove",
+    "addShort": "Add"
   },
   "card": {
     "hint": "Tap to change this reminder",

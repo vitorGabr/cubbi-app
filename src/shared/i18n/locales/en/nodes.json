@@ -102,7 +102,6 @@
     }
   },
   "itemDetails": {
-    "savedBadge": "Saved {{relativeDate}}",
     "inLabel": "Stored in",
     "inEnvironment": "Stored in {{title}}",
     "noEnvironment": "No space",
@@ -120,9 +119,11 @@
     "deleteFailed": "Could not delete",
     "moveFailed": "Could not move",
     "inPathLabel": "In · {{path}}",
-    "addInsideTitle": "Store something in here",
-    "addInsideHint": "Use it as a box, drawer or folder",
-    "addInsideLabel": "Store something inside {{title}}"
+    "addInsideLabel": "Store something inside {{title}}",
+    "quickAddTitle": "Complete this item",
+    "quickDetails": "Details",
+    "quickInside": "Store inside",
+    "quickReminder": "Reminder"
   },
   "itemActions": {
     "edit": "Edit item",

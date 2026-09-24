@@ -8,11 +8,11 @@
   "node": {
     "title": "Lembretes",
     "add": "Adicionar lembrete",
-    "addLabel": "Lembrar deste item",
     "cancelTitle": "Remover lembrete?",
     "cancelBody": "Você deixará de receber o aviso deste item.",
     "keep": "Manter",
-    "cancelErrorTitle": "Não foi possível remover"
+    "cancelErrorTitle": "Não foi possível remover",
+    "addShort": "Adicionar"
   },
   "card": {
     "hint": "Toque para alterar este lembrete",

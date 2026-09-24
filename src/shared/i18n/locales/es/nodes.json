@@ -102,7 +102,6 @@
     }
   },
   "itemDetails": {
-    "savedBadge": "Guardado {{relativeDate}}",
     "inLabel": "Está en",
     "inEnvironment": "Está en {{title}}",
     "noEnvironment": "Sin espacio",
@@ -120,9 +119,11 @@
     "deleteFailed": "No se pudo eliminar",
     "moveFailed": "No se pudo mover",
     "inPathLabel": "Está en · {{path}}",
-    "addInsideTitle": "Guardar algo aquí dentro",
-    "addInsideHint": "Úsalo como caja, cajón o carpeta",
-    "addInsideLabel": "Guardar algo dentro de {{title}}"
+    "addInsideLabel": "Guardar algo dentro de {{title}}",
+    "quickAddTitle": "Completa este objeto",
+    "quickDetails": "Detalles",
+    "quickInside": "Guardar dentro",
+    "quickReminder": "Recordatorio"
   },
   "itemActions": {
     "edit": "Editar objeto",

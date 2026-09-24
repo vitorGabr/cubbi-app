@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { ScrollView } from 'react-native';
+import Animated, { useAnimatedRef, useScrollOffset } from 'react-native-reanimated';
 
 import { LocationPickerSheet } from '@/features/nodes/components/location-picker-sheet';
 import { ItemDetailsActions } from '@/features/nodes/components/item-details-actions';
@@ -10,6 +10,8 @@ import { itemIconOf } from '@/features/nodes/services/item-icon';
 import type { NodeDetails } from '@/features/nodes/types/node.types';
 import { Screen } from '@/shared/components/ui/screen';
 
+const scrollContentStyle = { flexGrow: 1, paddingBottom: 112 } as const;
+
 type ItemDetailsProps = {
   details: NodeDetails;
   onRefresh: () => void;
@@ -17,6 +19,8 @@ type ItemDetailsProps = {
 
 export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
   const item = useItemDetails(details, onRefresh);
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollOffset = useScrollOffset(scrollRef);
   const {
     addPhotos,
     confirmDeletePhoto,
@@ -36,12 +40,16 @@ export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
   return (
     <Screen contentClassName="px-0" edges={['left', 'right']}>
       <StatusBar style="auto" />
-      <ScrollView contentContainerClassName="grow pb-28" showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView
+        ref={scrollRef}
+        contentContainerStyle={scrollContentStyle}
+        showsVerticalScrollIndicator={false}>
         <ItemPhotoHero
           addNeedsPremium={gate.needsPremium(images.length)}
           canAddPhotos={gate.canAdd(images.length)}
           icon={itemIconOf(node)}
           images={images}
+          scrollOffset={scrollOffset}
           title={node.title}
           topInset={insets.top}
           onAddPhotos={addPhotos}
@@ -50,7 +58,7 @@ export function ItemDetails({ details, onRefresh }: ItemDetailsProps) {
         />
 
         <ItemDetailsBody {...item} />
-      </ScrollView>
+      </Animated.ScrollView>
       <ItemDetailsActions
         moveMutation={moveMutation}
         node={node}

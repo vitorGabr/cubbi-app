@@ -8,11 +8,11 @@
   "node": {
     "title": "Recordatorios",
     "add": "Agregar recordatorio",
-    "addLabel": "Recordarme este ítem",
     "cancelTitle": "¿Quitar recordatorio?",
     "cancelBody": "Dejarás de recibir el aviso de este ítem.",
     "keep": "Mantener",
-    "cancelErrorTitle": "No se pudo quitar"
+    "cancelErrorTitle": "No se pudo quitar",
+    "addShort": "Agregar"
   },
   "card": {
     "hint": "Toca para cambiar este recordatorio",

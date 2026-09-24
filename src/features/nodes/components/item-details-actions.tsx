@@ -21,7 +21,7 @@ export function ItemDetailsActions({
   const { t } = useTranslation(['nodes', 'common']);
   return (
     <View
-      className="absolute inset-x-0 bottom-0 flex-row gap-2.5 bg-card px-5 pt-3"
+      className="absolute inset-x-0 bottom-0 flex-row gap-2.5 border-t border-border-soft bg-card px-5 pt-3"
       style={{ paddingBottom }}>
       <Button
         className="flex-1"
