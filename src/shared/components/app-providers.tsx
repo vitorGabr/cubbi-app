@@ -16,14 +16,12 @@ export function AppProviders({ children }: PropsWithChildren) {
   useQueryPlatformLifecycle();
 
   return (
-    <GestureHandlerRootView style={rootStyle}>
-      <SafeAreaProvider>
-        <BottomSheetModalProvider>
-          <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-            {children}
-          </PersistQueryClientProvider>
-        </BottomSheetModalProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+      <GestureHandlerRootView style={rootStyle}>
+        <SafeAreaProvider>
+          <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
+    </PersistQueryClientProvider>
   );
 }
