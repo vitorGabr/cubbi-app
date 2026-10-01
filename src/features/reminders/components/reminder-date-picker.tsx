@@ -6,6 +6,7 @@ import { useUniwind } from 'uniwind';
 
 import { Button } from '@/shared/components/ui/button';
 import { useColors } from '@/shared/hooks/use-colors';
+import { useMountTime } from '@/shared/hooks/use-mount-time';
 import { intlLocale } from '@/shared/i18n/intl';
 import { useLocale } from '@/shared/i18n/use-locale';
 
@@ -48,6 +49,7 @@ export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDateP
   const locale = useLocale();
   const colors = useColors();
   const [draft, setDraft] = useState(value);
+  const now = useMountTime();
   const { theme } = useUniwind();
 
   return (
@@ -59,7 +61,7 @@ export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDateP
       <DateTimePicker
         display="spinner"
         locale={intlLocale(locale)}
-        minimumDate={new Date()}
+        minimumDate={now}
         mode="datetime"
         textColor={colors.foreground}
         themeVariant={theme}

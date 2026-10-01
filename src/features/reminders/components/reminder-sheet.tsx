@@ -34,6 +34,7 @@ import { Radio } from '@/shared/components/ui/radio';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { Sheet } from '@/shared/components/ui/sheet';
 import { useSheet } from '@/shared/hooks/use-sheet';
+import { useMountTime } from '@/shared/hooks/use-mount-time';
 import { cn } from '@/shared/lib/cn';
 import { formatCompactDateTime } from '@/shared/lib/date';
 import { getApiErrorMessage } from '@/shared/services/api-error';
@@ -69,8 +70,9 @@ export function ReminderSheet({
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [kind, setKind] = useState<ReminderKind>(reminder?.kind ?? 'confirm');
   const [recurrence, setRecurrence] = useState<ReminderRecurrence>(reminder?.recurrence ?? 'never');
+  const now = useMountTime();
   const [customDate, setCustomDate] = useState<Date>(() =>
-    reminder ? new Date(reminder.scheduledAt) : new Date(),
+    reminder ? new Date(reminder.scheduledAt) : now,
   );
   const [selection, setSelection] = useState<ReminderWhenSelection>(() =>
     reminder ? { kind: 'custom' } : { kind: 'preset', presetId: 'tomorrow' },
@@ -84,7 +86,7 @@ export function ReminderSheet({
     }
   }, [visible, present, dismiss]);
 
-  const presets = buildReminderPresets(new Date(), reminderTime);
+  const presets = buildReminderPresets(now, reminderTime);
   const selectedDate =
     selection.kind === 'custom'
       ? customDate

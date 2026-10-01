@@ -17,6 +17,7 @@ import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { OfflineState } from '@/shared/components/feedback/offline-state';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
+import { useMountTime } from '@/shared/hooks/use-mount-time';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 
@@ -24,6 +25,7 @@ export default function InsightsScreen() {
   const { t } = useTranslation(['insights', 'common']);
   const insightsQuery = useInsightsQuery();
   const pullToRefresh = usePullToRefresh(() => insightsQuery.refetch());
+  const today = toIsoDate(useMountTime());
   const insights = insightsQuery.data;
 
   return (
@@ -57,7 +59,7 @@ export default function InsightsScreen() {
           </CenteredInView>
         ) : hasInsights(insights) ? (
           <View className="gap-7">
-            <DeadlinesSection deadlines={insights.deadlines} today={toIsoDate(new Date())} />
+            <DeadlinesSection deadlines={insights.deadlines} today={today} />
             <ValueSection value={insights.value} />
             <NodeListSection nodes={insights.outOfStock} title={t('insights:outOfStock.title')} />
             <NodeListSection nodes={insights.damaged} title={t('insights:damaged.title')} />

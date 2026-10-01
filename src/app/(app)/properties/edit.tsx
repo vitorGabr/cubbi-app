@@ -17,6 +17,7 @@ import type { PropertyKind } from '@/features/properties/types/property.types';
 import { Button } from '@/shared/components/ui/button';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
+import { useMountTime } from '@/shared/hooks/use-mount-time';
 
 type EditPropertyParams = PropertyTargetParams & { kind?: PropertyKind };
 
@@ -25,7 +26,7 @@ export default function EditPropertyScreen() {
   const params = useLocalSearchParams<EditPropertyParams>();
   const navigation = useNavigation();
   const target = usePropertyTarget(params);
-  const today = toIsoDate(new Date());
+  const today = toIsoDate(useMountTime());
   const { editing } = target;
   const initial =
     editing ??

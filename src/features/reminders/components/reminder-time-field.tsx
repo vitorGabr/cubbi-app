@@ -5,6 +5,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 
 import { applyReminderTime } from '@/features/reminders/services/reminder-presets';
 import { AppIcon } from '@/shared/components/ui/app-icon';
+import { useMountTime } from '@/shared/hooks/use-mount-time';
 import { intlLocale } from '@/shared/i18n/intl';
 import { useLocale } from '@/shared/i18n/use-locale';
 
@@ -24,7 +25,7 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
   const { t } = useTranslation(['reminders', 'common']);
   const locale = useLocale();
   const [iosPickerVisible, setIosPickerVisible] = useState(false);
-  const date = applyReminderTime(new Date(), value);
+  const date = applyReminderTime(useMountTime(), value);
 
   function open(): void {
     if (Platform.OS === 'android') {

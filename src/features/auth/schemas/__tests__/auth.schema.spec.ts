@@ -9,6 +9,10 @@ import {
 
 const email = 'marina@example.com';
 
+function accepts(code: string): boolean {
+  return v.safeParse(emailSignInVerificationSchema, { email, code }).success;
+}
+
 describe('auth schemas', () => {
   it('normaliza o e-mail antes de pedir o link de acesso', () => {
     const result = v.parse(emailSignInSchema, { email: '  USER@EXAMPLE.COM ' });
@@ -20,9 +24,6 @@ describe('auth schemas', () => {
   });
 
   it('aceita apenas códigos com seis dígitos', () => {
-    const accepts = (code: string) =>
-      v.safeParse(emailSignInVerificationSchema, { email, code }).success;
-
     expect(accepts('482913')).toBeTrue();
     expect(accepts('48291')).toBeFalse();
     expect(accepts('48291a')).toBeFalse();
