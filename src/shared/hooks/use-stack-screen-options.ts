@@ -11,21 +11,18 @@ type StackScreenOptionsConfig = {
 export function useStackScreenOptions({
   solidHeader = false,
 }: StackScreenOptionsConfig = {}): NativeStackNavigationOptions {
-  const [backgroundColor, primaryColor, foregroundColor] = useCSSVariable([
+  const [backgroundColor, foregroundColor] = useCSSVariable([
     '--color-background',
-    '--color-primary',
     '--color-foreground',
   ]) as string[];
-  const contentStyle = { backgroundColor };
 
   if (!hasNativeHeader) {
-    return { headerShown: false, contentStyle };
+    return { headerShown: false };
   }
 
   const usesBlur = !solidHeader && !supportsLiquidGlass;
 
   return {
-    contentStyle,
     title: '',
     headerShown: true,
     headerTransparent: !solidHeader,
@@ -35,8 +32,7 @@ export function useStackScreenOptions({
     headerShadowVisible: false,
     headerLargeTitleShadowVisible: false,
     headerBackButtonDisplayMode: 'minimal',
-    headerTintColor: primaryColor,
-    headerTitleStyle: { fontFamily: fonts.bold, color: foregroundColor },
+    headerTitleStyle: { fontFamily: fonts.bold },
     headerLargeTitleStyle: { fontFamily: fonts.extrabold, color: foregroundColor },
   };
 }

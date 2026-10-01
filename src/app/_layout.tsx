@@ -13,7 +13,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { useCSSVariable } from 'uniwind';
 
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
 import { initializeThemePreference } from '@/features/appearance/services/theme-preference';
@@ -53,7 +52,6 @@ function RootLayout() {
 }
 
 function AppNavigator() {
-  const backgroundColor = useCSSVariable('--color-background') as string;
   const navigationTheme = useNavigationTheme();
   const { session, status } = useAuthSession();
   const userId =
@@ -86,11 +84,7 @@ function AppNavigator() {
 
       <NavigationBar hidden />
       <ThemeProvider value={navigationTheme}>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor },
-          }}>
+        <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected guard={status === 'unauthenticated'}>
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
