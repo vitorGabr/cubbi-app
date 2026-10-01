@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import { useCSSVariable } from 'uniwind';
 
 import { PremiumBadge, RemoveBadge } from '@/features/nodes/components/photos/photo-badges';
 import type { ItemIconName } from '@/features/nodes/services/item-icon';
@@ -24,7 +25,6 @@ import { Button } from '@/shared/components/ui/button';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
-import { useTints } from '@/shared/hooks/use-colors';
 import { cn } from '@/shared/lib/cn';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 
@@ -58,7 +58,10 @@ export function ItemPhotoHero({
   onDeletePhoto,
 }: ItemPhotoHeroProps) {
   const { t } = useTranslation(['nodes', 'common']);
-  const tints = useTints();
+  const heroGradient = useCSSVariable(['--color-tint-teal', '--color-tint-mint']) as [
+    string,
+    string,
+  ];
   const { width } = useWindowDimensions();
   const listRef = useRef<FlatList<NodeImage>>(null);
   const [selected, setSelected] = useState(0);
@@ -87,7 +90,7 @@ export function ItemPhotoHero({
 
   return (
     <Animated.View style={parallaxStyle}>
-      <LinearGradient colors={[tints.teal, tints.mint]} style={{ height: heroHeight }}>
+      <LinearGradient colors={heroGradient} style={{ height: heroHeight }}>
         {hasPhotos ? (
           <FlatList
             ref={listRef}

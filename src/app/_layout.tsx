@@ -13,6 +13,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
 import { initializeThemePreference } from '@/features/appearance/services/theme-preference';
@@ -24,7 +25,6 @@ import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenue
 import { AppProviders } from '@/shared/components/app-providers';
 import { OfflineBanner } from '@/shared/components/feedback/offline-banner';
 import { SplashView } from '@/shared/components/ui/splash-view';
-import { useColors } from '@/shared/hooks/use-colors';
 import { useNavigationTheme } from '@/shared/hooks/use-navigation-theme';
 import { initializeLocale } from '@/shared/i18n/locale-runtime';
 
@@ -53,7 +53,7 @@ function RootLayout() {
 }
 
 function AppNavigator() {
-  const colors = useColors();
+  const backgroundColor = useCSSVariable('--color-background') as string;
   const navigationTheme = useNavigationTheme();
   const { session, status } = useAuthSession();
   const userId =
@@ -89,7 +89,7 @@ function AppNavigator() {
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
+            contentStyle: { backgroundColor },
           }}>
           <Stack.Protected guard={status === 'unauthenticated'}>
             <Stack.Screen name="(auth)" />

@@ -17,8 +17,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 
-import { useColors } from '@/shared/hooks/use-colors';
 import { cn } from '@/shared/lib/cn';
 
 export type SheetHandle = BottomSheetModal;
@@ -36,7 +36,7 @@ type SheetProps = PropsWithChildren<{
 }>;
 
 function Backdrop(props: BottomSheetBackdropProps) {
-  const colors = useColors();
+  const foregroundColor = useCSSVariable('--color-foreground') as string;
   return (
     <BottomSheetBackdrop
       {...props}
@@ -44,7 +44,7 @@ function Backdrop(props: BottomSheetBackdropProps) {
       disappearsOnIndex={-1}
       opacity={0.55}
       pressBehavior="close"
-      style={[props.style, { backgroundColor: colors.foreground }]}
+      style={[props.style, { backgroundColor: foregroundColor }]}
     />
   );
 }
@@ -62,17 +62,20 @@ export function Sheet({
   children,
 }: SheetProps) {
   const { t } = useTranslation('common');
-  const colors = useColors();
+  const [borderStrongColor, cardColor] = useCSSVariable([
+    '--color-border-strong',
+    '--color-card',
+  ]) as string[];
   const { top: topInset } = useSafeAreaInsets();
   const innerRef = useRef<BottomSheetModal>(null);
 
   const handleStyle = useMemo(
-    () => ({ width: 40, height: 5, backgroundColor: colors.borderStrong }),
-    [colors.borderStrong],
+    () => ({ width: 40, height: 5, backgroundColor: borderStrongColor }),
+    [borderStrongColor],
   );
   const backgroundStyle = useMemo(
-    () => ({ backgroundColor: colors.card, borderRadius: 28 }),
-    [colors.card],
+    () => ({ backgroundColor: cardColor, borderRadius: 28 }),
+    [cardColor],
   );
 
   const assignRef = useCallback(

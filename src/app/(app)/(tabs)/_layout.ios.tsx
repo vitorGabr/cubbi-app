@@ -1,17 +1,17 @@
 import { router } from 'expo-router';
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useTranslation } from 'react-i18next';
+import { useCSSVariable } from 'uniwind';
 
 import { nativeIcons } from '@/shared/components/ui/native-icons';
 import { fonts } from '@/shared/design/theme';
-import { useColors } from '@/shared/hooks/use-colors';
 
 export default function TabsLayout() {
   const { t } = useTranslation(['nodes', 'common']);
-  const colors = useColors();
+  const primaryColor = useCSSVariable('--color-primary') as string;
 
   return (
-    <NativeTabs labelStyle={{ fontFamily: fonts.semibold }} tintColor={colors.primary}>
+    <NativeTabs labelStyle={{ fontFamily: fonts.semibold }} tintColor={primaryColor}>
       {/* Os ícones das abas são desenhos de uma cor só: em `template` o iOS aplica o
           `tintColor` da aba ativa e o cinza do sistema nas demais. */}
       <NativeTabs.Trigger name="(home)">

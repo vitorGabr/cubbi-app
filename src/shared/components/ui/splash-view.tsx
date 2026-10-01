@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { useCSSVariable } from 'uniwind';
 
 import { AppIconTile } from '@/shared/components/ui/brand-mark';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
-import { usePrimaryGradient } from '@/shared/hooks/use-colors';
 
 /** Proporções medidas na tela "Splash" do design (390 × 844). */
 const LIGHT_HALO = { size: 1.333, top: 0.13, left: -0.167, color: '#FFFFFF', opacity: 0.16 };
@@ -45,7 +45,10 @@ function Halo({ id, color, opacity, size, style }: HaloProps) {
 export function SplashView() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const gradient = usePrimaryGradient();
+  const gradient = useCSSVariable([
+    '--color-primary-gradient-from',
+    '--color-primary-gradient-to',
+  ]) as [string, string];
   const { t } = useTranslation('ui');
   const compact = height < 650;
   const iconSize = compact ? 112 : 128;

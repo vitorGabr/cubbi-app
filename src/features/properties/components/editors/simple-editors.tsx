@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Text, TextInput, View } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 
 import { BigNumberInput } from '@/features/properties/components/editors/big-number-input';
 import type { ValueEditorProps } from '@/features/properties/components/editors/editor.types';
@@ -13,7 +14,6 @@ import { Chip } from '@/shared/components/ui/chip';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { SegmentedControl } from '@/shared/components/ui/segmented-control';
 import { fonts } from '@/shared/design/theme';
-import { useColors } from '@/shared/hooks/use-colors';
 
 const WEIGHT_UNIT_OPTIONS = WEIGHT_UNITS.map((unit) => ({ value: unit, label: unit }));
 
@@ -79,7 +79,11 @@ export function NumberEditor({ value, onChange }: ValueEditorProps<'number'>) {
 type TextEditorProps = ValueEditorProps<'text'> & { placeholder: string };
 
 export function TextEditor({ value, onChange, placeholder }: TextEditorProps) {
-  const colors = useColors();
+  const [mutedForeground3Color, primaryColor, foregroundColor] = useCSSVariable([
+    '--color-muted-foreground-3',
+    '--color-primary',
+    '--color-foreground',
+  ]) as string[];
 
   return (
     <TextInput
@@ -88,10 +92,10 @@ export function TextEditor({ value, onChange, placeholder }: TextEditorProps) {
       autoFocus
       maxLength={120}
       placeholder={placeholder}
-      placeholderTextColor={colors.mutedForeground3}
-      selectionColor={colors.primary}
+      placeholderTextColor={mutedForeground3Color}
+      selectionColor={primaryColor}
       style={{
-        color: colors.foreground,
+        color: foregroundColor,
         fontFamily: fonts.extrabold,
         fontSize: 30,
         letterSpacing: -0.8,

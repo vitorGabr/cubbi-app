@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import * as v from 'valibot';
+import { useCSSVariable } from 'uniwind';
 
 import type { DateShortcutOrigin } from '@/features/properties/components/editors/date-editor';
 import { PropertyValueEditor } from '@/features/properties/components/property-value-editor';
@@ -21,7 +22,6 @@ import { FormError, useAppForm } from '@/shared/components/form';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { SectionTitle } from '@/shared/components/ui/section-title';
-import { useColors } from '@/shared/hooks/use-colors';
 import { firstFormError } from '@/shared/lib/form-errors';
 
 type PropertyFormProps = {
@@ -44,7 +44,10 @@ export function PropertyForm({
   onSubmit,
 }: PropertyFormProps) {
   const { t } = useTranslation('properties');
-  const colors = useColors();
+  const [mutedForeground3Color, foregroundColor] = useCSSVariable([
+    '--color-muted-foreground-3',
+    '--color-foreground',
+  ]) as string[];
   const custom = initial.kind === 'custom';
   const spec = propertyKindSpec(initial.kind);
 
@@ -78,8 +81,8 @@ export function PropertyForm({
                   autoFocus={!initial.label}
                   maxLength={40}
                   placeholder={t('form.namePlaceholder')}
-                  placeholderTextColor={colors.mutedForeground3}
-                  style={{ color: colors.foreground, fontSize: 17, padding: 0 }}
+                  placeholderTextColor={mutedForeground3Color}
+                  style={{ color: foregroundColor, fontSize: 17, padding: 0 }}
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChangeText={field.handleChange}

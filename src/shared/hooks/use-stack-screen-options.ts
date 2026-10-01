@@ -1,7 +1,7 @@
 import type { NativeStackNavigationOptions } from 'expo-router';
+import { useCSSVariable } from 'uniwind';
 
 import { fonts } from '@/shared/design/theme';
-import { useColors } from '@/shared/hooks/use-colors';
 import { hasNativeHeader, supportsLiquidGlass } from '@/shared/lib/native-header';
 
 type StackScreenOptionsConfig = {
@@ -11,8 +11,12 @@ type StackScreenOptionsConfig = {
 export function useStackScreenOptions({
   solidHeader = false,
 }: StackScreenOptionsConfig = {}): NativeStackNavigationOptions {
-  const colors = useColors();
-  const contentStyle = { backgroundColor: colors.background };
+  const [backgroundColor, primaryColor, foregroundColor] = useCSSVariable([
+    '--color-background',
+    '--color-primary',
+    '--color-foreground',
+  ]) as string[];
+  const contentStyle = { backgroundColor };
 
   if (!hasNativeHeader) {
     return { headerShown: false, contentStyle };
@@ -26,13 +30,13 @@ export function useStackScreenOptions({
     headerShown: true,
     headerTransparent: !solidHeader,
     headerBlurEffect: usesBlur ? 'systemChromeMaterial' : undefined,
-    headerStyle: solidHeader ? { backgroundColor: colors.background } : undefined,
+    headerStyle: solidHeader ? { backgroundColor } : undefined,
     headerLargeStyle: usesBlur ? { backgroundColor: 'transparent' } : undefined,
     headerShadowVisible: false,
     headerLargeTitleShadowVisible: false,
     headerBackButtonDisplayMode: 'minimal',
-    headerTintColor: colors.primary,
-    headerTitleStyle: { fontFamily: fonts.bold, color: colors.foreground },
-    headerLargeTitleStyle: { fontFamily: fonts.extrabold, color: colors.foreground },
+    headerTintColor: primaryColor,
+    headerTitleStyle: { fontFamily: fonts.bold, color: foregroundColor },
+    headerLargeTitleStyle: { fontFamily: fonts.extrabold, color: foregroundColor },
   };
 }

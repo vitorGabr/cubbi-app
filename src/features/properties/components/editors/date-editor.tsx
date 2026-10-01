@@ -2,7 +2,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { useUniwind } from 'uniwind';
+import { useCSSVariable, useUniwind } from 'uniwind';
 
 import type { ValueEditorProps } from '@/features/properties/components/editors/editor.types';
 import { WARRANTY_YEARS } from '@/features/properties/services/property-catalog';
@@ -10,7 +10,6 @@ import { addYears, fromIsoDate, toIsoDate } from '@/features/properties/services
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { SectionTitle } from '@/shared/components/ui/section-title';
-import { useColors } from '@/shared/hooks/use-colors';
 import { intlLocale } from '@/shared/i18n/intl';
 import { useLocale } from '@/shared/i18n/use-locale';
 import { formatCompactDate } from '@/shared/lib/date';
@@ -32,7 +31,7 @@ export function DateEditor({
 }: DateEditorProps) {
   const { t } = useTranslation('properties');
   const locale = useLocale();
-  const colors = useColors();
+  const primaryColor = useCSSVariable('--color-primary') as string;
   const { theme } = useUniwind();
   const [pickerVisible, setPickerVisible] = useState(false);
 
@@ -118,7 +117,7 @@ export function DateEditor({
 
       {pickerVisible ? (
         <DateTimePicker
-          accentColor={colors.primary}
+          accentColor={primaryColor}
           display="inline"
           locale={intlLocale(locale)}
           mode="date"

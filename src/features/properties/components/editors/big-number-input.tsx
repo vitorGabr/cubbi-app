@@ -6,7 +6,7 @@ import {
   formatNumber,
   parseDecimal,
 } from '@/features/properties/services/property-rules';
-import { useColors } from '@/shared/hooks/use-colors';
+import { useCSSVariable } from 'uniwind';
 import { fonts } from '@/shared/design/theme';
 
 type BigNumberInputProps = {
@@ -30,7 +30,11 @@ export function BigNumberInput({
   fontSize = 52,
   autoFocus = false,
 }: BigNumberInputProps) {
-  const colors = useColors();
+  const [mutedForeground3Color, primaryColor, foregroundColor] = useCSSVariable([
+    '--color-muted-foreground-3',
+    '--color-primary',
+    '--color-foreground',
+  ]) as string[];
   const [text, setText] = useState(value === null || value === 0 ? '' : formatNumber(value));
   const inSync = (parseDecimal(text) ?? 0) === (value ?? 0);
   const displayed = inSync ? text : formatNumber(value ?? 0);
@@ -55,10 +59,10 @@ export function BigNumberInput({
         keyboardType={integer ? 'number-pad' : 'decimal-pad'}
         maxLength={12}
         placeholder="0"
-        placeholderTextColor={colors.mutedForeground3}
-        selectionColor={colors.primary}
+        placeholderTextColor={mutedForeground3Color}
+        selectionColor={primaryColor}
         style={{
-          color: colors.foreground,
+          color: foregroundColor,
           fontFamily: fonts.extrabold,
           fontSize,
           letterSpacing: -1.5,

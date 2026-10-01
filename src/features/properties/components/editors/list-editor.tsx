@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, TextInput, View } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 
 import type { ValueEditorProps } from '@/features/properties/components/editors/editor.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { SectionTitle } from '@/shared/components/ui/section-title';
-import { useColors } from '@/shared/hooks/use-colors';
 import { cn } from '@/shared/lib/cn';
 
 const MAX_OPTIONS = 12;
 
 export function ListEditor({ value, onChange }: ValueEditorProps<'list'>) {
   const { t } = useTranslation('properties');
-  const colors = useColors();
+  const [mutedForeground3Color, foregroundColor] = useCSSVariable([
+    '--color-muted-foreground-3',
+    '--color-foreground',
+  ]) as string[];
   const [option, setOption] = useState('');
   const candidate = option.trim();
   const canAdd =
@@ -88,9 +91,9 @@ export function ListEditor({ value, onChange }: ValueEditorProps<'list'>) {
           accessibilityLabel={t('editors.list.newOption')}
           maxLength={40}
           placeholder={t('editors.list.addOption')}
-          placeholderTextColor={colors.mutedForeground3}
+          placeholderTextColor={mutedForeground3Color}
           returnKeyType="done"
-          style={{ color: colors.foreground, flex: 1, fontSize: 15, padding: 0 }}
+          style={{ color: foregroundColor, flex: 1, fontSize: 15, padding: 0 }}
           submitBehavior="submit"
           value={option}
           onChangeText={setOption}

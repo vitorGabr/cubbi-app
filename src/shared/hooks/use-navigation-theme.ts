@@ -1,7 +1,5 @@
 import { DarkTheme, DefaultTheme } from 'expo-router';
-import { useUniwind } from 'uniwind';
-
-import { useColors } from '@/shared/hooks/use-colors';
+import { useCSSVariable, useUniwind } from 'uniwind';
 
 type NavigationTheme = typeof DefaultTheme;
 
@@ -12,19 +10,27 @@ type NavigationTheme = typeof DefaultTheme;
  */
 export function useNavigationTheme(): NavigationTheme {
   const { theme } = useUniwind();
-  const colors = useColors();
+  const [primaryColor, backgroundColor, cardColor, foregroundColor, borderColor, destructiveColor] =
+    useCSSVariable([
+      '--color-primary',
+      '--color-background',
+      '--color-card',
+      '--color-foreground',
+      '--color-border',
+      '--color-destructive',
+    ]) as string[];
   const base = theme === 'dark' ? DarkTheme : DefaultTheme;
 
   return {
     ...base,
     colors: {
       ...base.colors,
-      primary: colors.primary,
-      background: colors.background,
-      card: colors.card,
-      text: colors.foreground,
-      border: colors.border,
-      notification: colors.destructive,
+      primary: primaryColor,
+      background: backgroundColor,
+      card: cardColor,
+      text: foregroundColor,
+      border: borderColor,
+      notification: destructiveColor,
     },
   };
 }

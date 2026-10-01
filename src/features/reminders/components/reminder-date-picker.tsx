@@ -2,10 +2,9 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-import { useUniwind } from 'uniwind';
+import { useCSSVariable, useUniwind } from 'uniwind';
 
 import { Button } from '@/shared/components/ui/button';
-import { useColors } from '@/shared/hooks/use-colors';
 import { useMountTime } from '@/shared/hooks/use-mount-time';
 import { intlLocale } from '@/shared/i18n/intl';
 import { useLocale } from '@/shared/i18n/use-locale';
@@ -47,7 +46,7 @@ type ReminderDatePickerProps = {
 export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDatePickerProps) {
   const { t } = useTranslation(['reminders', 'common']);
   const locale = useLocale();
-  const colors = useColors();
+  const foregroundColor = useCSSVariable('--color-foreground') as string;
   const [draft, setDraft] = useState(value);
   const now = useMountTime();
   const { theme } = useUniwind();
@@ -63,7 +62,7 @@ export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDateP
         locale={intlLocale(locale)}
         minimumDate={now}
         mode="datetime"
-        textColor={colors.foreground}
+        textColor={foregroundColor}
         themeVariant={theme}
         value={draft}
         onDismiss={onCancel}

@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 
 import type { Subscription } from '@/features/subscriptions/types/subscription.types';
 import {
@@ -10,7 +11,6 @@ import {
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
-import { usePrimaryGradient } from '@/shared/hooks/use-colors';
 
 const PLAN_ICON_SIZE = 40;
 
@@ -22,7 +22,10 @@ type PlanUsageCardProps = {
 
 export function PlanUsageCard({ subscription, isPremium, onPress }: PlanUsageCardProps) {
   const { t } = useTranslation(['subscriptions', 'common']);
-  const gradient = usePrimaryGradient();
+  const gradient = useCSSVariable([
+    '--color-primary-gradient-from',
+    '--color-primary-gradient-to',
+  ]) as [string, string];
   const used = subscription?.usage.nodes ?? 0;
   const limit = subscription?.limits.nodes ?? 0;
   const unlimited = isUnlimited(limit);
