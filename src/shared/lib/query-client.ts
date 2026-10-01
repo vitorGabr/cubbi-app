@@ -8,7 +8,6 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 30_000,
       gcTime: PERSISTED_CACHE_MAX_AGE_MS,
-      refetchOnReconnect: true,
       retry: (failureCount, error) => {
         if (error instanceof ApiRequestError && error.statusCode > 0 && error.statusCode < 500) {
           return false;

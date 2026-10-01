@@ -6,7 +6,6 @@ import type {
 import * as Application from 'expo-application';
 import { File, Paths } from 'expo-file-system';
 import * as Updates from 'expo-updates';
-import { AppState } from 'react-native';
 
 import {
   cacheBuster,
@@ -34,7 +33,9 @@ function isPersistedClient(value: unknown): value is PersistedClient {
   );
 }
 
-export function createFilePersister(): Persister {
+type FilePersister = Persister & { flush: () => void };
+
+function createFilePersister(): FilePersister {
   let pending: PersistedClient | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -53,13 +54,8 @@ export function createFilePersister(): Persister {
     } catch {}
   }
 
-  AppState.addEventListener('change', (status) => {
-    if (status !== 'active') {
-      flush();
-    }
-  });
-
   return {
+    flush,
     persistClient: (client) => {
       pending = client;
       clearTimeout(timer);
@@ -96,9 +92,11 @@ export function createFilePersister(): Persister {
   };
 }
 
+export const queryPersister = createFilePersister();
+
 export function queryPersistOptions(): Omit<PersistQueryClientOptions, 'queryClient'> {
   return {
-    persister: createFilePersister(),
+    persister: queryPersister,
     maxAge: PERSISTED_CACHE_MAX_AGE_MS,
     buster: cacheBuster(Application.nativeApplicationVersion, Updates.updateId),
     dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
