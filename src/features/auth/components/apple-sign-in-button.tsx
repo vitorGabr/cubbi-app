@@ -1,35 +1,30 @@
 import { cn } from '@/shared/lib/cn';
+import { useQuery } from '@tanstack/react-query';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Platform, View } from 'react-native';
 
 type AppleSignInButtonProps = {
   disabled?: boolean;
-  layout?: 'full' | 'compact';
   onPress: () => void;
 };
 
-export function AppleSignInButton({ disabled, layout = 'full', onPress }: AppleSignInButtonProps) {
-  if (Platform.OS !== 'ios') return null;
-  const isFull = layout === 'full';
+export function AppleSignInButton({ disabled, onPress }: AppleSignInButtonProps) {
+  const { data: show } = useQuery({
+    queryKey: ['apple-auth-available'],
+    queryFn: () => AppleAuthentication.isAvailableAsync(),
+  });
 
+  if (show === false || Platform.OS !== 'ios') return null;
   return (
     <View
-      className={cn(isFull ? 'w-full' : 'flex-1', disabled && 'opacity-50')}
+      className={cn('w-full', disabled && 'opacity-50')}
       pointerEvents={disabled ? 'none' : 'auto'}>
       <AppleAuthentication.AppleAuthenticationButton
         accessibilityState={{ disabled: Boolean(disabled) }}
-        buttonStyle={
-          isFull
-            ? AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-            : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE
-        }
-        buttonType={
-          isFull
-            ? AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
-            : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
-        }
+        buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
+        buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
         cornerRadius={16}
-        style={{ width: '100%', height: isFull ? 56 : 54 }}
+        style={{ width: '100%', height: 56 }}
         onPress={onPress}
       />
     </View>
