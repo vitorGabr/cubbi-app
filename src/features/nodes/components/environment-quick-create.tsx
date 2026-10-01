@@ -47,7 +47,7 @@ export function EnvironmentQuickCreate({
   }
 
   return (
-    <View className="gap-3 rounded-lg border-[1.5px] border-dashed border-primary p-3">
+    <View className="gap-2.5">
       <Input
         autoFocus
         errorMessage={nameError ?? serverError}
@@ -67,19 +67,12 @@ export function EnvironmentQuickCreate({
         onChangeText={setName}
         onSubmitEditing={create}
       />
-      <View className="flex-row gap-2">
+      <View className="flex-row justify-end gap-2">
+        <Button label={t('common:cancel')} size="sm" variant="ghost" onPress={onCancel} />
         <Button
-          className="flex-1"
-          label={t('common:cancel')}
-          size="md"
-          variant="secondary"
-          onPress={onCancel}
-        />
-        <Button
-          className="flex-1"
           label={t('nodes:environments.quickCreate.create')}
           pending={createMutation.isPending}
-          size="md"
+          size="sm"
           onPress={create}
         />
       </View>

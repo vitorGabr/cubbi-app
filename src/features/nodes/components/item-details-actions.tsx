@@ -7,17 +7,12 @@ import { Button } from '@/shared/components/ui/button';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
 
-type ItemDetailsActionsProps = Pick<ItemDetailsState, 'moveMutation' | 'node'> & {
+type ItemDetailsActionsProps = Pick<ItemDetailsState, 'node'> & {
   paddingBottom: number;
   onMove: () => void;
 };
 
-export function ItemDetailsActions({
-  moveMutation,
-  node,
-  paddingBottom,
-  onMove,
-}: ItemDetailsActionsProps) {
+export function ItemDetailsActions({ node, paddingBottom, onMove }: ItemDetailsActionsProps) {
   const { t } = useTranslation(['nodes', 'common']);
   return (
     <View
@@ -27,7 +22,6 @@ export function ItemDetailsActions({
         className="flex-1"
         label={t('nodes:itemDetails.move')}
         leading={<Icon3D name="localizacao" size={22} />}
-        pending={moveMutation.isPending}
         onPress={onMove}
       />
       <IconButton

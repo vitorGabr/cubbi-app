@@ -6,13 +6,11 @@ import { useNodeDetailsQuery } from '@/features/nodes/hooks/use-node-query';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { OfflineState } from '@/shared/components/feedback/offline-state';
 import { Screen } from '@/shared/components/ui/screen';
-import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 
 export default function NodeDetailsScreen() {
   const { 'node-id': nodeId } = useLocalSearchParams<{ 'node-id': string }>();
   const detailsQuery = useNodeDetailsQuery(nodeId);
-  const pullToRefresh = usePullToRefresh(() => detailsQuery.refetch());
 
   if (isWaitingForNetwork(detailsQuery)) {
     return (
@@ -38,5 +36,5 @@ export default function NodeDetailsScreen() {
     );
   }
 
-  return <ItemDetails details={detailsQuery.data} onRefresh={pullToRefresh.onRefresh} />;
+  return <ItemDetails details={detailsQuery.data} />;
 }

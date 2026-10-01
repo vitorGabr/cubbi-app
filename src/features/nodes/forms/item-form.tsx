@@ -1,18 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import * as v from 'valibot';
 
-import { LocationPickerSheet } from '@/features/nodes/components/location-picker-sheet';
-import { ItemIconPicker } from '@/features/nodes/components/item-icon-picker';
+import { ItemIconQuickPicker } from '@/features/nodes/components/item-icon-quick-picker';
 import { ItemPhotosRow } from '@/features/nodes/components/photos/item-photos-row';
 import { itemIconOf, withItemIcon, type ItemIconName } from '@/features/nodes/services/item-icon';
 import { useMoveNodeMutation } from '@/features/nodes/hooks/use-move-node-mutation';
 import { useNodePathQuery } from '@/features/nodes/hooks/use-node-path-query';
+import { listenLocationPick } from '@/features/nodes/services/location-pick-session';
 import { trailLabel } from '@/features/nodes/services/location-trail';
+import { openLocationPicker } from '@/features/nodes/services/open-location-picker';
 import { useUpdateNodeMutation } from '@/features/nodes/hooks/use-update-node-mutation';
 import { itemFormSchema } from '@/features/nodes/schemas/node.schema';
-import type { Node, NodeImage, NodePathItem } from '@/features/nodes/types/node.types';
+import type { Node, NodeImage } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
@@ -32,10 +33,10 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
   const selectedIcon = iconDraft ?? itemIconOf(node);
   const moveMutation = useMoveNodeMutation(node.id, node.parentId);
   const updateMutation = useUpdateNodeMutation(node.id);
-  const parentPathQuery = useNodePathQuery(node.parentId);
-  const [pickedTrail, setPickedTrail] = useState<NodePathItem[]>();
-  const [pickerVisible, setPickerVisible] = useState(false);
-  const locationLabel = trailLabel(pickedTrail ?? parentPathQuery.data ?? []);
+  const pickSession = useId();
+  const [pickedId, setPickedId] = useState<string>();
+  const locationPathQuery = useNodePathQuery(pickedId ?? node.parentId);
+  const locationLabel = trailLabel(locationPathQuery.data ?? []);
   const error = moveMutation.error ?? updateMutation.error;
 
   const form = useAppForm({
@@ -64,6 +65,15 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
     },
   });
 
+  useEffect(
+    () =>
+      listenLocationPick(pickSession, (locationId) => {
+        setPickedId(locationId);
+        form.setFieldValue('parentId', locationId);
+      }),
+    [pickSession, form],
+  );
+
   return (
     <View className="gap-3">
       <ItemPhotosRow images={images} node={node} />
@@ -72,7 +82,7 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
         <Text className="px-1 font-sans-semibold text-xs leading-4 text-muted-foreground">
           {t('nodes:itemForm.iconLabel')}
         </Text>
-        <ItemIconPicker value={selectedIcon} onChange={setIconDraft} />
+        <ItemIconQuickPicker value={selectedIcon} onChange={setIconDraft} />
         {images.length > 0 ? (
           <Text className="px-1 font-sans text-xs text-muted-foreground-3">
             {t('nodes:itemForm.iconHint')}
@@ -110,7 +120,13 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
                   />
                 }
                 value={locationLabel}
-                onPress={() => setPickerVisible(true)}
+                onPress={() =>
+                  openLocationPicker({
+                    nodeId: node.id,
+                    currentId: field.state.value || undefined,
+                    session: pickSession,
+                  })
+                }
               />
             );
           }}
@@ -139,22 +155,6 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
           <form.SubmitButton label={t('nodes:itemForm.saveChanges')} />
         </View>
       </form.AppForm>
-
-      <form.Subscribe selector={(state) => state.values.parentId}>
-        {(parentId) => (
-          <LocationPickerSheet
-            excludeId={node.id}
-            selectedId={parentId}
-            visible={pickerVisible}
-            onClose={() => setPickerVisible(false)}
-            onConfirm={(trail) => {
-              form.setFieldValue('parentId', trail.at(-1)?.id ?? '');
-              setPickedTrail(trail);
-              setPickerVisible(false);
-            }}
-          />
-        )}
-      </form.Subscribe>
     </View>
   );
 }
