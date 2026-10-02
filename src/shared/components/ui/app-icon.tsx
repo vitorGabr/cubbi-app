@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
+import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Bell from 'lucide-react-native/icons/bell';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Camera from 'lucide-react-native/icons/camera';
@@ -58,6 +59,7 @@ import { withUniwind } from 'uniwind';
 export type AppIconName =
   | 'add'
   | 'add-circle'
+  | 'arrow-up'
   | 'back'
   | 'bell'
   | 'calendar'
@@ -119,6 +121,7 @@ type AppIconProps = {
 const icons: Record<AppIconName, LucideIcon> = {
   add: Plus,
   'add-circle': CirclePlus,
+  'arrow-up': ArrowUp,
   back: ChevronLeft,
   bell: Bell,
   calendar: CalendarDays,

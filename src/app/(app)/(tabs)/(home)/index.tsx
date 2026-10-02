@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { AssistantEntryCard } from '@/features/assistant/components/assistant-entry-card';
 import { InsightsSummaryCard } from '@/features/insights/components/insights-summary-card';
 import { EnvironmentCard } from '@/features/nodes/components/environment-card';
 import { HomeHeader } from '@/features/nodes/components/home-header';
@@ -125,6 +126,8 @@ export default function HomeScreen() {
             {t('nodes:home.searchPlaceholder')}
           </Text>
         </Pressable>
+
+        <AssistantEntryCard />
 
         <View className="gap-3.5">
           <SectionTitle

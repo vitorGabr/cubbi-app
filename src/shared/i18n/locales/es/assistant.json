@@ -1,0 +1,31 @@
+{
+  "name": "Bibi",
+  "entry": {
+    "title": "Pregúntale a Bibi",
+    "description": "Ella recuerda dónde guardaste cada cosa."
+  },
+  "intro": "¡Hola! Soy Bibi, tu asistente de casa. Pregúntame dónde está cualquier cosa, o qué hay guardado en algún lugar.",
+  "status": {
+    "online": "En línea",
+    "listening": "Leyendo…",
+    "searching": "Buscando…",
+    "found": "¡Lo encontré!",
+    "error": "No pude responder"
+  },
+  "back": "Volver",
+  "clear": "Limpiar",
+  "placeholder": "Pregúntale a Bibi…",
+  "send": "Enviar pregunta",
+  "searchingIn": "Buscando en {{place}}…",
+  "searchingInventory": "Buscando entre tus cosas…",
+  "retry": "Intentar de nuevo",
+  "openItem": "Ver objeto",
+  "openEnvironment": "Ver ambiente",
+  "suggestions": {
+    "whereIs": "¿Dónde está {{item}}?",
+    "whatsIn": "¿Qué hay guardado en {{place}}?",
+    "organize": "¿Cómo puedo organizar {{place}}?",
+    "documents": "¿Dónde guardé mis documentos?",
+    "tips": "Dame un consejo de organización"
+  }
+}

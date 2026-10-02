@@ -9,6 +9,7 @@
     "default": "You've reached a limit of your plan. Check your subscription to unlock more."
   },
   "codes": {
+    "assistant-unavailable": "Bibi couldn't answer right now. Try again in a moment.",
     "bad-request": "The operation could not be completed.",
     "conflict": "The data changed somewhere else. Refresh the screen and try again.",
     "forbidden": "You don't have permission to do this.",

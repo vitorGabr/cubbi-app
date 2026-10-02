@@ -22,6 +22,7 @@ export default function AppLayout() {
         name="nodes/create"
         options={{ presentation: 'fullScreenModal', headerShown: false }}
       />
+      <Stack.Screen name="assistant" options={{ headerShown: false }} />
       <Stack.Screen
         name="nodes/[node-id]/saved"
         options={{ gestureEnabled: false, headerShown: false }}

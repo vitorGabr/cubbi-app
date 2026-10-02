@@ -9,6 +9,7 @@
     "default": "Você atingiu um limite do seu plano. Veja sua assinatura para liberar mais."
   },
   "codes": {
+    "assistant-unavailable": "A Bibi não conseguiu responder agora. Tente de novo em instantes.",
     "bad-request": "Não foi possível concluir a operação.",
     "conflict": "Os dados mudaram em outro lugar. Atualize a tela e tente de novo.",
     "forbidden": "Você não tem permissão para realizar esta ação.",

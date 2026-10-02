@@ -9,6 +9,7 @@
     "default": "Alcanzaste un límite de tu plan. Revisa tu suscripción para liberar más."
   },
   "codes": {
+    "assistant-unavailable": "Bibi no pudo responder ahora. Inténtalo de nuevo en un momento.",
     "bad-request": "No se pudo completar la operación.",
     "conflict": "Los datos cambiaron en otro lugar. Actualiza la pantalla e inténtalo de nuevo.",
     "forbidden": "No tienes permiso para realizar esta acción.",
