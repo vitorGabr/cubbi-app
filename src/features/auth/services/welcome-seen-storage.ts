@@ -10,6 +10,12 @@ export function hasSeenWelcome(): boolean {
   }
 }
 
+export function clearWelcomeSeen(): void {
+  try {
+    SecureStore.setItem(WELCOME_SEEN_KEY, 'false');
+  } catch {}
+}
+
 export function markWelcomeAsSeen(): void {
   try {
     SecureStore.setItem(WELCOME_SEEN_KEY, 'true');
