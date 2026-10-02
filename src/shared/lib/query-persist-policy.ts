@@ -9,8 +9,8 @@ export function isDeviceSearchResult(data: unknown): boolean {
   return typeof data === 'object' && data !== null && 'source' in data && data.source === 'device';
 }
 
-export function cacheBuster(nativeVersion: string | null, updateId: string | null): string {
-  return [CACHE_SCHEMA_VERSION, nativeVersion ?? 'dev', updateId ?? 'embedded'].join(':');
+export function cacheBuster(nativeVersion: string | null): string {
+  return [CACHE_SCHEMA_VERSION, nativeVersion ?? 'dev'].join(':');
 }
 
 export function shouldPersistQuery(query: Pick<Query, 'queryKey' | 'state'>): boolean {
