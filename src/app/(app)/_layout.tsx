@@ -1,8 +1,21 @@
-import { Stack } from 'expo-router';
+import { type NativeStackNavigationOptions, Stack } from 'expo-router';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { useRegisterPushDevice } from '@/features/reminders/hooks/use-register-push-device';
 import { useStackScreenOptions } from '@/shared/hooks/use-stack-screen-options';
+import { supportsNestedFormSheet } from '@/shared/lib/native-header';
+
+// `properties` e `locations` têm um Stack interno; no Android o formSheet não renderiza stacks
+// aninhados e abre vazio, então lá essas rotas usam modal.
+const stackSheetOptions: NativeStackNavigationOptions = supportsNestedFormSheet
+  ? {
+      presentation: 'formSheet',
+      headerShown: false,
+      sheetAllowedDetents: [0.88],
+      sheetCornerRadius: 28,
+      sheetGrabberVisible: true,
+    }
+  : { presentation: 'modal', headerShown: false };
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -26,26 +39,8 @@ export default function AppLayout() {
         name="nodes/[node-id]/saved"
         options={{ gestureEnabled: false, headerShown: false }}
       />
-      <Stack.Screen
-        name="properties"
-        options={{
-          presentation: 'formSheet',
-          headerShown: false,
-          sheetAllowedDetents: [0.88],
-          sheetCornerRadius: 28,
-          sheetGrabberVisible: true,
-        }}
-      />
-      <Stack.Screen
-        name="locations"
-        options={{
-          presentation: 'formSheet',
-          headerShown: false,
-          sheetAllowedDetents: [0.88],
-          sheetCornerRadius: 28,
-          sheetGrabberVisible: true,
-        }}
-      />
+      <Stack.Screen name="properties" options={stackSheetOptions} />
+      <Stack.Screen name="locations" options={stackSheetOptions} />
       <Stack.Screen
         name="subscription"
         options={{ presentation: 'fullScreenModal', headerShown: false }}

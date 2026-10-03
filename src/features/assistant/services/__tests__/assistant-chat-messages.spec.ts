@@ -16,7 +16,7 @@ function textMessage(
 }
 
 describe('requestMessages', () => {
-  it('bounds history and text while preserving context and excluding references', () => {
+  it('bounds history and text while excluding references', () => {
     const messages: AssistantUIMessage[] = Array.from({ length: 15 }, (_, index) =>
       textMessage(
         String(index),
@@ -24,24 +24,15 @@ describe('requestMessages', () => {
         'x'.repeat(index === 14 ? 1_000 : 8_000),
       ),
     );
-    messages[13]!.parts.push(
-      {
-        type: 'data-context',
-        data: { intent: 'find-item', query: 'passport', nodeId: 'passport' },
-      },
-      { type: 'data-reference', data: { id: 'passport', title: 'Passport', path: [] } },
-    );
+    messages[13]!.parts.push({
+      type: 'data-reference',
+      data: { id: 'passport', title: 'Passport', path: [] },
+    });
     const request = requestMessages(messages);
     expect(request).toHaveLength(7);
     expect(request[0]?.id).toBe('8');
     expect(request.at(-1)?.parts).toEqual([{ type: 'text', text: 'x'.repeat(1_000) }]);
-    expect(request[5]?.parts).toEqual([
-      { type: 'text', text: 'x'.repeat(2_000) },
-      {
-        type: 'data-context',
-        data: { intent: 'find-item', query: 'passport', nodeId: 'passport' },
-      },
-    ]);
+    expect(request[5]?.parts).toEqual([{ type: 'text', text: 'x'.repeat(2_000) }]);
     expect(JSON.stringify(request).length).toBeLessThan(24_000);
   });
 

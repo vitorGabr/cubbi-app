@@ -37,10 +37,7 @@ export function requestMessages(messages: readonly AssistantUIMessage[]): Assist
   const bounded = messages.slice(-HISTORY_MESSAGE_LIMIT).map<AssistantUIMessage>((message) => ({
     id: message.id,
     role: message.role,
-    parts: [
-      { type: 'text', text: messageText(message).slice(0, HISTORY_TEXT_LIMIT) },
-      ...message.parts.filter((part) => part.type === 'data-context').slice(-1),
-    ],
+    parts: [{ type: 'text', text: messageText(message).slice(0, HISTORY_TEXT_LIMIT) }],
   }));
   while (bounded.length > 1 && JSON.stringify(bounded).length > SERIALIZED_HISTORY_LIMIT) {
     bounded.shift();
