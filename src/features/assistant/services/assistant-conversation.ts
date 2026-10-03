@@ -1,41 +1,18 @@
 import type {
-  AssistantMessage,
   AssistantReference,
-  AssistantTurn,
+  AssistantStatus,
   BibiPose,
   BibiReaction,
 } from '@/features/assistant/types/assistant.types';
 
 export const ASSISTANT_MESSAGE_MAX_LENGTH = 1_000;
-export const ASSISTANT_HISTORY_LIMIT = 10;
-export const ASSISTANT_TURN_MAX_LENGTH = 4_000;
 
-export function conversationHistory(messages: readonly AssistantMessage[]): AssistantTurn[] {
-  return messages
-    .flatMap((message, index) => {
-      if (message.kind === 'error' || messages[index + 1]?.kind === 'error') {
-        return [];
-      }
-      const content = message.text.trim().slice(0, ASSISTANT_TURN_MAX_LENGTH);
-      if (content.length === 0) {
-        return [];
-      }
-      const turn: AssistantTurn = {
-        role: message.kind === 'user' ? 'user' : 'assistant',
-        content,
-      };
-      return [turn];
-    })
-    .slice(-ASSISTANT_HISTORY_LIMIT);
-}
-
-export function historyBefore(
-  messages: readonly AssistantMessage[],
-  messageId: string,
-): AssistantTurn[] {
-  const index = messages.findIndex((message) => message.id === messageId);
-  return conversationHistory(index === -1 ? messages : messages.slice(0, index));
-}
+const PROCESSING_POSES = {
+  thinking: 'piscando',
+  searching: 'procurando',
+  answering: 'neutro',
+  finished: 'procurando',
+} as const satisfies Record<AssistantStatus, BibiPose>;
 
 export function primaryReferences(references: readonly AssistantReference[]): AssistantReference[] {
   const ancestorIds = new Set(
@@ -54,17 +31,19 @@ export function isEnvironmentReference(reference: AssistantReference): boolean {
 
 export function bibiPose({
   pending,
+  processing,
   reaction,
   typing,
   started,
 }: {
   pending: boolean;
+  processing?: AssistantStatus;
   reaction: BibiReaction | null;
   typing: boolean;
   started: boolean;
 }): BibiPose {
   if (pending) {
-    return 'procurando';
+    return PROCESSING_POSES[processing ?? 'searching'];
   }
   if (reaction) {
     return reaction;
@@ -73,8 +52,4 @@ export function bibiPose({
     return 'ouvindo';
   }
   return started ? 'neutro' : 'oi';
-}
-
-export function searchingPlaces(environmentTitles: readonly string[]): string[] {
-  return [...new Set(environmentTitles.map((title) => title.trim()).filter(Boolean))];
 }

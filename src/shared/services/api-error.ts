@@ -95,7 +95,7 @@ function planLimitMessage(details: readonly ApiErrorDetail[] | undefined): strin
   return t(`errors:planLimit.${field}`);
 }
 
-function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
+export function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
   if (!isRecord(value)) {
     return false;
   }

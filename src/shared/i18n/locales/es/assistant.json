@@ -6,18 +6,14 @@
   },
   "intro": "¡Hola! Soy Bibi, tu asistente de casa. Pregúntame dónde está cualquier cosa, o qué hay guardado en algún lugar.",
   "status": {
-    "online": "En línea",
-    "listening": "Leyendo…",
     "searching": "Buscando…",
-    "found": "¡Lo encontré!",
-    "error": "No pude responder"
+    "thinking": "Pensando…",
+    "answering": "Respondiendo…"
   },
   "back": "Volver",
-  "clear": "Limpiar",
+  "newChat": "Nueva conversación",
   "placeholder": "Pregúntale a Bibi…",
   "send": "Enviar pregunta",
-  "searchingIn": "Buscando en {{place}}…",
-  "searchingInventory": "Buscando entre tus cosas…",
   "retry": "Intentar de nuevo",
   "openItem": "Ver objeto",
   "openEnvironment": "Ver ambiente",

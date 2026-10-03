@@ -48,6 +48,7 @@ import CircleDollarSign from 'lucide-react-native/icons/circle-dollar-sign';
 import Palette from 'lucide-react-native/icons/palette';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import Sparkles from 'lucide-react-native/icons/sparkles';
+import SquarePen from 'lucide-react-native/icons/square-pen';
 import Star from 'lucide-react-native/icons/star';
 import Tag from 'lucide-react-native/icons/tag';
 import Type from 'lucide-react-native/icons/type';
@@ -90,6 +91,7 @@ export type AppIconName =
   | 'more'
   | 'moon'
   | 'more-vertical'
+  | 'new-chat'
   | 'person'
   | 'refresh'
   | 'restore'
@@ -152,6 +154,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   more: Ellipsis,
   moon: Moon,
   'more-vertical': EllipsisVertical,
+  'new-chat': SquarePen,
   person: User,
   refresh: RefreshCw,
   restore: RotateCcw,

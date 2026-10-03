@@ -39,6 +39,7 @@
     "user-not-found": "Não encontramos esta conta.",
     "validation-error": "Revise os dados informados e tente novamente.",
     "network-error": "Sem conexão com o servidor. Verifique sua internet e tente novamente.",
-    "unknown-error": "Não foi possível concluir a operação."
+    "unknown-error": "Não foi possível concluir a operação.",
+    "assistant-rate-limited": "Você fez muitas perguntas. Aguarde um pouco e tente novamente."
   }
 }

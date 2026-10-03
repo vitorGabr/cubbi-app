@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, Text } from 'react-native';
 
+import { GlassSurface } from '@/shared/components/ui/glass-surface';
 import { cn } from '@/shared/lib/cn';
 
 type AssistantSuggestionsProps = {
@@ -20,7 +21,7 @@ export function AssistantSuggestions({
   return (
     <ScrollView
       horizontal
-      className={cn('grow-0', disabled && 'opacity-40')}
+      className="grow-0"
       contentContainerClassName="gap-2 px-4 pb-3 pt-1"
       keyboardShouldPersistTaps="handled"
       showsHorizontalScrollIndicator={false}>
@@ -28,11 +29,19 @@ export function AssistantSuggestions({
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ disabled }}
-          className="h-9.5 justify-center rounded-full bg-accent px-3.5 active:scale-96"
+          className="active:scale-96"
           disabled={disabled}
           key={suggestion}
           onPress={() => onSelect(suggestion)}>
-          <Text className="font-sans-bold text-footnote text-accent-foreground">{suggestion}</Text>
+          <GlassSurface variant="chip">
+            <Text
+              className={cn(
+                'font-sans-bold text-footnote text-accent-foreground',
+                disabled && 'opacity-40',
+              )}>
+              {suggestion}
+            </Text>
+          </GlassSurface>
         </Pressable>
       ))}
     </ScrollView>

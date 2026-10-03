@@ -1,20 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  ASSISTANT_HISTORY_LIMIT,
-  ASSISTANT_TURN_MAX_LENGTH,
   bibiPose,
-  conversationHistory,
-  historyBefore,
   isEnvironmentReference,
   primaryReferences,
   referenceLocation,
-  searchingPlaces,
 } from '@/features/assistant/services/assistant-conversation';
-import type {
-  AssistantMessage,
-  AssistantReference,
-} from '@/features/assistant/types/assistant.types';
+import type { AssistantReference } from '@/features/assistant/types/assistant.types';
 
 const casa = { id: 'casa', title: 'Casa' };
 const entrada = { id: 'entrada', title: 'Entrada' };
@@ -29,60 +21,6 @@ const aparadorReference: AssistantReference = {
   ...aparador,
   path: [casa, entrada, aparador],
 };
-
-describe('conversationHistory', () => {
-  it('maps user and assistant messages to turns', () => {
-    const messages: AssistantMessage[] = [
-      { id: '1', kind: 'user', text: 'Onde tá a chave?' },
-      { id: '2', kind: 'assistant', text: 'No aparador.', references: [] },
-    ];
-
-    expect(conversationHistory(messages)).toEqual([
-      { role: 'user', content: 'Onde tá a chave?' },
-      { role: 'assistant', content: 'No aparador.' },
-    ]);
-  });
-
-  it('drops failed questions together with their errors', () => {
-    const messages: AssistantMessage[] = [
-      { id: '1', kind: 'user', text: 'Onde tá a chave?' },
-      { id: '2', kind: 'error', text: 'Falhou', prompt: 'Onde tá a chave?' },
-      { id: '3', kind: 'user', text: 'E o passaporte?' },
-    ];
-
-    expect(conversationHistory(messages)).toEqual([{ role: 'user', content: 'E o passaporte?' }]);
-  });
-
-  it('keeps only the latest turns and trims long ones', () => {
-    const messages: AssistantMessage[] = Array.from({ length: 14 }, (_, index) => ({
-      id: String(index),
-      kind: 'user',
-      text: index === 13 ? 'x'.repeat(ASSISTANT_TURN_MAX_LENGTH + 10) : `pergunta ${index}`,
-    }));
-
-    const history = conversationHistory(messages);
-
-    expect(history).toHaveLength(ASSISTANT_HISTORY_LIMIT);
-    expect(history[0]?.content).toBe('pergunta 4');
-    expect(history.at(-1)?.content).toHaveLength(ASSISTANT_TURN_MAX_LENGTH);
-  });
-});
-
-describe('historyBefore', () => {
-  it('returns only the turns before the given message', () => {
-    const messages: AssistantMessage[] = [
-      { id: '1', kind: 'user', text: 'Oi' },
-      { id: '2', kind: 'assistant', text: 'Oi!', references: [] },
-      { id: '3', kind: 'user', text: 'Onde tá a chave?' },
-      { id: '4', kind: 'error', text: 'Falhou', prompt: 'Onde tá a chave?' },
-    ];
-
-    expect(historyBefore(messages, '3')).toEqual([
-      { role: 'user', content: 'Oi' },
-      { role: 'assistant', content: 'Oi!' },
-    ]);
-  });
-});
 
 describe('primaryReferences', () => {
   it('hides references that are ancestors of another reference', () => {
@@ -134,11 +72,5 @@ describe('bibiPose', () => {
 
   it('shows the latest reaction', () => {
     expect(bibiPose({ ...idle, reaction: 'achou', typing: true })).toBe('achou');
-  });
-});
-
-describe('searchingPlaces', () => {
-  it('removes blanks and duplicates', () => {
-    expect(searchingPlaces(['Quarto', ' ', 'Sala', 'Quarto'])).toEqual(['Quarto', 'Sala']);
   });
 });

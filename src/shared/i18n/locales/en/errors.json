@@ -39,6 +39,7 @@
     "user-not-found": "We couldn't find this account.",
     "validation-error": "Review the information and try again.",
     "network-error": "No connection to the server. Check your internet and try again.",
-    "unknown-error": "The operation could not be completed."
+    "unknown-error": "The operation could not be completed.",
+    "assistant-rate-limited": "You have asked too many questions. Wait a moment and try again."
   }
 }

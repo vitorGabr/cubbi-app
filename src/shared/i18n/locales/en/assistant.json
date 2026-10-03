@@ -6,18 +6,14 @@
   },
   "intro": "Hi! I'm Bibi, your home assistant. Ask me where anything is, or what's stored somewhere.",
   "status": {
-    "online": "Online",
-    "listening": "Reading…",
     "searching": "Searching…",
-    "found": "Found it!",
-    "error": "Couldn't answer"
+    "thinking": "Thinking…",
+    "answering": "Answering…"
   },
   "back": "Back",
-  "clear": "Clear",
+  "newChat": "New chat",
   "placeholder": "Ask Bibi…",
   "send": "Send question",
-  "searchingIn": "Searching in {{place}}…",
-  "searchingInventory": "Searching your things…",
   "retry": "Try again",
   "openItem": "View item",
   "openEnvironment": "View space",

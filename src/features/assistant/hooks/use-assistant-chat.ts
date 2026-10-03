@@ -1,105 +1,87 @@
-import { useMutation } from '@tanstack/react-query';
-import { randomUUID } from 'expo-crypto';
-import { useEffect, useRef, useState } from 'react';
+import { useChat } from '@ai-sdk/react';
+import { useEffect, useState } from 'react';
 
+import { assistantChatTransport } from '@/features/assistant/services/apis/assistant-chat-transport';
 import {
-  conversationHistory,
-  historyBefore,
-} from '@/features/assistant/services/assistant-conversation';
-import { sendAssistantMessage } from '@/features/assistant/services/apis/send-assistant-message';
+  hasContent,
+  messageReferences,
+  withoutLastTurn,
+  withoutPartialAnswer,
+} from '@/features/assistant/services/assistant-chat-messages';
+import { ASSISTANT_MESSAGE_MAX_LENGTH } from '@/features/assistant/services/assistant-conversation';
 import type {
-  AssistantMessage,
-  AssistantTurn,
+  AssistantStatus,
+  AssistantUIMessage,
   BibiReaction,
 } from '@/features/assistant/types/assistant.types';
-import { getApiErrorMessage } from '@/shared/services/api-error';
+import { t } from '@/shared/i18n/translate';
+import { ApiRequestError, getApiErrorMessage } from '@/shared/services/api-error';
 
 const REACTION_DURATION_MS = 2_600;
 
 export function useAssistantChat() {
-  const [messages, setMessages] = useState<AssistantMessage[]>([]);
-  const [reaction, setReaction] = useState<BibiReaction | null>(null);
-  const conversation = useRef(0);
-  const mutation = useMutation({ mutationFn: sendAssistantMessage });
+  const [processing, setProcessing] = useState<AssistantStatus>('thinking');
+  const [failure, setFailure] = useState<string | null>(null);
+  const [found, setFound] = useState(false);
+  const { messages, status, sendMessage, regenerate, setMessages } = useChat<AssistantUIMessage>({
+    transport: assistantChatTransport,
+    onData: (part) => {
+      if (part.type === 'data-status') setProcessing(part.data);
+    },
+    onError: (error) => setFailure(failureMessage(error)),
+    onFinish: ({ message, isAbort, isError, finishReason }) => {
+      if (isAbort || isError) return;
+      if (finishReason === 'stop') setFound(messageReferences(message).length > 0);
+      else setFailure(failureMessage());
+    },
+  });
+  const pending = status === 'submitted' || status === 'streaming';
+  const visibleMessages = (failure ? withoutPartialAnswer(messages) : messages).filter(hasContent);
+  const reaction: BibiReaction | null = failure ? 'alerta' : found ? 'achou' : null;
 
   useEffect(() => {
-    if (!reaction) {
-      return;
-    }
-    const timer = setTimeout(() => setReaction(null), REACTION_DURATION_MS);
+    if (!found) return;
+    const timer = setTimeout(() => setFound(false), REACTION_DURATION_MS);
     return () => clearTimeout(timer);
-  }, [reaction]);
+  }, [found]);
 
-  function ask(prompt: string, history: AssistantTurn[]): void {
-    const current = conversation.current;
-    setReaction(null);
-    mutation.mutate(
-      { message: prompt, history },
-      {
-        onSuccess: (reply) => {
-          if (current !== conversation.current) {
-            return;
-          }
-          setMessages((list) => [
-            ...list,
-            {
-              id: randomUUID(),
-              kind: 'assistant',
-              text: reply.message,
-              references: reply.references,
-            },
-          ]);
-          setReaction(reply.references.length > 0 ? 'achou' : null);
-        },
-        onError: (error) => {
-          if (current !== conversation.current) {
-            return;
-          }
-          setMessages((list) => [
-            ...list,
-            { id: randomUUID(), kind: 'error', text: getApiErrorMessage(error), prompt },
-          ]);
-          setReaction('alerta');
-        },
-      },
-    );
+  function begin(): void {
+    setProcessing('thinking');
+    setFailure(null);
+    setFound(false);
   }
 
   function send(text: string): boolean {
     const prompt = text.trim();
-    if (prompt.length === 0 || mutation.isPending) {
+    if (pending || prompt.length === 0 || prompt.length > ASSISTANT_MESSAGE_MAX_LENGTH) {
       return false;
     }
-    const history = conversationHistory(messages);
-    setMessages((list) => [...list, { id: randomUUID(), kind: 'user', text: prompt }]);
-    ask(prompt, history);
+    if (failure) setMessages(withoutLastTurn);
+    begin();
+    void sendMessage({ text: prompt });
     return true;
   }
 
-  function retry(errorId: string): void {
-    const index = messages.findIndex((message) => message.id === errorId);
-    const failed = messages[index];
-    const question = messages[index - 1];
-    if (mutation.isPending || failed?.kind !== 'error' || question?.kind !== 'user') {
-      return;
-    }
-    setMessages((list) => list.filter((message) => message.id !== errorId));
-    ask(failed.prompt, historyBefore(messages, question.id));
-  }
-
-  function clear(): void {
-    conversation.current += 1;
-    mutation.reset();
-    setMessages([]);
-    setReaction(null);
+  function retry(): void {
+    if (pending) return;
+    begin();
+    void regenerate();
   }
 
   return {
-    messages,
+    messages: visibleMessages,
+    pending,
+    processing,
+    failure,
     reaction,
-    pending: mutation.isPending,
+    showProcessing: pending && visibleMessages.at(-1)?.role !== 'assistant',
     send,
     retry,
-    clear,
   };
+}
+
+function failureMessage(error?: Error): string {
+  return error instanceof ApiRequestError
+    ? getApiErrorMessage(error)
+    : t('errors:codes.assistant-unavailable');
 }

@@ -31,11 +31,10 @@ export function BibiBubble({ text }: BubbleTextProps) {
 }
 
 type ErrorBubbleProps = BubbleTextProps & {
-  disabled: boolean;
   onRetry: () => void;
 };
 
-export function ErrorBubble({ text, disabled, onRetry }: ErrorBubbleProps) {
+export function ErrorBubble({ text, onRetry }: ErrorBubbleProps) {
   const { t } = useTranslation(['assistant']);
 
   return (
@@ -43,7 +42,6 @@ export function ErrorBubble({ text, disabled, onRetry }: ErrorBubbleProps) {
       <Text className="font-sans-medium text-subhead leading-5.5 text-foreground">{text}</Text>
       <Button
         className="self-start"
-        disabled={disabled}
         icon="refresh"
         label={t('assistant:retry')}
         size="sm"

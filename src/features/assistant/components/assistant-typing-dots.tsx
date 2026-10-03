@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useReducedMotion,
@@ -44,6 +45,7 @@ function TypingDot({ delay }: { delay: number }) {
         ),
       ),
     );
+    return () => cancelAnimation(progress);
   }, [delay, progress, reducedMotion]);
 
   const style = useAnimatedStyle(() => ({
