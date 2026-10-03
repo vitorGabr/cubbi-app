@@ -68,6 +68,10 @@ function AssistantConversation({ onClear }: { onClear: () => void }) {
     started: chat.messages.length > 0,
   });
 
+  function followLatest(): void {
+    if (followMessages.current) listRef.current?.scrollToEnd({ animated: false });
+  }
+
   function submit(value: string): void {
     if (chat.send(value)) {
       followMessages.current = true;
@@ -106,9 +110,8 @@ function AssistantConversation({ onClear }: { onClear: () => void }) {
             ) : null
           }
           ListHeaderComponent={<BibiBubble text={t('assistant:intro')} />}
-          onContentSizeChange={() => {
-            if (followMessages.current) listRef.current?.scrollToEnd({ animated: false });
-          }}
+          onContentSizeChange={followLatest}
+          onLayout={followLatest}
           onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
             followMessages.current =
               contentSize.height - layoutMeasurement.height - contentOffset.y <
