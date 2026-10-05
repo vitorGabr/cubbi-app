@@ -1,4 +1,6 @@
 export const apiErrorCodes = [
+  'assistant-rate-limited',
+  'assistant-unavailable',
   'bad-request',
   'conflict',
   'forbidden',

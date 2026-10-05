@@ -1,7 +1,7 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { CreateEnvironmentRow } from '@/features/nodes/components/create-environment-row';
 import {
@@ -9,15 +9,13 @@ import {
   EnvironmentChoiceCard,
 } from '@/features/nodes/components/environment-choice-card';
 import { EnvironmentQuickCreate } from '@/features/nodes/components/environment-quick-create';
-import { EnvironmentRow } from '@/features/nodes/components/environment-row';
 import { LocationBreadcrumbs } from '@/features/nodes/components/location-breadcrumbs';
 import { LocationRow } from '@/features/nodes/components/location-row';
+import { LocationSearchResults } from '@/features/nodes/components/location-search-results';
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
-import { nodeSearchQueryOptions } from '@/features/nodes/hooks/node.query-options';
 import { useNodeChildrenQuery, useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { useNodePathQuery } from '@/features/nodes/hooks/use-node-path-query';
-import { itemCountLabel } from '@/features/nodes/services/environment';
-import { isWithin, trailLabel, trailOf } from '@/features/nodes/services/location-trail';
+import { trailLabel, trailOf } from '@/features/nodes/services/location-trail';
 import type { Node, NodeListItem, NodePathItem } from '@/features/nodes/types/node.types';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
@@ -30,20 +28,15 @@ import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 type LocationBrowserProps = {
   selectedId: string;
   onChange: (trail: NodePathItem[]) => void;
-  excludeId?: string;
-  layout: 'grid' | 'list';
 };
 
-const SEARCH_DEBOUNCE_MS = 300;
-
-export function LocationBrowser({ selectedId, onChange, excludeId, layout }: LocationBrowserProps) {
+export function LocationBrowser({ selectedId, onChange }: LocationBrowserProps) {
   const { t } = useTranslation(['nodes', 'common']);
   const queryClient = useQueryClient();
   const [initialId] = useState(selectedId);
   const initialPath = useNodePathQuery(initialId);
   const [chosenTrail, setChosenTrail] = useState<NodePathItem[] | null>(null);
   const [text, setText] = useState('');
-  const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
 
   const initialUnavailable = initialPath.isError || isWaitingForNetwork(initialPath);
@@ -51,12 +44,6 @@ export function LocationBrowser({ selectedId, onChange, excludeId, layout }: Loc
   const current = trail?.at(-1);
   const rootsQuery = useRootNodesQuery();
   const childrenQuery = useNodeChildrenQuery(current?.id);
-  const searchQuery = useQuery(nodeSearchQueryOptions(query, queryClient));
-
-  useEffect(() => {
-    const handle = setTimeout(() => setQuery(text.trim()), SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(handle);
-  }, [text]);
 
   function navigate(next: NodePathItem[]): void {
     setChosenTrail(next);
@@ -67,7 +54,6 @@ export function LocationBrowser({ selectedId, onChange, excludeId, layout }: Loc
   function open(node: Node | NodeListItem, nextTrail: NodePathItem[]): void {
     queryClient.setQueryData<Node>(nodeKeys.detail(node.id), (cached) => cached ?? node);
     setText('');
-    setQuery('');
     navigate(nextTrail);
   }
 
@@ -79,9 +65,8 @@ export function LocationBrowser({ selectedId, onChange, excludeId, layout }: Loc
     return <LoadingState label={t('nodes:location.loading')} />;
   }
 
-  const searching = text.trim().length > 0;
   const levelQuery = current ? childrenQuery : rootsQuery;
-  const visibleNodes = (levelQuery.data ?? []).filter((node) => !isWithin(node, excludeId));
+  const visibleNodes = levelQuery.data ?? [];
 
   return (
     <View className="gap-3.5">
@@ -93,30 +78,13 @@ export function LocationBrowser({ selectedId, onChange, excludeId, layout }: Loc
         onClear={() => setText('')}
       />
 
-      {searching ? (
-        <SearchLevel
-          excludeId={excludeId}
-          isLoading={text.trim() !== query || searchQuery.isPending}
-          query={text.trim()}
-          results={searchQuery.data?.data ?? []}
-          onOpen={(node) => open(node, trailOf(node))}
-        />
+      {text.trim() ? (
+        <LocationSearchResults text={text} onOpen={(node) => open(node, trailOf(node))} />
       ) : (
         <>
           <LocationBreadcrumbs trail={trail} onNavigate={navigate} />
 
-          {current ? <SelectedPlace title={current.title} trail={trail} /> : null}
-
-          {current ? (
-            <SectionTitle
-              title={t('nodes:location.inside', { title: current.title })}
-              variant="overline"
-            />
-          ) : (
-            <Text className="px-1 font-sans text-footnote text-muted-foreground">
-              {t('nodes:location.chooseEnvironmentHint')}
-            </Text>
-          )}
+          <LevelHeading trail={trail} />
 
           {isFirstLoad(levelQuery) ? (
             <LoadingState label={t('nodes:location.loading')} />
@@ -135,7 +103,7 @@ export function LocationBrowser({ selectedId, onChange, excludeId, layout }: Loc
                 </Text>
               ) : null}
             </View>
-          ) : layout === 'grid' ? (
+          ) : (
             <View className="flex-row flex-wrap gap-3">
               {visibleNodes.map((node) => (
                 <EnvironmentChoiceCard
@@ -150,12 +118,6 @@ export function LocationBrowser({ selectedId, onChange, excludeId, layout }: Loc
                 <CreateEnvironmentCard className="w-[47%] grow" onPress={() => setCreating(true)} />
               )}
             </View>
-          ) : (
-            <View className="gap-1">
-              {visibleNodes.map((node) => (
-                <EnvironmentRow key={node.id} node={node} onPress={() => openFromLevel(node)} />
-              ))}
-            </View>
           )}
 
           {creating ? (
@@ -165,13 +127,42 @@ export function LocationBrowser({ selectedId, onChange, excludeId, layout }: Loc
               onCreated={(node) => open(node, [...trail, { id: node.id, title: node.title }])}
             />
           ) : current ? (
-            <CreatePlaceRow title={current.title} onPress={() => setCreating(true)} />
-          ) : layout === 'list' ? (
-            <CreateEnvironmentRow className="mt-1" onPress={() => setCreating(true)} />
+            <CreateEnvironmentRow
+              hint={t('nodes:location.createInsideHint')}
+              label={t('nodes:location.createInside', { title: current.title })}
+              onPress={() => setCreating(true)}
+            />
           ) : null}
         </>
       )}
     </View>
+  );
+}
+
+type LevelHeadingProps = {
+  trail: readonly NodePathItem[];
+};
+
+function LevelHeading({ trail }: LevelHeadingProps) {
+  const { t } = useTranslation(['nodes', 'common']);
+  const current = trail.at(-1);
+
+  if (!current) {
+    return (
+      <Text className="px-1 font-sans text-footnote text-muted-foreground">
+        {t('nodes:location.chooseEnvironmentHint')}
+      </Text>
+    );
+  }
+
+  return (
+    <>
+      <SelectedPlace title={current.title} trail={trail} />
+      <SectionTitle
+        title={t('nodes:location.inside', { title: current.title })}
+        variant="overline"
+      />
+    </>
   );
 }
 
@@ -214,74 +205,5 @@ function SelectedPlace({ title, trail }: SelectedPlaceProps) {
         />
       </View>
     </Card>
-  );
-}
-
-type CreatePlaceRowProps = {
-  title: string;
-  onPress: () => void;
-};
-
-function CreatePlaceRow({ title, onPress }: CreatePlaceRowProps) {
-  const { t } = useTranslation(['nodes', 'common']);
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      className="flex-row items-center gap-3 rounded-lg border-[1.5px] border-dashed border-border-strong px-3 py-1.5 active:bg-secondary"
-      onPress={onPress}>
-      <Icon3D name="caixa-aberta" size={44} />
-      <View className="min-w-0 flex-1">
-        <Text className="font-sans-bold text-subhead text-primary" numberOfLines={1}>
-          {t('nodes:location.createInside', { title })}
-        </Text>
-        <Text className="font-sans text-footnote text-muted-foreground" numberOfLines={1}>
-          {t('nodes:location.createInsideHint')}
-        </Text>
-      </View>
-      <AppIcon colorClassName="accent-primary" name="add" size={20} strokeWidth={2.4} />
-    </Pressable>
-  );
-}
-
-type SearchLevelProps = {
-  query: string;
-  results: NodeListItem[];
-  isLoading: boolean;
-  excludeId?: string;
-  onOpen: (node: NodeListItem) => void;
-};
-
-function SearchLevel({ query, results, isLoading, excludeId, onOpen }: SearchLevelProps) {
-  const { t } = useTranslation(['nodes', 'common']);
-  const visible = results.filter((node) => !isWithin(node, excludeId));
-
-  if (isLoading) {
-    return <LoadingState label={t('nodes:search.searching')} />;
-  }
-
-  if (visible.length === 0) {
-    return (
-      <Text className="px-3 py-4 text-center font-sans text-sm text-muted-foreground">
-        {t('nodes:location.noMatch', { query })}
-      </Text>
-    );
-  }
-
-  return (
-    <View className="gap-1">
-      {visible.map((node) => (
-        <LocationRow
-          key={node.id}
-          node={node}
-          subtitle={
-            node.ancestors.length > 0
-              ? trailLabel(node.ancestors)
-              : itemCountLabel(node.childrenCount)
-          }
-          onPress={() => onOpen(node)}
-        />
-      ))}
-    </View>
   );
 }

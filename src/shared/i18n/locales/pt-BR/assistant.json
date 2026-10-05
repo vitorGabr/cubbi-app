@@ -1,0 +1,27 @@
+{
+  "name": "Bibi",
+  "entry": {
+    "title": "Pergunte à Bibi",
+    "description": "Ela lembra onde você guardou cada coisa."
+  },
+  "intro": "Oi! Eu sou a Bibi, sua assistente da casa. Me pergunta onde tá qualquer coisa, ou o que tem guardado em algum lugar.",
+  "status": {
+    "searching": "Procurando…",
+    "thinking": "Pensando…",
+    "answering": "Respondendo…"
+  },
+  "back": "Voltar",
+  "newChat": "Nova conversa",
+  "placeholder": "Pergunte à Bibi…",
+  "send": "Enviar pergunta",
+  "retry": "Tentar de novo",
+  "openItem": "Ver item",
+  "openEnvironment": "Ver ambiente",
+  "suggestions": {
+    "whereIs": "Onde está {{item}}?",
+    "whatsIn": "O que tem guardado em {{place}}?",
+    "organize": "Como posso organizar {{place}}?",
+    "documents": "Onde guardei meus documentos?",
+    "tips": "Me dá uma dica de organização"
+  }
+}

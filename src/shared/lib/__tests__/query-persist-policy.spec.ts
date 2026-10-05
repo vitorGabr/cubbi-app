@@ -13,12 +13,12 @@ function query(
 }
 
 describe('cacheBuster', () => {
-  it('muda quando chega um update OTA, mesmo com a versão nativa igual', () => {
-    expect(cacheBuster('2.0.2', 'update-a')).not.toBe(cacheBuster('2.0.2', 'update-b'));
+  it('muda quando a versão nativa muda', () => {
+    expect(cacheBuster('2.0.2')).not.toBe(cacheBuster('2.0.3'));
   });
 
-  it('muda quando a versão nativa muda', () => {
-    expect(cacheBuster('2.0.2', null)).not.toBe(cacheBuster('2.0.3', null));
+  it('se mantém estável entre execuções da mesma versão nativa', () => {
+    expect(cacheBuster('2.0.2')).toBe(cacheBuster('2.0.2'));
   });
 });
 

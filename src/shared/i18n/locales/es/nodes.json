@@ -216,7 +216,6 @@
     "retryPhotos": "Intentar de nuevo"
   },
   "itemIconPicker": {
-    "chooseIcon": "Elige el ícono del objeto",
     "sheetTitle": "Elegir ícono",
     "useIcon": "Usar este ícono",
     "searchPlaceholder": "Buscar ícono",
@@ -464,5 +463,10 @@
       "namePlaceholder": "Ej.: Cajón de arriba, Caja azul",
       "nameRequired": "Ponle un nombre al lugar."
     }
+  },
+  "locationPicker": {
+    "moveTitle": "Mover a",
+    "storeIn": "Guardar en {{title}}",
+    "alreadyHere": "El objeto ya está aquí"
   }
 }

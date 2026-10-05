@@ -1,0 +1,27 @@
+{
+  "name": "Bibi",
+  "entry": {
+    "title": "Ask Bibi",
+    "description": "She remembers where you put everything."
+  },
+  "intro": "Hi! I'm Bibi, your home assistant. Ask me where anything is, or what's stored somewhere.",
+  "status": {
+    "searching": "Searching…",
+    "thinking": "Thinking…",
+    "answering": "Answering…"
+  },
+  "back": "Back",
+  "newChat": "New chat",
+  "placeholder": "Ask Bibi…",
+  "send": "Send question",
+  "retry": "Try again",
+  "openItem": "View item",
+  "openEnvironment": "View space",
+  "suggestions": {
+    "whereIs": "Where is {{item}}?",
+    "whatsIn": "What's stored in {{place}}?",
+    "organize": "How can I organize {{place}}?",
+    "documents": "Where did I put my documents?",
+    "tips": "Give me an organizing tip"
+  }
+}

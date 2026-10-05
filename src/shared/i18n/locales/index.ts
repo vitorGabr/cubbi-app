@@ -9,6 +9,7 @@ import ptBRUi from '@/shared/i18n/locales/pt-BR/ui.json';
 import ptBRErrors from '@/shared/i18n/locales/pt-BR/errors.json';
 import ptBRDates from '@/shared/i18n/locales/pt-BR/dates.json';
 import ptBRInsights from '@/shared/i18n/locales/pt-BR/insights.json';
+import ptBRAssistant from '@/shared/i18n/locales/pt-BR/assistant.json';
 import enCommon from '@/shared/i18n/locales/en/common.json';
 import enAuth from '@/shared/i18n/locales/en/auth.json';
 import enNodes from '@/shared/i18n/locales/en/nodes.json';
@@ -20,6 +21,7 @@ import enUi from '@/shared/i18n/locales/en/ui.json';
 import enErrors from '@/shared/i18n/locales/en/errors.json';
 import enDates from '@/shared/i18n/locales/en/dates.json';
 import enInsights from '@/shared/i18n/locales/en/insights.json';
+import enAssistant from '@/shared/i18n/locales/en/assistant.json';
 import esCommon from '@/shared/i18n/locales/es/common.json';
 import esAuth from '@/shared/i18n/locales/es/auth.json';
 import esNodes from '@/shared/i18n/locales/es/nodes.json';
@@ -31,6 +33,7 @@ import esUi from '@/shared/i18n/locales/es/ui.json';
 import esErrors from '@/shared/i18n/locales/es/errors.json';
 import esDates from '@/shared/i18n/locales/es/dates.json';
 import esInsights from '@/shared/i18n/locales/es/insights.json';
+import esAssistant from '@/shared/i18n/locales/es/assistant.json';
 
 export const namespaces = [
   'common',
@@ -44,6 +47,7 @@ export const namespaces = [
   'errors',
   'dates',
   'insights',
+  'assistant',
 ] as const;
 
 export type Namespace = (typeof namespaces)[number];
@@ -61,6 +65,7 @@ export const resources = {
     errors: ptBRErrors,
     dates: ptBRDates,
     insights: ptBRInsights,
+    assistant: ptBRAssistant,
   },
   en: {
     common: enCommon,
@@ -74,6 +79,7 @@ export const resources = {
     errors: enErrors,
     dates: enDates,
     insights: enInsights,
+    assistant: enAssistant,
   },
   es: {
     common: esCommon,
@@ -87,5 +93,6 @@ export const resources = {
     errors: esErrors,
     dates: esDates,
     insights: esInsights,
+    assistant: esAssistant,
   },
 } as const;

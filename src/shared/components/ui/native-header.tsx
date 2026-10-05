@@ -20,6 +20,7 @@ export type HeaderMenu = NodeMenu & {
 
 type NativeHeaderProps = {
   title?: string;
+  titleView?: ReactElement;
   large?: boolean;
   hideBack?: boolean;
   left?: ReactElement;
@@ -31,6 +32,7 @@ type NativeHeaderProps = {
 
 export function NativeHeader({
   title = '',
+  titleView,
   large = false,
   hideBack = false,
   left,
@@ -48,6 +50,7 @@ export function NativeHeader({
       <Stack.Screen
         options={{
           title,
+          headerTitle: titleView ? () => titleView : undefined,
           headerLargeTitle: large,
           ...(hideBack ? { headerBackVisible: false, gestureEnabled: false } : null),
         }}

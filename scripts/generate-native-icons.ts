@@ -40,6 +40,7 @@ const LUCIDE_ICONS: LucideIconSpec[] = [
   { output: 'ellipsis-vertical', lucide: 'ellipsis-vertical', strokeWidth: 2 },
   { output: 'x', lucide: 'x', strokeWidth: 2 },
   { output: 'chevron-left', lucide: 'chevron-left', strokeWidth: 2 },
+  { output: 'square-pen', lucide: 'square-pen', strokeWidth: 2 },
 ];
 
 mkdirSync(OUTPUT_DIR, { recursive: true });

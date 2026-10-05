@@ -4,39 +4,38 @@ import { Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useItemActions } from '@/features/nodes/hooks/use-item-actions';
-import { useMoveNodeMutation } from '@/features/nodes/hooks/use-move-node-mutation';
 import { useNodeActions } from '@/features/nodes/hooks/use-node-actions';
 import { useDeleteNodeImageMutation } from '@/features/nodes/hooks/use-node-image-mutations';
 import { useNodeChildrenQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { usePhotoGate } from '@/features/nodes/hooks/use-photo-gate';
 import { parentTrail } from '@/features/nodes/services/location-trail';
+import { openLocationPicker } from '@/features/nodes/services/open-location-picker';
 import { openItemPhotos } from '@/features/nodes/services/open-item-photos';
 import type { NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 const INLINE_NOTE_MAX_LENGTH = 48;
 
-export function useItemDetails(
-  { node, images, history, path }: NodeDetails,
-  onRefresh: () => void,
-) {
+export function useItemDetails({ node, images, history, path }: NodeDetails) {
   const { t } = useTranslation(['nodes', 'common']);
   const insets = useSafeAreaInsets();
   const gate = usePhotoGate();
   const environmentQuery = useNodeQuery(node.parentId ?? undefined);
   const childrenQuery = useNodeChildrenQuery(node.childrenCount > 0 ? node.id : undefined);
-  const moveMutation = useMoveNodeMutation(node.id, node.parentId);
   const deleteImageMutation = useDeleteNodeImageMutation(node.id, node.parentId);
-  const [pickerVisible, setPickerVisible] = useState(false);
   const [remindRequest, setRemindRequest] = useState(0);
   const { nodeMenu, nodeActionsSheet } = useNodeActions();
   const { itemMenu, itemActionsSheet } = useItemActions({
     node,
     photoCount: images.length,
     onManagePhotos: () => openItemPhotos('manage', node, images),
-    onMove: () => setPickerVisible(true),
+    onMove: openMovePicker,
     onRemind: requestReminder,
   });
+
+  function openMovePicker(): void {
+    openLocationPicker({ nodeId: node.id, currentId: node.parentId ?? undefined });
+  }
 
   function requestReminder(): void {
     setRemindRequest((current) => current + 1);
@@ -71,21 +70,6 @@ export function useItemDetails(
   const inlineNote = note.length > 0 && note.length <= INLINE_NOTE_MAX_LENGTH;
   const children = childrenQuery.data ?? [];
 
-  function moveTo(parentId: string): void {
-    setPickerVisible(false);
-    if (!parentId || parentId === node.parentId) {
-      return;
-    }
-    moveMutation.mutate(
-      { parentId },
-      {
-        onSuccess: onRefresh,
-        onError: (error) =>
-          Alert.alert(t('nodes:itemDetails.moveFailed'), getApiErrorMessage(error)),
-      },
-    );
-  }
-
   return {
     addPhotos,
     children,
@@ -100,16 +84,13 @@ export function useItemDetails(
     itemActionsSheet,
     itemMenu,
     location,
-    moveMutation,
-    moveTo,
     node,
     nodeActionsSheet,
     note,
+    openMovePicker,
     nodeMenu,
-    pickerVisible,
     remindRequest,
     requestReminder,
-    setPickerVisible,
   };
 }
 

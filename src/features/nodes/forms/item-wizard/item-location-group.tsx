@@ -38,7 +38,6 @@ export const ItemLocationGroup = withFieldGroup({
             return (
               <View className="gap-3">
                 <LocationBrowser
-                  layout="grid"
                   selectedId={field.state.value}
                   onChange={(trail) => field.handleChange(trail.at(-1)?.id ?? '')}
                 />

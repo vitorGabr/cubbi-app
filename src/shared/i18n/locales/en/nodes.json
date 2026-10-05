@@ -216,7 +216,6 @@
     "retryPhotos": "Try again"
   },
   "itemIconPicker": {
-    "chooseIcon": "Choose the item icon",
     "sheetTitle": "Choose icon",
     "useIcon": "Use this icon",
     "searchPlaceholder": "Search icons",
@@ -459,5 +458,10 @@
       "namePlaceholder": "E.g. Top drawer, Blue box",
       "nameRequired": "Give the place a name."
     }
+  },
+  "locationPicker": {
+    "moveTitle": "Move to",
+    "storeIn": "Store in {{title}}",
+    "alreadyHere": "The item is already here"
   }
 }

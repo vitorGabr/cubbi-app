@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
+import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Bell from 'lucide-react-native/icons/bell';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Camera from 'lucide-react-native/icons/camera';
@@ -47,6 +48,7 @@ import CircleDollarSign from 'lucide-react-native/icons/circle-dollar-sign';
 import Palette from 'lucide-react-native/icons/palette';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import Sparkles from 'lucide-react-native/icons/sparkles';
+import SquarePen from 'lucide-react-native/icons/square-pen';
 import Star from 'lucide-react-native/icons/star';
 import Tag from 'lucide-react-native/icons/tag';
 import Type from 'lucide-react-native/icons/type';
@@ -58,6 +60,7 @@ import { withUniwind } from 'uniwind';
 export type AppIconName =
   | 'add'
   | 'add-circle'
+  | 'arrow-up'
   | 'back'
   | 'bell'
   | 'calendar'
@@ -88,6 +91,7 @@ export type AppIconName =
   | 'more'
   | 'moon'
   | 'more-vertical'
+  | 'new-chat'
   | 'person'
   | 'refresh'
   | 'restore'
@@ -119,6 +123,7 @@ type AppIconProps = {
 const icons: Record<AppIconName, LucideIcon> = {
   add: Plus,
   'add-circle': CirclePlus,
+  'arrow-up': ArrowUp,
   back: ChevronLeft,
   bell: Bell,
   calendar: CalendarDays,
@@ -149,6 +154,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   more: Ellipsis,
   moon: Moon,
   'more-vertical': EllipsisVertical,
+  'new-chat': SquarePen,
   person: User,
   refresh: RefreshCw,
   restore: RotateCcw,

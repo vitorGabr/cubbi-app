@@ -9,6 +9,7 @@
     "default": "Você atingiu um limite do seu plano. Veja sua assinatura para liberar mais."
   },
   "codes": {
+    "assistant-unavailable": "A Bibi não conseguiu responder agora. Tente de novo em instantes.",
     "bad-request": "Não foi possível concluir a operação.",
     "conflict": "Os dados mudaram em outro lugar. Atualize a tela e tente de novo.",
     "forbidden": "Você não tem permissão para realizar esta ação.",
@@ -38,6 +39,7 @@
     "user-not-found": "Não encontramos esta conta.",
     "validation-error": "Revise os dados informados e tente novamente.",
     "network-error": "Sem conexão com o servidor. Verifique sua internet e tente novamente.",
-    "unknown-error": "Não foi possível concluir a operação."
+    "unknown-error": "Não foi possível concluir a operação.",
+    "assistant-rate-limited": "Você fez muitas perguntas. Aguarde um pouco e tente novamente."
   }
 }
