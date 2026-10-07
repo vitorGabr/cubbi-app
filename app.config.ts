@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
 const PROJECT_ID = '8bbad51b-65e6-4f3f-9212-019d0e81a167';
-const VERSION = '2.0.3';
+const VERSION = '2.0.4';
 const WEB_DOMAINS = ['www.cubbi.site', 'cubbi.site'];
 const EMAIL_SIGN_IN_PATH = '/entrar';
 const NATIVE_LOCALES = {

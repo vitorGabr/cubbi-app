@@ -13,7 +13,7 @@ export function PaywallBenefits({ benefits }: { benefits: string[] }) {
             colorClassName="accent-accent-foreground"
             name="check"
             size={12}
-            strokeWidth={2.2}
+            strokeWidth={3}
           />
           <Text className="font-sans-bold text-footnote text-accent-foreground">{benefit}</Text>
         </View>

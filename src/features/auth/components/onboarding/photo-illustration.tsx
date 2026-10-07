@@ -109,7 +109,7 @@ export function PhotoIllustration({ active }: OnboardingIllustrationProps) {
             <AppIcon
               colorClassName="accent-accent-foreground"
               name="check"
-              size={13}
+              size={12}
               strokeWidth={3}
             />
             <Text className="font-sans-bold text-xs text-accent-foreground">

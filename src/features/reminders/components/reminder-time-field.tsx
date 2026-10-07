@@ -55,7 +55,7 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
         disabled={disabled}
         onPress={open}>
         <View className="h-10 w-10 items-center justify-center rounded-md bg-accent">
-          <AppIcon colorClassName="accent-primary" name="clock" size={19} />
+          <AppIcon colorClassName="accent-primary" name="clock" size={20} />
         </View>
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-subhead text-foreground">

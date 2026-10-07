@@ -81,7 +81,7 @@ function PhotoCamera() {
             <AppIcon
               color="#FFFFFF"
               name={camera.flash === 'off' ? 'flash-off' : 'flash'}
-              size={15}
+              size={16}
             />
             <Text className="font-sans-bold text-footnote text-white">{camera.flashLabel}</Text>
           </Pressable>

@@ -59,7 +59,7 @@ export function AddPropertyRow({ label, onPress }: AddPropertyRowProps) {
       className="min-h-11 flex-row items-center gap-3 py-2 active:opacity-70"
       onPress={onPress}>
       <View className="h-8 w-8 items-center justify-center rounded-sm border-[1.5px] border-dashed border-border-strong">
-        <AppIcon colorClassName="accent-primary" name="add" size={15} />
+        <AppIcon colorClassName="accent-primary" name="add" size={16} />
       </View>
       <Text className="font-sans-bold text-subhead text-primary">{label}</Text>
     </Pressable>

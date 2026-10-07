@@ -57,7 +57,6 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
         label: t('nodes:environments.actions.edit'),
         description: t('nodes:environments.actions.editDescription'),
         icon: 'edit',
-        icon3D: 'lapis',
         symbol: 'pencil',
         onPress: () => {
           close();
@@ -69,7 +68,6 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
         label: t('nodes:environments.actions.trash'),
         description: t('nodes:environments.actions.trashDescription'),
         icon: 'delete',
-        icon3D: 'lixeira',
         symbol: 'trash',
         destructive: true,
         pending: trashMutation.isPending,

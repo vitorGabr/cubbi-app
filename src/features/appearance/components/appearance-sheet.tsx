@@ -66,7 +66,7 @@ export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
                 <AppIcon
                   colorClassName={selected ? 'accent-accent-foreground' : 'accent-foreground'}
                   name={OPTION_ICONS[option]}
-                  size={21}
+                  size={20}
                 />
               </View>
               <View className="min-w-0 flex-1">

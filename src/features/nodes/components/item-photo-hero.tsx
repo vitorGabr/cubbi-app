@@ -186,7 +186,12 @@ export function ItemPhotoHero({
                     <PremiumBadge />
                   ) : (
                     <View className="absolute -right-1.5 -top-1.5 h-5.5 w-5.5 items-center justify-center rounded-full border-2 border-white bg-primary">
-                      <AppIcon color="#FFFFFF" name="add" size={12} strokeWidth={3} />
+                      <AppIcon
+                        colorClassName="accent-primary-foreground"
+                        name="add"
+                        size={12}
+                        strokeWidth={3}
+                      />
                     </View>
                   )}
                 </Pressable>

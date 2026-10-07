@@ -53,7 +53,7 @@ export function ItemPhotosRow({ node, images }: ItemPhotosRowProps) {
           {summary}
         </Text>
       </View>
-      <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={18} />
+      <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
     </Card>
   );
 }

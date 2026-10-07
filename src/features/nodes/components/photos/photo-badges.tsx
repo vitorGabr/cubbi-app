@@ -53,7 +53,7 @@ export function RemoveBadge({ size = 'md' }: { size?: BadgeSize }) {
         size === 'sm' ? 'h-[22px] w-[22px] border-2 border-white' : 'h-7 w-7',
       )}
       pointerEvents="none">
-      <AppIcon color="#FFFFFF" name="close" size={size === 'sm' ? 11 : 14} strokeWidth={3} />
+      <AppIcon color="#FFFFFF" name="close" size={size === 'sm' ? 12 : 16} strokeWidth={3} />
     </View>
   );
 }

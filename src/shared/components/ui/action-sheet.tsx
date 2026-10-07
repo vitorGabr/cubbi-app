@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
 import { Sheet } from '@/shared/components/ui/sheet';
 import { useSheet } from '@/shared/hooks/use-sheet';
 import { Spinner } from '@/shared/components/ui/spinner';
@@ -14,7 +13,6 @@ export type ActionSheetItem = {
   label: string;
   description?: string;
   icon: AppIconName;
-  icon3D?: Icon3DName;
   symbol?: SFSymbol;
   destructive?: boolean;
   pending?: boolean;
@@ -90,12 +88,8 @@ export function ActionSheet({ visible, title, subtitle, items, onClose }: Action
                 )}>
                 {item.pending ? (
                   <Spinner colorClassName={tint} size="sm" />
-                ) : item.icon3D ? (
-                  <View className={cn(inactive && 'opacity-50')}>
-                    <Icon3D name={item.icon3D} size={40} />
-                  </View>
                 ) : (
-                  <AppIcon colorClassName={tint} name={item.icon} size={21} />
+                  <AppIcon colorClassName={tint} name={item.icon} size={20} />
                 )}
               </View>
               <View className="min-w-0 flex-1">

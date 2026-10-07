@@ -4,7 +4,6 @@ import { View } from 'react-native';
 
 import type { ItemDetailsState } from '@/features/nodes/hooks/use-item-details';
 import { Button } from '@/shared/components/ui/button';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
 
 type ItemDetailsActionsProps = Pick<ItemDetailsState, 'node'> & {
@@ -21,7 +20,7 @@ export function ItemDetailsActions({ node, paddingBottom, onMove }: ItemDetailsA
       <Button
         className="flex-1"
         label={t('nodes:itemDetails.move')}
-        leading={<Icon3D name="localizacao" size={22} />}
+        icon="location"
         onPress={onMove}
       />
       <IconButton

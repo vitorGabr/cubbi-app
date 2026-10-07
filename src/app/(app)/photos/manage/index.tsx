@@ -158,13 +158,13 @@ export default function PhotoManagerRoute() {
             <Button
               className="flex-1"
               label={t('nodes:photos.manage.takePhoto')}
-              leading={<Icon3D name="camera" size={26} />}
+              icon="camera"
               onPress={addFromCamera}
             />
             <Button
               className="w-29.5"
               label={t('nodes:photos.manage.gallery')}
-              leading={<Icon3D name="galeria-de-imagens" size={24} />}
+              icon="gallery"
               variant="secondary"
               onPress={() => void addFromGallery()}
             />

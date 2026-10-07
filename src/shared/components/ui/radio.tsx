@@ -35,7 +35,7 @@ export function Radio({ selected, variant = 'check', className }: RadioProps) {
         <AppIcon
           colorClassName="accent-primary-foreground"
           name="check"
-          size={13}
+          size={12}
           strokeWidth={3}
         />
       ) : null}

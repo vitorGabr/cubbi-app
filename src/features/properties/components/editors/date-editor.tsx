@@ -104,7 +104,7 @@ export function DateEditor({
         <AppIcon
           colorClassName="accent-muted-foreground-2"
           name={pickerVisible ? 'chevron-down' : 'chevron-right'}
-          size={14}
+          size={16}
         />
       </Pressable>
 

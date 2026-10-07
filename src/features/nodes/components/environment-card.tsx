@@ -38,12 +38,7 @@ export function EnvironmentCard({ node, menu }: EnvironmentCardProps) {
         <View className="flex-row items-start justify-between">
           <Icon3D name={environmentIconOf(node)} size={56} />
           <View className="pt-5">
-            <AppIcon
-              colorClassName="accent-brand"
-              name="chevron-right"
-              size={14}
-              strokeWidth={2.4}
-            />
+            <AppIcon colorClassName="accent-brand" name="chevron-right" size={16} />
           </View>
         </View>
         <View>

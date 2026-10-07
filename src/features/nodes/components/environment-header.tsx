@@ -9,14 +9,16 @@ import {
 } from '@/features/nodes/services/environment';
 import type { Node } from '@/features/nodes/types/node.types';
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
-import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
+import { NavIcon } from '@/shared/components/ui/nav-icon';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
 import { hasNativeHeader } from '@/shared/lib/native-header';
+
+const SEARCH_ICON_SIZE = 32;
 
 type EnvironmentHeaderProps = {
   environment: Node;
@@ -70,7 +72,11 @@ export function EnvironmentHeader({ environment, menu, onSearch }: EnvironmentHe
           accessibilityRole="search"
           className="h-12 flex-row items-center gap-3 rounded-md bg-input px-4 active:bg-surface-tertiary"
           onPress={onSearch}>
-          <AppIcon colorClassName="accent-muted-foreground-2" name="search" size={20} />
+          <NavIcon
+            name="search"
+            size={SEARCH_ICON_SIZE}
+            tintColorClassName="accent-muted-foreground-2"
+          />
           <Text className="font-sans-medium text-subhead text-muted-foreground-2">
             {t('nodes:environments.header.searchHere')}
           </Text>

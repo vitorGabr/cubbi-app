@@ -87,21 +87,21 @@ export default function MoreScreen() {
           <SectionTitle title={t('settings:more.organization')} variant="overline" />
           <ListGroup>
             <ListRow
-              icon3d="sofa"
+              icon="sofa"
               title={t('settings:more.myEnvironments')}
               value={environmentsCount !== undefined ? String(environmentsCount) : undefined}
               onPress={() => router.push('/environments')}
             />
             <ListDivider />
             <ListRow
-              icon3d="etiqueta"
+              icon="tag"
               title={t('settings:more.allItems')}
               value={itemsCount !== undefined ? String(itemsCount) : undefined}
               onPress={() => router.push('/items')}
             />
             <ListDivider />
             <ListRow
-              icon3d="resumo-da-casa"
+              icon="chart"
               title={t('settings:more.insights')}
               onPress={() => router.push('/insights')}
             />

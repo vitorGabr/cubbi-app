@@ -59,8 +59,8 @@ export function PaywallUsageCard({ usage }: { usage: PaywallUsage }) {
           <AppIcon
             colorClassName="accent-muted-foreground-2"
             name="add"
-            size={13}
-            strokeWidth={2.2}
+            size={12}
+            strokeWidth={3}
           />
           <Text className="font-sans-bold text-xs text-muted-foreground-2" numberOfLines={1}>
             {t('subscriptions:usageCard.locked')}

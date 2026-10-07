@@ -27,7 +27,7 @@ export function CreateEnvironmentRow({
       )}
       onPress={onPress}>
       <View className="h-11 w-11 items-center justify-center rounded-md bg-accent">
-        <AppIcon colorClassName="accent-primary" name="add" size={22} strokeWidth={2.4} />
+        <AppIcon colorClassName="accent-primary" name="add" size={22} />
       </View>
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-subhead text-primary" numberOfLines={1}>

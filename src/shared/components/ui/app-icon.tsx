@@ -4,18 +4,17 @@ import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Bell from 'lucide-react-native/icons/bell';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Camera from 'lucide-react-native/icons/camera';
+import ChartColumn from 'lucide-react-native/icons/chart-column';
 import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import CirclePlus from 'lucide-react-native/icons/circle-plus';
+import CircleAlert from 'lucide-react-native/icons/circle-alert';
 import CircleQuestionMark from 'lucide-react-native/icons/circle-question-mark';
 import Clock from 'lucide-react-native/icons/clock';
 import CloudOff from 'lucide-react-native/icons/cloud-off';
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
 import EllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
-import Eye from 'lucide-react-native/icons/eye';
-import EyeOff from 'lucide-react-native/icons/eye-off';
 import Folder from 'lucide-react-native/icons/folder';
 import House from 'lucide-react-native/icons/house';
 import Images from 'lucide-react-native/icons/images';
@@ -23,7 +22,6 @@ import Lock from 'lucide-react-native/icons/lock';
 import LogOut from 'lucide-react-native/icons/log-out';
 import Mail from 'lucide-react-native/icons/mail';
 import MapPin from 'lucide-react-native/icons/map-pin';
-import MapPinXInside from 'lucide-react-native/icons/map-pin-x-inside';
 import Moon from 'lucide-react-native/icons/moon';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Plus from 'lucide-react-native/icons/plus';
@@ -48,6 +46,7 @@ import CircleDollarSign from 'lucide-react-native/icons/circle-dollar-sign';
 import Palette from 'lucide-react-native/icons/palette';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import Sparkles from 'lucide-react-native/icons/sparkles';
+import Sofa from 'lucide-react-native/icons/sofa';
 import SquarePen from 'lucide-react-native/icons/square-pen';
 import Star from 'lucide-react-native/icons/star';
 import Tag from 'lucide-react-native/icons/tag';
@@ -59,12 +58,13 @@ import { withUniwind } from 'uniwind';
 
 export type AppIconName =
   | 'add'
-  | 'add-circle'
+  | 'alert'
   | 'arrow-up'
   | 'back'
   | 'bell'
   | 'calendar'
   | 'camera'
+  | 'chart'
   | 'check'
   | 'chevron-down'
   | 'chevron-right'
@@ -75,8 +75,6 @@ export type AppIconName =
   | 'device'
   | 'edit'
   | 'email'
-  | 'eye'
-  | 'eye-off'
   | 'flash'
   | 'flash-off'
   | 'flip-camera'
@@ -85,7 +83,6 @@ export type AppIconName =
   | 'help'
   | 'home'
   | 'location'
-  | 'location-alert'
   | 'lock'
   | 'logout'
   | 'more'
@@ -106,6 +103,7 @@ export type AppIconName =
   | 'money'
   | 'palette'
   | 'shield'
+  | 'sofa'
   | 'sparkles'
   | 'star'
   | 'tag'
@@ -122,12 +120,13 @@ type AppIconProps = {
 
 const icons: Record<AppIconName, LucideIcon> = {
   add: Plus,
-  'add-circle': CirclePlus,
+  alert: CircleAlert,
   'arrow-up': ArrowUp,
   back: ChevronLeft,
   bell: Bell,
   calendar: CalendarDays,
   camera: Camera,
+  chart: ChartColumn,
   check: Check,
   'chevron-down': ChevronDown,
   'chevron-right': ChevronRight,
@@ -138,8 +137,6 @@ const icons: Record<AppIconName, LucideIcon> = {
   device: Smartphone,
   edit: Pencil,
   email: Mail,
-  eye: Eye,
-  'eye-off': EyeOff,
   flash: Zap,
   'flash-off': ZapOff,
   'flip-camera': SwitchCamera,
@@ -148,7 +145,6 @@ const icons: Record<AppIconName, LucideIcon> = {
   help: CircleQuestionMark,
   home: House,
   location: MapPin,
-  'location-alert': MapPinXInside,
   lock: Lock,
   logout: LogOut,
   more: Ellipsis,
@@ -169,6 +165,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   money: CircleDollarSign,
   palette: Palette,
   shield: ShieldCheck,
+  sofa: Sofa,
   sparkles: Sparkles,
   star: Star,
   tag: Tag,

@@ -23,7 +23,7 @@ export function OpenMailAppCard() {
           {t('auth:openMailApp.hint')}
         </Text>
       </View>
-      <AppIcon colorClassName="accent-muted-foreground" name="chevron-right" size={16} />
+      <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
     </Pressable>
   );
 }
