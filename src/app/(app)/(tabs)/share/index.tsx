@@ -8,7 +8,7 @@ import { RefreshControl, ScrollView } from 'react-native';
 import {
   useActiveBorrowedLoans,
   useActiveLentLoans,
-} from '@/features/loans/components/share-loan-sections';
+} from '@/features/loans/hooks/use-active-loans';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { ShareEmptyState } from '@/features/sharing/components/share-empty-state';
 import { SharedByMeSections } from '@/features/sharing/components/shared-by-me-sections';
@@ -18,62 +18,51 @@ import {
   sharesQueryOptions,
 } from '@/features/sharing/hooks/share.query-options';
 import { useCreateShare } from '@/features/sharing/hooks/use-create-share';
-import { ErrorState } from '@/shared/components/feedback/error-state';
-import { LoadingState } from '@/shared/components/feedback/loading-state';
-import { OfflineState } from '@/shared/components/feedback/offline-state';
+import { QueryGate } from '@/shared/components/feedback/query-gate';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { SegmentedControl } from '@/shared/components/ui/segmented-control';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
-import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
-import type { Share, ShareInvitePreview } from '@/features/sharing/types/share.types';
+import type { Share, ShareInvitePreview, ShareList } from '@/features/sharing/types/share.types';
 
 type ShareTab = 'mine' | 'withMe';
 
 export default function ShareScreen() {
   const { t } = useTranslation('sharing');
-  const { session } = useAuthSession();
   const sharesQuery = useQuery(sharesQueryOptions());
   const invitesQuery = useQuery(myInvitesQueryOptions());
+
+  return (
+    <QueryGate
+      background="inset"
+      header={<ScreenHeader title={t('title')} variant="plain" />}
+      query={sharesQuery}
+      waitFor={[invitesQuery]}>
+      {(shares) => (
+        <ShareContent
+          invites={invitesQuery.data ?? []}
+          shares={shares}
+          onRefresh={() => Promise.all([sharesQuery.refetch(), invitesQuery.refetch()])}
+        />
+      )}
+    </QueryGate>
+  );
+}
+
+type ShareContentProps = {
+  shares: ShareList;
+  invites: readonly ShareInvitePreview[];
+  onRefresh: () => Promise<unknown>;
+};
+
+function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
+  const { t } = useTranslation('sharing');
+  const { session } = useAuthSession();
   const create = useCreateShare();
   const lentLoans = useActiveLentLoans();
   const borrowedLoans = useActiveBorrowedLoans();
-  const pullToRefresh = usePullToRefresh(() =>
-    Promise.all([sharesQuery.refetch(), invitesQuery.refetch()]),
-  );
-
-  if (isWaitingForNetwork(sharesQuery)) {
-    return (
-      <Screen background="inset" edges={['top', 'left', 'right']}>
-        <StatusBar style="auto" />
-        <ScreenHeader title={t('title')} variant="plain" />
-        <OfflineState />
-      </Screen>
-    );
-  }
-
-  if (isFirstLoad(sharesQuery) || isFirstLoad(invitesQuery)) {
-    return (
-      <Screen background="inset" edges={['top', 'left', 'right']}>
-        <StatusBar style="auto" />
-        <ScreenHeader title={t('title')} variant="plain" />
-        <LoadingState />
-      </Screen>
-    );
-  }
-
-  if (sharesQuery.isError || !sharesQuery.data) {
-    return (
-      <Screen background="inset" edges={['top', 'left', 'right']}>
-        <StatusBar style="auto" />
-        <ScreenHeader title={t('title')} variant="plain" />
-        <ErrorState error={sharesQuery.error} onRetry={() => void sharesQuery.refetch()} />
-      </Screen>
-    );
-  }
-
-  const { owned, joined } = sharesQuery.data;
-  const invites = invitesQuery.data ?? [];
+  const pullToRefresh = usePullToRefresh(onRefresh);
+  const { owned, joined } = shares;
 
   if (
     owned.length === 0 &&

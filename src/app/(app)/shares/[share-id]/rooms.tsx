@@ -4,7 +4,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
-import { ShareDetailGate } from '@/features/sharing/components/share-detail-gate';
 import { ShareRoomRow } from '@/features/sharing/components/share-room-row';
 import { ShareSection } from '@/features/sharing/components/share-section';
 import {
@@ -20,6 +19,7 @@ import {
 import type { Share } from '@/features/sharing/types/share.types';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
+import { QueryGate } from '@/shared/components/feedback/query-gate';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
@@ -29,9 +29,7 @@ export default function ShareRoomsScreen() {
   const { 'share-id': shareId } = useLocalSearchParams<{ 'share-id': string }>();
   const shareQuery = useQuery(shareQueryOptions(shareId));
 
-  return (
-    <ShareDetailGate query={shareQuery}>{(share) => <ShareRooms share={share} />}</ShareDetailGate>
-  );
+  return <QueryGate query={shareQuery}>{(share) => <ShareRooms share={share} />}</QueryGate>;
 }
 
 function ShareRooms({ share }: { share: Share }) {

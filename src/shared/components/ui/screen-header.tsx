@@ -10,7 +10,6 @@ import { cn } from '@/shared/lib/cn';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 
 type ScreenHeaderAction = Omit<HeaderAction, 'icon'> & {
-  /** Ícone compartilhado entre o header nativo e o fallback. Quando presente, o rótulo vira acessibilidade. */
   icon?: NativeIconName & AppIconName;
 };
 
@@ -22,11 +21,6 @@ type ScreenHeaderProps = {
   icon?: AppIconName;
   showBack?: boolean;
   action?: ScreenHeaderAction;
-  /**
-   * Coloca o título na mesma linha da ação. O título grande nativo do iOS sempre fica abaixo da
-   * barra de botões, então aqui o título vai como view à esquerda da barra, como a home faz com a
-   * marca, e a ação segue à direita. No Android o layout `plain` já é assim.
-   */
   inline?: boolean;
   className?: string;
 };
@@ -46,26 +40,21 @@ export function ScreenHeader({
   if (hasNativeHeader) {
     return (
       <>
-        {inline ? (
-          <NativeHeader
-            actions={action ? [action] : undefined}
-            hideBack={!showBack}
-            left={
+        <NativeHeader
+          actions={action ? [action] : undefined}
+          hideBack={!showBack}
+          large={!inline && variant !== 'modal'}
+          title={inline ? undefined : title}
+          left={
+            inline ? (
               <Text
                 className="font-sans-extrabold text-2xl tracking-tighter text-foreground"
                 numberOfLines={1}>
                 {title}
               </Text>
-            }
-          />
-        ) : (
-          <NativeHeader
-            actions={action ? [action] : undefined}
-            hideBack={!showBack}
-            large={variant !== 'modal'}
-            title={title}
-          />
-        )}
+            ) : undefined
+          }
+        />
         {subtitle ? (
           <Text
             className={cn('font-sans text-subhead leading-5.5 text-muted-foreground', className)}>

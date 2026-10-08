@@ -1,17 +1,19 @@
 import MessageCircle from 'lucide-react-native/icons/message-circle';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import type { Edge } from 'react-native-safe-area-context';
 import { withUniwind } from 'uniwind';
 
 import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { LocationShareTarget } from '@/features/sharing/components/location-share-target';
 import { useLocationShare } from '@/features/sharing/hooks/use-location-share';
+import { SheetPlaceholder } from '@/shared/components/feedback/sheet-placeholder';
 import { initialsFor } from '@/shared/components/ui/avatar-utils';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { Screen } from '@/shared/components/ui/screen';
-import { Spinner } from '@/shared/components/ui/spinner';
+import { SheetHeader } from '@/shared/components/ui/sheet-header';
 import { Switch } from '@/shared/components/ui/switch';
 
 const WhatsAppIcon = withUniwind(MessageCircle);
@@ -21,7 +23,7 @@ const PIN_ICON_SIZE = 16;
 
 type LocationShareSheetProps = {
   nodeId: string;
-  edges: ('top' | 'bottom' | 'left' | 'right')[];
+  edges: Edge[];
   onClose: () => void;
 };
 
@@ -32,14 +34,11 @@ export function LocationShareSheet({ nodeId, edges, onClose }: LocationShareShee
 
   return (
     <Screen edges={edges}>
-      <View className="flex-row items-center justify-between pb-3 pt-5">
-        <Text className="min-w-0 flex-1 font-sans-extrabold text-xl text-foreground">
-          {t('requests:share.title')}
-        </Text>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={onClose}>
-          <Text className="font-sans-semibold text-subhead text-primary">{t('common:close')}</Text>
-        </Pressable>
-      </View>
+      <SheetHeader
+        actionLabel={t('common:close')}
+        title={t('requests:share.title')}
+        onAction={onClose}
+      />
 
       {node ? (
         <ScrollView
@@ -114,9 +113,7 @@ export function LocationShareSheet({ nodeId, edges, onClose }: LocationShareShee
           </View>
         </ScrollView>
       ) : (
-        <View className="flex-1 items-center justify-center">
-          <Spinner />
-        </View>
+        <SheetPlaceholder />
       )}
     </Screen>
   );

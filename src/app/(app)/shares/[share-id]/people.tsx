@@ -5,7 +5,6 @@ import { Alert, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
-import { ShareDetailGate } from '@/features/sharing/components/share-detail-gate';
 import { ShareMemberRow } from '@/features/sharing/components/share-member-row';
 import { SharePendingRow } from '@/features/sharing/components/share-pending-row';
 import { ShareRoomRow } from '@/features/sharing/components/share-room-row';
@@ -25,6 +24,7 @@ import { itemsCountLabel, ownerLabel, roleLabel } from '@/features/sharing/servi
 import { isShareOwner } from '@/features/sharing/services/share-participants';
 import type { Share } from '@/features/sharing/types/share.types';
 import { ListGroup, ListRow } from '@/shared/components/ui/list-row';
+import { QueryGate } from '@/shared/components/feedback/query-gate';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { Switch } from '@/shared/components/ui/switch';
@@ -34,9 +34,7 @@ export default function SharePeopleScreen() {
   const { 'share-id': shareId } = useLocalSearchParams<{ 'share-id': string }>();
   const shareQuery = useQuery(shareQueryOptions(shareId));
 
-  return (
-    <ShareDetailGate query={shareQuery}>{(share) => <SharePeople share={share} />}</ShareDetailGate>
-  );
+  return <QueryGate query={shareQuery}>{(share) => <SharePeople share={share} />}</QueryGate>;
 }
 
 function SharePeople({ share }: { share: Share }) {

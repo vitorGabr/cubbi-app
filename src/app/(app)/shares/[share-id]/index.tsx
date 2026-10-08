@@ -9,7 +9,6 @@ import { loansQueryOptions } from '@/features/loans/hooks/loan.query-options';
 import { ActivityPreview } from '@/features/sharing/components/activity-preview';
 import { RequestAskEntry } from '@/features/sharing/components/request-ask-entry';
 import { RequestCard } from '@/features/sharing/components/request-card';
-import { ShareDetailGate } from '@/features/sharing/components/share-detail-gate';
 import { ShareOverviewCards } from '@/features/sharing/components/share-overview-cards';
 import { SharePeopleStrip } from '@/features/sharing/components/share-people-strip';
 import {
@@ -24,6 +23,7 @@ import { houseLoanSummary, latestOpenRequest } from '@/features/sharing/services
 import { roomsCountLabel, shareSummary } from '@/features/sharing/services/share-display';
 import { isShareOwner, shareParticipants } from '@/features/sharing/services/share-participants';
 import type { Share } from '@/features/sharing/types/share.types';
+import { QueryGate } from '@/shared/components/feedback/query-gate';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
@@ -33,9 +33,9 @@ export default function ShareDetailScreen() {
   const shareQuery = useQuery(shareQueryOptions(shareId));
 
   return (
-    <ShareDetailGate query={shareQuery}>
+    <QueryGate query={shareQuery}>
       {(share) => <ShareDetail share={share} onRefresh={() => shareQuery.refetch()} />}
-    </ShareDetailGate>
+    </QueryGate>
   );
 }
 

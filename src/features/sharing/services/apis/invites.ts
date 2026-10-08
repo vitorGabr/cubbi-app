@@ -30,10 +30,6 @@ export async function resendShareInvite(shareId: string, inviteId: string): Prom
   return response.data;
 }
 
-export async function revokeShareInvite(shareId: string, inviteId: string): Promise<void> {
-  await apiClient.delete(`/shares/${shareId}/invites/${inviteId}`);
-}
-
 export async function getMyInvites(): Promise<ShareInvitePreview[]> {
   const response = await apiClient.get<ShareInvitePreview[]>('/invites');
   return response.data;

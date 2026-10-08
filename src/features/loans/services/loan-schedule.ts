@@ -13,7 +13,7 @@ import { sortedCopy } from '@/shared/lib/sorted-copy';
 
 export type DuePreset = 'week' | 'month';
 
-export type GroupedLoans = {
+type GroupedLoans = {
   overdue: Loan[];
   out: Loan[];
   returned: Loan[];

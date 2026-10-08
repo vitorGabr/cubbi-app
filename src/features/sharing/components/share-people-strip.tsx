@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { participantLabel } from '@/features/sharing/services/share-display';
 import type { ShareParticipant } from '@/features/sharing/services/share-participants';
-import { AppIcon } from '@/shared/components/ui/app-icon';
+import { AddAvatar } from '@/shared/components/ui/add-avatar';
 import { Avatar } from '@/shared/components/ui/avatar';
 
 type SharePeopleStripProps = {
@@ -34,9 +34,7 @@ export function SharePeopleStrip({ participants, viewerId, onInvite }: SharePeop
           accessibilityRole="button"
           className="w-14 items-center gap-1.5 active:opacity-70"
           onPress={onInvite}>
-          <View className="h-[54px] w-[54px] items-center justify-center rounded-full border-[1.5px] border-dashed border-border-strong bg-card">
-            <AppIcon colorClassName="accent-primary" name="add" size={22} />
-          </View>
+          <AddAvatar />
           <Text className="font-sans-medium text-footnote text-primary" numberOfLines={1}>
             {t('detail.invite')}
           </Text>

@@ -11,14 +11,14 @@ import { formatShortRelativeDate } from '@/shared/lib/date';
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
 
-function parsePast(value: string, now: Date): Date | null {
+function parseDate(value: string): Date | null {
   const date = parseISO(value);
 
-  return isValid(date) && isValid(now) ? date : null;
+  return isValid(date) ? date : null;
 }
 
 export function formatRequestAge(value: string, now: Date = new Date()): string {
-  const date = parsePast(value, now);
+  const date = parseDate(value);
 
   if (!date) {
     return '';
@@ -43,7 +43,7 @@ export function formatRequestAge(value: string, now: Date = new Date()): string 
 }
 
 export function formatActivityAge(value: string, now: Date = new Date()): string {
-  const date = parsePast(value, now);
+  const date = parseDate(value);
 
   if (!date) {
     return '';

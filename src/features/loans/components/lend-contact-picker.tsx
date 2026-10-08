@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { contactKey, CUSTOM_CONTACT_KEY } from '@/features/loans/hooks/use-lend-form';
 import type { LoanPerson } from '@/features/loans/types/loan.types';
 import { firstNameOf } from '@/features/sharing/services/share-participants';
-import { AppIcon } from '@/shared/components/ui/app-icon';
+import { AddAvatar } from '@/shared/components/ui/add-avatar';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { Input } from '@/shared/components/ui/input';
 import { SectionTitle } from '@/shared/components/ui/section-title';
@@ -54,9 +54,7 @@ export function LendContactPicker({
           label={t('lend.contact')}
           selected={customSelected}
           onPress={() => onSelect(CUSTOM_CONTACT_KEY)}>
-          <View className="h-[54px] w-[54px] items-center justify-center rounded-full border-[1.5px] border-dashed border-border-strong bg-card">
-            <AppIcon colorClassName="accent-primary" name="add" size={22} />
-          </View>
+          <AddAvatar />
         </ContactChip>
       </ScrollView>
       {customSelected ? (

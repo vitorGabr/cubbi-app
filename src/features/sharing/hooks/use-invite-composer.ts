@@ -17,7 +17,7 @@ import type { ShareInvite, ShareRole } from '@/features/sharing/types/share.type
 import { haptics } from '@/shared/lib/haptics';
 import { sortedCopy } from '@/shared/lib/sorted-copy';
 
-export type InviteMode = 'link' | 'email';
+type InviteMode = 'link' | 'email';
 
 type CreatedInvite = {
   signature: string;
@@ -102,16 +102,17 @@ export function useInviteComposer(shareId: string, onSent: () => void) {
     }
   }
 
-  async function sendEmail(): Promise<void> {
-    if (!validEmail) {
-      return;
-    }
-    try {
-      await createInvite.mutateAsync({ role, nodeIds, email: validEmail });
-      haptics.success();
-      onSent();
-    } catch {
-      return;
+  function sendEmail(): void {
+    if (validEmail) {
+      createInvite.mutate(
+        { role, nodeIds, email: validEmail },
+        {
+          onSuccess: () => {
+            haptics.success();
+            onSent();
+          },
+        },
+      );
     }
   }
 

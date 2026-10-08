@@ -20,7 +20,7 @@ import type {
 import { useSubscriptionQuery } from '@/features/subscriptions/hooks/use-subscription-query';
 import { haptics } from '@/shared/lib/haptics';
 
-export type PhotoCatalogPhase = 'capture' | 'analyzing' | 'review';
+type PhotoCatalogPhase = 'capture' | 'analyzing' | 'review';
 
 export function usePhotoCatalog(place: PhotoCatalogPlace) {
   const [photoUri, setPhotoUri] = useState<string>();

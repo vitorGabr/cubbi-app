@@ -2,10 +2,8 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import {
-  BorrowedLoansSection,
-  useActiveBorrowedLoans,
-} from '@/features/loans/components/share-loan-sections';
+import { BorrowedLoansSection } from '@/features/loans/components/share-loan-sections';
+import { useActiveBorrowedLoans } from '@/features/loans/hooks/use-active-loans';
 import { ShareCard } from '@/features/sharing/components/share-card';
 import { ShareReceivedCard } from '@/features/sharing/components/share-received-card';
 import { ShareSection } from '@/features/sharing/components/share-section';

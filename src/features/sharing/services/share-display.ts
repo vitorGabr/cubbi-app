@@ -27,7 +27,7 @@ export function itemsCountLabel(count: number): string {
   return t('sharing:counts.items', { count });
 }
 
-export function peopleCountLabel(count: number): string {
+function peopleCountLabel(count: number): string {
   return t('sharing:counts.people', { count });
 }
 

@@ -10,7 +10,6 @@ import {
   deleteShare,
   removeShareMember,
   resendShareInvite,
-  revokeShareInvite,
   setShareRoom,
   updateShareMember,
 } from '@/features/sharing/services/apis';
@@ -19,7 +18,7 @@ import type {
   ShareRoom,
   UpdateShareMemberInput,
 } from '@/features/sharing/types/share.types';
-import { haptics } from '@/shared/lib/haptics';
+import { haptics, withSuccessHaptic } from '@/shared/lib/haptics';
 
 function invalidateShares(queryClient: QueryClient): Promise<void> {
   return queryClient.invalidateQueries({ queryKey: shareKeys.all });
@@ -30,10 +29,7 @@ export function useCreateShareMutation() {
 
   return useMutation({
     mutationFn: (nodeId: string) => createShare(nodeId),
-    onSuccess: () => {
-      haptics.success();
-      return invalidateShares(queryClient);
-    },
+    onSuccess: withSuccessHaptic(() => invalidateShares(queryClient)),
     onError: haptics.error,
   });
 }
@@ -43,10 +39,7 @@ export function useDeleteShareMutation() {
 
   return useMutation({
     mutationFn: (shareId: string) => deleteShare(shareId),
-    onSuccess: () => {
-      haptics.success();
-      return invalidateShares(queryClient);
-    },
+    onSuccess: withSuccessHaptic(() => invalidateShares(queryClient)),
     onError: haptics.error,
   });
 }
@@ -133,20 +126,9 @@ export function useResendShareInviteMutation(shareId: string) {
 
   return useMutation({
     mutationFn: (inviteId: string) => resendShareInvite(shareId, inviteId),
-    onSuccess: () => {
-      haptics.success();
-      return queryClient.invalidateQueries({ queryKey: shareKeys.invites(shareId) });
-    },
-    onError: haptics.error,
-  });
-}
-
-export function useRevokeShareInviteMutation(shareId: string) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (inviteId: string) => revokeShareInvite(shareId, inviteId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: shareKeys.invites(shareId) }),
+    onSuccess: withSuccessHaptic(() =>
+      queryClient.invalidateQueries({ queryKey: shareKeys.invites(shareId) }),
+    ),
     onError: haptics.error,
   });
 }

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import type { Edge } from 'react-native-safe-area-context';
 
 import { LendContactPicker } from '@/features/loans/components/lend-contact-picker';
 import { LendDuePicker } from '@/features/loans/components/lend-due-picker';
@@ -11,15 +12,16 @@ import { useNodeDetailsQuery } from '@/features/nodes/hooks/use-node-query';
 import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { parentTrail } from '@/features/nodes/services/location-trail';
 import type { NodeDetails } from '@/features/nodes/types/node.types';
+import { SheetPlaceholder } from '@/shared/components/feedback/sheet-placeholder';
 import { FormError } from '@/shared/components/form/form-error';
 import { Button } from '@/shared/components/ui/button';
 import { Screen } from '@/shared/components/ui/screen';
-import { Spinner } from '@/shared/components/ui/spinner';
+import { SheetHeader } from '@/shared/components/ui/sheet-header';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type LendComposerProps = {
   nodeId: string;
-  edges: ('top' | 'bottom' | 'left' | 'right')[];
+  edges: Edge[];
   onClose: () => void;
 };
 
@@ -32,26 +34,15 @@ export function LendComposer({ nodeId, edges, onClose }: LendComposerProps) {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">
-        <View className="flex-row items-center justify-between pb-3 pt-5">
-          <Text className="min-w-0 flex-1 font-sans-extrabold text-xl text-foreground">
-            {t('loans:lend.title')}
-          </Text>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={onClose}>
-            <Text className="font-sans-semibold text-subhead text-primary">
-              {t('common:cancel')}
-            </Text>
-          </Pressable>
-        </View>
+        <SheetHeader
+          actionLabel={t('common:cancel')}
+          title={t('loans:lend.title')}
+          onAction={onClose}
+        />
         {detailsQuery.data ? (
           <LendForm details={detailsQuery.data} onClose={onClose} />
         ) : (
-          <View className="flex-1 items-center justify-center">
-            {detailsQuery.error ? (
-              <FormError message={getApiErrorMessage(detailsQuery.error)} />
-            ) : (
-              <Spinner />
-            )}
-          </View>
+          <SheetPlaceholder error={detailsQuery.error} />
         )}
       </KeyboardAvoidingView>
     </Screen>

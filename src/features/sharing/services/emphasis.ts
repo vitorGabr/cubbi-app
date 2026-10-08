@@ -1,6 +1,6 @@
 export const EMPHASIS_MARK = '\u0000';
 
-export type EmphasisParts = {
+type EmphasisParts = {
   before: string;
   after: string;
 };

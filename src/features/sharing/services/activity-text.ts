@@ -3,13 +3,13 @@ import { firstNameOf } from '@/features/sharing/services/share-participants';
 import type { ShareActivity } from '@/features/sharing/types/share-request.types';
 import { t } from '@/shared/i18n/translate';
 
-export type ActivityText = {
+type ActivityText = {
   before: string;
   subject: string;
   after: string;
 };
 
-export type ActivityPerson = {
+type ActivityPerson = {
   name: string;
   imageUri: string | null;
 };

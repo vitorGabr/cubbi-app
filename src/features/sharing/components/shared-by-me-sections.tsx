@@ -2,10 +2,8 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import {
-  LentLoansSection,
-  useActiveLentLoans,
-} from '@/features/loans/components/share-loan-sections';
+import { LentLoansSection } from '@/features/loans/components/share-loan-sections';
+import { useActiveLentLoans } from '@/features/loans/hooks/use-active-loans';
 import { ShareCard } from '@/features/sharing/components/share-card';
 import { ShareSection } from '@/features/sharing/components/share-section';
 import {

@@ -135,8 +135,6 @@ export function useLendForm({ nodeId, nodeTitle, onDone }: LendFormOptions) {
   };
 }
 
-export type LendFormState = ReturnType<typeof useLendForm>;
-
 type Borrower = { userId: string | null; name: string };
 
 function resolveBorrower(

@@ -1,8 +1,7 @@
 import * as v from 'valibot';
 
 const INVITE_CODE_PATTERN = /^[A-Z0-9-]{4,32}$/;
-const INVITE_LINK_PATTERN =
-  /^(?:https?:\/\/(?:www\.)?cubbi\.site|ondetaapp:\/\/)?\/?c\/([A-Za-z0-9-]+)\/?(?:[?#].*)?$/;
+const INVITE_LINK_PREFIX = /^(?:https?:\/\/(?:www\.)?cubbi\.site|ondetaapp:\/\/)?\/?c\//;
 const emailSchema = v.pipe(v.string(), v.trim(), v.email());
 
 export function inviteCodeFromInput(input: string): string | undefined {
@@ -14,8 +13,8 @@ export function inviteCodeFromInput(input: string): string | undefined {
 }
 
 export function inviteRoute(url: string): string | undefined {
-  const code = INVITE_LINK_PATTERN.exec(url)?.[1];
-  return code ? `/invites/${code.toUpperCase()}` : undefined;
+  const code = INVITE_LINK_PREFIX.test(url) ? inviteCodeFromInput(url) : undefined;
+  return code ? `/invites/${code}` : undefined;
 }
 
 export function inviteDisplayUrl(url: string): string {

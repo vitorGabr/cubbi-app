@@ -6,7 +6,6 @@ export {
   getMyInvites,
   getShareInvites,
   resendShareInvite,
-  revokeShareInvite,
 } from '@/features/sharing/services/apis/invites';
 export {
   createShare,

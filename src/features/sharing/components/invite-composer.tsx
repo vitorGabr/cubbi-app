@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import type { Edge } from 'react-native-safe-area-context';
 
 import { InviteEmailField } from '@/features/sharing/components/invite-email-field';
 import { InviteQrCard } from '@/features/sharing/components/invite-qr-card';
@@ -8,15 +9,16 @@ import { InviteRolePicker } from '@/features/sharing/components/invite-role-pick
 import { InviteRoomPicker } from '@/features/sharing/components/invite-room-picker';
 import { InviteShareTargets } from '@/features/sharing/components/invite-share-targets';
 import { useInviteComposer } from '@/features/sharing/hooks/use-invite-composer';
+import { SheetPlaceholder } from '@/shared/components/feedback/sheet-placeholder';
 import { FormError } from '@/shared/components/form/form-error';
 import { Button } from '@/shared/components/ui/button';
 import { Screen } from '@/shared/components/ui/screen';
-import { Spinner } from '@/shared/components/ui/spinner';
+import { SheetHeader } from '@/shared/components/ui/sheet-header';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type InviteComposerProps = {
   shareId: string;
-  edges: ('top' | 'bottom' | 'left' | 'right')[];
+  edges: Edge[];
   onClose: () => void;
 };
 
@@ -33,16 +35,11 @@ export function InviteComposer({ shareId, edges, onClose }: InviteComposerProps)
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">
-        <View className="flex-row items-center justify-between pb-3 pt-5">
-          <Text className="min-w-0 flex-1 font-sans-extrabold text-xl text-foreground">
-            {t(`invites:invite.title.${share?.kind ?? 'home'}`)}
-          </Text>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={onClose}>
-            <Text className="font-sans-semibold text-subhead text-primary">
-              {t('common:cancel')}
-            </Text>
-          </Pressable>
-        </View>
+        <SheetHeader
+          actionLabel={t('common:cancel')}
+          title={t(`invites:invite.title.${share?.kind ?? 'home'}`)}
+          onAction={onClose}
+        />
 
         {share ? (
           <ScrollView
@@ -87,9 +84,7 @@ export function InviteComposer({ shareId, edges, onClose }: InviteComposerProps)
             <FormError message={error ? getApiErrorMessage(error) : undefined} />
           </ScrollView>
         ) : (
-          <View className="flex-1 items-center justify-center">
-            {error ? <FormError message={getApiErrorMessage(error)} /> : <Spinner />}
-          </View>
+          <SheetPlaceholder error={error} />
         )}
 
         <View className="pb-2 pt-2">

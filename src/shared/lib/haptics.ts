@@ -14,3 +14,12 @@ export const haptics = {
     play(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)),
   error: (): void => play(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)),
 };
+
+export function withSuccessHaptic<Args extends unknown[], Result>(
+  run: (...args: Args) => Result,
+): (...args: Args) => Result {
+  return (...args) => {
+    haptics.success();
+    return run(...args);
+  };
+}

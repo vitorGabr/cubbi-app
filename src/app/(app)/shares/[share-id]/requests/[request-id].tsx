@@ -5,7 +5,6 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
-import { ShareDetailGate } from '@/features/sharing/components/share-detail-gate';
 import { RequestReplyBar } from '@/features/sharing/components/request-reply-bar';
 import { RequestThread } from '@/features/sharing/components/request-thread';
 import {
@@ -24,6 +23,7 @@ import { openLocationPicker } from '@/features/nodes/services/open-location-pick
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { OfflineState } from '@/shared/components/feedback/offline-state';
+import { QueryGate } from '@/shared/components/feedback/query-gate';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
@@ -37,11 +37,11 @@ export default function ShareRequestScreen() {
   const shareQuery = useQuery(shareQueryOptions(shareId));
 
   return (
-    <ShareDetailGate query={shareQuery}>
+    <QueryGate query={shareQuery}>
       {(share) => (
         <ShareRequestLoader focusReply={reply === '1'} requestId={requestId} share={share} />
       )}
-    </ShareDetailGate>
+    </QueryGate>
   );
 }
 

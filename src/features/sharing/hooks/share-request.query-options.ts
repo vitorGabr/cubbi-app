@@ -7,7 +7,7 @@ import {
   getShareRequests,
 } from '@/features/sharing/services/apis/requests';
 
-export const SHARE_ACTIVITY_PREVIEW_LIMIT = 3;
+const SHARE_ACTIVITY_PREVIEW_LIMIT = 3;
 export const SHARE_ACTIVITY_LIMIT = 50;
 
 export const shareRequestKeys = {

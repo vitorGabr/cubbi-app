@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import type { Edge } from 'react-native-safe-area-context';
 
 import { useCreateShareRequestMutation } from '@/features/sharing/hooks/use-share-request-mutations';
 import type { ShareRequest } from '@/features/sharing/types/share-request.types';
@@ -8,13 +9,14 @@ import { FormError } from '@/shared/components/form/form-error';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { Screen } from '@/shared/components/ui/screen';
+import { SheetHeader } from '@/shared/components/ui/sheet-header';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 const QUESTION_MAX_LENGTH = 200;
 
 type RequestAskFormProps = {
   shareId: string;
-  edges: ('top' | 'bottom' | 'left' | 'right')[];
+  edges: Edge[];
   onClose: () => void;
   onCreated: (request: ShareRequest) => void;
 };
@@ -36,16 +38,11 @@ export function RequestAskForm({ shareId, edges, onClose, onCreated }: RequestAs
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">
-        <View className="flex-row items-center justify-between pb-3 pt-5">
-          <Text className="min-w-0 flex-1 font-sans-extrabold text-xl text-foreground">
-            {t('requests:ask.title')}
-          </Text>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={onClose}>
-            <Text className="font-sans-semibold text-subhead text-primary">
-              {t('common:cancel')}
-            </Text>
-          </Pressable>
-        </View>
+        <SheetHeader
+          actionLabel={t('common:cancel')}
+          title={t('requests:ask.title')}
+          onAction={onClose}
+        />
 
         <View className="flex-1 gap-3 pt-1">
           <Input

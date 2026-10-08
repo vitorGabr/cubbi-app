@@ -36,8 +36,6 @@ export function RequestReplyBar({
   return (
     <View
       className="flex-row items-center gap-2.5 border-t border-border-soft bg-card px-4 pt-2.5"
-      // O fundo branco precisa cobrir a área do home indicator; sem a borda `bottom` do Screen,
-      // a barra assume o inset por conta própria.
       style={{ paddingBottom: keyboardVisible ? 10 : Math.max(insets.bottom, 10) }}>
       <View className="h-12 min-w-0 flex-1 flex-row items-center rounded-full bg-secondary pl-4 pr-1.5">
         <TextInput
