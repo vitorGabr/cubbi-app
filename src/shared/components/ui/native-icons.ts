@@ -5,6 +5,7 @@ export const nativeIcons = {
   close: require('@/assets/native-icons/x.png'),
   'more-vertical': require('@/assets/native-icons/ellipsis-vertical.png'),
   'new-chat': require('@/assets/native-icons/square-pen.png'),
+  add: require('@/assets/native-icons/plus.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type NativeIconName = keyof typeof nativeIcons;

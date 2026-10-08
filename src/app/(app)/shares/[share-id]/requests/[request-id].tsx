@@ -118,7 +118,7 @@ function ShareRequestView({ share, request, focusReply }: ShareRequestViewProps)
   }
 
   return (
-    <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right', 'bottom']}>
+    <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

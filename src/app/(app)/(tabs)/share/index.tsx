@@ -117,7 +117,8 @@ export default function ShareScreen() {
         }
         showsVerticalScrollIndicator={false}>
         <ScreenHeader
-          action={{ label: t('new'), onPress: create.open }}
+          action={{ label: t('new'), icon: 'add', onPress: create.open }}
+          inline
           title={t('title')}
           variant="plain"
         />

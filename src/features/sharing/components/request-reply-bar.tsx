@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Button } from '@/shared/components/ui/button';
+import { useKeyboardVisible } from '@/shared/hooks/use-keyboard-visible';
 import { cn } from '@/shared/lib/cn';
 
 const REPLY_MAX_LENGTH = 1000;
@@ -27,10 +29,16 @@ export function RequestReplyBar({
   onResolve,
 }: RequestReplyBarProps) {
   const { t } = useTranslation('requests');
+  const insets = useSafeAreaInsets();
+  const keyboardVisible = useKeyboardVisible();
   const canSend = value.trim().length > 0 && !replying;
 
   return (
-    <View className="flex-row items-center gap-2.5 border-t border-border-soft bg-card px-4 py-2.5">
+    <View
+      className="flex-row items-center gap-2.5 border-t border-border-soft bg-card px-4 pt-2.5"
+      // O fundo branco precisa cobrir a área do home indicator; sem a borda `bottom` do Screen,
+      // a barra assume o inset por conta própria.
+      style={{ paddingBottom: keyboardVisible ? 10 : Math.max(insets.bottom, 10) }}>
       <View className="h-12 min-w-0 flex-1 flex-row items-center rounded-full bg-secondary pl-4 pr-1.5">
         <TextInput
           accessibilityLabel={t('request.replyPlaceholder')}
