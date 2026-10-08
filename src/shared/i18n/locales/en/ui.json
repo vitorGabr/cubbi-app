@@ -37,12 +37,6 @@
     "lembrete": "Reminder",
     "resumo-da-casa": "Home summary"
   },
-  "tabBar": {
-    "home": "Home",
-    "add": "Add",
-    "share": "Share",
-    "more": "More"
-  },
   "splash": {
     "loading": "LOADING"
   },

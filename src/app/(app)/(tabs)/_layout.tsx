@@ -7,9 +7,9 @@ import { fonts } from '@/shared/design/theme';
 import { supportsLiquidGlass } from '@/shared/lib/native-header';
 
 export default function TabsLayout() {
-  const { t } = useTranslation(['nodes', 'ui', 'common']);
+  const { t } = useTranslation('nodes');
   const primaryColor = useCSSVariable('--color-primary') as string;
-  const addLabel = t('nodes:tabs.add');
+  const addLabel = t('tabs.add');
 
   const addTrigger = (
     <NativeTabs.Trigger
@@ -27,7 +27,7 @@ export default function TabsLayout() {
     <NativeTabs labelStyle={{ fontFamily: fonts.semibold }} tintColor={primaryColor}>
       <NativeTabs.Trigger name="(home)">
         <NativeTabs.Trigger.Icon md="home" sf={{ default: 'house', selected: 'house.fill' }} />
-        <NativeTabs.Trigger.Label>{t('nodes:tabs.home')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t('tabs.home')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="share">
@@ -35,7 +35,7 @@ export default function TabsLayout() {
           md="group"
           sf={{ default: 'person.2', selected: 'person.2.fill' }}
         />
-        <NativeTabs.Trigger.Label>{t('ui:tabBar.share')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t('tabs.share')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       {supportsLiquidGlass ? null : addTrigger}
@@ -45,7 +45,7 @@ export default function TabsLayout() {
           md="more_horiz"
           sf={{ default: 'ellipsis.circle', selected: 'ellipsis.circle.fill' }}
         />
-        <NativeTabs.Trigger.Label>{t('nodes:tabs.more')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t('tabs.more')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
       {supportsLiquidGlass ? addTrigger : null}
