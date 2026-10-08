@@ -13,7 +13,7 @@ export function CoverBadge({ size = 'md' }: { size?: BadgeSize }) {
       className={cn(
         'absolute bg-primary',
         size === 'sm'
-          ? 'bottom-[3px] left-[3px] rounded-full px-1.25 py-0.5'
+          ? 'bottom-0.75 left-0.75 rounded-full px-1.25 py-0.5'
           : 'bottom-2.5 left-2.5 rounded-full px-2 py-1',
       )}
       pointerEvents="none">
@@ -50,7 +50,7 @@ export function RemoveBadge({ size = 'md' }: { size?: BadgeSize }) {
     <View
       className={cn(
         'items-center justify-center rounded-full bg-camera-ink',
-        size === 'sm' ? 'h-[22px] w-[22px] border-2 border-white' : 'h-7 w-7',
+        size === 'sm' ? 'h-5.5 w-5.5 border-2 border-white' : 'h-7 w-7',
       )}
       pointerEvents="none">
       <AppIcon color="#FFFFFF" name="close" size={size === 'sm' ? 12 : 16} strokeWidth={3} />

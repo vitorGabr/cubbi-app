@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test';
 
 import {
   FEATURED_ITEM_ICONS,
+  guessItemIcon,
   ITEM_ICON_CATEGORIES,
   ITEM_ICONS,
   isItemIconName,
@@ -86,5 +87,31 @@ describe('catálogo de ícones do cadastro', () => {
         expect(itemIconCategoryLabel(category).length).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('ícone sugerido pelo nome', () => {
+  afterEach(() => {
+    setLocalePreference('pt-BR');
+  });
+
+  it('reconhece o item pelo nome do ícone, mesmo no singular', () => {
+    expect(guessItemIcon('Pilha AA')).toBe('pilhas');
+    expect(guessItemIcon('Documentos pessoais')).toBe('documentos');
+    expect(guessItemIcon('Tesoura sem ponta')).toBe('tesoura');
+  });
+
+  it('usa as sugestões de nome quando o ícone não aparece no título', () => {
+    expect(guessItemIcon('Furadeira de impacto')).toBe('caixa-de-ferramentas');
+    expect(guessItemIcon('Casaco de inverno')).toBe('cabide');
+  });
+
+  it('não confunde palavras curtas parecidas', () => {
+    expect(guessItemIcon('Casaco')).not.toBe('chave');
+  });
+
+  it('cai na caixa quando nada combina', () => {
+    expect(guessItemIcon('Vaso de flores')).toBe('caixa-aberta');
+    expect(guessItemIcon('')).toBe('caixa-aberta');
   });
 });

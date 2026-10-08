@@ -11,6 +11,7 @@ import {
   getPhotoSession,
   updatePhotoSession,
 } from '@/features/nodes/services/photo-session';
+import { haptics } from '@/shared/lib/haptics';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 /**
@@ -82,10 +83,13 @@ export function usePhotoFlow(sessionId: string | undefined, mode: PhotoFlowMode)
       updatePhotoSession(current.id, { savedImages: result.savedImages, photos: result.photos });
 
       if (result.failures.length === 0) {
+        haptics.success();
         leave();
       } else if (hitPhotoLimit(result)) {
+        haptics.warning();
         openPhotosPaywall();
       } else {
+        haptics.error();
         Alert.alert(
           t('nodes:photos.someFailedTitle'),
           getApiErrorMessage(result.failures[0]?.error),
@@ -96,6 +100,7 @@ export function usePhotoFlow(sessionId: string | undefined, mode: PhotoFlowMode)
         );
       }
     } catch (error) {
+      haptics.error();
       Alert.alert(t('nodes:photos.saveFailed'), getApiErrorMessage(error));
     }
   }

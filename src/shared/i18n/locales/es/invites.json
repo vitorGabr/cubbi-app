@@ -1,0 +1,88 @@
+{
+  "title": "Invitaciones",
+  "invite": {
+    "title": {
+      "home": "Invitar a la casa",
+      "room": "Invitar al ambiente"
+    },
+    "linkLabel": "Enlace de invitación",
+    "linkPending": "El enlace se crea al compartir",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "targets": {
+      "whatsapp": "WhatsApp",
+      "email": "Correo",
+      "qr": "Código QR"
+    },
+    "role": {
+      "title": "La persona puede",
+      "editor": "Editar",
+      "viewer": "Solo ver",
+      "hint": {
+        "home": {
+          "editor": "Añadir, mover y editar elementos en los ambientes elegidos.",
+          "viewer": "Ver los elementos de los ambientes elegidos sin cambiar nada."
+        },
+        "room": {
+          "editor": "Añadir, mover y editar elementos en este ambiente.",
+          "viewer": "Ver los elementos de este ambiente sin cambiar nada."
+        }
+      }
+    },
+    "rooms": {
+      "title": "Ambientes que verá",
+      "empty": "Elige al menos un ambiente para invitar."
+    },
+    "email": {
+      "label": "Correo de la persona",
+      "placeholder": "nombre@correo.com",
+      "useLink": "Usar enlace de invitación"
+    },
+    "send": "Enviar invitación",
+    "message": "Te invité a {{title}} en cubbi. Entra por aquí: {{url}}",
+    "qr": {
+      "caption": "Pide a la persona que apunte la cámara del celular.",
+      "close": "Ocultar código QR"
+    }
+  },
+  "code": {
+    "title": "Tengo un código de invitación",
+    "description": "Escribe el código o pega el enlace que recibiste.",
+    "label": "Código o enlace de invitación",
+    "placeholder": "SOUZA-48K2",
+    "continue": "Continuar",
+    "invalid": "Revisa el código e inténtalo de nuevo."
+  },
+  "preview": {
+    "invitedBy": "{{name}} te invitó a",
+    "stats": {
+      "rooms": "ambientes",
+      "items": "elementos",
+      "people": "personas"
+    },
+    "bullets": {
+      "editor": "Podrás añadir, mover y editar elementos.",
+      "viewer": "Podrás ver los elementos sin cambiar nada.",
+      "private": "Tus elementos personales siguen siendo solo tuyos."
+    },
+    "join": {
+      "home": "Entrar en la casa",
+      "room": "Entrar en el ambiente"
+    },
+    "open": {
+      "home": "Abrir casa",
+      "room": "Abrir ambiente"
+    },
+    "alreadyMember": "Ya formas parte de este compartido.",
+    "notNow": "Ahora no",
+    "close": "Cerrar",
+    "notFound": {
+      "title": "Invitación no encontrada",
+      "description": "Revisa el código o pide una invitación nueva a quien te invitó."
+    },
+    "unavailable": {
+      "title": "Invitación no disponible",
+      "description": "Esta invitación expiró o ya no es válida. Pide una nueva a quien te invitó."
+    }
+  }
+}

@@ -11,6 +11,8 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { Spinner } from '@/shared/components/ui/spinner';
+import { cn } from '@/shared/lib/cn';
 import { formatShortRelativeDate } from '@/shared/lib/date';
 
 type ItemRowProps = {
@@ -19,11 +21,19 @@ type ItemRowProps = {
   showDate?: boolean;
   href: Href;
   menu?: NodeMenu;
+  deleting?: boolean;
 };
 
 const THUMBNAIL_SIZE = 40;
 
-export function ItemRow({ node, subtitle, showDate = true, href, menu }: ItemRowProps) {
+export function ItemRow({
+  node,
+  subtitle,
+  showDate = true,
+  href,
+  menu,
+  deleting = false,
+}: ItemRowProps) {
   const { t } = useTranslation(['nodes', 'common']);
   return (
     <ContextMenu
@@ -34,7 +44,12 @@ export function ItemRow({ node, subtitle, showDate = true, href, menu }: ItemRow
       <Pressable
         accessibilityLabel={t('nodes:items.open', { title: node.title })}
         accessibilityRole="button"
-        className="min-h-14.5 flex-row items-center gap-3 px-4 py-2 active:bg-secondary">
+        accessibilityState={{ busy: deleting, disabled: deleting }}
+        className={cn(
+          'min-h-14.5 flex-row items-center gap-3 px-4 py-2 active:bg-secondary',
+          deleting && 'opacity-40',
+        )}
+        disabled={deleting}>
         {node.thumbnailUrl ? (
           <AppImage
             accessibilityLabel={t('nodes:items.photoOf', { title: node.title })}
@@ -61,12 +76,18 @@ export function ItemRow({ node, subtitle, showDate = true, href, menu }: ItemRow
             </Text>
           ) : null}
         </View>
-        {showDate ? (
-          <Text className="font-sans text-footnote text-muted-foreground">
-            {formatShortRelativeDate(node.updatedAt)}
-          </Text>
-        ) : null}
-        <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
+        {deleting ? (
+          <Spinner size="sm" />
+        ) : (
+          <>
+            {showDate ? (
+              <Text className="font-sans text-footnote text-muted-foreground">
+                {formatShortRelativeDate(node.updatedAt)}
+              </Text>
+            ) : null}
+            <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
+          </>
+        )}
       </Pressable>
     </ContextMenu>
   );

@@ -1,0 +1,109 @@
+{
+  "title": "Compartilhar",
+  "new": "Novo",
+  "tabs": {
+    "mine": "Compartilhei",
+    "withMe": "Comigo"
+  },
+  "errors": {
+    "title": "Não foi possível concluir"
+  },
+  "counts": {
+    "rooms_zero": "Nenhum ambiente",
+    "rooms_one": "{{count}} ambiente",
+    "rooms_other": "{{count}} ambientes",
+    "items_zero": "Nenhum item",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} itens",
+    "people_one": "{{count}} pessoa",
+    "people_other": "{{count}} pessoas"
+  },
+  "empty": {
+    "headline": "Organize a casa junto com quem mora com você",
+    "sampleNameA": "João",
+    "sampleNameB": "Lia",
+    "findTitle": "Todo mundo encontra",
+    "findBody": "Itens e ambientes ficam visíveis para a casa toda.",
+    "loansTitle": "Empréstimos sob controle",
+    "loansBody": "Saiba com quem está cada coisa e quando volta.",
+    "privateTitle": "Ambientes privados",
+    "privateBody": "Você escolhe o que fica só para você.",
+    "create": "Criar casa compartilhada",
+    "haveCode": "Tenho um código de convite"
+  },
+  "list": {
+    "homes": "Casas",
+    "looseRooms": "Ambientes avulsos",
+    "joinedRooms": "Ambientes",
+    "mineEmpty": "Você ainda não compartilhou nada.",
+    "withMeEmpty": "Nada foi compartilhado com você ainda.",
+    "roomWith_editor": "Com {{names}} · pode editar",
+    "roomWith_viewer": "Com {{names}} · só visualiza",
+    "roomWith_mixed": "Com {{names}}",
+    "roomAlone": "Ainda sem convidados",
+    "joinedHome": "De {{name}} · {{rooms}}",
+    "joinedRoom_editor": "De {{name}} · você pode editar",
+    "joinedRoom_viewer": "De {{name}} · você só visualiza"
+  },
+  "received": {
+    "badge": "NOVO",
+    "accept": "Aceitar",
+    "decline": "Recusar",
+    "subtitle": "{{name}} te convidou · {{rooms}}"
+  },
+  "create": {
+    "title": "Criar casa compartilhada",
+    "hint": "Escolha qual dos seus ambientes principais será a casa.",
+    "none": "Todos os seus ambientes principais já estão compartilhados."
+  },
+  "detail": {
+    "manage": "Gerenciar",
+    "members": "Pessoas",
+    "invite": "Convidar",
+    "you": "Você",
+    "rooms": "Ambientes",
+    "roomsShared": "{{shared}} de {{total}} compartilhados"
+  },
+  "rooms": {
+    "title": "Ambientes da casa",
+    "edit": "Editar",
+    "subtitle_one": "{{title}} · {{count}} compartilhado",
+    "subtitle_other": "{{title}} · {{count}} compartilhados",
+    "private": "Só você vê",
+    "empty": "Nenhum ambiente compartilhado ainda."
+  },
+  "people": {
+    "people": "Pessoas",
+    "rooms": "Ambientes compartilhados",
+    "you": "Você",
+    "owner_home": "Dona da casa",
+    "owner_room": "Dona do ambiente",
+    "roleEditor": "Pode editar",
+    "roleViewer": "Só visualiza",
+    "linkInvite": "Link de convite",
+    "pending_zero": "Convite pendente · expira hoje",
+    "pending_one": "Convite pendente · expira em {{count}} dia",
+    "pending_other": "Convite pendente · expira em {{count}} dias",
+    "resend": "Reenviar",
+    "onlyYou": "Só você vê",
+    "leave_home": "Sair da casa",
+    "leave_room": "Sair do ambiente",
+    "leaveTitle_home": "Sair de {{title}}?",
+    "leaveTitle_room": "Sair de {{title}}?",
+    "leaveBody_home": "Você deixa de ver os ambientes e itens dessa casa.",
+    "leaveBody_room": "Você deixa de ver esse ambiente e seus itens.",
+    "stop": "Parar de compartilhar",
+    "stopTitle": "Parar de compartilhar {{title}}?",
+    "stopBody": "As pessoas perdem o acesso. Seus ambientes e itens continuam com você."
+  },
+  "memberActions": {
+    "makeEditor": "Permitir editar",
+    "makeEditorDescription": "Pode adicionar, mover e editar itens.",
+    "makeViewer": "Só visualizar",
+    "makeViewerDescription": "Pode ver os itens, mas não alterar.",
+    "remove": "Remover da casa",
+    "removeDescription": "Tira o acesso aos ambientes compartilhados.",
+    "removeTitle": "Remover {{name}}?",
+    "removeBody": "{{name}} deixa de ver os ambientes compartilhados."
+  }
+}

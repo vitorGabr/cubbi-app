@@ -9,6 +9,7 @@ import { useSheet } from '@/shared/hooks/use-sheet';
 import { LOCALE_PREFERENCES, type LocalePreference } from '@/shared/i18n/locale';
 import { useLocalePreference } from '@/shared/i18n/use-locale';
 import { cn } from '@/shared/lib/cn';
+import { haptics } from '@/shared/lib/haptics';
 
 type LanguageSheetProps = {
   visible: boolean;
@@ -56,7 +57,12 @@ export function LanguageSheet({ visible, onClose }: LanguageSheetProps) {
               accessibilityState={{ selected, checked: selected }}
               key={option}
               className="min-h-16 flex-row items-center gap-3.5 rounded-lg px-3 active:bg-secondary"
-              onPress={() => setPreference(option)}>
+              onPress={() => {
+                if (!selected) {
+                  haptics.selection();
+                }
+                setPreference(option);
+              }}>
               <View
                 className={cn(
                   'h-11 w-11 items-center justify-center rounded-md',

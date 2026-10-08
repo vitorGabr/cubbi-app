@@ -10,6 +10,11 @@ import ptBRErrors from '@/shared/i18n/locales/pt-BR/errors.json';
 import ptBRDates from '@/shared/i18n/locales/pt-BR/dates.json';
 import ptBRInsights from '@/shared/i18n/locales/pt-BR/insights.json';
 import ptBRAssistant from '@/shared/i18n/locales/pt-BR/assistant.json';
+import ptBRCatalog from '@/shared/i18n/locales/pt-BR/catalog.json';
+import ptBRSharing from '@/shared/i18n/locales/pt-BR/sharing.json';
+import ptBRInvites from '@/shared/i18n/locales/pt-BR/invites.json';
+import ptBRLoans from '@/shared/i18n/locales/pt-BR/loans.json';
+import ptBRRequests from '@/shared/i18n/locales/pt-BR/requests.json';
 import enCommon from '@/shared/i18n/locales/en/common.json';
 import enAuth from '@/shared/i18n/locales/en/auth.json';
 import enNodes from '@/shared/i18n/locales/en/nodes.json';
@@ -22,6 +27,11 @@ import enErrors from '@/shared/i18n/locales/en/errors.json';
 import enDates from '@/shared/i18n/locales/en/dates.json';
 import enInsights from '@/shared/i18n/locales/en/insights.json';
 import enAssistant from '@/shared/i18n/locales/en/assistant.json';
+import enCatalog from '@/shared/i18n/locales/en/catalog.json';
+import enSharing from '@/shared/i18n/locales/en/sharing.json';
+import enInvites from '@/shared/i18n/locales/en/invites.json';
+import enLoans from '@/shared/i18n/locales/en/loans.json';
+import enRequests from '@/shared/i18n/locales/en/requests.json';
 import esCommon from '@/shared/i18n/locales/es/common.json';
 import esAuth from '@/shared/i18n/locales/es/auth.json';
 import esNodes from '@/shared/i18n/locales/es/nodes.json';
@@ -34,6 +44,11 @@ import esErrors from '@/shared/i18n/locales/es/errors.json';
 import esDates from '@/shared/i18n/locales/es/dates.json';
 import esInsights from '@/shared/i18n/locales/es/insights.json';
 import esAssistant from '@/shared/i18n/locales/es/assistant.json';
+import esCatalog from '@/shared/i18n/locales/es/catalog.json';
+import esSharing from '@/shared/i18n/locales/es/sharing.json';
+import esInvites from '@/shared/i18n/locales/es/invites.json';
+import esLoans from '@/shared/i18n/locales/es/loans.json';
+import esRequests from '@/shared/i18n/locales/es/requests.json';
 
 export const namespaces = [
   'common',
@@ -48,6 +63,11 @@ export const namespaces = [
   'dates',
   'insights',
   'assistant',
+  'catalog',
+  'sharing',
+  'invites',
+  'loans',
+  'requests',
 ] as const;
 
 export type Namespace = (typeof namespaces)[number];
@@ -66,6 +86,11 @@ export const resources = {
     dates: ptBRDates,
     insights: ptBRInsights,
     assistant: ptBRAssistant,
+    catalog: ptBRCatalog,
+    sharing: ptBRSharing,
+    invites: ptBRInvites,
+    loans: ptBRLoans,
+    requests: ptBRRequests,
   },
   en: {
     common: enCommon,
@@ -80,6 +105,11 @@ export const resources = {
     dates: enDates,
     insights: enInsights,
     assistant: enAssistant,
+    catalog: enCatalog,
+    sharing: enSharing,
+    invites: enInvites,
+    loans: enLoans,
+    requests: enRequests,
   },
   es: {
     common: esCommon,
@@ -94,5 +124,10 @@ export const resources = {
     dates: esDates,
     insights: esInsights,
     assistant: esAssistant,
+    catalog: esCatalog,
+    sharing: esSharing,
+    invites: esInvites,
+    loans: esLoans,
+    requests: esRequests,
   },
 } as const;

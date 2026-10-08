@@ -2,7 +2,6 @@ export const nodeKeys = {
   all: ['nodes'] as const,
 
   roots: () => [...nodeKeys.all, 'roots'] as const,
-  trash: () => [...nodeKeys.all, 'trash'] as const,
 
   recents: () => [...nodeKeys.all, 'recent'] as const,
   recent: (limit: number) => [...nodeKeys.recents(), limit] as const,

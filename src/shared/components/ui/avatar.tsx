@@ -5,7 +5,7 @@ import { AppImage } from '@/shared/components/ui/app-image';
 import { initialsFor } from '@/shared/components/ui/avatar-utils';
 import { cn } from '@/shared/lib/cn';
 
-type AvatarSize = 'md' | 'lg' | 'xl';
+type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 
 type AvatarProps = {
   name: string;
@@ -15,12 +15,14 @@ type AvatarProps = {
 };
 
 const sizeClasses: Record<AvatarSize, string> = {
+  sm: 'h-8 w-8',
   md: 'h-11 w-11',
   lg: 'h-[54px] w-[54px]',
   xl: 'h-[120px] w-[120px]',
 };
 
 const textClasses: Record<AvatarSize, string> = {
+  sm: 'text-xs',
   md: 'text-base',
   lg: 'text-xl',
   xl: 'text-[44px]',

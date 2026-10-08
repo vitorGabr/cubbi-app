@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
-import { useTrashNodeItemMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
+import { useDeleteNodeMutation } from '@/features/nodes/hooks/use-delete-node-mutation';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import {
   ActionSheet,
@@ -13,19 +13,19 @@ import {
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type EnvironmentActionsOptions = {
-  onTrashed?: (node: NodeListItem) => void;
+  onDeleted?: (node: NodeListItem) => void;
 };
 
-export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions = {}) {
+export function useEnvironmentActions({ onDeleted }: EnvironmentActionsOptions = {}) {
   const { t } = useTranslation(['nodes', 'common']);
   const [node, setNode] = useState<NodeListItem | null>(null);
-  const trashMutation = useTrashNodeItemMutation();
+  const deleteMutation = useDeleteNodeMutation();
 
   function close(): void {
     setNode(null);
   }
 
-  function confirmTrash(target: NodeListItem): void {
+  function confirmDelete(target: NodeListItem): void {
     Alert.alert(
       t('nodes:environments.actions.confirmTitle'),
       t('nodes:environments.actions.confirmBody', { title: target.title }),
@@ -35,14 +35,15 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
           text: t('common:delete'),
           style: 'destructive',
           onPress: () => {
-            void trashMutation
+            close();
+            void deleteMutation
               .mutateAsync(target)
-              .then(() => {
-                close();
-                onTrashed?.(target);
-              })
+              .then(() => onDeleted?.(target))
               .catch((error: unknown) =>
-                Alert.alert(t('nodes:environments.actions.trashFailed'), getApiErrorMessage(error)),
+                Alert.alert(
+                  t('nodes:environments.actions.deleteFailed'),
+                  getApiErrorMessage(error),
+                ),
               );
           },
         },
@@ -64,14 +65,14 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
         },
       },
       {
-        key: 'trash',
-        label: t('nodes:environments.actions.trash'),
-        description: t('nodes:environments.actions.trashDescription'),
+        key: 'delete',
+        label: t('nodes:environments.actions.delete'),
+        description: t('nodes:environments.actions.deleteDescription'),
         icon: 'delete',
         symbol: 'trash',
         destructive: true,
-        pending: trashMutation.isPending,
-        onPress: () => confirmTrash(target),
+        pending: deleteMutation.isPending,
+        onPress: () => confirmDelete(target),
       },
     ];
   }
@@ -79,6 +80,7 @@ export function useEnvironmentActions({ onTrashed }: EnvironmentActionsOptions =
   const items = node ? itemsOf(node) : [];
 
   return {
+    deletingEnvironmentId: deleteMutation.isPending ? deleteMutation.variables.id : undefined,
     environmentMenu: (target: NodeListItem): NodeMenu => ({
       items: itemsOf(target),
       open: () => setNode(target),

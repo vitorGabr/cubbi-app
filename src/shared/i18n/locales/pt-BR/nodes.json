@@ -1,6 +1,7 @@
 {
   "tabs": {
     "home": "Início",
+    "share": "Compartilhar",
     "add": "Adicionar",
     "more": "Mais"
   },
@@ -67,11 +68,11 @@
     "actions": {
       "edit": "Editar ambiente",
       "editDescription": "Mudar nome e ícone",
-      "trash": "Excluir",
-      "trashDescription": "Vai para a lixeira com tudo que está dentro",
+      "delete": "Excluir",
+      "deleteDescription": "Apaga de vez, junto com tudo que está dentro",
       "confirmTitle": "Excluir ambiente?",
-      "confirmBody": "“{{title}}” e os itens guardados nele vão para a lixeira. Você pode restaurar depois.",
-      "trashFailed": "Não foi possível excluir"
+      "confirmBody": "“{{title}}” e os itens guardados nele serão apagados de vez. Não dá para desfazer.",
+      "deleteFailed": "Não foi possível excluir"
     },
     "picker": {
       "title": "Onde está?",
@@ -136,22 +137,24 @@
     "move": "Mudou de lugar",
     "moveDescription": "Escolher outro lugar",
     "remind": "Lembrar deste item",
-    "trash": "Excluir item",
-    "trashDescription": "Vai para a lixeira",
+    "sendLocation": "Enviar onde tá",
+    "sendLocationDescription": "Para a casa, WhatsApp e mais",
+    "delete": "Excluir item",
+    "deleteDescription": "Apaga de vez",
     "confirmTitle": "Excluir item?",
-    "confirmBody": "“{{title}}” vai para a lixeira. Você pode restaurar depois.",
-    "trashFailed": "Não foi possível excluir"
+    "confirmBody": "“{{title}}” será apagado de vez. Não dá para desfazer.",
+    "deleteFailed": "Não foi possível excluir"
   },
   "nodeActions": {
     "open": "Abrir",
     "edit": "Editar",
     "editDescription": "Nome, ícone e observação",
-    "trash": "Excluir",
-    "trashDescription": "Vai para a lixeira",
-    "confirmTitle": "Mover para a lixeira?",
-    "confirmBody": "“{{title}}” e tudo o que estiver guardado dentro vão junto. Você pode restaurar depois.",
-    "move": "Mover",
-    "trashFailed": "Não foi possível excluir"
+    "delete": "Excluir",
+    "deleteDescription": "Apaga de vez",
+    "confirmTitle": "Excluir de vez?",
+    "confirmBody": "“{{title}}” e tudo o que estiver guardado dentro serão apagados. Não dá para desfazer.",
+    "confirm": "Excluir",
+    "deleteFailed": "Não foi possível excluir"
   },
   "itemForm": {
     "iconLabel": "Ícone",

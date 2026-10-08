@@ -13,6 +13,7 @@ import {
   restoreRevenueCatPurchases,
 } from '@/features/subscriptions/services/revenuecat';
 import { t } from '@/shared/i18n/translate';
+import { haptics } from '@/shared/lib/haptics';
 
 export function useRevenueCatSubscription() {
   const queryClient = useQueryClient();
@@ -21,7 +22,10 @@ export function useRevenueCatSubscription() {
 
   const purchaseMutation = useMutation({
     mutationFn: purchaseRevenueCatPackage,
-    onSuccess: () => settleStoreChange(queryClient),
+    onSuccess: () => {
+      haptics.success();
+      return settleStoreChange(queryClient);
+    },
   });
 
   const restoreMutation = useMutation({

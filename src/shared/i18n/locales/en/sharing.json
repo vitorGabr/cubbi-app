@@ -1,0 +1,109 @@
+{
+  "title": "Share",
+  "new": "New",
+  "tabs": {
+    "mine": "Shared by me",
+    "withMe": "With me"
+  },
+  "errors": {
+    "title": "Couldn't complete that"
+  },
+  "counts": {
+    "rooms_zero": "No rooms",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} rooms",
+    "items_zero": "No items",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people"
+  },
+  "empty": {
+    "headline": "Organize your home together with the people you live with",
+    "sampleNameA": "John",
+    "sampleNameB": "Lily",
+    "findTitle": "Everyone can find it",
+    "findBody": "Items and rooms are visible to the whole household.",
+    "loansTitle": "Loans under control",
+    "loansBody": "Know who has each thing and when it comes back.",
+    "privateTitle": "Private rooms",
+    "privateBody": "You choose what stays just for you.",
+    "create": "Create shared home",
+    "haveCode": "I have an invite code"
+  },
+  "list": {
+    "homes": "Homes",
+    "looseRooms": "Single rooms",
+    "joinedRooms": "Rooms",
+    "mineEmpty": "You haven't shared anything yet.",
+    "withMeEmpty": "Nothing has been shared with you yet.",
+    "roomWith_editor": "With {{names}} · can edit",
+    "roomWith_viewer": "With {{names}} · view only",
+    "roomWith_mixed": "With {{names}}",
+    "roomAlone": "No guests yet",
+    "joinedHome": "From {{name}} · {{rooms}}",
+    "joinedRoom_editor": "From {{name}} · you can edit",
+    "joinedRoom_viewer": "From {{name}} · you can only view"
+  },
+  "received": {
+    "badge": "NEW",
+    "accept": "Accept",
+    "decline": "Decline",
+    "subtitle": "{{name}} invited you · {{rooms}}"
+  },
+  "create": {
+    "title": "Create shared home",
+    "hint": "Choose which of your main spaces will be the home.",
+    "none": "All your main spaces are already shared."
+  },
+  "detail": {
+    "manage": "Manage",
+    "members": "People",
+    "invite": "Invite",
+    "you": "You",
+    "rooms": "Rooms",
+    "roomsShared": "{{shared}} of {{total}} shared"
+  },
+  "rooms": {
+    "title": "Home rooms",
+    "edit": "Edit",
+    "subtitle_one": "{{title}} · {{count}} shared",
+    "subtitle_other": "{{title}} · {{count}} shared",
+    "private": "Only you see",
+    "empty": "No shared rooms yet."
+  },
+  "people": {
+    "people": "People",
+    "rooms": "Shared rooms",
+    "you": "You",
+    "owner_home": "Home owner",
+    "owner_room": "Room owner",
+    "roleEditor": "Can edit",
+    "roleViewer": "View only",
+    "linkInvite": "Invite link",
+    "pending_zero": "Pending invite · expires today",
+    "pending_one": "Pending invite · expires in {{count}} day",
+    "pending_other": "Pending invite · expires in {{count}} days",
+    "resend": "Resend",
+    "onlyYou": "Only you see this",
+    "leave_home": "Leave home",
+    "leave_room": "Leave room",
+    "leaveTitle_home": "Leave {{title}}?",
+    "leaveTitle_room": "Leave {{title}}?",
+    "leaveBody_home": "You will stop seeing this home's rooms and items.",
+    "leaveBody_room": "You will stop seeing this room and its items.",
+    "stop": "Stop sharing",
+    "stopTitle": "Stop sharing {{title}}?",
+    "stopBody": "People lose access. Your rooms and items stay with you."
+  },
+  "memberActions": {
+    "makeEditor": "Allow editing",
+    "makeEditorDescription": "Can add, move and edit items.",
+    "makeViewer": "View only",
+    "makeViewerDescription": "Can see items but not change them.",
+    "remove": "Remove from home",
+    "removeDescription": "Takes away access to the shared rooms.",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "{{name}} will stop seeing the shared rooms."
+  }
+}

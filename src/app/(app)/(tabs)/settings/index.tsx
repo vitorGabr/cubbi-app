@@ -131,12 +131,6 @@ export default function MoreScreen() {
               value={t(`common:language.${localePreference}`)}
               onPress={() => setLanguageVisible(true)}
             />
-            <ListDivider />
-            <ListRow
-              icon="delete"
-              title={t('settings:more.trash')}
-              onPress={() => router.push('/trash')}
-            />
           </ListGroup>
         </View>
 

@@ -12,6 +12,7 @@ import { Radio } from '@/shared/components/ui/radio';
 import { Sheet } from '@/shared/components/ui/sheet';
 import { useSheet } from '@/shared/hooks/use-sheet';
 import { cn } from '@/shared/lib/cn';
+import { haptics } from '@/shared/lib/haptics';
 
 type AppearanceSheetProps = {
   visible: boolean;
@@ -57,7 +58,12 @@ export function AppearanceSheet({ visible, onClose }: AppearanceSheetProps) {
               accessibilityState={{ selected, checked: selected }}
               key={option}
               className="min-h-16 flex-row items-center gap-3.5 rounded-lg px-3 active:bg-secondary"
-              onPress={() => setPreference(option)}>
+              onPress={() => {
+                if (!selected) {
+                  haptics.selection();
+                }
+                setPreference(option);
+              }}>
               <View
                 className={cn(
                   'h-11 w-11 items-center justify-center rounded-md',

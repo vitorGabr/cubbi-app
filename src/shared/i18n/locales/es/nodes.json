@@ -1,6 +1,7 @@
 {
   "tabs": {
     "home": "Inicio",
+    "share": "Compartir",
     "add": "Agregar",
     "more": "Más"
   },
@@ -67,11 +68,11 @@
     "actions": {
       "edit": "Editar espacio",
       "editDescription": "Cambiar nombre e ícono",
-      "trash": "Eliminar",
-      "trashDescription": "Va a la papelera con todo lo que tiene dentro",
+      "delete": "Eliminar",
+      "deleteDescription": "Lo elimina para siempre, con todo lo que tiene dentro",
       "confirmTitle": "¿Eliminar espacio?",
-      "confirmBody": "“{{title}}” y los objetos guardados en él van a la papelera. Puedes restaurarlos después.",
-      "trashFailed": "No se pudo eliminar"
+      "confirmBody": "“{{title}}” y los objetos guardados en él se eliminarán para siempre. No se puede deshacer.",
+      "deleteFailed": "No se pudo eliminar"
     },
     "picker": {
       "title": "¿Dónde está?",
@@ -136,22 +137,24 @@
     "move": "Cambió de lugar",
     "moveDescription": "Elegir otro lugar",
     "remind": "Recordarme este objeto",
-    "trash": "Eliminar objeto",
-    "trashDescription": "Va a la papelera",
+    "sendLocation": "Enviar dónde está",
+    "sendLocationDescription": "A la casa, WhatsApp y más",
+    "delete": "Eliminar objeto",
+    "deleteDescription": "Lo elimina para siempre",
     "confirmTitle": "¿Eliminar objeto?",
-    "confirmBody": "“{{title}}” va a la papelera. Puedes restaurarlo después.",
-    "trashFailed": "No se pudo eliminar"
+    "confirmBody": "“{{title}}” se eliminará para siempre. No se puede deshacer.",
+    "deleteFailed": "No se pudo eliminar"
   },
   "nodeActions": {
     "open": "Abrir",
     "edit": "Editar",
     "editDescription": "Nombre, ícono y nota",
-    "trash": "Eliminar",
-    "trashDescription": "Va a la papelera",
-    "confirmTitle": "¿Mover a la papelera?",
-    "confirmBody": "“{{title}}” y todo lo que esté guardado dentro van juntos. Puedes restaurarlo después.",
-    "move": "Mover",
-    "trashFailed": "No se pudo eliminar"
+    "delete": "Eliminar",
+    "deleteDescription": "Lo elimina para siempre",
+    "confirmTitle": "¿Eliminar para siempre?",
+    "confirmBody": "“{{title}}” y todo lo que esté guardado dentro se eliminarán. No se puede deshacer.",
+    "confirm": "Eliminar",
+    "deleteFailed": "No se pudo eliminar"
   },
   "itemForm": {
     "iconLabel": "Ícono",

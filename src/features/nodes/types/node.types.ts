@@ -17,7 +17,6 @@ export type Node = {
 
   sortKey: string;
 
-  archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
 };

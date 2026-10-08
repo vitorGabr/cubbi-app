@@ -3,6 +3,7 @@ import { FlatList } from 'react-native';
 
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { Chip } from '@/shared/components/ui/chip';
+import { haptics } from '@/shared/lib/haptics';
 
 type SearchScopesProps = {
   environments: NodeListItem[];
@@ -13,6 +14,14 @@ type SearchScopesProps = {
 export function SearchScopes({ environments, scopeId, onSelect }: SearchScopesProps) {
   const { t } = useTranslation(['nodes', 'common']);
   if (environments.length === 0) return null;
+
+  function selectScope(id: string): void {
+    if (id !== scopeId) {
+      haptics.selection();
+    }
+    onSelect(id);
+  }
+
   return (
     <FlatList
       className="-mx-5 max-h-12"
@@ -28,7 +37,7 @@ export function SearchScopes({ environments, scopeId, onSelect }: SearchScopesPr
           label={t('nodes:search.all')}
           selected={scopeId === ''}
           size="sm"
-          onPress={() => onSelect('')}
+          onPress={() => selectScope('')}
         />
       }
       renderItem={({ item: environment }) => (
@@ -36,7 +45,7 @@ export function SearchScopes({ environments, scopeId, onSelect }: SearchScopesPr
           label={environment.title}
           selected={scopeId === environment.id}
           size="sm"
-          onPress={() => onSelect(environment.id)}
+          onPress={() => selectScope(environment.id)}
         />
       )}
     />

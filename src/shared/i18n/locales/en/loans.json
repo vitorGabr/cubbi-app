@@ -1,0 +1,96 @@
+{
+  "title": "Loans",
+  "tabs": {
+    "lent": "Lent",
+    "borrowed": "Borrowed"
+  },
+  "sections": {
+    "out": "Out of the house",
+    "returned": "Returned",
+    "lentItems": "Items",
+    "borrowedItems": "Items I borrowed"
+  },
+  "date": {
+    "pattern": "MMM d"
+  },
+  "list": {
+    "with": "With {{name}}",
+    "from": "From {{name}}",
+    "withAgreed": "With {{name}} · agreed {{date}}",
+    "returns": "Back",
+    "noDate": "No date",
+    "returnedOn": "{{name}} · returned {{date}}",
+    "emptyLent": "You haven't lent any items yet.",
+    "emptyBorrowed": "You haven't borrowed any items.",
+    "lend": "Lend an item",
+    "remind": "Remind {{name}}",
+    "alreadyReturned": "Already returned",
+    "overdueBadge_one": "{{count}} DAY OVERDUE",
+    "overdueBadge_other": "{{count}} DAYS OVERDUE"
+  },
+  "share": {
+    "lentTo": "Lent to {{name}} · back {{date}}",
+    "lentToOpen": "Lent to {{name}}",
+    "lentToLate": "Lent to {{name}} · {{late}}",
+    "returnBy": "Return by {{date}}",
+    "returnOpen": "No return date",
+    "dueToday": "Today",
+    "dueIn_one": "{{count}} day",
+    "dueIn_other": "{{count}} days",
+    "late_one": "{{count}} day overdue",
+    "late_other": "{{count}} days overdue"
+  },
+  "actions": {
+    "markReturned": "Mark as returned",
+    "markReturnedHint": "The item is back home",
+    "openItem": "Open item",
+    "openItemHint": "See details and location",
+    "undo": "Undo loan",
+    "undoHint": "Removes this loan record",
+    "undoTitle": "Undo loan?",
+    "undoBody": "The record for {{title}} will be removed.",
+    "failedTitle": "Couldn't complete"
+  },
+  "picker": {
+    "title": "Choose an item",
+    "search": "Search for an item",
+    "recent": "Recent",
+    "none": "No items found."
+  },
+  "lend": {
+    "title": "Lend",
+    "forWhom": "To whom",
+    "contact": "Contact",
+    "contactLabel": "Name",
+    "contactPlaceholder": "Who is taking it?",
+    "dueTitle": "Return by",
+    "dueWeek": "1 week",
+    "dueMonth": "1 month",
+    "dueNone": "No date",
+    "duePick": "Pick a date",
+    "datePickerTitle": "Return by when?",
+    "remind": "Remind me the day before",
+    "remindPattern": "MMM d, h a",
+    "remindPatternMinutes": "MMM d, h:mm a",
+    "notify": "Notify by message",
+    "notifyNamed": "Notify {{name}}",
+    "notifyHint": "Sends the agreement as a message",
+    "submit": "Register loan"
+  },
+  "messages": {
+    "lend": "Hi, {{name}}! I'm lending you: {{item}}. We agreed you'd return it by {{date}}.",
+    "lendOpen": "Hi, {{name}}! I'm lending you: {{item}}. Let me know when you return it.",
+    "remind": "Hi, {{name}}! Just a reminder to return: {{item}} (agreed for {{date}}). Thanks!"
+  },
+  "node": {
+    "title": "Loan",
+    "lend": "Lend",
+    "lendHint": "Record who has this item",
+    "lentTo": "Lent to {{name}}",
+    "returns": "Back {{date}}",
+    "noDate": "No return date",
+    "markReturned": "Mark returned",
+    "menu": "Lend",
+    "menuHint": "Record who has it"
+  }
+}

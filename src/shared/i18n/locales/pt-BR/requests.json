@@ -1,0 +1,78 @@
+{
+  "title": "Onde tá?",
+  "time": {
+    "now": "agora",
+    "minutesAgo": "há {{count}} min",
+    "hoursAgo": "há {{count}} h",
+    "daysAgo_one": "há {{count}} dia",
+    "daysAgo_other": "há {{count}} dias",
+    "shortMinutes": "{{count}} min",
+    "shortHours": "{{count}}h"
+  },
+  "card": {
+    "askedBy": "{{name}} perguntou · {{time}}",
+    "badge": "ONDE TÁ?",
+    "iKnow": "Eu sei onde tá",
+    "seeAnswer": "Ver resposta da Bibi",
+    "seeRequest": "Ver pedido"
+  },
+  "ask": {
+    "entryTitle": "Perguntar onde tá",
+    "entrySubtitle": "A casa toda ajuda a encontrar",
+    "title": "Perguntar onde tá",
+    "label": "O que você procura?",
+    "placeholder": "Onde tá o carregador do notebook?",
+    "submit": "Perguntar"
+  },
+  "loans": {
+    "title": "Empréstimos",
+    "out_zero": "Nada fora de casa",
+    "out_one": "{{count}} item fora de casa",
+    "out_other": "{{count}} itens fora de casa",
+    "overdue_one": "{{count}} atrasado",
+    "overdue_other": "{{count}} atrasados"
+  },
+  "activity": {
+    "title": "Atividade",
+    "screenTitle": "Atividade da casa",
+    "screenSubtitle": "{{title}} · últimas movimentações",
+    "seeAll": "Ver tudo",
+    "empty": "Nada aconteceu por aqui ainda.",
+    "created": "{{actor}} adicionou {{subject}}",
+    "createdIn": "{{actor}} adicionou {{subject}} em {{place}}",
+    "moved": "{{actor}} moveu {{subject}}",
+    "movedTo": "{{actor}} moveu {{subject}} para {{place}}",
+    "lent": "{{actor}} pegou emprestado {{subject}}"
+  },
+  "request": {
+    "title": "Pedido da casa",
+    "openedBy": "Aberto por {{name}} · {{time}}",
+    "foundBy": "Achado por {{name}} · {{time}}",
+    "bibi": "Bibi encontrou no cubbi",
+    "lastUpdate": "Última atualização por {{name}}, {{time}}",
+    "lastUpdateAnonymous": "Última atualização {{time}}",
+    "noSuggestion": "A Bibi não encontrou nada parecido no cubbi. Alguém da casa sabe?",
+    "updateLocation": "Atualizar local de \"{{title}}\"",
+    "replyPlaceholder": "Responder…",
+    "sendReply": "Enviar resposta",
+    "found": "Achado",
+    "foundTitle": "Achado!",
+    "foundWithoutPlace": "Marcado como achado, sem um lugar no cubbi.",
+    "failed": "Não foi possível concluir"
+  },
+  "share": {
+    "title": "Enviar onde tá",
+    "sentByCubbi": "Enviado pelo cubbi",
+    "includePhoto": "Incluir foto do lugar",
+    "whatsapp": "WhatsApp",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "more": "Mais",
+    "message": "{{title}} está em {{path}}.",
+    "messageWithoutPlace": "{{title}} ainda não tem um lugar definido.",
+    "messagePhoto": "Foto: {{url}}",
+    "messageSignature": "Enviado pelo cubbi",
+    "failed": "Não foi possível enviar",
+    "noPlace": "Sem lugar definido"
+  }
+}

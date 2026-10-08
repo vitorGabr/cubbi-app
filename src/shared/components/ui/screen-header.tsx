@@ -5,10 +5,13 @@ import { Pressable, Text, View } from 'react-native';
 import { type AppIconName } from '@/shared/components/ui/app-icon';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { type HeaderAction, NativeHeader } from '@/shared/components/ui/native-header';
+import type { NativeIconName } from '@/shared/components/ui/native-icons';
 import { cn } from '@/shared/lib/cn';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 
-type ScreenHeaderAction = Omit<HeaderAction, 'icon'>;
+type ScreenHeaderAction = Omit<HeaderAction, 'icon'> & {
+  icon?: NativeIconName & AppIconName;
+};
 
 type ScreenHeaderProps = {
   title: string;
@@ -18,6 +21,7 @@ type ScreenHeaderProps = {
   icon?: AppIconName;
   showBack?: boolean;
   action?: ScreenHeaderAction;
+  inline?: boolean;
   className?: string;
 };
 
@@ -28,6 +32,7 @@ export function ScreenHeader({
   icon,
   showBack = true,
   action,
+  inline = false,
   className,
 }: ScreenHeaderProps) {
   const { t } = useTranslation('ui');
@@ -38,8 +43,17 @@ export function ScreenHeader({
         <NativeHeader
           actions={action ? [action] : undefined}
           hideBack={!showBack}
-          large={variant !== 'modal'}
-          title={title}
+          large={!inline && variant !== 'modal'}
+          title={inline ? undefined : title}
+          left={
+            inline ? (
+              <Text
+                className="font-sans-extrabold text-2xl tracking-tighter text-foreground"
+                numberOfLines={1}>
+                {title}
+              </Text>
+            ) : undefined
+          }
         />
         {subtitle ? (
           <Text
@@ -114,6 +128,19 @@ export function ScreenHeader({
 }
 
 function ScreenHeaderActionButton({ action }: { action: ScreenHeaderAction }) {
+  if (action.icon) {
+    return (
+      <IconButton
+        accessibilityLabel={action.label}
+        colorClassName="accent-primary"
+        disabled={action.disabled}
+        icon={action.icon}
+        variant="ghost"
+        onPress={action.onPress}
+      />
+    );
+  }
+
   return (
     <Pressable
       accessibilityRole="button"

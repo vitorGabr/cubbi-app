@@ -1,14 +1,19 @@
 import { ImageManipulator, type ImageRef, SaveFormat } from 'expo-image-manipulator';
 
-const maxImageDimension = 1600;
+const defaultMaxDimension = 1600;
 const jpegCompression = 0.7;
 
-export async function optimizeNodeImage(uri: string): Promise<string> {
+export async function optimizeNodeImage(
+  uri: string,
+  maxDimension = defaultMaxDimension,
+): Promise<string> {
   const source = await ImageManipulator.manipulate(uri).renderAsync();
   const largestSide = Math.max(source.width, source.height);
 
   const rendered =
-    largestSide > maxImageDimension ? await resizeToMaxDimension(source, largestSide) : source;
+    largestSide > maxDimension
+      ? await resizeToMaxDimension(source, largestSide, maxDimension)
+      : source;
 
   const result = await rendered.saveAsync({
     format: SaveFormat.JPEG,
@@ -18,8 +23,12 @@ export async function optimizeNodeImage(uri: string): Promise<string> {
   return result.uri;
 }
 
-async function resizeToMaxDimension(source: ImageRef, largestSide: number): Promise<ImageRef> {
-  const scale = maxImageDimension / largestSide;
+async function resizeToMaxDimension(
+  source: ImageRef,
+  largestSide: number,
+  maxDimension: number,
+): Promise<ImageRef> {
+  const scale = maxDimension / largestSide;
   const context = ImageManipulator.manipulate(source);
 
   context.resize({

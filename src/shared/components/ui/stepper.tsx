@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { cn } from '@/shared/lib/cn';
+import { haptics } from '@/shared/lib/haptics';
 
 type StepperProps = {
   value: number;
@@ -55,7 +56,10 @@ export function Stepper({ value, onChange, min = 0, max = 999_999, label }: Step
               )}
               disabled={disabled}
               hitSlop={4}
-              onPress={() => onChange(step.next)}>
+              onPress={() => {
+                haptics.selection();
+                onChange(step.next);
+              }}>
               <AppIcon colorClassName="accent-foreground" name={step.icon} size={16} />
             </Pressable>
           </View>

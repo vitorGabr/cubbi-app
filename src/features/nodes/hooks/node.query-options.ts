@@ -12,7 +12,6 @@ import {
   getNodeImages,
   getRecentNodes,
   getRootNodes,
-  getTrashNodes,
   searchNodes,
 } from '@/features/nodes/services/apis';
 
@@ -97,12 +96,5 @@ export function recentNodesQueryOptions(limit: number) {
     queryKey: nodeKeys.recent(limit),
     queryFn: () => getRecentNodes(limit),
     staleTime: 60_000,
-  });
-}
-
-export function trashNodesQueryOptions() {
-  return queryOptions({
-    queryKey: nodeKeys.trash(),
-    queryFn: getTrashNodes,
   });
 }

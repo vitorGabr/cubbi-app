@@ -4,6 +4,7 @@ import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
 import { cancelReminder, createReminder, updateReminder } from '@/features/reminders/services/apis';
 import type { ReminderInput } from '@/features/reminders/types/reminder.types';
+import { haptics } from '@/shared/lib/haptics';
 
 function invalidateReminders(queryClient: QueryClient, nodeId: string): Promise<void[]> {
   return Promise.all([
@@ -19,7 +20,11 @@ export function useCreateReminderMutation(nodeId: string) {
   return useMutation({
     mutationFn: (input: ReminderInput) => createReminder(nodeId, input),
 
-    onSuccess: () => invalidateReminders(queryClient, nodeId),
+    onSuccess: () => {
+      haptics.success();
+      return invalidateReminders(queryClient, nodeId);
+    },
+    onError: haptics.error,
   });
 }
 
@@ -34,7 +39,11 @@ export function useUpdateReminderMutation(nodeId: string) {
   return useMutation({
     mutationFn: ({ reminderId, input }: UpdateReminderVariables) =>
       updateReminder(nodeId, reminderId, input),
-    onSuccess: () => invalidateReminders(queryClient, nodeId),
+    onSuccess: () => {
+      haptics.success();
+      return invalidateReminders(queryClient, nodeId);
+    },
+    onError: haptics.error,
   });
 }
 
@@ -43,6 +52,10 @@ export function useCancelReminderMutation(nodeId: string) {
 
   return useMutation({
     mutationFn: (reminderId: string) => cancelReminder(nodeId, reminderId),
-    onSuccess: () => invalidateReminders(queryClient, nodeId),
+    onSuccess: () => {
+      haptics.success();
+      return invalidateReminders(queryClient, nodeId);
+    },
+    onError: haptics.error,
   });
 }

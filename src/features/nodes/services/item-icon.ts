@@ -116,6 +116,38 @@ export function searchItemIcons(
   }).map((icon) => icon.name);
 }
 
+const MIN_WORD_LENGTH = 4;
+const STEM_LENGTH = 5;
+
+export function guessItemIcon(title: string): ItemIconName {
+  const titleWords = significantWords(title);
+  const catalog = itemIconCatalog();
+  const matches = (texts: readonly string[]) =>
+    texts.flatMap(significantWords).some((word) => titleWords.some((part) => sameStem(part, word)));
+
+  return (
+    ITEM_ICONS.find((icon) => matches([catalog[icon.name].label]))?.name ??
+    ITEM_ICONS.find((icon) => matches(catalog[icon.name].suggestions))?.name ??
+    DEFAULT_ITEM_ICON
+  );
+}
+
+function significantWords(text: string): string[] {
+  return normalizeText(text)
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word.length >= MIN_WORD_LENGTH);
+}
+
+function sameStem(left: string, right: string): boolean {
+  const length = Math.min(left.length, right.length, STEM_LENGTH);
+
+  if (length < STEM_LENGTH) {
+    return left === right;
+  }
+
+  return left.slice(0, length) === right.slice(0, length);
+}
+
 function itemIconCatalog(): ItemIconCatalogCheck {
   return t('nodes:itemIcons', { returnObjects: true });
 }

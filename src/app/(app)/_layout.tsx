@@ -17,6 +17,16 @@ const stackSheetOptions: NativeStackNavigationOptions = supportsNestedFormSheet
     }
   : { presentation: 'modal', headerShown: false };
 
+const screenSheetOptions: NativeStackNavigationOptions = supportsNestedFormSheet
+  ? {
+      presentation: 'formSheet',
+      headerShown: false,
+      sheetAllowedDetents: [0.92],
+      sheetCornerRadius: 28,
+      sheetGrabberVisible: true,
+    }
+  : { presentation: 'modal', headerShown: false };
+
 export const unstable_settings = {
   initialRouteName: '(tabs)',
 };
@@ -40,6 +50,11 @@ export default function AppLayout() {
         options={{ gestureEnabled: false, headerShown: false }}
       />
       <Stack.Screen name="properties" options={stackSheetOptions} />
+      <Stack.Screen name="shares/[share-id]/invite" options={screenSheetOptions} />
+      <Stack.Screen name="shares/[share-id]/requests/new" options={screenSheetOptions} />
+      <Stack.Screen name="nodes/[node-id]/lend" options={screenSheetOptions} />
+      <Stack.Screen name="nodes/[node-id]/share-location" options={screenSheetOptions} />
+      <Stack.Screen name="invites/[code]" options={{ headerShown: false }} />
       <Stack.Screen name="locations" options={stackSheetOptions} />
       <Stack.Screen
         name="subscription"
@@ -52,6 +67,10 @@ export default function AppLayout() {
       <Stack.Screen
         name="photos/manage"
         options={{ presentation: 'fullScreenModal', headerShown: false }}
+      />
+      <Stack.Screen
+        name="photo-catalog"
+        options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }}
       />
     </Stack>
   );

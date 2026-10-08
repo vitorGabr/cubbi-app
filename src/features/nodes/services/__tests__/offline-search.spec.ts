@@ -24,7 +24,6 @@ function node(
     metadata: {},
     childrenCount: 0,
     sortKey: 'a',
-    archivedAt: null,
     createdAt: '2026-08-10T12:00:00.000Z',
     updatedAt: '2026-08-10T12:00:00.000Z',
     thumbnailUrl: null,
@@ -79,15 +78,6 @@ describe('collectCachedNodes', () => {
     expect(nodes.find((entry) => entry.id === 'caixa')?.ancestors).toEqual([
       { id: 'garagem', title: 'Garagem' },
     ]);
-  });
-
-  it('deixa de fora a lixeira', () => {
-    const queryClient = cacheWith();
-    queryClient.setQueryData(nodeKeys.trash(), [
-      node('velho', 'Rádio velho', [], { archivedAt: '2026-09-01T00:00:00.000Z' }),
-    ]);
-
-    expect(collectCachedNodes(queryClient).nodes.some((entry) => entry.id === 'velho')).toBe(false);
   });
 
   it('ainda usa a busca salva por quem procurou a palavra trash', () => {

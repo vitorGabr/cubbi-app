@@ -10,6 +10,7 @@ import { useNodeActions } from '@/features/nodes/hooks/use-node-actions';
 import { useNodeChildrenQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { nodeRowSubtitle } from '@/features/nodes/services/environment';
 import type { Node, NodeListItem } from '@/features/nodes/types/node.types';
+import { openPhotoCatalog } from '@/features/photo-catalog/services/open-photo-catalog';
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { CenteredInView } from '@/shared/components/feedback/centered-in-view';
@@ -22,13 +23,13 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 
 export default function EnvironmentScreen() {
-  const { t } = useTranslation(['nodes', 'common']);
+  const { t } = useTranslation(['nodes', 'catalog', 'common']);
   const { 'environment-id': environmentId } = useLocalSearchParams<{ 'environment-id': string }>();
   const nodeQuery = useNodeQuery(environmentId);
   const childrenQuery = useNodeChildrenQuery(environmentId);
   const { nodeMenu, nodeActionsSheet } = useNodeActions();
   const { environmentMenu, environmentActionsSheet } = useEnvironmentActions({
-    onTrashed: () => router.back(),
+    onDeleted: () => router.back(),
   });
   const pullToRefresh = usePullToRefresh(() =>
     Promise.all([nodeQuery.refetch(), childrenQuery.refetch()]),
@@ -118,11 +119,21 @@ export default function EnvironmentScreen() {
         }
       />
 
-      <View className="absolute inset-x-5 bottom-6">
+      <View className="absolute inset-x-5 bottom-6 flex-row gap-3">
         <Button
+          className="flex-1"
           icon="add"
           label={t('nodes:environments.detail.addItem')}
           onPress={openCreateItem}
+        />
+        <Button
+          accessibilityLabel={t('catalog:entry')}
+          icon="camera"
+          label={t('catalog:quickAction')}
+          variant="secondary"
+          onPress={() =>
+            openPhotoCatalog({ id: environment.id, title: environment.title, parentId: null })
+          }
         />
       </View>
 
