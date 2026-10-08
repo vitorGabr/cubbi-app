@@ -30,14 +30,6 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{t('nodes:tabs.home')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="environments">
-        <NativeTabs.Trigger.Icon
-          md="grid_view"
-          sf={{ default: 'square.grid.2x2', selected: 'square.grid.2x2.fill' }}
-        />
-        <NativeTabs.Trigger.Label>{t('nodes:tabs.environments')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-
       <NativeTabs.Trigger name="share">
         <NativeTabs.Trigger.Icon
           md="group"
