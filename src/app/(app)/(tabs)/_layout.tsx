@@ -4,10 +4,24 @@ import { useTranslation } from 'react-i18next';
 import { useCSSVariable } from 'uniwind';
 
 import { fonts } from '@/shared/design/theme';
+import { supportsLiquidGlass } from '@/shared/lib/native-header';
 
 export default function TabsLayout() {
   const { t } = useTranslation(['nodes', 'ui', 'common']);
   const primaryColor = useCSSVariable('--color-primary') as string;
+  const addLabel = t('nodes:tabs.add');
+
+  const addTrigger = (
+    <NativeTabs.Trigger
+      accessibilityLabel={addLabel}
+      disabled
+      listeners={{ tabPress: openCreateItem }}
+      name="add"
+      role={supportsLiquidGlass ? 'search' : undefined}>
+      <NativeTabs.Trigger.Icon md="add_circle" sf="plus" />
+      <NativeTabs.Trigger.Label>{addLabel}</NativeTabs.Trigger.Label>
+    </NativeTabs.Trigger>
+  );
 
   return (
     <NativeTabs labelStyle={{ fontFamily: fonts.semibold }} tintColor={primaryColor}>
@@ -24,13 +38,7 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{t('ui:tabBar.share')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger disabled listeners={{ tabPress: openCreateItem }} name="add">
-        <NativeTabs.Trigger.Icon
-          md="add_circle"
-          sf={{ default: 'plus.circle', selected: 'plus.circle.fill' }}
-        />
-        <NativeTabs.Trigger.Label>{t('nodes:tabs.add')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
+      {supportsLiquidGlass ? null : addTrigger}
 
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Icon
@@ -39,6 +47,8 @@ export default function TabsLayout() {
         />
         <NativeTabs.Trigger.Label>{t('nodes:tabs.more')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+
+      {supportsLiquidGlass ? addTrigger : null}
     </NativeTabs>
   );
 }
