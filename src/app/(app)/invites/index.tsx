@@ -16,6 +16,7 @@ export default function InviteCodeScreen() {
         className="flex-1">
         <ScrollView
           contentContainerClassName="gap-6 pb-6"
+          contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <ScreenHeader subtitle={t('code.description')} title={t('code.title')} />
