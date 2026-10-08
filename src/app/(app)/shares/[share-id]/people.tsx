@@ -109,7 +109,6 @@ function SharePeople({ share }: { share: Share }) {
                 trailing={
                   <Switch
                     accessibilityLabel={room.title}
-                    disabled={setRoom.isPending && setRoom.variables.nodeId === room.nodeId}
                     value={room.shared}
                     onValueChange={(shared) =>
                       setRoom.mutate({ nodeId: room.nodeId, shared }, { onError: showError })

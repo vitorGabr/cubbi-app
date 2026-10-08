@@ -16,6 +16,7 @@ import {
 } from '@/features/sharing/services/apis';
 import type {
   CreateShareInviteInput,
+  ShareRoom,
   UpdateShareMemberInput,
 } from '@/features/sharing/types/share.types';
 import { haptics } from '@/shared/lib/haptics';
@@ -61,11 +62,23 @@ export function useSetShareRoomMutation(shareId: string) {
   return useMutation({
     mutationFn: ({ nodeId, shared }: SetShareRoomVariables) =>
       setShareRoom(shareId, nodeId, shared),
+    onMutate: async ({ nodeId, shared }) => {
+      const key = shareKeys.rooms(shareId);
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<ShareRoom[]>(key);
+      queryClient.setQueryData<ShareRoom[]>(key, (rooms) =>
+        rooms?.map((room) => (room.nodeId === nodeId ? { ...room, shared } : room)),
+      );
+      return { previous };
+    },
     onSuccess: (rooms) => {
       queryClient.setQueryData(shareKeys.rooms(shareId), rooms);
       return invalidateShares(queryClient);
     },
-    onError: haptics.error,
+    onError: (_error, _variables, context) => {
+      haptics.error();
+      queryClient.setQueryData(shareKeys.rooms(shareId), context?.previous);
+    },
   });
 }
 
