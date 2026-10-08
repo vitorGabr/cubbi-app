@@ -10,6 +10,7 @@ import { environmentIconOf, nodeRowSubtitle } from '@/features/nodes/services/en
 import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { trailLabel } from '@/features/nodes/services/location-trail';
 import type { Node } from '@/features/nodes/types/node.types';
+import { NodeLoanSection } from '@/features/loans/components/node-loan-section';
 import { openPhotoCatalog } from '@/features/photo-catalog/services/open-photo-catalog';
 import { NodePropertiesSection } from '@/features/properties/components/node-properties-section';
 import { useNodePropertiesQuery } from '@/features/properties/hooks/use-node-properties';
@@ -137,6 +138,8 @@ export function ItemDetailsBody({
         nodeTitle={node.title}
         openRequest={remindRequest}
       />
+
+      <NodeLoanSection nodeId={node.id} />
 
       <ItemQuickAdd actions={quickAddActions} />
 

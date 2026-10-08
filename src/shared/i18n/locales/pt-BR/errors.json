@@ -23,6 +23,7 @@
     "invalid-reminder-date": "Escolha uma data válida para o lembrete.",
     "invalid-reminder-time": "Escolha um horário válido para o lembrete.",
     "invalid-reminder-timezone": "Não reconhecemos o fuso horário do aparelho. Tente novamente.",
+    "invalid-share-node": "Este item não pode ser compartilhado.",
     "node-cycle-detected": "Não é possível mover um item para dentro dele mesmo.",
     "node-image-not-found": "Não encontramos esta foto.",
     "node-image-order-mismatch": "As fotos deste item mudaram. Abra o item de novo e tente outra vez.",
@@ -36,11 +37,20 @@
     "push-device-not-found": "Este aparelho não está registrado para notificações.",
     "reminder-not-found": "Não encontramos este lembrete.",
     "request-error": "Não foi possível concluir a operação.",
+    "share-access-denied": "Você não tem acesso a este compartilhamento.",
+    "share-already-exists": "Este item já está compartilhado.",
+    "share-invite-not-found": "Não encontramos este convite.",
+    "share-invite-unavailable": "Este convite não está mais disponível.",
+    "share-member-not-found": "Não encontramos esta pessoa no compartilhamento.",
+    "share-not-found": "Não encontramos este compartilhamento.",
     "unauthorized": "Sua sessão expirou. Entre novamente.",
     "user-not-found": "Não encontramos esta conta.",
     "validation-error": "Revise os dados informados e tente novamente.",
     "network-error": "Sem conexão com o servidor. Verifique sua internet e tente novamente.",
     "unknown-error": "Não foi possível concluir a operação.",
-    "assistant-rate-limited": "Você fez muitas perguntas. Aguarde um pouco e tente novamente."
+    "assistant-rate-limited": "Você fez muitas perguntas. Aguarde um pouco e tente novamente.",
+    "share-request-not-found": "Não encontramos este pedido.",
+    "loan-already-active": "Este item já está emprestado.",
+    "loan-not-found": "Não encontramos este empréstimo."
   }
 }

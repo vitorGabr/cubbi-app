@@ -5,12 +5,13 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NavIcon, type NavIconName } from '@/shared/components/ui/nav-icon';
+import { ShareTabIcon } from '@/shared/components/ui/share-tab-icon';
 import { cn } from '@/shared/lib/cn';
 
 type TabItem = {
   route: string | null;
-  labelKey: 'home' | 'add' | 'more';
-  icon: NavIconName;
+  labelKey: 'home' | 'share' | 'add' | 'more';
+  icon: NavIconName | 'share';
   /** O ícone de "Adicionar" tem duas cores próprias: não recebe tint. */
   tinted: boolean;
   href?: Href;
@@ -20,6 +21,7 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>
 
 const TAB_ITEMS: TabItem[] = [
   { route: '(home)', labelKey: 'home', icon: 'home', tinted: true },
+  { route: 'share', labelKey: 'share', icon: 'share', tinted: true },
   { route: null, labelKey: 'add', icon: 'add', tinted: false, href: '/nodes/create' },
   { route: 'settings', labelKey: 'more', icon: 'more', tinted: true },
 ];
@@ -70,13 +72,21 @@ export function TabBar({ state, navigation }: TabBarProps) {
             key={item.labelKey}
             onPress={onPress}>
             <View className="h-9 items-center justify-center">
-              <NavIcon
-                name={item.icon}
-                size={ICON_SIZE}
-                tintColorClassName={
-                  item.tinted ? (focused ? 'accent-primary' : 'accent-muted-foreground') : undefined
-                }
-              />
+              {item.icon === 'share' ? (
+                <ShareTabIcon focused={focused} />
+              ) : (
+                <NavIcon
+                  name={item.icon}
+                  size={ICON_SIZE}
+                  tintColorClassName={
+                    item.tinted
+                      ? focused
+                        ? 'accent-primary'
+                        : 'accent-muted-foreground'
+                      : undefined
+                  }
+                />
+              )}
             </View>
             <Text
               className={cn(

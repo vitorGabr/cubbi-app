@@ -23,6 +23,7 @@
     "invalid-reminder-date": "Elige una fecha válida para el recordatorio.",
     "invalid-reminder-time": "Elige una hora válida para el recordatorio.",
     "invalid-reminder-timezone": "No reconocimos la zona horaria del dispositivo. Inténtalo de nuevo.",
+    "invalid-share-node": "Este elemento no se puede compartir.",
     "node-cycle-detected": "No se puede mover un artículo dentro de sí mismo.",
     "node-image-not-found": "No encontramos esta foto.",
     "node-image-order-mismatch": "Las fotos de este artículo cambiaron. Abre el artículo de nuevo e inténtalo otra vez.",
@@ -36,11 +37,20 @@
     "push-device-not-found": "Este dispositivo no está registrado para notificaciones.",
     "reminder-not-found": "No encontramos este recordatorio.",
     "request-error": "No se pudo completar la operación.",
+    "share-access-denied": "No tienes acceso a este compartido.",
+    "share-already-exists": "Este elemento ya está compartido.",
+    "share-invite-not-found": "No encontramos esta invitación.",
+    "share-invite-unavailable": "Esta invitación ya no está disponible.",
+    "share-member-not-found": "No encontramos a esta persona en el compartido.",
+    "share-not-found": "No encontramos este compartido.",
     "unauthorized": "Tu sesión expiró. Inicia sesión de nuevo.",
     "user-not-found": "No encontramos esta cuenta.",
     "validation-error": "Revisa los datos ingresados e inténtalo de nuevo.",
     "network-error": "Sin conexión con el servidor. Revisa tu internet e inténtalo de nuevo.",
     "unknown-error": "No se pudo completar la operación.",
-    "assistant-rate-limited": "Has hecho demasiadas preguntas. Espera un momento e inténtalo de nuevo."
+    "assistant-rate-limited": "Has hecho demasiadas preguntas. Espera un momento e inténtalo de nuevo.",
+    "share-request-not-found": "No encontramos esta solicitud.",
+    "loan-already-active": "Este objeto ya está prestado.",
+    "loan-not-found": "No encontramos este préstamo."
   }
 }

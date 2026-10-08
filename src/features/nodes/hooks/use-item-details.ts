@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
@@ -31,10 +32,15 @@ export function useItemDetails({ node, images, history, path }: NodeDetails) {
     onManagePhotos: () => openItemPhotos('manage', node, images),
     onMove: openMovePicker,
     onRemind: requestReminder,
+    onLend: openLend,
   });
 
   function openMovePicker(): void {
     openLocationPicker({ nodeId: node.id, currentId: node.parentId ?? undefined });
+  }
+
+  function openLend(): void {
+    router.push(`/nodes/${node.id}/lend`);
   }
 
   function requestReminder(): void {

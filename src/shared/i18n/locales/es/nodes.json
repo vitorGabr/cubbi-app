@@ -136,6 +136,8 @@
     "move": "Cambió de lugar",
     "moveDescription": "Elegir otro lugar",
     "remind": "Recordarme este objeto",
+    "sendLocation": "Enviar dónde está",
+    "sendLocationDescription": "A la casa, WhatsApp y más",
     "delete": "Eliminar objeto",
     "deleteDescription": "Lo elimina para siempre",
     "confirmTitle": "¿Eliminar objeto?",

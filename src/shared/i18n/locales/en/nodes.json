@@ -136,6 +136,8 @@
     "move": "Moved somewhere else",
     "moveDescription": "Choose another place",
     "remind": "Remind me about this item",
+    "sendLocation": "Send where it is",
+    "sendLocationDescription": "To your home, WhatsApp and more",
     "delete": "Delete item",
     "deleteDescription": "Deletes it for good",
     "confirmTitle": "Delete item?",

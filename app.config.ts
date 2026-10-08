@@ -4,6 +4,7 @@ const PROJECT_ID = '8bbad51b-65e6-4f3f-9212-019d0e81a167';
 const VERSION = '2.0.4';
 const WEB_DOMAINS = ['www.cubbi.site', 'cubbi.site'];
 const EMAIL_SIGN_IN_PATH = '/entrar';
+const INVITE_PATH_PREFIX = '/c/';
 const NATIVE_LOCALES = {
   'pt-BR': './src/shared/i18n/native/pt-BR.json',
   en: './src/shared/i18n/native/en.json',
@@ -50,6 +51,16 @@ export default (): ExpoConfig => {
           action: 'VIEW',
           autoVerify: true,
           data: WEB_DOMAINS.map((host) => ({ scheme: 'https', host, path: EMAIL_SIGN_IN_PATH })),
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          data: WEB_DOMAINS.map((host) => ({
+            scheme: 'https',
+            host,
+            pathPrefix: INVITE_PATH_PREFIX,
+          })),
           category: ['BROWSABLE', 'DEFAULT'],
         },
       ],

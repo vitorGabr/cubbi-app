@@ -18,6 +18,7 @@ type ItemActionsOptions = {
   onManagePhotos: () => void;
   onMove: () => void;
   onRemind: () => void;
+  onLend: () => void;
 };
 
 export function useItemActions({
@@ -26,8 +27,9 @@ export function useItemActions({
   onManagePhotos,
   onMove,
   onRemind,
+  onLend,
 }: ItemActionsOptions) {
-  const { t } = useTranslation(['nodes', 'common']);
+  const { t } = useTranslation(['nodes', 'common', 'loans']);
   const [visible, setVisible] = useState(false);
   const deleteMutation = useDeleteNodeMutation();
 
@@ -105,6 +107,28 @@ export function useItemActions({
       onPress: () => {
         close();
         onRemind();
+      },
+    },
+    {
+      key: 'send-location',
+      label: t('nodes:itemActions.sendLocation'),
+      description: t('nodes:itemActions.sendLocationDescription'),
+      icon: 'location',
+      symbol: 'paperplane',
+      onPress: () => {
+        close();
+        router.push(`/nodes/${node.id}/share-location`);
+      },
+    },
+    {
+      key: 'lend',
+      label: t('loans:node.menu'),
+      description: t('loans:node.menuHint'),
+      icon: 'person',
+      symbol: 'person.crop.circle.badge.checkmark',
+      onPress: () => {
+        close();
+        onLend();
       },
     },
     {

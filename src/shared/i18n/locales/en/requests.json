@@ -1,0 +1,78 @@
+{
+  "title": "Where is it?",
+  "time": {
+    "now": "just now",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} h ago",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "shortMinutes": "{{count}} min",
+    "shortHours": "{{count}}h"
+  },
+  "card": {
+    "askedBy": "{{name}} asked · {{time}}",
+    "badge": "WHERE IS IT?",
+    "iKnow": "I know where it is",
+    "seeAnswer": "See Bibi's answer",
+    "seeRequest": "View request"
+  },
+  "ask": {
+    "entryTitle": "Ask where it is",
+    "entrySubtitle": "The whole home helps you find it",
+    "title": "Ask where it is",
+    "label": "What are you looking for?",
+    "placeholder": "Where is the laptop charger?",
+    "submit": "Ask"
+  },
+  "loans": {
+    "title": "Loans",
+    "out_zero": "Nothing out of the house",
+    "out_one": "{{count}} item out of the house",
+    "out_other": "{{count}} items out of the house",
+    "overdue_one": "{{count}} overdue",
+    "overdue_other": "{{count}} overdue"
+  },
+  "activity": {
+    "title": "Activity",
+    "screenTitle": "Home activity",
+    "screenSubtitle": "{{title}} · latest changes",
+    "seeAll": "See all",
+    "empty": "Nothing has happened here yet.",
+    "created": "{{actor}} added {{subject}}",
+    "createdIn": "{{actor}} added {{subject}} in {{place}}",
+    "moved": "{{actor}} moved {{subject}}",
+    "movedTo": "{{actor}} moved {{subject}} to {{place}}",
+    "lent": "{{actor}} borrowed {{subject}}"
+  },
+  "request": {
+    "title": "Home request",
+    "openedBy": "Opened by {{name}} · {{time}}",
+    "foundBy": "Found by {{name}} · {{time}}",
+    "bibi": "Bibi found in cubbi",
+    "lastUpdate": "Last updated by {{name}}, {{time}}",
+    "lastUpdateAnonymous": "Last updated {{time}}",
+    "noSuggestion": "Bibi found nothing similar in cubbi. Does anyone at home know?",
+    "updateLocation": "Update place of \"{{title}}\"",
+    "replyPlaceholder": "Reply…",
+    "sendReply": "Send reply",
+    "found": "Found",
+    "foundTitle": "Found!",
+    "foundWithoutPlace": "Marked as found, without a place in cubbi.",
+    "failed": "Could not complete"
+  },
+  "share": {
+    "title": "Send where it is",
+    "sentByCubbi": "Sent by cubbi",
+    "includePhoto": "Include photo of the place",
+    "whatsapp": "WhatsApp",
+    "copy": "Copy",
+    "copied": "Copied",
+    "more": "More",
+    "message": "{{title}} is in {{path}}.",
+    "messageWithoutPlace": "{{title}} has no place set yet.",
+    "messagePhoto": "Photo: {{url}}",
+    "messageSignature": "Sent by cubbi",
+    "failed": "Could not send",
+    "noPlace": "No place set"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "title": "Invites",
+  "invite": {
+    "title": {
+      "home": "Invite to the home",
+      "room": "Invite to the room"
+    },
+    "linkLabel": "Invite link",
+    "linkPending": "The link is created when you share",
+    "copy": "Copy",
+    "copied": "Copied",
+    "targets": {
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "qr": "QR code"
+    },
+    "role": {
+      "title": "They can",
+      "editor": "Edit",
+      "viewer": "View only",
+      "hint": {
+        "home": {
+          "editor": "Add, move and edit items in the chosen rooms.",
+          "viewer": "See the items in the chosen rooms without changing anything."
+        },
+        "room": {
+          "editor": "Add, move and edit items in this room.",
+          "viewer": "See the items in this room without changing anything."
+        }
+      }
+    },
+    "rooms": {
+      "title": "Rooms they can see",
+      "empty": "Choose at least one room to invite."
+    },
+    "email": {
+      "label": "Their email",
+      "placeholder": "name@email.com",
+      "useLink": "Use invite link"
+    },
+    "send": "Send invite",
+    "message": "I invited you to {{title}} on cubbi. Join here: {{url}}",
+    "qr": {
+      "caption": "Ask them to point their phone camera here.",
+      "close": "Hide QR code"
+    }
+  },
+  "code": {
+    "title": "I have an invite code",
+    "description": "Type the code or paste the link you received.",
+    "label": "Invite code or link",
+    "placeholder": "SOUZA-48K2",
+    "continue": "Continue",
+    "invalid": "Check the code and try again."
+  },
+  "preview": {
+    "invitedBy": "{{name}} invited you to",
+    "stats": {
+      "rooms": "rooms",
+      "items": "items",
+      "people": "people"
+    },
+    "bullets": {
+      "editor": "You'll be able to add, move and edit items.",
+      "viewer": "You'll be able to see the items without changing anything.",
+      "private": "Your personal items stay yours alone."
+    },
+    "join": {
+      "home": "Join the home",
+      "room": "Join the room"
+    },
+    "open": {
+      "home": "Open home",
+      "room": "Open room"
+    },
+    "alreadyMember": "You're already part of this share.",
+    "notNow": "Not now",
+    "close": "Close",
+    "notFound": {
+      "title": "Invite not found",
+      "description": "Check the code or ask whoever invited you for a new invite."
+    },
+    "unavailable": {
+      "title": "Invite unavailable",
+      "description": "This invite has expired or is no longer valid. Ask whoever invited you for a new one."
+    }
+  }
+}

@@ -23,6 +23,7 @@
     "invalid-reminder-date": "Choose a valid date for the reminder.",
     "invalid-reminder-time": "Choose a valid time for the reminder.",
     "invalid-reminder-timezone": "We couldn't recognize the device time zone. Try again.",
+    "invalid-share-node": "This item can't be shared.",
     "node-cycle-detected": "You can't move an item inside itself.",
     "node-image-not-found": "We couldn't find this photo.",
     "node-image-order-mismatch": "This item's photos changed. Open the item again and try once more.",
@@ -36,11 +37,20 @@
     "push-device-not-found": "This device is not registered for notifications.",
     "reminder-not-found": "We couldn't find this reminder.",
     "request-error": "The operation could not be completed.",
+    "share-access-denied": "You don't have access to this share.",
+    "share-already-exists": "This item is already shared.",
+    "share-invite-not-found": "We couldn't find this invite.",
+    "share-invite-unavailable": "This invite is no longer available.",
+    "share-member-not-found": "We couldn't find this person in the share.",
+    "share-not-found": "We couldn't find this share.",
     "unauthorized": "Your session expired. Sign in again.",
     "user-not-found": "We couldn't find this account.",
     "validation-error": "Review the information and try again.",
     "network-error": "No connection to the server. Check your internet and try again.",
     "unknown-error": "The operation could not be completed.",
-    "assistant-rate-limited": "You have asked too many questions. Wait a moment and try again."
+    "assistant-rate-limited": "You have asked too many questions. Wait a moment and try again.",
+    "share-request-not-found": "We couldn't find this request.",
+    "loan-already-active": "This item is already lent out.",
+    "loan-not-found": "We couldn't find this loan."
   }
 }

@@ -1,0 +1,78 @@
+{
+  "title": "¿Dónde está?",
+  "time": {
+    "now": "ahora",
+    "minutesAgo": "hace {{count}} min",
+    "hoursAgo": "hace {{count}} h",
+    "daysAgo_one": "hace {{count}} día",
+    "daysAgo_other": "hace {{count}} días",
+    "shortMinutes": "{{count}} min",
+    "shortHours": "{{count}}h"
+  },
+  "card": {
+    "askedBy": "{{name}} preguntó · {{time}}",
+    "badge": "¿DÓNDE ESTÁ?",
+    "iKnow": "Sé dónde está",
+    "seeAnswer": "Ver respuesta de Bibi",
+    "seeRequest": "Ver pedido"
+  },
+  "ask": {
+    "entryTitle": "Preguntar dónde está",
+    "entrySubtitle": "Toda la casa ayuda a encontrarlo",
+    "title": "Preguntar dónde está",
+    "label": "¿Qué estás buscando?",
+    "placeholder": "¿Dónde está el cargador del portátil?",
+    "submit": "Preguntar"
+  },
+  "loans": {
+    "title": "Préstamos",
+    "out_zero": "Nada fuera de casa",
+    "out_one": "{{count}} objeto fuera de casa",
+    "out_other": "{{count}} objetos fuera de casa",
+    "overdue_one": "{{count}} atrasado",
+    "overdue_other": "{{count}} atrasados"
+  },
+  "activity": {
+    "title": "Actividad",
+    "screenTitle": "Actividad de la casa",
+    "screenSubtitle": "{{title}} · últimos movimientos",
+    "seeAll": "Ver todo",
+    "empty": "Aún no ha pasado nada por aquí.",
+    "created": "{{actor}} añadió {{subject}}",
+    "createdIn": "{{actor}} añadió {{subject}} en {{place}}",
+    "moved": "{{actor}} movió {{subject}}",
+    "movedTo": "{{actor}} movió {{subject}} a {{place}}",
+    "lent": "{{actor}} pidió prestado {{subject}}"
+  },
+  "request": {
+    "title": "Pedido de la casa",
+    "openedBy": "Abierto por {{name}} · {{time}}",
+    "foundBy": "Encontrado por {{name}} · {{time}}",
+    "bibi": "Bibi lo encontró en cubbi",
+    "lastUpdate": "Última actualización de {{name}}, {{time}}",
+    "lastUpdateAnonymous": "Última actualización {{time}}",
+    "noSuggestion": "Bibi no encontró nada parecido en cubbi. ¿Alguien de la casa lo sabe?",
+    "updateLocation": "Actualizar lugar de \"{{title}}\"",
+    "replyPlaceholder": "Responder…",
+    "sendReply": "Enviar respuesta",
+    "found": "Encontrado",
+    "foundTitle": "¡Encontrado!",
+    "foundWithoutPlace": "Marcado como encontrado, sin un lugar en cubbi.",
+    "failed": "No se pudo completar"
+  },
+  "share": {
+    "title": "Enviar dónde está",
+    "sentByCubbi": "Enviado por cubbi",
+    "includePhoto": "Incluir foto del lugar",
+    "whatsapp": "WhatsApp",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "more": "Más",
+    "message": "{{title}} está en {{path}}.",
+    "messageWithoutPlace": "{{title}} aún no tiene un lugar definido.",
+    "messagePhoto": "Foto: {{url}}",
+    "messageSignature": "Enviado por cubbi",
+    "failed": "No se pudo enviar",
+    "noPlace": "Sin lugar definido"
+  }
+}

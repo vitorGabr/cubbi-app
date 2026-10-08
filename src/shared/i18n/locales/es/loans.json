@@ -1,0 +1,96 @@
+{
+  "title": "Préstamos",
+  "tabs": {
+    "lent": "Presté",
+    "borrowed": "Me prestaron"
+  },
+  "sections": {
+    "out": "Fuera de casa",
+    "returned": "Devueltos",
+    "lentItems": "Objetos",
+    "borrowedItems": "Objetos que me prestaron"
+  },
+  "date": {
+    "pattern": "d MMM"
+  },
+  "list": {
+    "with": "Con {{name}}",
+    "from": "De {{name}}",
+    "withAgreed": "Con {{name}} · acordado {{date}}",
+    "returns": "Vuelve",
+    "noDate": "Sin fecha",
+    "returnedOn": "{{name}} · devuelto {{date}}",
+    "emptyLent": "Todavía no prestaste ningún objeto.",
+    "emptyBorrowed": "No te prestaron ningún objeto.",
+    "lend": "Prestar un objeto",
+    "remind": "Recordar a {{name}}",
+    "alreadyReturned": "Ya lo devolvió",
+    "overdueBadge_one": "{{count}} DÍA DE RETRASO",
+    "overdueBadge_other": "{{count}} DÍAS DE RETRASO"
+  },
+  "share": {
+    "lentTo": "Prestado a {{name}} · vuelve {{date}}",
+    "lentToOpen": "Prestado a {{name}}",
+    "lentToLate": "Prestado a {{name}} · {{late}}",
+    "returnBy": "Devolver hasta {{date}}",
+    "returnOpen": "Sin fecha de devolución",
+    "dueToday": "Hoy",
+    "dueIn_one": "{{count}} día",
+    "dueIn_other": "{{count}} días",
+    "late_one": "{{count}} día de retraso",
+    "late_other": "{{count}} días de retraso"
+  },
+  "actions": {
+    "markReturned": "Marcar como devuelto",
+    "markReturnedHint": "El objeto volvió a casa",
+    "openItem": "Abrir objeto",
+    "openItemHint": "Ver detalles y ubicación",
+    "undo": "Deshacer préstamo",
+    "undoHint": "Elimina el registro de este préstamo",
+    "undoTitle": "¿Deshacer préstamo?",
+    "undoBody": "Se eliminará el registro de {{title}}.",
+    "failedTitle": "No se pudo completar"
+  },
+  "picker": {
+    "title": "Elegir objeto",
+    "search": "Buscar un objeto",
+    "recent": "Recientes",
+    "none": "No se encontraron objetos."
+  },
+  "lend": {
+    "title": "Prestar",
+    "forWhom": "Para quién",
+    "contact": "Contacto",
+    "contactLabel": "Nombre",
+    "contactPlaceholder": "¿Quién se lo lleva?",
+    "dueTitle": "Devolver hasta",
+    "dueWeek": "1 semana",
+    "dueMonth": "1 mes",
+    "dueNone": "Sin fecha",
+    "duePick": "Elegir fecha",
+    "datePickerTitle": "¿Hasta cuándo?",
+    "remind": "Recordarme un día antes",
+    "remindPattern": "d MMM, H 'h'",
+    "remindPatternMinutes": "d MMM, H:mm",
+    "notify": "Avisar por mensaje",
+    "notifyNamed": "Avisar a {{name}}",
+    "notifyHint": "Envía lo acordado por mensaje",
+    "submit": "Registrar préstamo"
+  },
+  "messages": {
+    "lend": "¡Hola, {{name}}! Te presto: {{item}}. Quedamos en que lo devuelves hasta el {{date}}.",
+    "lendOpen": "¡Hola, {{name}}! Te presto: {{item}}. Avísame cuando lo devuelvas.",
+    "remind": "¡Hola, {{name}}! Te recuerdo que debes devolver: {{item}} (acordado para el {{date}}). ¡Gracias!"
+  },
+  "node": {
+    "title": "Préstamo",
+    "lend": "Prestar",
+    "lendHint": "Registra quién tiene este objeto",
+    "lentTo": "Prestado a {{name}}",
+    "returns": "Vuelve {{date}}",
+    "noDate": "Sin fecha de devolución",
+    "markReturned": "Marcar devuelto",
+    "menu": "Prestar",
+    "menuHint": "Registra quién lo tiene"
+  }
+}

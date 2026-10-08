@@ -1,0 +1,88 @@
+{
+  "title": "Convites",
+  "invite": {
+    "title": {
+      "home": "Convidar para a casa",
+      "room": "Convidar para o ambiente"
+    },
+    "linkLabel": "Link de convite",
+    "linkPending": "O link é gerado ao compartilhar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "targets": {
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "qr": "QR code"
+    },
+    "role": {
+      "title": "A pessoa pode",
+      "editor": "Editar",
+      "viewer": "Só visualizar",
+      "hint": {
+        "home": {
+          "editor": "Adicionar, mover e editar itens nos ambientes escolhidos.",
+          "viewer": "Ver os itens dos ambientes escolhidos, sem alterar nada."
+        },
+        "room": {
+          "editor": "Adicionar, mover e editar itens neste ambiente.",
+          "viewer": "Ver os itens deste ambiente, sem alterar nada."
+        }
+      }
+    },
+    "rooms": {
+      "title": "Ambientes que ela vê",
+      "empty": "Escolha ao menos um ambiente para convidar."
+    },
+    "email": {
+      "label": "E-mail da pessoa",
+      "placeholder": "nome@email.com",
+      "useLink": "Usar link de convite"
+    },
+    "send": "Enviar convite",
+    "message": "Te convidei para {{title}} no cubbi. Entre por aqui: {{url}}",
+    "qr": {
+      "caption": "Peça para a pessoa apontar a câmera do celular.",
+      "close": "Esconder QR code"
+    }
+  },
+  "code": {
+    "title": "Tenho um código de convite",
+    "description": "Digite o código ou cole o link que você recebeu.",
+    "label": "Código ou link do convite",
+    "placeholder": "SOUZA-48K2",
+    "continue": "Continuar",
+    "invalid": "Confira o código e tente de novo."
+  },
+  "preview": {
+    "invitedBy": "{{name}} te convidou para",
+    "stats": {
+      "rooms": "ambientes",
+      "items": "itens",
+      "people": "pessoas"
+    },
+    "bullets": {
+      "editor": "Você poderá adicionar, mover e editar itens.",
+      "viewer": "Você poderá ver os itens, sem alterar nada.",
+      "private": "Seus itens pessoais continuam só seus."
+    },
+    "join": {
+      "home": "Entrar na casa",
+      "room": "Entrar no ambiente"
+    },
+    "open": {
+      "home": "Abrir casa",
+      "room": "Abrir ambiente"
+    },
+    "alreadyMember": "Você já faz parte deste compartilhamento.",
+    "notNow": "Agora não",
+    "close": "Fechar",
+    "notFound": {
+      "title": "Convite não encontrado",
+      "description": "Confira o código ou peça um novo convite para quem te convidou."
+    },
+    "unavailable": {
+      "title": "Convite indisponível",
+      "description": "Este convite expirou ou não vale mais. Peça um novo para quem te convidou."
+    }
+  }
+}

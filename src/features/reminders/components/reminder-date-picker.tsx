@@ -9,13 +9,22 @@ import { useMountTime } from '@/shared/hooks/use-mount-time';
 import { intlLocale } from '@/shared/i18n/intl';
 import { useLocale } from '@/shared/i18n/use-locale';
 
-export function openAndroidReminderDatePicker(value: Date, onConfirm: (date: Date) => void): void {
+export function openAndroidReminderDatePicker(
+  value: Date,
+  onConfirm: (date: Date) => void,
+  pickTime = true,
+): void {
   DateTimePickerAndroid.open({
     value,
     mode: 'date',
     minimumDate: new Date(),
     onValueChange: (_dateEvent, pickedDate) => {
       if (!pickedDate) {
+        return;
+      }
+
+      if (!pickTime) {
+        onConfirm(pickedDate);
         return;
       }
 
@@ -39,11 +48,19 @@ export function openAndroidReminderDatePicker(value: Date, onConfirm: (date: Dat
 
 type ReminderDatePickerProps = {
   value: Date;
+  mode?: 'date' | 'datetime';
+  title?: string;
   onConfirm: (date: Date) => void;
   onCancel: () => void;
 };
 
-export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDatePickerProps) {
+export function ReminderDatePicker({
+  value,
+  mode = 'datetime',
+  title,
+  onConfirm,
+  onCancel,
+}: ReminderDatePickerProps) {
   const { t } = useTranslation(['reminders', 'common']);
   const locale = useLocale();
   const foregroundColor = useCSSVariable('--color-foreground') as string;
@@ -54,14 +71,14 @@ export function ReminderDatePicker({ value, onConfirm, onCancel }: ReminderDateP
   return (
     <View className="gap-3 rounded-xl border border-border bg-background p-4">
       <Text className="font-sans-bold text-body text-foreground">
-        {t('reminders:datePicker.title')}
+        {title ?? t('reminders:datePicker.title')}
       </Text>
 
       <DateTimePicker
         display="spinner"
         locale={intlLocale(locale)}
         minimumDate={now}
-        mode="datetime"
+        mode={mode}
         textColor={foregroundColor}
         themeVariant={theme}
         value={draft}
