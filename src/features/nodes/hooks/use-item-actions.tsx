@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
-import { useTrashNodeItemMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
+import { useDeleteNodeMutation } from '@/features/nodes/hooks/use-delete-node-mutation';
 import type { Node } from '@/features/nodes/types/node.types';
 import {
   ActionSheet,
@@ -29,13 +29,13 @@ export function useItemActions({
 }: ItemActionsOptions) {
   const { t } = useTranslation(['nodes', 'common']);
   const [visible, setVisible] = useState(false);
-  const trashMutation = useTrashNodeItemMutation();
+  const deleteMutation = useDeleteNodeMutation();
 
   function close(): void {
     setVisible(false);
   }
 
-  function confirmTrash(): void {
+  function confirmDelete(): void {
     Alert.alert(
       t('nodes:itemActions.confirmTitle'),
       t('nodes:itemActions.confirmBody', { title: node.title }),
@@ -45,14 +45,14 @@ export function useItemActions({
           text: t('common:delete'),
           style: 'destructive',
           onPress: () => {
-            void trashMutation
+            void deleteMutation
               .mutateAsync(node)
               .then(() => {
                 close();
                 router.back();
               })
               .catch((error: unknown) =>
-                Alert.alert(t('nodes:itemActions.trashFailed'), getApiErrorMessage(error)),
+                Alert.alert(t('nodes:itemActions.deleteFailed'), getApiErrorMessage(error)),
               );
           },
         },
@@ -108,14 +108,14 @@ export function useItemActions({
       },
     },
     {
-      key: 'trash',
-      label: t('nodes:itemActions.trash'),
-      description: t('nodes:itemActions.trashDescription'),
+      key: 'delete',
+      label: t('nodes:itemActions.delete'),
+      description: t('nodes:itemActions.deleteDescription'),
       icon: 'delete',
       symbol: 'trash',
       destructive: true,
-      pending: trashMutation.isPending,
-      onPress: confirmTrash,
+      pending: deleteMutation.isPending,
+      onPress: confirmDelete,
     },
   ];
 

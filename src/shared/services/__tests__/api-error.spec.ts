@@ -20,8 +20,8 @@ describe('normalizeApiError', () => {
     const response: AxiosResponse = {
       data: {
         statusCode: 409,
-        code: 'parent-archived',
-        message: 'The selected parent is in the trash',
+        code: 'node-cycle-detected',
+        message: 'Node movement would create a cycle',
         path: '/nodes/example/move',
         timestamp: '2026-08-09T12:00:00.000Z',
       },
@@ -41,8 +41,8 @@ describe('normalizeApiError', () => {
     const normalized = normalizeApiError(error);
 
     expect(normalized.statusCode).toBe(409);
-    expect(normalized.code).toBe('parent-archived');
-    expect(normalized.message).toBe('The selected parent is in the trash');
+    expect(normalized.code).toBe('node-cycle-detected');
+    expect(normalized.message).toBe('Node movement would create a cycle');
   });
 
   it('normaliza falhas sem resposta como erro de conexão', () => {

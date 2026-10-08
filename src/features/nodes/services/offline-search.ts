@@ -71,27 +71,15 @@ function propertyText(property: NodeProperty): string | null {
   }
 }
 
-function isTrashKey(queryKey: readonly unknown[]): boolean {
-  const trashKey = nodeKeys.trash();
-
-  return trashKey.every((segment, index) => queryKey[index] === segment);
-}
-
 export function collectCachedNodes(queryClient: QueryClient): CachedNodes {
   const nodes = new Map<string, NodeListItem>();
   const propertyTexts = new Map<string, string[]>();
 
   function remember(node: NodeListItem): void {
-    if (node.archivedAt === null) {
-      nodes.set(node.id, node);
-    }
+    nodes.set(node.id, node);
   }
 
   for (const [queryKey, data] of queryClient.getQueriesData({ queryKey: nodeKeys.all })) {
-    if (isTrashKey(queryKey)) {
-      continue;
-    }
-
     if (queryKey.at(-1) === 'properties' && typeof queryKey.at(-2) === 'string') {
       if (isPropertyList(data)) {
         propertyTexts.set(

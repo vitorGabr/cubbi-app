@@ -118,6 +118,7 @@ export default function PhotoManagerRoute() {
           columnGap={12}
           columns={2}
           customHandle
+          hapticsEnabled
           data={entries}
           keyExtractor={(entry) => entry.key}
           renderItem={({ item, index }) =>

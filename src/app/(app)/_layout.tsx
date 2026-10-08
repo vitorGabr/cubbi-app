@@ -53,6 +53,10 @@ export default function AppLayout() {
         name="photos/manage"
         options={{ presentation: 'fullScreenModal', headerShown: false }}
       />
+      <Stack.Screen
+        name="photo-catalog"
+        options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }}
+      />
     </Stack>
   );
 }

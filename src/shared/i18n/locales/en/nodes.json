@@ -67,11 +67,11 @@
     "actions": {
       "edit": "Edit space",
       "editDescription": "Change name and icon",
-      "trash": "Delete",
-      "trashDescription": "Goes to the trash with everything inside",
+      "delete": "Delete",
+      "deleteDescription": "Deletes it for good, with everything inside",
       "confirmTitle": "Delete space?",
-      "confirmBody": "“{{title}}” and the items stored in it will go to the trash. You can restore them later.",
-      "trashFailed": "Could not delete"
+      "confirmBody": "“{{title}}” and the items stored in it will be deleted for good. This can’t be undone.",
+      "deleteFailed": "Could not delete"
     },
     "picker": {
       "title": "Where is it?",
@@ -136,22 +136,22 @@
     "move": "Moved somewhere else",
     "moveDescription": "Choose another place",
     "remind": "Remind me about this item",
-    "trash": "Delete item",
-    "trashDescription": "Goes to the trash",
+    "delete": "Delete item",
+    "deleteDescription": "Deletes it for good",
     "confirmTitle": "Delete item?",
-    "confirmBody": "“{{title}}” will go to the trash. You can restore it later.",
-    "trashFailed": "Could not delete"
+    "confirmBody": "“{{title}}” will be deleted for good. This can’t be undone.",
+    "deleteFailed": "Could not delete"
   },
   "nodeActions": {
     "open": "Open",
     "edit": "Edit",
     "editDescription": "Name, icon and note",
-    "trash": "Delete",
-    "trashDescription": "Goes to the trash",
-    "confirmTitle": "Move to trash?",
-    "confirmBody": "“{{title}}” and everything stored inside will go with it. You can restore it later.",
-    "move": "Move",
-    "trashFailed": "Could not delete"
+    "delete": "Delete",
+    "deleteDescription": "Deletes it for good",
+    "confirmTitle": "Delete for good?",
+    "confirmBody": "“{{title}}” and everything stored inside will be deleted. This can’t be undone.",
+    "confirm": "Delete",
+    "deleteFailed": "Could not delete"
   },
   "itemForm": {
     "iconLabel": "Icon",

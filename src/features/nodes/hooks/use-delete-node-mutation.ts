@@ -2,10 +2,12 @@ import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-q
 
 import { invalidateNodeLists, invalidateParentNode } from '@/features/nodes/hooks/invalidate-nodes';
 import { nodeKeys } from '@/features/nodes/hooks/node.keys';
-import { trashNode } from '@/features/nodes/services/apis';
+import { deleteNode } from '@/features/nodes/services/apis';
 import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
+import { subscriptionKeys } from '@/features/subscriptions/hooks/subscription.keys';
+import { haptics } from '@/shared/lib/haptics';
 
-function settleTrashedNode(
+function settleDeletedNode(
   queryClient: QueryClient,
   nodeId: string,
   parentId: string | null,
@@ -14,17 +16,21 @@ function settleTrashedNode(
 
   return Promise.all([
     invalidateNodeLists(queryClient, [parentId]),
-    queryClient.invalidateQueries({ queryKey: nodeKeys.trash() }),
     invalidateParentNode(queryClient, parentId),
     queryClient.invalidateQueries({ queryKey: reminderKeys.upcoming() }),
+    queryClient.invalidateQueries({ queryKey: subscriptionKeys.current() }),
   ]);
 }
 
-export function useTrashNodeItemMutation() {
+export function useDeleteNodeMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (node: { id: string; parentId: string | null }) => trashNode(node.id),
-    onSuccess: (_, node) => settleTrashedNode(queryClient, node.id, node.parentId),
+    mutationFn: (node: { id: string; parentId: string | null }) => deleteNode(node.id),
+    onSuccess: (_, node) => {
+      haptics.success();
+      return settleDeletedNode(queryClient, node.id, node.parentId);
+    },
+    onError: haptics.error,
   });
 }

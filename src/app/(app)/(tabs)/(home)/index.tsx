@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
+import { withUniwind } from 'uniwind';
 
 import { AssistantEntryCard } from '@/features/assistant/components/assistant-entry-card';
 import { InsightsSummaryCard } from '@/features/insights/components/insights-summary-card';
@@ -29,6 +31,8 @@ import { cn } from '@/shared/lib/cn';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
 
+const AnimatedView = withUniwind(Animated.View);
+
 const SEARCH_ICON_SIZE = 32;
 
 const HOME_ENVIRONMENTS_LIMIT = 4;
@@ -41,8 +45,9 @@ export default function HomeScreen() {
   const rootsQuery = useRootNodesQuery();
   const recentQuery = useRecentNodesQuery(RECENT_FETCH_LIMIT);
   const remindersQuery = useUpcomingRemindersQuery();
-  const { nodeMenu, nodeActionsSheet } = useNodeActions();
-  const { environmentMenu, environmentActionsSheet } = useEnvironmentActions();
+  const { deletingNodeId, nodeMenu, nodeActionsSheet } = useNodeActions();
+  const { deletingEnvironmentId, environmentMenu, environmentActionsSheet } =
+    useEnvironmentActions();
   const pullToRefresh = usePullToRefresh(() =>
     Promise.all([rootsQuery.refetch(), recentQuery.refetch(), remindersQuery.refetch()]),
   );
@@ -139,11 +144,17 @@ export default function HomeScreen() {
             {chunkPairs(environments.slice(0, HOME_ENVIRONMENTS_LIMIT)).map((pair, rowIndex) => (
               <View className="flex-row gap-3" key={rowIndex}>
                 {pair.map((environment) => (
-                  <EnvironmentCard
+                  <AnimatedView
+                    className="flex-1"
+                    exiting={FadeOut.duration(200)}
                     key={environment.id}
-                    node={environment}
-                    menu={environmentMenu(environment)}
-                  />
+                    layout={LinearTransition}>
+                    <EnvironmentCard
+                      deleting={environment.id === deletingEnvironmentId}
+                      node={environment}
+                      menu={environmentMenu(environment)}
+                    />
+                  </AnimatedView>
                 ))}
                 {pair.length === 1 ? <View className="flex-1" /> : null}
               </View>
@@ -173,15 +184,19 @@ export default function HomeScreen() {
           ) : (
             <Card>
               {recentItems.slice(0, HOME_RECENT_ITEMS_LIMIT).map((item, index) => (
-                <View key={item.id}>
+                <AnimatedView
+                  exiting={FadeOut.duration(200)}
+                  key={item.id}
+                  layout={LinearTransition}>
                   {index > 0 ? <ListDivider /> : null}
                   <ItemRow
+                    deleting={item.id === deletingNodeId}
                     node={item}
                     subtitle={nodeLocationLabel(item, nodeIndex)}
                     menu={nodeMenu(item)}
                     href={`/nodes/${item.id}`}
                   />
-                </View>
+                </AnimatedView>
               ))}
             </Card>
           )}

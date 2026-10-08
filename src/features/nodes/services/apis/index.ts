@@ -6,12 +6,9 @@ export { getNodeDetails } from '@/features/nodes/services/apis/get-node-details'
 export { getNodeImages } from '@/features/nodes/services/apis/get-node-images';
 export { getRecentNodes } from '@/features/nodes/services/apis/get-recent-nodes';
 export { getRootNodes } from '@/features/nodes/services/apis/get-root-nodes';
-export { getTrashNodes } from '@/features/nodes/services/apis/get-trash-nodes';
 export { moveNode } from '@/features/nodes/services/apis/move-node';
-export { purgeNode } from '@/features/nodes/services/apis/purge-node';
 export { reorderNodeImages } from '@/features/nodes/services/apis/reorder-node-images';
-export { restoreNode } from '@/features/nodes/services/apis/restore-node';
 export { searchNodes } from '@/features/nodes/services/apis/search-nodes';
-export { trashNode } from '@/features/nodes/services/apis/trash-node';
+export { deleteNode } from '@/features/nodes/services/apis/delete-node';
 export { updateNode } from '@/features/nodes/services/apis/update-node';
 export { uploadNodeImage } from '@/features/nodes/services/apis/upload-node-image';

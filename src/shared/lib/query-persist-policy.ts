@@ -1,6 +1,6 @@
 import type { Query } from '@tanstack/react-query';
 
-const CACHE_SCHEMA_VERSION = '1';
+const CACHE_SCHEMA_VERSION = '2';
 const PERSISTED_QUERY_ROOTS = new Set(['nodes', 'reminders', 'insights']);
 
 export const PERSISTED_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60_000;

@@ -62,6 +62,7 @@ import { NativeHeader } from '@/shared/components/ui/native-header';
 import { Screen } from '@/shared/components/ui/screen';
 import { t as translate } from '@/shared/i18n/translate';
 import { cn } from '@/shared/lib/cn';
+import { haptics } from '@/shared/lib/haptics';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
@@ -128,6 +129,7 @@ export default function CreateNodeScreen() {
           metadata: withItemIcon(undefined, data.visual.icon),
         });
       } catch (error) {
+        haptics.error();
         setServerError(getApiErrorMessage(error));
         return;
       }
@@ -139,6 +141,7 @@ export default function CreateNodeScreen() {
         await uploadPhotos(saved, photos).catch(() => undefined);
       }
 
+      haptics.success();
       router.replace(`/nodes/${saved.id}/saved`);
     },
   });

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
-import { useTrashNodeItemMutation } from '@/features/nodes/hooks/use-trash-node-mutation';
+import { useDeleteNodeMutation } from '@/features/nodes/hooks/use-delete-node-mutation';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import {
   ActionSheet,
@@ -15,27 +15,27 @@ import { getApiErrorMessage } from '@/shared/services/api-error';
 export function useNodeActions() {
   const { t } = useTranslation(['nodes', 'common']);
   const [node, setNode] = useState<NodeListItem | null>(null);
-  const trashMutation = useTrashNodeItemMutation();
+  const deleteMutation = useDeleteNodeMutation();
 
   function close(): void {
     setNode(null);
   }
 
-  function confirmTrash(target: NodeListItem): void {
+  function confirmDelete(target: NodeListItem): void {
     Alert.alert(
       t('nodes:nodeActions.confirmTitle'),
       t('nodes:nodeActions.confirmBody', { title: target.title }),
       [
         { text: t('common:cancel'), style: 'cancel' },
         {
-          text: t('nodes:nodeActions.move'),
+          text: t('nodes:nodeActions.confirm'),
           style: 'destructive',
           onPress: () => {
-            void trashMutation
+            close();
+            void deleteMutation
               .mutateAsync(target)
-              .then(close)
               .catch((error: unknown) =>
-                Alert.alert(t('nodes:nodeActions.trashFailed'), getApiErrorMessage(error)),
+                Alert.alert(t('nodes:nodeActions.deleteFailed'), getApiErrorMessage(error)),
               );
           },
         },
@@ -67,14 +67,14 @@ export function useNodeActions() {
         },
       },
       {
-        key: 'trash',
-        label: t('nodes:nodeActions.trash'),
-        description: t('nodes:nodeActions.trashDescription'),
+        key: 'delete',
+        label: t('nodes:nodeActions.delete'),
+        description: t('nodes:nodeActions.deleteDescription'),
         icon: 'delete',
         symbol: 'trash',
         destructive: true,
-        pending: trashMutation.isPending,
-        onPress: () => confirmTrash(target),
+        pending: deleteMutation.isPending,
+        onPress: () => confirmDelete(target),
       },
     ];
   }
@@ -82,6 +82,7 @@ export function useNodeActions() {
   const items = node ? itemsOf(node) : [];
 
   return {
+    deletingNodeId: deleteMutation.isPending ? deleteMutation.variables.id : undefined,
     nodeMenu: (target: NodeListItem): NodeMenu => ({
       items: itemsOf(target),
       open: () => setNode(target),

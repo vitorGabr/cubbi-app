@@ -12,7 +12,6 @@ function node(id: string, title: string, parentId: string | null): NodeListItem 
     metadata: {},
     childrenCount: 0,
     sortKey: 'a',
-    archivedAt: null,
     createdAt: '2026-08-10T12:00:00.000Z',
     updatedAt: '2026-08-10T12:00:00.000Z',
     thumbnailUrl: null,

@@ -18,6 +18,7 @@ import { ModalScreenProviders } from '@/shared/components/modal-screen-providers
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { Spinner } from '@/shared/components/ui/spinner';
+import { haptics } from '@/shared/lib/haptics';
 
 export default function PhotoCameraRoute() {
   return (
@@ -50,6 +51,7 @@ function PhotoCamera() {
     }
     const file = await camera.capture();
     if (file) {
+      haptics.press();
       flow.addFiles([file]);
     }
   }

@@ -10,6 +10,7 @@ import { environmentIconOf, nodeRowSubtitle } from '@/features/nodes/services/en
 import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { trailLabel } from '@/features/nodes/services/location-trail';
 import type { Node } from '@/features/nodes/types/node.types';
+import { openPhotoCatalog } from '@/features/photo-catalog/services/open-photo-catalog';
 import { NodePropertiesSection } from '@/features/properties/components/node-properties-section';
 import { useNodePropertiesQuery } from '@/features/properties/hooks/use-node-properties';
 import { NodeRemindersSection } from '@/features/reminders/components/node-reminders-section';
@@ -149,7 +150,7 @@ export function ItemDetailsBody({
 }
 
 function useQuickAddActions(node: Node, requestReminder: () => void): ItemQuickAddAction[] {
-  const { t } = useTranslation(['nodes', 'properties', 'reminders']);
+  const { t } = useTranslation(['nodes', 'catalog', 'properties', 'reminders']);
   const propertiesQuery = useNodePropertiesQuery(node.id);
   const remindersQuery = useActiveNodeRemindersQuery(node.id);
   const actions: ItemQuickAddAction[] = [];
@@ -173,6 +174,14 @@ function useQuickAddActions(node: Node, requestReminder: () => void): ItemQuickA
       onPress: () => addInside(node.id),
     });
   }
+
+  actions.push({
+    key: 'photo',
+    icon: 'camera',
+    label: t('catalog:quickAction'),
+    accessibilityLabel: t('catalog:entry'),
+    onPress: () => openPhotoCatalog({ id: node.id, title: node.title, parentId: node.parentId }),
+  });
 
   if (remindersQuery.data?.length === 0) {
     actions.push({

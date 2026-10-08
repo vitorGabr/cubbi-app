@@ -4,6 +4,7 @@ import { useFieldContext } from '@/shared/components/form/form-context';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Chip } from '@/shared/components/ui/chip';
 import { firstFormError } from '@/shared/lib/form-errors';
+import { haptics } from '@/shared/lib/haptics';
 
 export type ChipSelectOption<TValue extends string> = {
   value: TValue;
@@ -49,6 +50,9 @@ export function ChipSelectField<TValue extends string>({
                 ) : undefined
               }
               onPress={() => {
+                if (!selected) {
+                  haptics.selection();
+                }
                 field.handleChange(option.value);
                 onSelect?.(option.value);
               }}

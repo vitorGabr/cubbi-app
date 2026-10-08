@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { cn } from '@/shared/lib/cn';
+import { haptics } from '@/shared/lib/haptics';
 
 type SegmentedControlProps<Value extends string> = {
   options: readonly { value: Value; label: string }[];
@@ -27,7 +28,12 @@ export function SegmentedControl<Value extends string>({
               selected && 'bg-card shadow-card',
             )}
             key={option.value}
-            onPress={() => onChange(option.value)}>
+            onPress={() => {
+              if (!selected) {
+                haptics.selection();
+              }
+              onChange(option.value);
+            }}>
             <Text
               className={cn(
                 'text-sm',

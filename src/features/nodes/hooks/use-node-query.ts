@@ -7,7 +7,6 @@ import {
   nodeQueryOptions,
   recentNodesQueryOptions,
   rootNodesQueryOptions,
-  trashNodesQueryOptions,
 } from '@/features/nodes/hooks/node.query-options';
 
 export function useNodeQuery(nodeId: string | undefined) {
@@ -30,10 +29,6 @@ export function useRootNodesQuery() {
 
 export function useNodeImagesQuery(nodeId: string) {
   return useQuery(nodeImagesQueryOptions(nodeId));
-}
-
-export function useTrashNodesQuery() {
-  return useQuery(trashNodesQueryOptions());
 }
 
 export function useRecentNodesQuery(limit: number) {
