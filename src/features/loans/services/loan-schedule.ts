@@ -9,6 +9,7 @@ import { subDays } from 'date-fns/subDays';
 
 import type { Loan } from '@/features/loans/types/loan.types';
 import { applyReminderTime } from '@/features/reminders/services/reminder-presets';
+import { sortedCopy } from '@/shared/lib/sorted-copy';
 
 export type DuePreset = 'week' | 'month';
 
@@ -80,12 +81,24 @@ function compareReturnedAt(left: Loan, right: Loan): number {
 
 export function groupLoans(loans: readonly Loan[]): GroupedLoans {
   return {
-    overdue: loans.filter((loan) => loan.status === 'overdue').toSorted(compareDueOn),
-    out: loans.filter((loan) => loan.status === 'out').toSorted(compareDueOn),
-    returned: loans.filter((loan) => loan.status === 'returned').toSorted(compareReturnedAt),
+    overdue: sortedCopy(
+      loans.filter((loan) => loan.status === 'overdue'),
+      compareDueOn,
+    ),
+    out: sortedCopy(
+      loans.filter((loan) => loan.status === 'out'),
+      compareDueOn,
+    ),
+    returned: sortedCopy(
+      loans.filter((loan) => loan.status === 'returned'),
+      compareReturnedAt,
+    ),
   };
 }
 
 export function activeLoans(loans: readonly Loan[]): Loan[] {
-  return loans.filter((loan) => loan.status !== 'returned').toSorted(compareDueOn);
+  return sortedCopy(
+    loans.filter((loan) => loan.status !== 'returned'),
+    compareDueOn,
+  );
 }

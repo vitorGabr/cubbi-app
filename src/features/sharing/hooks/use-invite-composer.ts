@@ -15,6 +15,7 @@ import {
 } from '@/features/sharing/services/invite-sharing';
 import type { ShareInvite, ShareRole } from '@/features/sharing/types/share.types';
 import { haptics } from '@/shared/lib/haptics';
+import { sortedCopy } from '@/shared/lib/sorted-copy';
 
 export type InviteMode = 'link' | 'email';
 
@@ -42,7 +43,7 @@ export function useInviteComposer(shareId: string, onSent: () => void) {
   const roomIds =
     chosenRoomIds ?? rooms?.filter((room) => room.shared).map((room) => room.nodeId) ?? [];
   const nodeIds = wholeHome ? roomIds : undefined;
-  const signature = `${role}:${[...roomIds].toSorted().join(',')}`;
+  const signature = `${role}:${sortedCopy(roomIds).join(',')}`;
   const link = created?.signature === signature ? created.invite : undefined;
   const validEmail = normalizedInviteEmail(email);
   const hasRooms = !wholeHome || roomIds.length > 0;

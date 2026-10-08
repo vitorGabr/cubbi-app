@@ -1,6 +1,7 @@
 import type { Loan, LoanList } from '@/features/loans/types/loan.types';
 import type { ShareRequest } from '@/features/sharing/types/share-request.types';
 import type { ShareRoom } from '@/features/sharing/types/share.types';
+import { sortedCopy } from '@/shared/lib/sorted-copy';
 
 export type HouseLoanSummary = {
   out: number;
@@ -32,10 +33,10 @@ export function houseLoanSummary(
 }
 
 export function latestOpenRequest(requests: readonly ShareRequest[] | undefined) {
+  const open = requests?.filter((request) => request.status === 'open') ?? [];
+
   return (
-    requests
-      ?.filter((request) => request.status === 'open')
-      .toSorted((left, right) => right.createdAt.localeCompare(left.createdAt))[0] ?? null
+    sortedCopy(open, (left, right) => right.createdAt.localeCompare(left.createdAt))[0] ?? null
   );
 }
 
