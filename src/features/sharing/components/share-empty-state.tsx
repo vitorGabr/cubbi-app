@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { ShareAvatarStack } from '@/features/sharing/components/share-avatar-stack';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
-import { Button } from '@/shared/components/ui/button';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { Card } from '@/shared/components/ui/card';
+import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { SectionTitle } from '@/shared/components/ui/section-title';
 
 type ShareEmptyStateProps = {
-  viewerName: string;
   onCreate: () => void;
   onJoin: () => void;
 };
@@ -18,14 +17,8 @@ type Benefit = {
   body: string;
 };
 
-export function ShareEmptyState({ viewerName, onCreate, onJoin }: ShareEmptyStateProps) {
+export function ShareEmptyState({ onCreate, onJoin }: ShareEmptyStateProps) {
   const { t } = useTranslation('sharing');
-
-  const heroPeople = [
-    { key: 'viewer', name: viewerName, imageUri: null },
-    { key: 'first', name: t('empty.sampleNameA'), imageUri: null },
-    { key: 'second', name: t('empty.sampleNameB'), imageUri: null },
-  ];
 
   const benefits: Benefit[] = [
     { icon: 'search', title: t('empty.findTitle'), body: t('empty.findBody') },
@@ -34,30 +27,31 @@ export function ShareEmptyState({ viewerName, onCreate, onJoin }: ShareEmptyStat
   ];
 
   return (
-    <View className="flex-1 gap-5">
-      <View className="h-50 overflow-hidden rounded-2xl bg-accent">
-        <View className="absolute left-7 top-7">
-          <Icon3D name="sofa" size={64} />
-        </View>
-        <View className="absolute right-9 top-6">
-          <Icon3D name="chave" size={52} />
-        </View>
-        <View className="absolute bottom-5 left-11">
-          <Icon3D name="caixa-de-ferramentas" size={58} />
-        </View>
-        <View className="absolute bottom-5 right-8">
-          <Icon3D name="panela" size={56} />
-        </View>
-        <View className="absolute inset-x-0 top-18 items-center">
-          <ShareAvatarStack people={heroPeople} size="lg" />
-        </View>
+    <View className="gap-6">
+      <View className="gap-1.5">
+        <Text className="font-sans-extrabold text-2xl leading-7 tracking-tight text-foreground">
+          {t('empty.headline')}
+        </Text>
+        <Text className="font-sans text-subhead text-muted-foreground">{t('empty.subtitle')}</Text>
       </View>
 
-      <Text className="font-sans-extrabold text-2xl leading-7 tracking-tight text-foreground">
-        {t('empty.headline')}
-      </Text>
+      <View className="gap-3">
+        <StartOption
+          body={t('empty.createBody')}
+          icon="resumo-da-casa"
+          title={t('empty.createTitle')}
+          onPress={onCreate}
+        />
+        <StartOption
+          body={t('empty.joinBody')}
+          icon="chave"
+          title={t('empty.joinTitle')}
+          onPress={onJoin}
+        />
+      </View>
 
       <View className="gap-3.5">
+        <SectionTitle title={t('empty.benefitsTitle')} variant="overline" />
         {benefits.map((benefit) => (
           <View className="flex-row items-start gap-3.5" key={benefit.title}>
             <View className="h-10 w-10 items-center justify-center rounded-md bg-secondary">
@@ -72,13 +66,30 @@ export function ShareEmptyState({ viewerName, onCreate, onJoin }: ShareEmptyStat
           </View>
         ))}
       </View>
-
-      <View className="flex-1" />
-
-      <View className="gap-1">
-        <Button label={t('empty.create')} onPress={onCreate} />
-        <Button label={t('empty.haveCode')} variant="link" onPress={onJoin} />
-      </View>
     </View>
+  );
+}
+
+type StartOptionProps = {
+  icon: Icon3DName;
+  title: string;
+  body: string;
+  onPress: () => void;
+};
+
+function StartOption({ icon, title, body, onPress }: StartOptionProps) {
+  return (
+    <Card accessibilityLabel={`${title}. ${body}`} onPress={onPress}>
+      <View className="flex-row items-center gap-3.5 p-4">
+        <Icon3D name={icon} size={48} />
+        <View className="min-w-0 flex-1">
+          <Text className="font-sans-bold text-body text-foreground">{title}</Text>
+          <Text className="mt-0.5 font-sans text-footnote leading-5 text-muted-foreground">
+            {body}
+          </Text>
+        </View>
+        <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
+      </View>
+    </Card>
   );
 }

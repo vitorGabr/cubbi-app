@@ -20,16 +20,18 @@
   },
   "empty": {
     "headline": "Organize your home together with the people you live with",
-    "sampleNameA": "John",
-    "sampleNameB": "Lily",
+    "subtitle": "Choose how you want to start.",
+    "createTitle": "Create a shared home",
+    "createBody": "Pick one of your rooms and invite the people you live with.",
+    "joinTitle": "Join with a code",
+    "joinBody": "Got an invite? Use the code to join the home.",
+    "benefitsTitle": "What you can do together",
     "findTitle": "Everyone can find it",
     "findBody": "Items and rooms are visible to the whole household.",
     "loansTitle": "Loans under control",
     "loansBody": "Know who has each thing and when it comes back.",
     "privateTitle": "Private rooms",
-    "privateBody": "You choose what stays just for you.",
-    "create": "Create shared home",
-    "haveCode": "I have an invite code"
+    "privateBody": "You choose what stays just for you."
   },
   "list": {
     "homes": "Homes",

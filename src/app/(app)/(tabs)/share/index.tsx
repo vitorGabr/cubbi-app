@@ -9,7 +9,6 @@ import {
   useActiveBorrowedLoans,
   useActiveLentLoans,
 } from '@/features/loans/hooks/use-active-loans';
-import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { ShareEmptyState } from '@/features/sharing/components/share-empty-state';
 import { SharedByMeSections } from '@/features/sharing/components/shared-by-me-sections';
 import { SharedWithMeSections } from '@/features/sharing/components/shared-with-me-sections';
@@ -57,7 +56,6 @@ type ShareContentProps = {
 
 function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
   const { t } = useTranslation('sharing');
-  const { session } = useAuthSession();
   const create = useCreateShare();
   const lentLoans = useActiveLentLoans();
   const borrowedLoans = useActiveBorrowedLoans();
@@ -75,15 +73,11 @@ function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
       <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
         <StatusBar style="auto" />
         <ScrollView
-          contentContainerClassName="grow gap-5 px-5 pb-6"
+          contentContainerClassName="gap-5 px-5 pb-6"
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}>
           <ScreenHeader title={t('title')} variant="plain" />
-          <ShareEmptyState
-            viewerName={session?.user.name ?? ''}
-            onCreate={create.open}
-            onJoin={openInvites}
-          />
+          <ShareEmptyState onCreate={create.open} onJoin={openInvites} />
         </ScrollView>
         {create.sheet}
       </Screen>

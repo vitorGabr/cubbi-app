@@ -20,16 +20,18 @@
   },
   "empty": {
     "headline": "Organize a casa junto com quem mora com você",
-    "sampleNameA": "João",
-    "sampleNameB": "Lia",
+    "subtitle": "Escolha como você quer começar.",
+    "createTitle": "Criar casa compartilhada",
+    "createBody": "Escolha um ambiente seu e convide quem mora com você.",
+    "joinTitle": "Entrar com um código",
+    "joinBody": "Recebeu um convite? Use o código para entrar na casa.",
+    "benefitsTitle": "O que vocês podem fazer juntos",
     "findTitle": "Todo mundo encontra",
     "findBody": "Itens e ambientes ficam visíveis para a casa toda.",
     "loansTitle": "Empréstimos sob controle",
     "loansBody": "Saiba com quem está cada coisa e quando volta.",
     "privateTitle": "Ambientes privados",
-    "privateBody": "Você escolhe o que fica só para você.",
-    "create": "Criar casa compartilhada",
-    "haveCode": "Tenho um código de convite"
+    "privateBody": "Você escolhe o que fica só para você."
   },
   "list": {
     "homes": "Casas",
