@@ -98,7 +98,12 @@ export default function CreateNodeScreen() {
     node: Node,
     input: Pick<PhotoSession, 'savedImages' | 'photos'>,
   ): Promise<void> {
-    const result = await committer.commit({ nodeId: node.id, parentId: node.parentId, ...input });
+    const result = await committer.commit({
+      nodeId: node.id,
+      parentId: node.parentId,
+      savedImages: input.savedImages,
+      photos: input.photos,
+    });
     updatePhotoSession(photoSessionId, {
       savedImages: result.savedImages,
       photos: result.photos,
