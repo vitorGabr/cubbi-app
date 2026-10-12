@@ -11,6 +11,7 @@
     "node_modules",
     "bun.lock",
     ".claude/settings.local.json",
+    ".github/workflows/pullfrog.yml",
     "src/uniwind-types.d.ts"
   ]
 }

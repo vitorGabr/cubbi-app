@@ -13,11 +13,12 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "typecheck": "tsc --noEmit",
-    "test": "bun test ./src",
+    "test": "bun test ./src ./scripts",
+    "check": "bun run --parallel --no-exit-on-error lint format:check typecheck test",
+    "verify": "bun run check && bunx expo-doctor",
     "build:preview": "bunx eas build --profile preview --platform android",
     "update:staging": "bunx eas update --branch staging --message",
     "channel:list": "bunx eas channel:list",
-    "verify": "bun run lint && bun run format:check && bun run typecheck && bun run test && bunx expo-doctor",
     "icons:optimize": "bun scripts/optimize-3d-icons.ts",
     "icons:native": "bun scripts/generate-native-icons.ts",
     "icons:nav": "bun scripts/generate-nav-icons.ts",
@@ -98,14 +99,11 @@
     "@types/react-dom": "~19.2.3",
     "babel-plugin-react-compiler": "1.0.0",
     "happy-dom": "^20.14.5",
+    "lefthook": "2.1.14",
     "oxfmt": "^0.72.0",
     "oxlint": "^1.87.0",
     "react-dom": "19.2.3",
     "sharp": "^0.35.5",
     "typescript": "~6.0.3"
-  },
-  "lint-staged": {
-    "*.{js,jsx,mjs,cjs,ts,tsx,json,jsonc,yaml,yml,md,css}": "oxfmt --check",
-    "*.{js,jsx,mjs,cjs,ts,tsx}": "oxlint"
   }
 }

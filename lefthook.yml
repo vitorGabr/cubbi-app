@@ -1,0 +1,30 @@
+output:
+  - execution
+  - failure
+  - skips
+  - success
+  - summary
+
+pre-commit:
+  jobs:
+    - name: format
+      glob: '*.{js,jsx,mjs,cjs,ts,tsx,json,jsonc,yaml,yml,md,css}'
+      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      glob: '*.{js,jsx,mjs,cjs,ts,tsx}'
+      run: bunx oxlint --no-error-on-unmatched-pattern {staged_files}
+
+    - name: secrets
+      run: bun scripts/scan-staged-secrets.ts
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: check
+      run: bun run check
+
+    - name: expo-doctor
+      glob: '{package.json,bun.lock,app.config.ts,eas.json}'
+      run: bunx expo-doctor

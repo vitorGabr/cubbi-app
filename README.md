@@ -99,10 +99,31 @@ coleta métricas nativas em Android e iOS.
 ## Qualidade
 
 ```bash
-bun run verify
+bun run check    # Oxlint, Oxfmt, tipos e testes, em paralelo
+bun run verify   # check + Expo Doctor, o mesmo que o CI roda
 ```
 
-O comando executa Oxlint, checagem de formatação (Oxfmt), verificação de tipos, testes unitários e Expo Doctor.
+Os checks rodam em camadas, da mais barata para a mais completa. Cada camada roda só o que cabe no
+seu tempo, e o CI é a fonte da verdade, porque os hooks locais podem ser pulados.
+
+| Camada                  | Quando                                 | O que roda                                                                                                        |
+| ----------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `pre-commit` (lefthook) | `git commit`, menos de 1 s             | Oxfmt corrige e restaga os arquivos staged, Oxlint neles e Gitleaks no diff staged                                |
+| `pre-push` (lefthook)   | `git push`, cerca de 8 s               | `bun run check`, mais Expo Doctor quando o push mexe em `package.json`, `bun.lock`, `app.config.ts` ou `eas.json` |
+| Claude Code             | fim de cada turno que alterou arquivos | `bun run check`, e o agente volta a corrigir se falhar                                                            |
+| CI (GitHub Actions)     | PR e push em `master`                  | Lint, formato, tipos, testes, Expo Doctor e Gitleaks no histórico inteiro                                         |
+
+O próprio `bun install` instala os hooks. Se um clone estiver sem eles, rode `bunx lefthook install`.
+A configuração fica em `lefthook.yml`.
+
+Para varrer segredos também na máquina, instale o Gitleaks (`winget install Gitleaks.Gitleaks`). Sem
+ele, o hook avisa e a varredura fica só no CI. Falsos positivos conhecidos ficam no
+`.gitleaksignore`, um por fingerprint.
+
+Não contorne um hook com `--no-verify`, `LEFTHOOK=0` ou trocando o `core.hooksPath`: corrija o que
+ele apontou. No Claude Code isso é bloqueado mecanicamente por `scripts/claude-hooks`, ligados em
+`.claude/settings.json`. Para desligar o gate de fim de turno numa sessão, inicie o Claude Code com
+`CLAUDE_QUALITY_GATE=0`.
 
 Para corrigir automaticamente:
 
