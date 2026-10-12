@@ -11,7 +11,7 @@ User instructions always take precedence over this orchestration policy.
 
 ## Verification
 
-After making changes, run `bun run lint` and fix all errors. `@shadcn/lint` (configured in `.oxlintrc.json`) enforces the design system: use theme tokens from `src/global.css`, do not restyle components from `src/shared/components/ui` beyond what their contracts allow, and prefer component variants/sizes over `className` overrides.
+After making changes, run `bun run check` (lint, format, types and tests in parallel) and fix every failure. Git hooks managed by lefthook (`lefthook.yml`) run on commit and push: never bypass them with `--no-verify`, `LEFTHOOK=0` or `core.hooksPath`; fix what they report. `@shadcn/lint` (configured in `.oxlintrc.json`) enforces the design system: use theme tokens from `src/global.css`, do not restyle components from `src/shared/components/ui` beyond what their contracts allow, and prefer component variants/sizes over `className` overrides.
 
 ## Code comments
 
