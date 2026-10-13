@@ -1,5 +1,5 @@
 export async function readHookInput<T>(): Promise<T> {
-  return JSON.parse(await Bun.stdin.text()) as T;
+  return JSON.parse(await new Response(Bun.stdin.stream()).text()) as T;
 }
 
 export function writeHookOutput(output: object) {
