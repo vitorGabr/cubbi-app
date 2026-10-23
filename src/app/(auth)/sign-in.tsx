@@ -53,10 +53,12 @@ export default function SignInScreen() {
               disabled={social.pending === 'apple'}
               label={t('auth:signIn.continueWithGoogle')}
               pending={social.pending === 'google'}
+              provider="google"
               onPress={social.signInWithGoogle}
             />
             <AppleSignInButton
-              disabled={social.pending !== null}
+              disabled={social.pending === 'google'}
+              pending={social.pending === 'apple'}
               onPress={social.signInWithApple}
             />
             <FormError message={social.error} />

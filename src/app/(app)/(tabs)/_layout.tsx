@@ -6,6 +6,8 @@ import { useCSSVariable } from 'uniwind';
 import { fonts } from '@/shared/design/theme';
 import { supportsLiquidGlass } from '@/shared/lib/native-header';
 
+const ADD_TAB = 'add';
+
 export default function TabsLayout() {
   const { t } = useTranslation('nodes');
   const primaryColor = useCSSVariable('--color-primary') as string;
@@ -16,15 +18,21 @@ export default function TabsLayout() {
       accessibilityLabel={addLabel}
       disabled
       listeners={{ tabPress: openCreateItem }}
-      name="add"
-      role={supportsLiquidGlass ? 'search' : undefined}>
+      name={ADD_TAB}
+      role={supportsLiquidGlass ? 'search' : undefined}
+      unstable_nativeProps={supportsLiquidGlass ? { ios: { role: 'search' } } : undefined}>
       <NativeTabs.Trigger.Icon md="add_circle" sf="plus" />
       <NativeTabs.Trigger.Label>{addLabel}</NativeTabs.Trigger.Label>
     </NativeTabs.Trigger>
   );
 
   return (
-    <NativeTabs labelStyle={{ fontFamily: fonts.semibold }} tintColor={primaryColor}>
+    <NativeTabs
+      labelStyle={{ fontFamily: fonts.semibold }}
+      tintColor={primaryColor}
+      unstable_nativeProps={
+        supportsLiquidGlass ? { ios: { prominentScreenKey: ADD_TAB } } : undefined
+      }>
       <NativeTabs.Trigger name="(home)">
         <NativeTabs.Trigger.Icon md="home" sf={{ default: 'house', selected: 'house.fill' }} />
         <NativeTabs.Trigger.Label>{t('tabs.home')}</NativeTabs.Trigger.Label>

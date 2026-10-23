@@ -1,14 +1,18 @@
-import { cn } from '@/shared/lib/cn';
 import { useQuery } from '@tanstack/react-query';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { Platform, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Platform } from 'react-native';
+
+import { SocialButton } from '@/features/auth/components/social-button';
 
 type AppleSignInButtonProps = {
+  pending?: boolean;
   disabled?: boolean;
   onPress: () => void;
 };
 
-export function AppleSignInButton({ disabled, onPress }: AppleSignInButtonProps) {
+export function AppleSignInButton({ pending, disabled, onPress }: AppleSignInButtonProps) {
+  const { t } = useTranslation(['auth']);
   const { data: show } = useQuery({
     queryKey: ['apple-auth-available'],
     queryFn: () => AppleAuthentication.isAvailableAsync(),
@@ -16,17 +20,12 @@ export function AppleSignInButton({ disabled, onPress }: AppleSignInButtonProps)
 
   if (show === false || Platform.OS !== 'ios') return null;
   return (
-    <View
-      className={cn('w-full', disabled && 'opacity-50')}
-      pointerEvents={disabled ? 'none' : 'auto'}>
-      <AppleAuthentication.AppleAuthenticationButton
-        accessibilityState={{ disabled: Boolean(disabled) }}
-        buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
-        buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-        cornerRadius={16}
-        style={{ width: '100%', height: 56 }}
-        onPress={onPress}
-      />
-    </View>
+    <SocialButton
+      disabled={disabled}
+      label={t('auth:signIn.continueWithApple')}
+      pending={pending}
+      provider="apple"
+      onPress={onPress}
+    />
   );
 }
