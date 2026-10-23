@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, type TextInputInstance, View } from 'react-native';
 
 import { cn } from '@/shared/lib/cn';
 
@@ -30,7 +30,7 @@ export function CodeInput({
   invalid = false,
   className,
 }: CodeInputProps) {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
   const activeIndex = Math.min(value.length, length - 1);
 
@@ -58,9 +58,7 @@ export function CodeInput({
               invalid && 'border-destructive',
             )}>
             {value[index] ? (
-              <Text className="font-sans-extrabold text-[26px] text-foreground">
-                {value[index]}
-              </Text>
+              <Text className="font-sans-extrabold text-3xl text-foreground">{value[index]}</Text>
             ) : isActive ? (
               <View className="h-6.5 w-0.5 bg-primary" />
             ) : null}

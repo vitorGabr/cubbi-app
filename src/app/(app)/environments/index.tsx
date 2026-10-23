@@ -53,7 +53,7 @@ export default function EnvironmentsScreen() {
         ListFooterComponent={
           environments.length > 0 ? (
             <CreateEnvironmentRow className="mt-2" onPress={openCreateEnvironment} />
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           <CenteredInView>

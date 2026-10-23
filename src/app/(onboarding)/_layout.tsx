@@ -6,7 +6,7 @@ export default function OnboardingLayout() {
   const screenOptions = useStackScreenOptions();
 
   return (
-    <Stack initialRouteName="name" screenOptions={screenOptions}>
+    <Stack screenOptions={screenOptions}>
       <Stack.Screen name="name" options={{ gestureEnabled: false, headerShown: false }} />
     </Stack>
   );

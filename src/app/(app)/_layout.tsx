@@ -5,8 +5,6 @@ import { useRegisterPushDevice } from '@/features/reminders/hooks/use-register-p
 import { useStackScreenOptions } from '@/shared/hooks/use-stack-screen-options';
 import { supportsNestedFormSheet } from '@/shared/lib/native-header';
 
-// `properties` e `locations` têm um Stack interno; no Android o formSheet não renderiza stacks
-// aninhados e abre vazio, então lá essas rotas usam modal.
 const stackSheetOptions: NativeStackNavigationOptions = supportsNestedFormSheet
   ? {
       presentation: 'formSheet',
@@ -28,7 +26,7 @@ const screenSheetOptions: NativeStackNavigationOptions = supportsNestedFormSheet
   : { presentation: 'modal', headerShown: false };
 
 export const unstable_settings = {
-  initialRouteName: '(tabs)',
+  anchor: '(tabs)',
 };
 
 export default function AppLayout() {
@@ -36,10 +34,8 @@ export default function AppLayout() {
   const screenOptions = useStackScreenOptions();
   useRegisterPushDevice(session?.user.id);
 
-  // Modais em tela cheia são apresentados fora do UINavigationController: ou mantêm o header
-  // desenhado na própria tela, ou têm um Stack interno com header nativo (ex.: `nodes/create`).
   return (
-    <Stack initialRouteName="(tabs)" screenOptions={screenOptions}>
+    <Stack screenOptions={screenOptions}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
         name="nodes/create"

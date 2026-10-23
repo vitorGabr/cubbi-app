@@ -107,7 +107,7 @@ function AssistantConversation({ onClear }: { onClear: () => void }) {
               <TypingBubble label={processingLabel} />
             ) : chat.failure ? (
               <ErrorBubble text={chat.failure} onRetry={chat.retry} />
-            ) : null
+            ) : undefined
           }
           ListHeaderComponent={<BibiBubble text={t('assistant:intro')} />}
           onContentSizeChange={followLatest}

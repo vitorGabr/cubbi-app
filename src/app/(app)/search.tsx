@@ -89,9 +89,9 @@ export default function SearchScreen() {
             {query.length === 0 ? recentList : null}
           </View>
         }
-        ListFooterComponent={query.length > 0 && results.length > 0 ? recentList : null}
+        ListFooterComponent={query.length > 0 && results.length > 0 ? recentList : undefined}
         ListEmptyComponent={
-          query.length === 0 ? null : (
+          query.length === 0 ? undefined : (
             <CenteredInView>
               {isSearching ? (
                 <LoadingState label={t('nodes:search.searching')} />

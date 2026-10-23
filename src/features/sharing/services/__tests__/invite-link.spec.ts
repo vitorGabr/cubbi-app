@@ -2,7 +2,9 @@ import { describe, expect, it } from 'bun:test';
 
 import {
   inviteCodeFromInput,
+  inviteCodeFromLink,
   inviteDisplayUrl,
+  inviteHref,
   inviteRoute,
   normalizedInviteEmail,
 } from '@/features/sharing/services/invite-link';
@@ -36,6 +38,16 @@ describe('link de convite', () => {
     expect(inviteRoute('https://www.cubbi.site/entrar')).toBeUndefined();
     expect(inviteRoute('https://outro.site/c/SOUZA-48K2')).toBeUndefined();
     expect(inviteRoute('/settings')).toBeUndefined();
+  });
+
+  it('extrai o código só de links de convite', () => {
+    expect(inviteCodeFromLink('https://cubbi.site/c/souza-48k2')).toBe('SOUZA-48K2');
+    expect(inviteCodeFromLink('https://www.cubbi.site/entrar')).toBeUndefined();
+    expect(inviteCodeFromLink('SOUZA-48K2')).toBeUndefined();
+  });
+
+  it('monta a rota do convite a partir do código', () => {
+    expect(inviteHref('SOUZA-48K2')).toBe('/invites/SOUZA-48K2');
   });
 
   it('mostra o link sem protocolo', () => {

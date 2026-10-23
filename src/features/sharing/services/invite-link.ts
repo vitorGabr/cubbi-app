@@ -12,9 +12,17 @@ export function inviteCodeFromInput(input: string): string | undefined {
   return INVITE_CODE_PATTERN.test(code) ? code : undefined;
 }
 
+export function inviteCodeFromLink(url: string): string | undefined {
+  return INVITE_LINK_PREFIX.test(url) ? inviteCodeFromInput(url) : undefined;
+}
+
+export function inviteHref(code: string): `/invites/${string}` {
+  return `/invites/${code}`;
+}
+
 export function inviteRoute(url: string): string | undefined {
-  const code = INVITE_LINK_PREFIX.test(url) ? inviteCodeFromInput(url) : undefined;
-  return code ? `/invites/${code}` : undefined;
+  const code = inviteCodeFromLink(url);
+  return code ? inviteHref(code) : undefined;
 }
 
 export function inviteDisplayUrl(url: string): string {

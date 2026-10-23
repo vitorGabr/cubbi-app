@@ -1,8 +1,7 @@
 import { useState } from 'react';
 
 import { authClient, type AuthSession } from '@/features/auth/services/auth-client';
-
-type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
+import type { AuthStatus } from '@/features/auth/services/auth-phase';
 
 type AuthSessionState = {
   session: AuthSession | null;

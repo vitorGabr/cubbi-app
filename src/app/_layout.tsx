@@ -11,15 +11,14 @@ import { NavigationBar } from 'expo-navigation-bar';
 import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { AppUpdateGate } from '@/features/app-update/components/app-update-gate';
 import { initializeThemePreference } from '@/features/appearance/services/theme-preference';
-import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { useAuthGate } from '@/features/auth/hooks/use-auth-gate';
 import { useClearCacheOnUserChange } from '@/features/auth/hooks/use-clear-cache-on-user-change';
-import { needsProfileOnboarding } from '@/features/auth/services/profile-onboarding';
-import { markWelcomeAsSeen } from '@/features/auth/services/welcome-seen-storage';
+import { isSignedIn } from '@/features/auth/services/auth-phase';
+import { useResumePendingInvite } from '@/features/sharing/hooks/use-resume-pending-invite';
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
 import { AppProviders } from '@/shared/components/app-providers';
 import { OfflineBanner } from '@/shared/components/feedback/offline-banner';
@@ -53,30 +52,12 @@ function RootLayout() {
 
 function AppNavigator() {
   const navigationTheme = useNavigationTheme();
-  const { session, status } = useAuthSession();
-  const userId =
-    status === 'loading'
-      ? undefined
-      : status === 'authenticated'
-        ? (session?.user.id ?? null)
-        : null;
+  const { phase, userId, entryHref } = useAuthGate();
+  const isBooting = phase === 'booting';
 
   useRevenueCatSession(userId);
   useClearCacheOnUserChange(userId);
-
-  useEffect(() => {
-    if (status === 'authenticated') {
-      markWelcomeAsSeen();
-    }
-
-    if (status !== 'loading') {
-      void SplashScreen.hideAsync();
-    }
-  }, [status]);
-
-  const isBooting = status === 'loading';
-  const isAuthenticated = status === 'authenticated';
-  const isOnboarding = isAuthenticated && needsProfileOnboarding(session);
+  useResumePendingInvite(phase === 'signed-in');
 
   return (
     <View className="flex-1" onLayout={() => void SplashScreen.hideAsync()}>
@@ -85,18 +66,18 @@ function AppNavigator() {
       <NavigationBar hidden />
       <ThemeProvider value={navigationTheme}>
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={status === 'unauthenticated'}>
+          <Stack.Protected guard={phase === 'signed-out'} redirectTo={entryHref}>
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
-          <Stack.Protected guard={isOnboarding}>
+          <Stack.Protected guard={phase === 'onboarding'} redirectTo={entryHref}>
             <Stack.Screen name="(onboarding)" />
           </Stack.Protected>
-          <Stack.Protected guard={isAuthenticated && !isOnboarding}>
+          <Stack.Protected guard={phase === 'signed-in'} redirectTo={entryHref}>
             <Stack.Screen name="(app)" />
           </Stack.Protected>
         </Stack>
       </ThemeProvider>
-      {isAuthenticated ? <OfflineBanner /> : null}
+      {isSignedIn(phase) ? <OfflineBanner /> : null}
       {isBooting ? <SplashView /> : <AppUpdateGate />}
     </View>
   );

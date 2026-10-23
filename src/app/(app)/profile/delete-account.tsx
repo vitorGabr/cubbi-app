@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
@@ -52,7 +51,6 @@ export default function DeleteAccountScreen() {
   async function finish(): Promise<void> {
     await signOut().catch(() => undefined);
     await refreshSession();
-    router.replace('/sign-in');
   }
 
   return (
