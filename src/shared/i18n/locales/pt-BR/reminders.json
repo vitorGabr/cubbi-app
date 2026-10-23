@@ -16,12 +16,7 @@
   },
   "card": {
     "hint": "Toque para alterar este lembrete",
-    "remove": "Remover lembrete",
-    "recurrence": {
-      "never": "Uma vez",
-      "monthly": "Todo mês",
-      "yearly": "Todo ano"
-    }
+    "remove": "Remover lembrete"
   },
   "preview": {
     "hint": "Toque para abrir o item"
@@ -30,23 +25,40 @@
     "title": "Escolher data e hora",
     "done": "Pronto"
   },
-  "recurrence": {
-    "never": "Nunca",
-    "monthly": "Mensal",
-    "yearly": "Anual"
+  "repeat": {
+    "once": "Uma vez",
+    "everyDay": "Todos os dias",
+    "workWeek": "Dias úteis",
+    "weekend": "Fins de semana",
+    "next": "Próximo aviso: {{date}}",
+    "nextPattern": "EEEEEE, d MMM · HH:mm",
+    "days": {
+      "0": "Dom",
+      "1": "Seg",
+      "2": "Ter",
+      "3": "Qua",
+      "4": "Qui",
+      "5": "Sex",
+      "6": "Sáb"
+    }
   },
   "sheet": {
     "title": "Lembrar deste item",
     "purpose": "Para que?",
-    "when": "Quando",
+    "time": "Horário",
     "repeat": "Repetir",
+    "date": "Data",
     "save": "Salvar lembrete",
     "create": "Criar lembrete"
+  },
+  "clock": {
+    "accessibility": "Horário do lembrete: {{value}}",
+    "hint": "Toque para mudar o horário"
   },
   "timeField": {
     "accessibility": "Horário padrão dos lembretes: {{value}}",
     "title": "Horário padrão",
-    "description": "usado nos atalhos \"Hoje\", \"Amanhã\" e \"Em 30 dias\""
+    "description": "sugerido ao criar um lembrete"
   },
   "whenGrid": {
     "pickDate": "Escolher data"

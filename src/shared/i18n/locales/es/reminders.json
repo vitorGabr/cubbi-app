@@ -16,12 +16,7 @@
   },
   "card": {
     "hint": "Toca para cambiar este recordatorio",
-    "remove": "Quitar recordatorio",
-    "recurrence": {
-      "never": "Una vez",
-      "monthly": "Cada mes",
-      "yearly": "Cada año"
-    }
+    "remove": "Quitar recordatorio"
   },
   "preview": {
     "hint": "Toca para abrir el ítem"
@@ -30,23 +25,40 @@
     "title": "Elegir fecha y hora",
     "done": "Listo"
   },
-  "recurrence": {
-    "never": "Nunca",
-    "monthly": "Mensual",
-    "yearly": "Anual"
+  "repeat": {
+    "once": "Una vez",
+    "everyDay": "Todos los días",
+    "workWeek": "Entre semana",
+    "weekend": "Fines de semana",
+    "next": "Próximo aviso: {{date}}",
+    "nextPattern": "EEEEEE, d MMM · HH:mm",
+    "days": {
+      "0": "Dom",
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mié",
+      "4": "Jue",
+      "5": "Vie",
+      "6": "Sáb"
+    }
   },
   "sheet": {
     "title": "Recordarme este ítem",
     "purpose": "¿Para qué?",
-    "when": "Cuándo",
+    "time": "Hora",
     "repeat": "Repetir",
+    "date": "Fecha",
     "save": "Guardar recordatorio",
     "create": "Crear recordatorio"
+  },
+  "clock": {
+    "accessibility": "Hora del recordatorio: {{value}}",
+    "hint": "Toca para cambiar la hora"
   },
   "timeField": {
     "accessibility": "Hora predeterminada de los recordatorios: {{value}}",
     "title": "Hora predeterminada",
-    "description": "usada en los atajos \"Hoy\", \"Mañana\" y \"En 30 días\""
+    "description": "sugerida al crear un recordatorio"
   },
   "whenGrid": {
     "pickDate": "Elegir fecha"

@@ -1,8 +1,8 @@
 import type { AppLocale } from '@/shared/i18n/locale';
 
-export const reminderRecurrences = ['never', 'monthly', 'yearly'] as const;
+export const reminderWeekdays = [0, 1, 2, 3, 4, 5, 6] as const;
 
-export type ReminderRecurrence = (typeof reminderRecurrences)[number];
+export type ReminderWeekday = (typeof reminderWeekdays)[number];
 
 export const reminderKinds = ['confirm', 'return', 'expiry', 'warranty'] as const;
 
@@ -19,7 +19,7 @@ export type Reminder = {
   scheduledAt: string;
   timezone: string;
   kind: ReminderKind;
-  recurrence: ReminderRecurrence;
+  repeatDays: ReminderWeekday[];
   status: ReminderStatus;
 
   nextTriggerAt: string | null;
@@ -33,7 +33,7 @@ export type ReminderInput = {
 
   timezone: string;
   kind: ReminderKind;
-  recurrence: ReminderRecurrence;
+  repeatDays: ReminderWeekday[];
 };
 
 export type ReminderPreferences = {

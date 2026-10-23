@@ -8080,20 +8080,29 @@
         "properties": {
           "scheduledAt": {
             "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
           },
           "timezone": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
           },
-          "recurrence": {
+          "kind": {
+            "enum": ["confirm", "return", "expiry", "warranty"],
             "type": "string",
-            "enum": ["never", "monthly", "yearly"]
+            "default": "confirm"
+          },
+          "repeatDays": {
+            "type": "array",
+            "items": {
+              "enum": [0, 1, 2, 3, 4, 5, 6],
+              "type": "number"
+            },
+            "maxItems": 7,
+            "default": []
           }
         },
-        "required": ["scheduledAt", "timezone", "recurrence"],
+        "required": ["scheduledAt", "timezone"],
         "additionalProperties": false
       },
       "ReminderResponse_Output": {
@@ -8101,39 +8110,43 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "format": "uuid"
           },
           "nodeId": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "format": "uuid"
           },
           "nodeTitle": {
             "type": "string"
           },
           "scheduledAt": {
             "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+            "format": "date-time"
           },
           "timezone": {
             "type": "string"
           },
-          "recurrence": {
-            "type": "string",
-            "enum": ["never", "monthly", "yearly"]
+          "kind": {
+            "enum": ["confirm", "return", "expiry", "warranty"],
+            "type": "string"
+          },
+          "repeatDays": {
+            "type": "array",
+            "items": {
+              "enum": [0, 1, 2, 3, 4, 5, 6],
+              "type": "number"
+            },
+            "maxItems": 7
           },
           "status": {
-            "type": "string",
-            "enum": ["active", "cancelled", "completed"]
+            "enum": ["active", "cancelled", "completed"],
+            "type": "string"
           },
           "nextTriggerAt": {
             "anyOf": [
               {
                 "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                "format": "date-time"
               },
               {
                 "type": "null"
@@ -8144,8 +8157,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                "format": "date-time"
               },
               {
                 "type": "null"
@@ -8154,13 +8166,11 @@
           },
           "createdAt": {
             "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+            "format": "date-time"
           },
           "updatedAt": {
             "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+            "format": "date-time"
           }
         },
         "required": [
@@ -8169,7 +8179,8 @@
           "nodeTitle",
           "scheduledAt",
           "timezone",
-          "recurrence",
+          "kind",
+          "repeatDays",
           "status",
           "nextTriggerAt",
           "lastSentAt",
@@ -8189,20 +8200,29 @@
         "properties": {
           "scheduledAt": {
             "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
           },
           "timezone": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
           },
-          "recurrence": {
+          "kind": {
+            "enum": ["confirm", "return", "expiry", "warranty"],
             "type": "string",
-            "enum": ["never", "monthly", "yearly"]
+            "default": "confirm"
+          },
+          "repeatDays": {
+            "type": "array",
+            "items": {
+              "enum": [0, 1, 2, 3, 4, 5, 6],
+              "type": "number"
+            },
+            "maxItems": 7,
+            "default": []
           }
         },
-        "required": ["scheduledAt", "timezone", "recurrence"],
+        "required": ["scheduledAt", "timezone"],
         "additionalProperties": false
       },
       "RegisterPushDevice": {
