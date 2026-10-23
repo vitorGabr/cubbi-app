@@ -79,7 +79,7 @@ export function useLendForm({ nodeId, nodeTitle, onDone }: LendFormOptions) {
           scheduledAt: reminderAt.toISOString(),
           timezone: getDeviceTimezone(),
           kind: 'return',
-          recurrence: 'never',
+          repeatDays: [],
         })
         .catch(() => undefined);
     }

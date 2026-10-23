@@ -33,6 +33,10 @@ export function parseReminderTime(reminderTime: string): { hours: number; minute
   return { hours: Number(match[1]), minutes: Number(match[2]) };
 }
 
+export function toReminderTime(date: Date): string {
+  return format(date, 'HH:mm');
+}
+
 export function applyReminderTime(day: Date, reminderTime: string): Date {
   const { hours, minutes } = parseReminderTime(reminderTime);
   return set(startOfDay(day), { hours, minutes });

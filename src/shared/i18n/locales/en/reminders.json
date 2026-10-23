@@ -16,12 +16,7 @@
   },
   "card": {
     "hint": "Tap to change this reminder",
-    "remove": "Remove reminder",
-    "recurrence": {
-      "never": "Once",
-      "monthly": "Every month",
-      "yearly": "Every year"
-    }
+    "remove": "Remove reminder"
   },
   "preview": {
     "hint": "Tap to open the item"
@@ -30,23 +25,40 @@
     "title": "Pick date and time",
     "done": "Done"
   },
-  "recurrence": {
-    "never": "Never",
-    "monthly": "Monthly",
-    "yearly": "Yearly"
+  "repeat": {
+    "once": "Once",
+    "everyDay": "Every day",
+    "workWeek": "Weekdays",
+    "weekend": "Weekends",
+    "next": "Next alert: {{date}}",
+    "nextPattern": "EEEEEE, MMM d · HH:mm",
+    "days": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    }
   },
   "sheet": {
     "title": "Remind me about this item",
     "purpose": "What for?",
-    "when": "When",
+    "time": "Time",
     "repeat": "Repeat",
+    "date": "Date",
     "save": "Save reminder",
     "create": "Create reminder"
+  },
+  "clock": {
+    "accessibility": "Reminder time: {{value}}",
+    "hint": "Tap to change the time"
   },
   "timeField": {
     "accessibility": "Default reminder time: {{value}}",
     "title": "Default time",
-    "description": "used by the \"Today\", \"Tomorrow\" and \"In 30 days\" shortcuts"
+    "description": "suggested when you create a reminder"
   },
   "whenGrid": {
     "pickDate": "Pick a date"

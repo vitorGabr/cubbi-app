@@ -1,11 +1,9 @@
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { useState } from 'react';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { applyReminderTime } from '@/features/reminders/services/reminder-presets';
+import { useReminderTimePicker } from '@/features/reminders/hooks/use-reminder-time-picker';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { useMountTime } from '@/shared/hooks/use-mount-time';
 import { intlLocale } from '@/shared/i18n/intl';
 import { useLocale } from '@/shared/i18n/use-locale';
 
@@ -15,36 +13,10 @@ type ReminderTimeFieldProps = {
   onChange: (value: string) => void;
 };
 
-function toReminderTime(date: Date): string {
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `${hours}:${minutes}`;
-}
-
 export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFieldProps) {
   const { t } = useTranslation(['reminders', 'common']);
   const locale = useLocale();
-  const [iosPickerVisible, setIosPickerVisible] = useState(false);
-  const date = applyReminderTime(useMountTime(), value);
-
-  function open(): void {
-    if (Platform.OS === 'android') {
-      DateTimePickerAndroid.open({
-        value: date,
-        mode: 'time',
-        is24Hour: true,
-        onDismiss: () => undefined,
-        onValueChange: (_, picked) => {
-          if (picked) {
-            onChange(toReminderTime(picked));
-          }
-        },
-      });
-      return;
-    }
-
-    setIosPickerVisible((visible) => !visible);
-  }
+  const picker = useReminderTimePicker(value, onChange);
 
   return (
     <View className="rounded-xl border border-border-soft bg-card">
@@ -53,7 +25,7 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
         accessibilityRole="button"
         className="flex-row items-center gap-3.5 px-4 py-4 active:opacity-70"
         disabled={disabled}
-        onPress={open}>
+        onPress={picker.open}>
         <View className="h-10 w-10 items-center justify-center rounded-md bg-accent">
           <AppIcon colorClassName="accent-primary" name="clock" size={20} />
         </View>
@@ -68,18 +40,14 @@ export function ReminderTimeField({ value, disabled, onChange }: ReminderTimeFie
         <Text className="font-sans-extrabold text-lg text-primary">{value}</Text>
       </Pressable>
 
-      {iosPickerVisible ? (
+      {picker.iosPickerVisible ? (
         <DateTimePicker
           display="spinner"
           locale={intlLocale(locale)}
           mode="time"
-          value={date}
-          onDismiss={() => setIosPickerVisible(false)}
-          onValueChange={(_, picked) => {
-            if (picked) {
-              onChange(toReminderTime(picked));
-            }
-          }}
+          value={picker.date}
+          onDismiss={picker.closeIosPicker}
+          onValueChange={(_, picked) => picker.pick(picked)}
         />
       ) : null}
     </View>

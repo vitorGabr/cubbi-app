@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { reminderKindOption } from '@/features/reminders/services/reminder-kinds';
+import { describeRepeatDays } from '@/features/reminders/services/reminder-repeat';
 import type { Reminder } from '@/features/reminders/types/reminder.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
@@ -32,8 +33,7 @@ export function ReminderCard({ reminder, cancelPending, onPress, onCancel }: Rem
           {kind.label}
         </Text>
         <Text className="mt-0.5 font-sans text-footnote text-muted-foreground">
-          {formatCompactDateTime(triggerAt)} ·{' '}
-          {t(`reminders:card.recurrence.${reminder.recurrence}`)}
+          {formatCompactDateTime(triggerAt)} · {describeRepeatDays(reminder.repeatDays)}
         </Text>
       </View>
       <Pressable
