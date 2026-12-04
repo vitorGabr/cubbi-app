@@ -7,6 +7,7 @@ import { firstNameOf } from '@/features/sharing/services/share-participants';
 import type { Icon3DName } from '@/shared/components/ui/icon-3d';
 import { dateFnsLocale } from '@/shared/i18n/intl';
 import { getLocale } from '@/shared/i18n/locale-preference';
+import { cubbiDownloadUrl } from '@/shared/config/app-links';
 import { t } from '@/shared/i18n/translate';
 
 export function loanIconOf(loan: Pick<Loan, 'node'>): Icon3DName {
@@ -78,17 +79,25 @@ export function borrowedPillLabel(loan: Loan, now: Date): string | null {
 export function lendMessage(borrowerName: string, itemTitle: string, dueOn: string | null): string {
   const name = firstNameOf(borrowerName);
 
-  return dueOn
+  const body = dueOn
     ? t('loans:messages.lend', { name, item: itemTitle, date: formatLoanDate(dueOn) })
     : t('loans:messages.lendOpen', { name, item: itemTitle });
+
+  return withDownloadLine(body);
 }
 
 export function remindMessage(loan: Loan): string {
-  return t('loans:messages.remind', {
-    name: borrowerFirstName(loan),
-    item: loan.node.title,
-    date: formatLoanDate(loan.dueOn),
-  });
+  return withDownloadLine(
+    t('loans:messages.remind', {
+      name: borrowerFirstName(loan),
+      item: loan.node.title,
+      date: formatLoanDate(loan.dueOn),
+    }),
+  );
+}
+
+function withDownloadLine(message: string): string {
+  return `${message}\n${t('common:downloadApp', { url: cubbiDownloadUrl('loan') })}`;
 }
 
 export function loanPathLabel(path: readonly { title: string }[]): string {

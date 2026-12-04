@@ -15,6 +15,7 @@
   "yes": "Sim",
   "no": "Não",
   "unknownError": "Não foi possível concluir a operação.",
+  "downloadApp": "Baixe o Cubbi: {{url}}",
   "language": {
     "title": "Idioma",
     "system": "Sistema",

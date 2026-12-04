@@ -6,7 +6,9 @@ describe('locationMessage', () => {
   it('states the place and signs the message', () => {
     expect(
       locationMessage({ title: 'Furadeira', place: 'Armário · Garagem', photoUrl: null }),
-    ).toBe('Furadeira está em Armário · Garagem.\nEnviado pelo cubbi');
+    ).toBe(
+      'Furadeira está em Armário · Garagem.\nEnviado pelo cubbi\nBaixe o Cubbi: https://cubbi.site?ref=share',
+    );
   });
 
   it('adds the photo link before the signature', () => {
@@ -20,6 +22,7 @@ describe('locationMessage', () => {
       'Furadeira está em Garagem.',
       'Foto: https://example.com/photo.jpg',
       'Enviado pelo cubbi',
+      'Baixe o Cubbi: https://cubbi.site?ref=share',
     ]);
   });
 

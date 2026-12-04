@@ -1,3 +1,4 @@
+import { cubbiDownloadUrl } from '@/shared/config/app-links';
 import { t } from '@/shared/i18n/translate';
 
 type LocationMessageInput = {
@@ -18,6 +19,7 @@ export function locationMessage({ title, place, photoUrl }: LocationMessageInput
   }
 
   lines.push(t('requests:share.messageSignature'));
+  lines.push(t('common:downloadApp', { url: cubbiDownloadUrl('share') }));
 
   return lines.join('\n');
 }
