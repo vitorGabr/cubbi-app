@@ -13,9 +13,20 @@
     "recentItems": "Recent items",
     "noItemsTitle": "No items stored yet",
     "noItemsBody": "Tap “Add” to photograph your first item.",
-    "emptyTitle": "Your home starts here",
-    "emptyDescription": "Start by creating a space, like Bedroom or Kitchen, and store your items in it.",
-    "emptyAction": "Create first space",
+    "emptyTitle": "Your home starts with a photo",
+    "emptyDescription": "Tap a ready-made space. It's created right away and the camera opens for your first item.",
+    "emptyAction": "Other space",
+    "photoFirstBody": "The fastest way to save what you want to find later.",
+    "starterTitle": "Pick a space",
+    "starterAction": "Add from photo in {{title}}",
+    "starters": {
+      "kitchen": "Kitchen",
+      "bedroom": "Bedroom",
+      "living": "Living room",
+      "bathroom": "Bathroom",
+      "garage": "Garage / Laundry",
+      "office": "Office"
+    },
     "settings": "Settings"
   },
   "environments": {

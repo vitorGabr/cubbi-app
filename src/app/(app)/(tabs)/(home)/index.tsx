@@ -8,6 +8,7 @@ import { withUniwind } from 'uniwind';
 import { AssistantEntryCard } from '@/features/assistant/components/assistant-entry-card';
 import { InsightsSummaryCard } from '@/features/insights/components/insights-summary-card';
 import { EnvironmentCard } from '@/features/nodes/components/environment-card';
+import { HomeFirstItem } from '@/features/nodes/components/home-first-item';
 import { HomeHeader } from '@/features/nodes/components/home-header';
 import { ItemRow } from '@/features/nodes/components/item-row';
 import { NodesHomeSkeleton } from '@/features/nodes/components/nodes-home-skeleton';
@@ -18,7 +19,6 @@ import { isEnvironment } from '@/features/nodes/services/environment';
 import { buildNodeIndex, nodeLocationLabel } from '@/features/nodes/services/node-location';
 import { HomeRemindersSection } from '@/features/reminders/components/home-reminders-section';
 import { useUpcomingRemindersQuery } from '@/features/reminders/hooks/use-reminder-query';
-import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { ErrorState } from '@/shared/components/feedback/error-state';
 import { OfflineState } from '@/shared/components/feedback/offline-state';
 import { Card } from '@/shared/components/ui/card';
@@ -88,14 +88,7 @@ export default function HomeScreen() {
       <Screen edges={['top', 'left', 'right']}>
         <StatusBar style="auto" />
         <HomeHeader />
-        <EmptyState
-          actionIcon="add"
-          actionLabel={t('nodes:home.emptyAction')}
-          description={t('nodes:home.emptyDescription')}
-          icon3d="caixa-aberta"
-          title={t('nodes:home.emptyTitle')}
-          onAction={openCreateEnvironment}
-        />
+        <HomeFirstItem />
       </Screen>
     );
   }
@@ -223,8 +216,4 @@ function openSearch(): void {
 
 function openEnvironments(): void {
   router.push('/environments');
-}
-
-function openCreateEnvironment(): void {
-  router.push('/environments/new');
 }
