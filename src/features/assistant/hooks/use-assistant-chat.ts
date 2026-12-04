@@ -14,6 +14,8 @@ import type {
   AssistantUIMessage,
   BibiReaction,
 } from '@/features/assistant/types/assistant.types';
+import { track } from '@/shared/analytics/analytics';
+import { maybeRequestReview } from '@/features/review/services/request-review';
 import { t } from '@/shared/i18n/translate';
 import { ApiRequestError, getApiErrorMessage } from '@/shared/services/api-error';
 
@@ -31,8 +33,11 @@ export function useAssistantChat() {
     onError: (error) => setFailure(failureMessage(error)),
     onFinish: ({ message, isAbort, isError, finishReason }) => {
       if (isAbort || isError) return;
-      if (finishReason === 'stop') setFound(messageReferences(message).length > 0);
-      else setFailure(failureMessage());
+      if (finishReason === 'stop') {
+        const foundSomething = messageReferences(message).length > 0;
+        setFound(foundSomething);
+        if (foundSomething) maybeRequestReview('bibi_found');
+      } else setFailure(failureMessage());
     },
   });
   const pending = status === 'submitted' || status === 'streaming';
@@ -58,6 +63,7 @@ export function useAssistantChat() {
     }
     if (failure) setMessages(withoutLastTurn);
     begin();
+    track('bibi_question_asked');
     void sendMessage({ text: prompt });
     return true;
   }

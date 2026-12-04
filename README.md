@@ -24,6 +24,10 @@ EXPO_PUBLIC_API_URL=http://192.168.0.10:3000
 
 Para autenticação nativa, a API Better Auth também precisa usar o plugin de servidor `@better-auth/expo` e confiar no esquema `ondetaapp://` (e nos endereços `exp://` durante o desenvolvimento).
 
+O analytics de produto usa o PostHog. Sem `EXPO_PUBLIC_POSTHOG_KEY`, nenhum evento é enviado e o app continua funcionando. `EXPO_PUBLIC_POSTHOG_HOST` é opcional; vazio usa `https://us.i.posthog.com`. Nos builds da EAS, defina as duas no ambiente do Expo. A chave do projeto é pública (`phc_...`).
+
+O pedido de avaliação da loja não usa variável de ambiente. Ele aparece depois de um momento de sucesso (o quinto item, a Bibi achando algo ou um convite aceito), no máximo uma vez a cada 90 dias, e nunca na primeira sessão.
+
 ## Desenvolvimento
 
 ```bash

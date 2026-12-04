@@ -1,7 +1,8 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useSavePhotoItemsMutation } from '@/features/photo-catalog/hooks/use-save-photo-items-mutation';
+import { trackCreatedItems } from '@/features/nodes/services/track-created-items';
 import { suggestPhotoItems } from '@/features/photo-catalog/services/apis/photo-catalog';
 import { pickCatalogPhotoFromGallery } from '@/features/photo-catalog/services/photo-source';
 import {
@@ -23,6 +24,7 @@ import { haptics } from '@/shared/lib/haptics';
 type PhotoCatalogPhase = 'capture' | 'analyzing' | 'review';
 
 export function usePhotoCatalog(place: PhotoCatalogPlace) {
+  const queryClient = useQueryClient();
   const [photoUri, setPhotoUri] = useState<string>();
   const [drafts, setDrafts] = useState<PhotoItemDraft[]>();
   const subscription = useSubscriptionQuery().data;
@@ -85,7 +87,8 @@ export function usePhotoCatalog(place: PhotoCatalogPlace) {
     }
 
     try {
-      await saving.mutateAsync({ items: selected, photoUri });
+      const saved = await saving.mutateAsync({ items: selected, photoUri });
+      trackCreatedItems(queryClient, 'photo', saved.length);
       return true;
     } catch {
       return false;

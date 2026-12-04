@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 
 import { signInWithApple, signInWithGoogle } from '@/features/auth/services/apis';
+import { markSignInStarted } from '@/shared/analytics/analytics';
 
 type SocialProvider = 'google' | 'apple';
 
@@ -21,6 +22,7 @@ export function useSocialSignIn() {
     }
     setError(undefined);
     setPending(provider);
+    markSignInStarted(provider);
 
     try {
       await (provider === 'google' ? signInWithGoogle() : signInWithApple());

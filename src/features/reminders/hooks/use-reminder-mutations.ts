@@ -4,6 +4,7 @@ import { nodeKeys } from '@/features/nodes/hooks/node.keys';
 import { reminderKeys } from '@/features/reminders/hooks/reminder.keys';
 import { cancelReminder, createReminder, updateReminder } from '@/features/reminders/services/apis';
 import type { ReminderInput } from '@/features/reminders/types/reminder.types';
+import { track } from '@/shared/analytics/analytics';
 import { haptics } from '@/shared/lib/haptics';
 
 function invalidateReminders(queryClient: QueryClient, nodeId: string): Promise<void[]> {
@@ -21,6 +22,7 @@ export function useCreateReminderMutation(nodeId: string) {
     mutationFn: (input: ReminderInput) => createReminder(nodeId, input),
 
     onSuccess: () => {
+      track('reminder_created');
       haptics.success();
       return invalidateReminders(queryClient, nodeId);
     },

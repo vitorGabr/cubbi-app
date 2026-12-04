@@ -4,6 +4,7 @@ import * as v from 'valibot';
 
 import { useRequestEmailSignInMutation } from '@/features/auth/hooks/use-email-sign-in-mutations';
 import { emailSignInSchema } from '@/features/auth/schemas/auth.schema';
+import { markSignInStarted } from '@/shared/analytics/analytics';
 import { FormError, useAppForm } from '@/shared/components/form';
 
 type EmailSignInFormProps = {
@@ -19,6 +20,7 @@ export function EmailSignInForm({ disabled = false, onSent }: EmailSignInFormPro
     validators: { onSubmit: emailSignInSchema },
     onSubmit: ({ value }) => {
       const input = v.parse(emailSignInSchema, value);
+      markSignInStarted('email');
       request.mutate(input, { onSuccess: () => onSent(input.email) });
     },
   });

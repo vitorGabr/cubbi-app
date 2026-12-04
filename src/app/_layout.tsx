@@ -20,6 +20,7 @@ import { useClearCacheOnUserChange } from '@/features/auth/hooks/use-clear-cache
 import { isSignedIn } from '@/features/auth/services/auth-phase';
 import { useResumePendingInvite } from '@/features/sharing/hooks/use-resume-pending-invite';
 import { useRevenueCatSession } from '@/features/subscriptions/hooks/use-revenuecat-session';
+import { AnalyticsBridge } from '@/shared/analytics/analytics-bridge';
 import { AppProviders } from '@/shared/components/app-providers';
 import { OfflineBanner } from '@/shared/components/feedback/offline-banner';
 import { SplashView } from '@/shared/components/ui/splash-view';
@@ -79,6 +80,7 @@ function AppNavigator() {
       </ThemeProvider>
       {isSignedIn(phase) ? <OfflineBanner /> : null}
       {isBooting ? <SplashView /> : <AppUpdateGate />}
+      <AnalyticsBridge />
     </View>
   );
 }

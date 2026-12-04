@@ -14,7 +14,9 @@ import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export function useSubscription() {
-  const { reason } = useLocalSearchParams<{ reason?: string }>();
+  const { reason: reasonParam } = useLocalSearchParams<{ reason?: string | string[] }>();
+  const reason =
+    typeof reasonParam === 'string' && reasonParam.length > 0 ? reasonParam : undefined;
   const subscription = useRevenueCatSubscription();
   const planAccess = usePlanAccess();
   const pullToRefresh = usePullToRefresh(subscription.refetchAll);
@@ -39,6 +41,7 @@ export function useSubscription() {
     isActive,
     plans,
     pullToRefresh,
+    reason,
     selectedPlan,
     server,
     setChosenPackage,
