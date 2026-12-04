@@ -79,13 +79,13 @@ describe('borrowedPillLabel', () => {
 describe('lendMessage', () => {
   it('inclui o item, o primeiro nome e a data combinada', () => {
     expect(lendMessage('Marina Costa', 'Livro: Sapiens', '2026-10-15')).toBe(
-      'Oi, Marina! Estou te emprestando: Livro: Sapiens. Combinado de devolver até 15 out.',
+      'Oi, Marina! Estou te emprestando: Livro: Sapiens. Combinado de devolver até 15 out.\nBaixe o Cubbi: https://cubbi.site?ref=loan',
     );
   });
 
   it('muda o texto quando não há data', () => {
     expect(lendMessage('Marina', 'Furadeira', null)).toBe(
-      'Oi, Marina! Estou te emprestando: Furadeira. Me avise quando for devolver.',
+      'Oi, Marina! Estou te emprestando: Furadeira. Me avise quando for devolver.\nBaixe o Cubbi: https://cubbi.site?ref=loan',
     );
   });
 });

@@ -16,6 +16,7 @@ import {
   shareInviteOnWhatsApp,
 } from '@/features/sharing/services/invite-sharing';
 import type { Share } from '@/features/sharing/types/share.types';
+import { track } from '@/shared/analytics/analytics';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export function useLocationShare(nodeId: string) {
@@ -55,7 +56,10 @@ export function useLocationShare(nodeId: string) {
     sendMutation.mutate(
       { shareId: share.id, nodeId: node.id, title: node.title },
       {
-        onSuccess: () => setSentShareIds((current) => [...current, share.id]),
+        onSuccess: () => {
+          setSentShareIds((current) => [...current, share.id]);
+          track('share_where_sent', { channel: 'house' });
+        },
         onError: (error) => Alert.alert(t('share.failed'), getApiErrorMessage(error)),
         onSettled: () => setPendingShareId(null),
       },
@@ -74,9 +78,21 @@ export function useLocationShare(nodeId: string) {
     loading: detailsQuery.isPending,
     ready: node !== undefined,
     sendToShare,
-    shareOnWhatsApp: () => void shareInviteOnWhatsApp(message),
+    shareOnWhatsApp: () => {
+      void shareInviteOnWhatsApp(message).then((sent) => {
+        if (sent) track('share_where_sent', { channel: 'whatsapp' });
+      });
+    },
     copied: clipboard.copied,
-    copyMessage: () => void clipboard.copy(message),
-    shareWithSystem: () => void shareInviteMessage(message),
+    copyMessage: () => {
+      void clipboard.copy(message).then(() => {
+        track('share_where_sent', { channel: 'copy' });
+      });
+    },
+    shareWithSystem: () => {
+      void shareInviteMessage(message).then((sent) => {
+        if (sent) track('share_where_sent', { channel: 'share' });
+      });
+    },
   };
 }

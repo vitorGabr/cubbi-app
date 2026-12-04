@@ -13,9 +13,20 @@
     "recentItems": "Objetos recientes",
     "noItemsTitle": "Todavía no guardaste ningún objeto",
     "noItemsBody": "Toca “Agregar” para fotografiar tu primer objeto.",
-    "emptyTitle": "Tu casa empieza aquí",
-    "emptyDescription": "Empieza creando un espacio, como Dormitorio o Cocina, y guarda tus objetos en él.",
-    "emptyAction": "Crear primer espacio",
+    "emptyTitle": "Tu casa empieza con una foto",
+    "emptyDescription": "Toca un espacio listo. Se crea al instante y la cámara se abre para el primer objeto.",
+    "emptyAction": "Otro espacio",
+    "photoFirstBody": "La forma más rápida de guardar lo que quieres encontrar después.",
+    "starterTitle": "Elige un espacio",
+    "starterAction": "Agregar con foto en {{title}}",
+    "starters": {
+      "kitchen": "Cocina",
+      "bedroom": "Dormitorio",
+      "living": "Sala",
+      "bathroom": "Baño",
+      "garage": "Garaje / Lavandería",
+      "office": "Oficina"
+    },
     "settings": "Ajustes"
   },
   "environments": {

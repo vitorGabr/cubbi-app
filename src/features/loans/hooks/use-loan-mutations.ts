@@ -4,6 +4,7 @@ import { loanKeys } from '@/features/loans/hooks/loan.query-options';
 import { createLoan, deleteLoan, returnLoan } from '@/features/loans/services/apis';
 import type { CreateLoanInput } from '@/features/loans/types/loan.types';
 import { shareKeys } from '@/features/sharing/hooks/share.keys';
+import { track } from '@/shared/analytics/analytics';
 import { haptics, withSuccessHaptic } from '@/shared/lib/haptics';
 
 function invalidateLoans(queryClient: QueryClient): Promise<void[]> {
@@ -23,7 +24,10 @@ export function useCreateLoanMutation() {
 
   return useMutation({
     mutationFn: ({ nodeId, input }: CreateLoanVariables) => createLoan(nodeId, input),
-    onSuccess: withSuccessHaptic(() => invalidateLoans(queryClient)),
+    onSuccess: withSuccessHaptic(() => {
+      track('loan_created');
+      return invalidateLoans(queryClient);
+    }),
     onError: haptics.error,
   });
 }

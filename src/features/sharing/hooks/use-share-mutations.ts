@@ -18,6 +18,8 @@ import type {
   ShareRoom,
   UpdateShareMemberInput,
 } from '@/features/sharing/types/share.types';
+import { maybeRequestReview } from '@/features/review/services/request-review';
+import { track } from '@/shared/analytics/analytics';
 import { haptics, withSuccessHaptic } from '@/shared/lib/haptics';
 
 function invalidateShares(queryClient: QueryClient): Promise<void> {
@@ -140,6 +142,8 @@ export function useAcceptInviteMutation() {
     mutationFn: (code: string) => acceptInvite(code),
     onSuccess: (share) => {
       haptics.success();
+      track('invite_accepted');
+      maybeRequestReview('invite_accepted');
       queryClient.setQueryData(shareKeys.detail(share.id), share);
       return invalidateShares(queryClient);
     },

@@ -13,9 +13,20 @@
     "recentItems": "Itens recentes",
     "noItemsTitle": "Nenhum item guardado ainda",
     "noItemsBody": "Toque em “Adicionar” para fotografar seu primeiro item.",
-    "emptyTitle": "Sua casa começa aqui",
-    "emptyDescription": "Comece criando um ambiente, como Quarto ou Cozinha, e guarde seus itens nele.",
-    "emptyAction": "Criar primeiro ambiente",
+    "emptyTitle": "Sua casa começa com uma foto",
+    "emptyDescription": "Toque num ambiente pronto. Ele é criado na hora e a câmera abre para o primeiro item.",
+    "emptyAction": "Outro ambiente",
+    "photoFirstBody": "O jeito mais rápido de guardar o que você quer achar depois.",
+    "starterTitle": "Escolha um ambiente",
+    "starterAction": "Adicionar por foto em {{title}}",
+    "starters": {
+      "kitchen": "Cozinha",
+      "bedroom": "Quarto",
+      "living": "Sala",
+      "bathroom": "Banheiro",
+      "garage": "Garagem / Área de serviço",
+      "office": "Escritório"
+    },
     "settings": "Configurações"
   },
   "environments": {

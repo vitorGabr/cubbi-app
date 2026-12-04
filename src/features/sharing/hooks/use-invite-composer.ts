@@ -14,6 +14,7 @@ import {
   shareInviteOnWhatsApp,
 } from '@/features/sharing/services/invite-sharing';
 import type { ShareInvite, ShareRole } from '@/features/sharing/types/share.types';
+import { track } from '@/shared/analytics/analytics';
 import { haptics } from '@/shared/lib/haptics';
 import { sortedCopy } from '@/shared/lib/sorted-copy';
 
@@ -78,25 +79,28 @@ export function useInviteComposer(shareId: string, onSent: () => void) {
     const invite = await ensureLink();
     if (invite) {
       await clipboard.copy(invite.url);
+      track('invite_sent', { channel: 'copy' });
     }
   }
 
   async function showQrCode(): Promise<void> {
     if (await ensureLink()) {
       setQrRequested(true);
+      track('invite_sent', { channel: 'qr' });
     }
   }
 
   async function sendWhatsApp(): Promise<void> {
     const invite = await ensureLink();
-    if (invite) {
-      await shareInviteOnWhatsApp(messageFor(invite));
+    if (invite && (await shareInviteOnWhatsApp(messageFor(invite)))) {
+      track('invite_sent', { channel: 'whatsapp' });
     }
   }
 
   async function sendLink(): Promise<void> {
     const invite = await ensureLink();
     if (invite && (await shareInviteMessage(messageFor(invite)))) {
+      track('invite_sent', { channel: 'share' });
       haptics.success();
       onSent();
     }
@@ -108,6 +112,7 @@ export function useInviteComposer(shareId: string, onSent: () => void) {
         { role, nodeIds, email: validEmail },
         {
           onSuccess: () => {
+            track('invite_sent', { channel: 'email' });
             haptics.success();
             onSent();
           },

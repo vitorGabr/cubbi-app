@@ -37,6 +37,7 @@ import { useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { usePhotoSession } from '@/features/nodes/hooks/use-photo-session';
 import { itemWizardSchema, type ItemWizardValues } from '@/features/nodes/schemas/node.schema';
 import { withItemIcon } from '@/features/nodes/services/item-icon';
+import { trackCreatedItems } from '@/features/nodes/services/track-created-items';
 import type { PhotoCommitResult } from '@/features/nodes/services/photo-commit';
 import {
   endPhotoSession,
@@ -147,6 +148,7 @@ export default function CreateNodeScreen() {
       }
 
       haptics.success();
+      trackCreatedItems(queryClient, 'manual', 1);
       router.replace(`/nodes/${saved.id}/saved`);
     },
   });

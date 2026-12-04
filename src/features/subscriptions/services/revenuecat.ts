@@ -2,6 +2,7 @@ import { Linking, Platform } from 'react-native';
 import Purchases, { LOG_LEVEL, type PurchasesStoreProduct } from 'react-native-purchases';
 
 import { resolveRevenueCatApiKey } from '@/features/subscriptions/services/revenuecat-api-key';
+import { track } from '@/shared/analytics/analytics';
 import { env } from '@/shared/config/env';
 import { t } from '@/shared/i18n/translate';
 
@@ -166,8 +167,11 @@ export async function purchaseRevenueCatPackage(packageIdentifier: string): Prom
     throw new Error(t('subscriptions:errors.planUnavailable'));
   }
 
+  track('purchase_started', { packageId: packageToPurchase.identifier });
+
   try {
     await Purchases.purchasePackage(packageToPurchase);
+    track('purchase_completed', { packageId: packageToPurchase.identifier });
   } catch (error: unknown) {
     if (!isUserCancelled(error)) {
       throw error;
