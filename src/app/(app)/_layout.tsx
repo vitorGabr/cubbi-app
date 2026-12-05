@@ -2,7 +2,10 @@ import { type NativeStackNavigationOptions, Stack } from 'expo-router';
 
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { useRegisterPushDevice } from '@/features/reminders/hooks/use-register-push-device';
-import { useStackScreenOptions } from '@/shared/hooks/use-stack-screen-options';
+import {
+  lightStatusBarOptions,
+  useStackScreenOptions,
+} from '@/shared/hooks/use-stack-screen-options';
 import { supportsNestedFormSheet } from '@/shared/lib/native-header';
 
 const stackSheetOptions: NativeStackNavigationOptions = supportsNestedFormSheet
@@ -50,7 +53,10 @@ export default function AppLayout() {
       <Stack.Screen name="shares/[share-id]/requests/new" options={screenSheetOptions} />
       <Stack.Screen name="nodes/[node-id]/lend" options={screenSheetOptions} />
       <Stack.Screen name="nodes/[node-id]/share-location" options={screenSheetOptions} />
-      <Stack.Screen name="invites/[code]" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="invites/[code]"
+        options={{ headerShown: false, ...lightStatusBarOptions }}
+      />
       <Stack.Screen name="locations" options={stackSheetOptions} />
       <Stack.Screen
         name="subscription"
@@ -58,7 +64,7 @@ export default function AppLayout() {
       />
       <Stack.Screen
         name="photos/camera"
-        options={{ presentation: 'fullScreenModal', headerShown: false }}
+        options={{ presentation: 'fullScreenModal', headerShown: false, ...lightStatusBarOptions }}
       />
       <Stack.Screen
         name="photos/manage"

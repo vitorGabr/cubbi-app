@@ -1,7 +1,10 @@
 import { Stack } from 'expo-router';
 
 import { ModalScreenProviders } from '@/shared/components/modal-screen-providers';
-import { useStackScreenOptions } from '@/shared/hooks/use-stack-screen-options';
+import {
+  lightStatusBarOptions,
+  useStackScreenOptions,
+} from '@/shared/hooks/use-stack-screen-options';
 
 export default function PhotoCatalogLayout() {
   const screenOptions = useStackScreenOptions({ solidHeader: true });
@@ -11,7 +14,11 @@ export default function PhotoCatalogLayout() {
       <Stack screenOptions={screenOptions}>
         <Stack.Screen
           name="camera"
-          options={{ presentation: 'fullScreenModal', headerShown: false }}
+          options={{
+            presentation: 'fullScreenModal',
+            headerShown: false,
+            ...lightStatusBarOptions,
+          }}
         />
       </Stack>
     </ModalScreenProviders>

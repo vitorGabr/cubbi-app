@@ -13,3 +13,5 @@ export const supportsNestedFormSheet = Platform.OS === 'ios';
 export const formSheetEdges: Edge[] = supportsNestedFormSheet
   ? ['left', 'right', 'bottom']
   : ['top', 'left', 'right', 'bottom'];
+
+export const screensControlStatusBar = Platform.OS === 'ios';
