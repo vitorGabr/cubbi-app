@@ -58,11 +58,11 @@ export function startAnalytics(): void {
   if (started) return;
   started = true;
 
-  const key = publicEnv('EXPO_PUBLIC_POSTHOG_KEY');
+  const key = nonEmpty(process.env.EXPO_PUBLIC_POSTHOG_KEY);
   if (!key) return;
 
   bufferAnalyticsUntilReady();
-  const host = publicEnv('EXPO_PUBLIC_POSTHOG_HOST') ?? DEFAULT_POSTHOG_HOST;
+  const host = nonEmpty(process.env.EXPO_PUBLIC_POSTHOG_HOST) ?? DEFAULT_POSTHOG_HOST;
 
   void import('posthog-react-native')
     .then((mod) => {
@@ -173,9 +173,7 @@ function sanitize(properties: object | undefined): AnalyticsProperties | undefin
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
-function publicEnv(
-  name: 'EXPO_PUBLIC_POSTHOG_KEY' | 'EXPO_PUBLIC_POSTHOG_HOST',
-): string | undefined {
-  const value = process.env[name]?.trim();
-  return value ? value : undefined;
+function nonEmpty(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
 }
