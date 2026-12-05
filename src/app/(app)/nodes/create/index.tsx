@@ -148,7 +148,7 @@ export default function CreateNodeScreen() {
       }
 
       haptics.success();
-      trackCreatedItems(queryClient, 'manual', 1);
+      trackCreatedItems('manual', 1);
       router.replace(`/nodes/${saved.id}/saved`);
     },
   });

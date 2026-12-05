@@ -14,7 +14,6 @@ type EventProperties = {
   onboarding_completed: undefined;
   sign_in_started: { method: SignInMethod };
   sign_in_completed: { method: SignInMethod };
-  first_item_created: { origin: ItemOrigin };
   item_created: { origin: ItemOrigin };
   photo_add_used: undefined;
   bibi_question_asked: undefined;
