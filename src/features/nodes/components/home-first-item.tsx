@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { HomeHeader } from '@/features/nodes/components/home-header';
 import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mutation';
 import {
   STARTER_ENVIRONMENTS,
@@ -11,48 +12,51 @@ import {
 import { openPhotoCatalog } from '@/features/photo-catalog/services/open-photo-catalog';
 import { FormError } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
-import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { environmentTintFor } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { Spinner } from '@/shared/components/ui/spinner';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
+import { hasNativeHeader } from '@/shared/lib/native-header';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 export function HomeFirstItem() {
-  const { t } = useTranslation(['nodes', 'catalog', 'common']);
+  const { t } = useTranslation(['nodes']);
   const createMutation = useCreateNodeMutation();
   const [pendingId, setPendingId] = useState<StarterEnvironment['id'] | null>(null);
   const busy = createMutation.isPending;
   const error = createMutation.error ? getApiErrorMessage(createMutation.error) : undefined;
 
-  function createStarter(preset: StarterEnvironment): void {
+  async function createStarter(preset: StarterEnvironment): Promise<void> {
     if (busy) return;
 
     setPendingId(preset.id);
-    createMutation.mutate(
-      {
+    const node = await createMutation
+      .mutateAsync({
         title: t(preset.nameKey),
         parentId: null,
         metadata: { icon: preset.icon },
-      },
-      {
-        onSuccess: (node) => {
-          openPhotoCatalog({ id: node.id, title: node.title, parentId: node.parentId });
-        },
-        onSettled: () => setPendingId(null),
-      },
-    );
+      })
+      .catch(() => null);
+    setPendingId(null);
+
+    if (node) {
+      openPhotoCatalog({ id: node.id, title: node.title, parentId: node.parentId });
+    }
   }
 
   return (
     <ScrollView
       className="flex-1"
-      contentContainerClassName="grow gap-5 pb-8 pt-2"
+      contentContainerClassName={cn('grow gap-5 px-5 pb-8', hasNativeHeader && 'pt-2')}
+      contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
+      <HomeHeader />
+
       <View className="items-center gap-2 px-2">
+        <Icon3D name="camera" size={120} />
         <Text className="text-center font-sans-extrabold text-3xl leading-7.5 tracking-tight text-foreground">
           {t('nodes:home.emptyTitle')}
         </Text>
@@ -60,16 +64,6 @@ export function HomeFirstItem() {
           {t('nodes:home.emptyDescription')}
         </Text>
       </View>
-
-      <Card className="flex-row items-center gap-3 px-4 py-4" variant="accent">
-        <Icon3D name="camera" size={72} />
-        <View className="min-w-0 flex-1 gap-1">
-          <Text className="font-sans-extrabold text-lg text-foreground">{t('catalog:entry')}</Text>
-          <Text className="font-sans text-sm leading-5 text-muted-foreground">
-            {t('nodes:home.photoFirstBody')}
-          </Text>
-        </View>
-      </Card>
 
       <View className="gap-3">
         <SectionTitle title={t('nodes:home.starterTitle')} />
@@ -90,7 +84,7 @@ export function HomeFirstItem() {
                   )}
                   disabled={busy}
                   key={preset.id}
-                  onPress={() => createStarter(preset)}>
+                  onPress={() => void createStarter(preset)}>
                   <View className="flex-row items-start justify-between">
                     <Icon3D name={preset.icon} size={48} />
                     {pending ? <Spinner size="sm" /> : null}

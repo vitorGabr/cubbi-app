@@ -16,7 +16,6 @@
     "emptyTitle": "Tu casa empieza con una foto",
     "emptyDescription": "Toca un espacio listo. Se crea al instante y la cámara se abre para el primer objeto.",
     "emptyAction": "Otro espacio",
-    "photoFirstBody": "La forma más rápida de guardar lo que quieres encontrar después.",
     "starterTitle": "Elige un espacio",
     "starterAction": "Agregar con foto en {{title}}",
     "starters": {

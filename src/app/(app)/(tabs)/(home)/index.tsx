@@ -85,9 +85,8 @@ export default function HomeScreen() {
 
   if (environments.length === 0) {
     return (
-      <Screen edges={['top', 'left', 'right']}>
+      <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
         <StatusBar style="auto" />
-        <HomeHeader />
         <HomeFirstItem />
       </Screen>
     );
