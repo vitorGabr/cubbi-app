@@ -42,7 +42,7 @@ export function ItemDetailsBody({
   const parentId = node.parentId;
 
   return (
-    <View className="-mt-7 gap-7 rounded-t-3xl bg-card px-5 pb-8 pt-7 shadow-sheet">
+    <View className="-mt-7 gap-7 rounded-t-3xl bg-background px-5 pb-8 pt-7">
       <View className="gap-4">
         <Text
           className="font-sans-extrabold text-4xl leading-9 tracking-tighter text-foreground"

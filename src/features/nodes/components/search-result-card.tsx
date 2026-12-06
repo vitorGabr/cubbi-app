@@ -41,7 +41,7 @@ export function SearchResultCard({
       <Pressable
         accessibilityLabel={t('nodes:items.open', { title: node.title })}
         accessibilityRole="button"
-        className="flex-row items-center gap-3.5 rounded-xl border border-border-soft bg-card px-3.5 py-3 shadow-card active:bg-secondary">
+        className="flex-row items-center gap-3.5 rounded-xl border border-border bg-card px-3.5 py-3 active:bg-secondary">
         {node.thumbnailUrl ? (
           <AppImage
             accessibilityLabel={t('nodes:items.photoOf', { title: node.title })}

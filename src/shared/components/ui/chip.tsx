@@ -29,8 +29,8 @@ export function Chip({
       disabled={disabled}
       className={cn(
         'flex-row items-center justify-center gap-1.5 rounded-full',
-        size === 'lg' ? 'h-11 px-5' : size === 'md' ? 'h-10 px-5' : 'h-8 px-3.5',
-        selected ? 'bg-primary' : 'bg-secondary active:bg-surface-tertiary',
+        size === 'lg' ? 'h-11 px-5' : size === 'md' ? 'h-9 px-4' : 'h-8 px-3.5',
+        selected ? 'bg-foreground' : 'border border-border bg-transparent active:bg-secondary',
         dashed && !selected && 'border border-dashed border-border-strong bg-card',
         disabled && 'opacity-50',
         className,
@@ -39,9 +39,9 @@ export function Chip({
       {start}
       <Text
         className={cn(
-          'font-sans-semibold',
-          size === 'sm' ? 'text-footnote' : 'text-subhead',
-          selected ? 'text-primary-foreground' : 'text-foreground',
+          selected ? 'font-sans-semibold' : 'font-sans-medium',
+          size === 'sm' ? 'text-footnote' : 'text-sm',
+          selected ? 'text-background' : 'text-foreground',
         )}>
         {label}
       </Text>

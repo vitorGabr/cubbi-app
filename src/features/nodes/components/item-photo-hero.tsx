@@ -248,7 +248,7 @@ type PhotoThumbProps = {
 function PhotoThumb({ image, selected, onSelect, onDelete }: PhotoThumbProps) {
   const { t } = useTranslation(['nodes', 'common']);
   return (
-    <View className="h-13.5 w-13.5 rounded-md bg-card shadow-float">
+    <View className="h-13.5 w-13.5 rounded-md border border-border bg-card">
       <Pressable
         accessibilityLabel={selected ? t('nodes:photos.featured') : t('nodes:photos.viewPhoto')}
         accessibilityRole="button"

@@ -25,9 +25,9 @@ export function OfflineBanner() {
       <View
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
-        className="flex-row items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 shadow-float">
-        <AppIcon colorClassName="accent-background" name="cloud-off" size={14} />
-        <Text className="font-sans-semibold text-xs text-background">
+        className="h-8.5 flex-row items-center gap-2 rounded-full bg-warning-soft px-3.5">
+        <AppIcon colorClassName="accent-warning-foreground" name="cloud-off" size={16} />
+        <Text className="font-sans-semibold text-footnote text-warning-foreground">
           {t('common:offline.banner')}
         </Text>
       </View>

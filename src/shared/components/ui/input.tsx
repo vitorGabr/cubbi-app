@@ -139,9 +139,11 @@ function inputContainerClassName({
   multiline,
 }: Pick<InputFieldProps, 'className' | 'disabled' | 'focused' | 'invalid' | 'multiline'>): string {
   return cn(
-    'flex-row gap-3 rounded-lg border-[1.5px] bg-input px-3.5',
-    multiline ? 'min-h-[120px] items-start py-3.5' : 'min-h-[58px] items-center',
-    invalid ? 'border-destructive' : focused ? 'border-primary' : 'border-transparent',
+    'flex-row gap-3 border-[1.5px] bg-input px-5',
+    multiline
+      ? 'min-h-[120px] items-start rounded-3xl py-3.5'
+      : 'min-h-14 items-center rounded-full',
+    invalid ? 'border-destructive' : focused ? 'border-primary' : 'border-border',
     disabled && 'opacity-60',
     className,
   );

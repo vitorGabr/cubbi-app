@@ -11,6 +11,7 @@ export type ButtonVariant =
   | 'outline'
   | 'ghost'
   | 'danger'
+  | 'contrast'
   | 'inverse'
   | 'link';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -30,10 +31,11 @@ type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
 
 const containerClasses: Record<ButtonVariant, string> = {
   primary: 'bg-primary active:bg-primary-strong',
-  secondary: 'bg-secondary active:bg-surface-tertiary',
-  outline: 'border-[1.5px] border-border bg-card active:bg-secondary',
+  secondary: 'border border-border bg-input active:bg-secondary',
+  outline: 'border border-border bg-transparent active:bg-secondary',
   ghost: 'bg-transparent active:bg-secondary',
   danger: 'bg-destructive active:opacity-90',
+  contrast: 'bg-foreground active:opacity-90',
   inverse: 'bg-white active:opacity-90',
   link: 'bg-transparent',
 };
@@ -44,6 +46,7 @@ const labelClasses: Record<ButtonVariant, string> = {
   outline: 'text-foreground',
   ghost: 'text-foreground',
   danger: 'text-destructive-solid-foreground',
+  contrast: 'text-background',
   inverse: 'text-primary',
   link: 'text-primary',
 };
@@ -54,20 +57,21 @@ const iconColorClasses: Record<ButtonVariant, string> = {
   outline: 'accent-foreground',
   ghost: 'accent-foreground',
   danger: 'accent-destructive-solid-foreground',
+  contrast: 'accent-background',
   inverse: 'accent-primary',
   link: 'accent-primary',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-10 rounded-sm px-4 gap-2',
-  md: 'h-12 rounded-md px-5 gap-2.5',
-  lg: 'h-[54px] rounded-lg px-6 gap-3',
+  sm: 'h-10 rounded-full px-4 gap-2',
+  md: 'h-12 rounded-full px-5 gap-2.5',
+  lg: 'h-14 rounded-full px-6 gap-2.5',
 };
 
 const labelSizeClasses: Record<ButtonSize, string> = {
   sm: 'text-sm',
   md: 'text-subhead',
-  lg: 'text-body',
+  lg: 'text-base',
 };
 
 const iconSizes: Record<ButtonSize, number> = { sm: 18, md: 20, lg: 22 };
@@ -111,7 +115,7 @@ export function Button({
       )}
       <Text
         className={cn(
-          'font-sans-bold',
+          'font-sans-semibold',
           labelSizeClasses[size],
           labelClasses[variant],
           isDisabled && isLink && 'text-muted-foreground-3',
