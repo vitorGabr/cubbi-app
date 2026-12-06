@@ -30,9 +30,9 @@ export function SearchBar({
   return (
     <View
       className={cn(
-        'flex-row items-center gap-3 rounded-lg border-[1.5px] bg-secondary px-4',
-        size === 'lg' ? 'h-13' : 'h-12 rounded-md',
-        focused ? 'border-primary' : 'border-transparent',
+        'flex-row items-center gap-3 rounded-full border-[1.5px] bg-input px-4',
+        size === 'lg' ? 'h-14' : 'h-12',
+        focused ? 'border-primary' : 'border-border',
         className,
       )}>
       <NavIcon

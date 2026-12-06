@@ -15,7 +15,7 @@ export function SegmentedControl<Value extends string>({
   onChange,
 }: SegmentedControlProps<Value>) {
   return (
-    <View accessibilityRole="radiogroup" className="flex-row gap-1 rounded-md bg-secondary p-1">
+    <View accessibilityRole="radiogroup" className="flex-row gap-1 rounded-full bg-input p-1">
       {options.map((option) => {
         const selected = option.value === value;
 
@@ -24,8 +24,8 @@ export function SegmentedControl<Value extends string>({
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             className={cn(
-              'flex-1 items-center justify-center rounded-sm py-2.5',
-              selected && 'bg-card shadow-card',
+              'h-9 flex-1 items-center justify-center rounded-full px-4',
+              selected && 'bg-pill',
             )}
             key={option.value}
             onPress={() => {
@@ -38,8 +38,8 @@ export function SegmentedControl<Value extends string>({
               className={cn(
                 'text-sm',
                 selected
-                  ? 'font-sans-bold text-foreground'
-                  : 'font-sans-semibold text-muted-foreground',
+                  ? 'font-sans-semibold text-pill-foreground'
+                  : 'font-sans-medium text-muted-foreground',
               )}>
               {option.label}
             </Text>

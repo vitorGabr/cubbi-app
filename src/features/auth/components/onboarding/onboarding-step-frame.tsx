@@ -1,5 +1,5 @@
 import { type PropsWithChildren, useEffect } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import {
   Easing,
   useAnimatedStyle,
@@ -54,14 +54,14 @@ export function OnboardingStepFrame({
       importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
       pointerEvents={active ? 'auto' : 'none'}
       style={animatedStyle}>
-      {children}
-      <Reveal active={active} className="gap-3 px-8 pb-4 pt-5" delay={150} offsetY={24}>
-        <Text className="text-center font-sans-extrabold text-5xl leading-9 tracking-tighter text-foreground">
+      <View className="flex-1 px-6 pt-2">{children}</View>
+      <Reveal active={active} className="gap-3 px-6 pb-6 pt-7" delay={150} offsetY={24}>
+        <Text
+          accessibilityRole="header"
+          className="font-sans-bold text-6xl leading-10 tracking-tighter text-foreground">
           {title}
         </Text>
-        <Text className="text-center font-sans text-base leading-6 text-muted-foreground">
-          {description}
-        </Text>
+        <Text className="font-sans text-base leading-6 text-muted-foreground">{description}</Text>
       </Reveal>
     </AnimatedView>
   );

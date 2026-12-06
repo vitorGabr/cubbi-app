@@ -53,6 +53,13 @@ import Tag from 'lucide-react-native/icons/tag';
 import Type from 'lucide-react-native/icons/type';
 import ToggleLeft from 'lucide-react-native/icons/toggle-left';
 import Weight from 'lucide-react-native/icons/weight';
+import ArrowRightLeft from 'lucide-react-native/icons/arrow-right-left';
+import LayoutGridCircles from 'lucide-react-native/icons/layout-grid-circles';
+import Mic from 'lucide-react-native/icons/mic';
+import Move from 'lucide-react-native/icons/move';
+import Square from 'lucide-react-native/icons/square';
+import Share2 from 'lucide-react-native/icons/share-2';
+import Users from 'lucide-react-native/icons/users';
 import type { LucideIcon } from 'lucide-react-native';
 import { withUniwind } from 'uniwind';
 
@@ -109,7 +116,14 @@ export type AppIconName =
   | 'tag'
   | 'text'
   | 'toggle'
-  | 'weight';
+  | 'weight'
+  | 'grid'
+  | 'mic'
+  | 'move'
+  | 'stop'
+  | 'swap'
+  | 'share'
+  | 'users';
 
 type AppIconProps = {
   name: AppIconName;
@@ -172,6 +186,13 @@ const icons: Record<AppIconName, LucideIcon> = {
   text: Type,
   toggle: ToggleLeft,
   weight: Weight,
+  grid: LayoutGridCircles,
+  mic: Mic,
+  move: Move,
+  stop: Square,
+  swap: ArrowRightLeft,
+  share: Share2,
+  users: Users,
 };
 
 function AppIconBase({ name, color, size = 22, strokeWidth = 2 }: AppIconProps) {

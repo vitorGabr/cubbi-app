@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   Easing,
@@ -43,6 +43,7 @@ type OnboardingHeaderProps = {
   step: number;
   total: number;
   onBack: () => void;
+  onSkip?: () => void;
 };
 
 function ProgressSegments({ step, total }: Pick<OnboardingHeaderProps, 'step' | 'total'>) {
@@ -62,23 +63,31 @@ function ProgressSegments({ step, total }: Pick<OnboardingHeaderProps, 'step' | 
   );
 }
 
-export function OnboardingHeader({ step, total, onBack }: OnboardingHeaderProps) {
-  const { t } = useTranslation(['common']);
+export function OnboardingHeader({ step, total, onBack, onSkip }: OnboardingHeaderProps) {
+  const { t } = useTranslation(['common', 'auth']);
   const isFirst = step === 0;
 
   return (
-    <View className="h-10 flex-row items-center gap-3.5 px-5">
-      {isFirst ? null : (
-        <AnimatedView entering={FadeIn} exiting={FadeOut}>
-          <IconButton
-            accessibilityLabel={t('common:back')}
-            icon="back"
-            onPress={onBack}
-            variant="floating"
-          />
-        </AnimatedView>
-      )}
+    <View className="h-15 flex-row items-center gap-4 px-4">
+      <View className="size-11">
+        {isFirst ? null : (
+          <AnimatedView entering={FadeIn} exiting={FadeOut}>
+            <IconButton accessibilityLabel={t('common:back')} icon="back" onPress={onBack} />
+          </AnimatedView>
+        )}
+      </View>
       <ProgressSegments step={step} total={total} />
+      <View className="w-11 items-end">
+        {onSkip ? (
+          <AnimatedView entering={FadeIn} exiting={FadeOut}>
+            <Pressable accessibilityRole="button" hitSlop={10} onPress={onSkip}>
+              <Text className="font-sans text-subhead text-muted-foreground">
+                {t('auth:welcome.skip')}
+              </Text>
+            </Pressable>
+          </AnimatedView>
+        ) : null}
+      </View>
     </View>
   );
 }

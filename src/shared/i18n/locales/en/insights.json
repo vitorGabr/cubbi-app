@@ -2,12 +2,6 @@
   "title": "Home summary",
   "subtitle": "What expires, what it is worth and what needs attention.",
   "loading": "Building your summary...",
-  "summary": {
-    "title": "Home summary",
-    "value": "{{value}} in items",
-    "attention_one": "{{count}} item needs attention",
-    "attention_other": "{{count}} items need attention"
-  },
   "value": {
     "title": "What it is worth",
     "subtitle_one": "Total value of {{count}} item",

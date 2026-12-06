@@ -22,6 +22,7 @@ import * as v from 'valibot';
 import { ItemLocationGroup } from '@/features/nodes/forms/item-wizard/item-location-group';
 import { ItemNameGroup } from '@/features/nodes/forms/item-wizard/item-name-group';
 import { ItemNoteGroup } from '@/features/nodes/forms/item-wizard/item-note-group';
+import type { PhotoCaptureStart } from '@/features/nodes/components/photos/item-photos-field';
 import { ItemVisualGroup } from '@/features/nodes/forms/item-wizard/item-visual-group';
 import {
   ITEM_LOCATION_DEFAULTS,
@@ -75,7 +76,7 @@ const STEP_FIELDS = {
 
 export default function CreateNodeScreen() {
   const { t } = useTranslation(['nodes', 'common']);
-  const params = useLocalSearchParams<{ parentId?: string; title?: string }>();
+  const params = useLocalSearchParams<{ parentId?: string; title?: string; start?: string }>();
   // O header nativo é opaco aqui, então a tela começa abaixo dele e o KeyboardAvoidingView (que
   // mede a posição relativa ao pai) precisa descontar a altura do header.
   const headerHeight = useHeaderHeight();
@@ -217,7 +218,12 @@ export default function CreateNodeScreen() {
             showsVerticalScrollIndicator={false}>
             <Animated.View entering={FadeInRight.duration(220)} key={step}>
               {step === 'visual' ? (
-                <ItemVisualGroup fields="visual" form={form} photoSessionId={photoSessionId} />
+                <ItemVisualGroup
+                  autoStart={photoCaptureStartOf(params.start)}
+                  fields="visual"
+                  form={form}
+                  photoSessionId={photoSessionId}
+                />
               ) : null}
 
               {step === 'name' ? (
@@ -282,6 +288,10 @@ export default function CreateNodeScreen() {
       </KeyboardAvoidingView>
     </Screen>
   );
+}
+
+function photoCaptureStartOf(value: string | undefined): PhotoCaptureStart | undefined {
+  return value === 'camera' || value === 'gallery' ? value : undefined;
 }
 
 function coverFileOf(session: PhotoSession | undefined): LocalNodeImage | null {

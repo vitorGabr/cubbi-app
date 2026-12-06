@@ -84,8 +84,6 @@
   },
   "node": {
     "title": "Préstamo",
-    "lend": "Prestar",
-    "lendHint": "Registra quién tiene este objeto",
     "lentTo": "Prestado a {{name}}",
     "returns": "Vuelve {{date}}",
     "noDate": "Sin fecha de devolución",

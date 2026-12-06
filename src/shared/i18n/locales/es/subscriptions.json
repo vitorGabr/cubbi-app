@@ -26,9 +26,7 @@
     "premiumTitle_one": "Premium · {{count}} ítem",
     "premiumTitle_other": "Premium · {{count}} ítems",
     "freeTitle": "Plan gratuito · {{used}} de {{limit}} ítems",
-    "loading": "Cargando plan...",
-    "premiumSubtitle": "Ítems y ambientes ilimitados",
-    "freeSubtitle": "Suscríbete a Premium para ítems ilimitados y más fotos"
+    "loading": "Cargando plan..."
   },
   "header": {
     "restoring": "Restaurando…",

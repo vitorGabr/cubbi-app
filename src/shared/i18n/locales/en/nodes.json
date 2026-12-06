@@ -2,21 +2,28 @@
   "tabs": {
     "home": "Home",
     "share": "Share",
-    "add": "Add",
     "more": "More"
   },
   "home": {
     "searchLabel": "Search for an item",
     "searchPlaceholder": "Search for an item...",
-    "myEnvironments": "My spaces",
     "seeAll": "See all",
-    "recentItems": "Recent items",
+    "recentItems": "Recently stored",
     "noItemsTitle": "No items stored yet",
-    "noItemsBody": "Tap “Add” to photograph your first item.",
+    "noItemsBody": "Tap + in the bottom bar to store your first item.",
     "emptyTitle": "Your home starts here",
     "emptyDescription": "Start by creating a space, like Bedroom or Kitchen, and store your items in it.",
     "emptyAction": "Create first space",
-    "settings": "Settings"
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "greetingWithName": "{{greeting}}, {{name}}",
+    "question": "What are you looking for?",
+    "environments": "Spaces",
+    "reminders": "Reminders",
+    "remindersPending": "You have upcoming reminders"
   },
   "environments": {
     "itemCount_zero": "No items",
@@ -104,7 +111,6 @@
   },
   "itemDetails": {
     "inLabel": "Stored in",
-    "inEnvironment": "Stored in {{title}}",
     "noEnvironment": "No space",
     "insideTitle": "Inside this item",
     "add": "Add",
@@ -112,19 +118,20 @@
     "movedTo": "Moved to {{title}}",
     "createdIn": "Added in {{title}}",
     "outsideEnvironment": "outside any space",
-    "move": "Moved somewhere else",
-    "edit": "Edit item",
+    "move": "Move",
     "photoNOf": "Photo {{index}} of {{total}} of {{title}}",
     "deletePhotoTitle": "Delete photo?",
     "deletePhotoBody": "The photo will be removed permanently.",
     "deleteFailed": "Could not delete",
     "moveFailed": "Could not move",
-    "inPathLabel": "In · {{path}}",
     "addInsideLabel": "Store something inside {{title}}",
     "quickAddTitle": "Complete this item",
     "quickDetails": "Details",
     "quickInside": "Store inside",
-    "quickReminder": "Reminder"
+    "quickReminder": "Reminder",
+    "lend": "Lend",
+    "share": "Share",
+    "openPlace": "Open {{title}}"
   },
   "itemActions": {
     "edit": "Edit item",
@@ -426,18 +433,17 @@
   },
   "search": {
     "title": "Search",
-    "placeholder": "Search for an item...",
     "recentTitle": "Recent searches",
     "clear": "Clear",
     "searchFor": "Search {{term}}",
     "forget": "Remove {{term}} from recent searches",
-    "resultCount_zero": "{{count}} results",
-    "resultCount_one": "{{count}} result",
-    "resultCount_other": "{{count}} results",
+    "resultCount_zero": "No items with “{{query}}”",
+    "resultCount_one": "{{count}} item with “{{query}}”",
+    "resultCount_other": "{{count}} items with “{{query}}”",
     "searching": "Searching...",
-    "emptyTitle": "Nothing found",
-    "emptyDescription": "No item matching “{{query}}”. Check the spelling or add it now so you never lose it again.",
-    "createAction": "Add “{{query}}”",
+    "emptyTitle": "Nothing called “{{query}}”",
+    "emptyDescription": "There's nothing with that name yet. Bibi can look for something similar, or you can store it now.",
+    "createAction": "Store “{{query}}”",
     "all": "All",
     "noLocation": "No location",
     "deviceResults": "Offline: results from what is already saved on this device."
@@ -466,5 +472,41 @@
     "moveTitle": "Move to",
     "storeIn": "Store in {{title}}",
     "alreadyHere": "The item is already here"
+  },
+  "commandBar": {
+    "placeholder": "Search or ask Bibi",
+    "add": "Store something",
+    "voice": "Search by voice",
+    "tabs": "Tabs"
+  },
+  "addMenu": {
+    "title": "Store something",
+    "camera": "Photograph item",
+    "gallery": "From gallery",
+    "environment": "New space",
+    "environmentHint": "Bedroom, kitchen, garage…",
+    "reminder": "New reminder",
+    "reminderHint": "Return, check, expiry",
+    "loan": "Log a loan",
+    "loanHint": "Who took it and until when",
+    "reminderPicker": "Reminder for which item?",
+    "loanPicker": "Lend which item?"
+  },
+  "voice": {
+    "starting": "Getting the microphone ready…",
+    "listening": "I'm listening…",
+    "hint": "Say the item name or ask a question",
+    "stop": "Stop and send",
+    "close": "Close",
+    "retry": "Try again",
+    "openSettings": "Open settings",
+    "silentTitle": "I didn't hear anything",
+    "silentBody": "Speak close to the phone and try again.",
+    "deniedTitle": "No microphone access",
+    "deniedBody": "Allow microphone and speech recognition in settings to search by voice.",
+    "unavailableTitle": "Voice search unavailable",
+    "unavailableBody": "This device can't recognize speech in the app's language right now.",
+    "failedTitle": "Couldn't listen",
+    "failedBody": "Speech recognition failed. Try again."
   }
 }

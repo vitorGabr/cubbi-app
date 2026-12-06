@@ -68,7 +68,7 @@ export default function EnvironmentsScreen() {
                 actionIcon="add"
                 actionLabel={t('nodes:environments.create')}
                 description={t('nodes:environments.emptyDescription')}
-                icon3d="caixa-aberta"
+                illustration="caixa-vazia"
                 title={t('nodes:environments.emptyTitle')}
                 onAction={openCreateEnvironment}
               />

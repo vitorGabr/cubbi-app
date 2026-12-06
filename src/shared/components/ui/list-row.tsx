@@ -5,8 +5,11 @@ import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
 import { cn } from '@/shared/lib/cn';
 
+type ListRowVariant = 'grouped' | 'plain';
+
 type ListRowProps = {
   title: string;
+  variant?: ListRowVariant;
   subtitle?: string;
 
   icon3d?: Icon3DName;
@@ -28,9 +31,16 @@ type ListRowProps = {
 };
 
 const ICON_3D_SIZE = 40;
+const ICON_SIZE = 22;
+
+const variantClasses: Record<ListRowVariant, string> = {
+  grouped: 'min-h-14 px-4 py-2',
+  plain: 'min-h-13 rounded-lg px-2 py-2',
+};
 
 export function ListRow({
   title,
+  variant = 'grouped',
   subtitle,
   icon3d,
   icon,
@@ -47,7 +57,8 @@ export function ListRow({
 }: ListRowProps) {
   const showChevron = trailing === undefined && (chevron ?? onPress !== undefined);
   const classes = cn(
-    'min-h-[56px] flex-row items-center gap-3 px-4 py-2',
+    'flex-row items-center gap-3.5',
+    variantClasses[variant],
     disabled && 'opacity-50',
     className,
   );
@@ -100,18 +111,17 @@ function ListRowContent({
         (icon3d ? (
           <Icon3D name={icon3d} size={ICON_3D_SIZE} />
         ) : icon ? (
-          <View className="h-8 w-8 items-center justify-center rounded-xs bg-secondary">
-            <AppIcon
-              colorClassName={destructive ? 'accent-destructive' : 'accent-foreground'}
-              name={icon}
-              size={18}
-            />
-          </View>
+          <AppIcon
+            colorClassName={destructive ? 'accent-destructive' : 'accent-foreground'}
+            name={icon}
+            size={ICON_SIZE}
+            strokeWidth={1.8}
+          />
         ) : null)}
       <View className="min-w-0 flex-1">
         <Text
           className={cn(
-            'font-sans-bold text-subhead leading-5',
+            'font-sans-medium text-subhead leading-5',
             destructive ? 'text-destructive' : 'text-foreground',
           )}
           numberOfLines={1}>
@@ -127,12 +137,12 @@ function ListRowContent({
       </View>
       {trailing ??
         (value ? (
-          <Text className={cn('font-sans text-footnote text-muted-foreground', valueClassName)}>
+          <Text className={cn('font-sans text-sm text-muted-foreground', valueClassName)}>
             {value}
           </Text>
         ) : null)}
       {showChevron ? (
-        <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
+        <AppIcon colorClassName="accent-muted-foreground" name="chevron-right" size={18} />
       ) : null}
     </>
   );
@@ -175,7 +185,7 @@ type ListGroupProps = PropsWithChildren<{
 
 export function ListGroup({ children, className }: ListGroupProps) {
   return (
-    <View className={cn('overflow-hidden rounded-xl border border-border-soft bg-card', className)}>
+    <View className={cn('overflow-hidden rounded-panel border border-border bg-card', className)}>
       {children}
     </View>
   );

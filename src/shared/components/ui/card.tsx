@@ -13,7 +13,7 @@ type CardProps = PropsWithChildren<{
 }>;
 
 const variantClasses: Record<CardVariant, string> = {
-  elevated: 'rounded-xl border border-border-soft bg-card shadow-card',
+  elevated: 'rounded-panel border border-border bg-card',
   outlined: 'rounded-xl border border-border bg-card',
   filled: 'rounded-lg bg-inset',
   accent: 'rounded-2xl bg-accent',

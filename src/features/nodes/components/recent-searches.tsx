@@ -19,15 +19,13 @@ export function RecentSearches({
   const { t } = useTranslation(['nodes', 'common']);
   if (recent.length === 0) return null;
   return (
-    <View className="gap-1 pt-4">
+    <View className="gap-1 px-2 pt-2">
       <View className="flex-row items-baseline justify-between">
-        <Text className="font-sans-bold text-subhead text-foreground">
+        <Text className="font-sans-semibold text-subhead text-foreground">
           {t('nodes:search.recentTitle')}
         </Text>
         <Pressable accessibilityRole="button" hitSlop={8} onPress={clearRecent}>
-          <Text className="font-sans-semibold text-footnote text-muted-foreground">
-            {t('nodes:search.clear')}
-          </Text>
+          <Text className="font-sans text-sm text-muted-foreground">{t('nodes:search.clear')}</Text>
         </Pressable>
       </View>
       {recent.map((term, index) => (

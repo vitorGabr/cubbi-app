@@ -15,8 +15,6 @@ import { openItemPhotos } from '@/features/nodes/services/open-item-photos';
 import type { NodeDetails, NodeImage } from '@/features/nodes/types/node.types';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
-const INLINE_NOTE_MAX_LENGTH = 48;
-
 export function useItemDetails({ node, images, history, path }: NodeDetails) {
   const { t } = useTranslation(['nodes', 'common']);
   const insets = useSafeAreaInsets();
@@ -73,20 +71,17 @@ export function useItemDetails({ node, images, history, path }: NodeDetails) {
   const location = parentTrail(path);
   const environmentTitle = environment?.title ?? location.at(-1)?.title ?? null;
   const note = node.description?.trim() ?? '';
-  const inlineNote = note.length > 0 && note.length <= INLINE_NOTE_MAX_LENGTH;
   const children = childrenQuery.data ?? [];
 
   return {
     addPhotos,
     children,
     confirmDeletePhoto,
-    environment,
     environmentTitle,
     gate,
     history,
     images,
     insets,
-    inlineNote,
     itemActionsSheet,
     itemMenu,
     location,

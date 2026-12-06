@@ -53,12 +53,12 @@ export function CodeInput({
           <View
             key={index}
             className={cn(
-              'h-15 flex-1 items-center justify-center rounded-md border-[1.5px] border-transparent bg-input',
-              isActive && 'border-primary bg-card',
+              'h-15 flex-1 items-center justify-center rounded-lg border border-border bg-card',
+              isActive && 'border-2 border-primary',
               invalid && 'border-destructive',
             )}>
             {value[index] ? (
-              <Text className="font-sans-extrabold text-3xl text-foreground">{value[index]}</Text>
+              <Text className="font-sans-semibold text-3xl text-foreground">{value[index]}</Text>
             ) : isActive ? (
               <View className="h-6.5 w-0.5 bg-primary" />
             ) : null}

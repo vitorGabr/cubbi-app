@@ -84,8 +84,6 @@
   },
   "node": {
     "title": "Loan",
-    "lend": "Lend",
-    "lendHint": "Record who has this item",
     "lentTo": "Lent to {{name}}",
     "returns": "Back {{date}}",
     "noDate": "No return date",

@@ -54,7 +54,7 @@ export function PhotoReview({
         actionIcon="camera"
         actionLabel={t('retake')}
         description={t('emptyDescription')}
-        icon3d="caixa-com-lupa"
+        illustration="nada-encontrado"
         title={t('emptyTitle')}
         onAction={onRetake}
       />

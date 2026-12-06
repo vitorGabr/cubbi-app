@@ -24,8 +24,8 @@ export function SearchScopes({ environments, scopeId, onSelect }: SearchScopesPr
 
   return (
     <FlatList
-      className="-mx-5 max-h-12"
-      contentContainerClassName="gap-2 px-5"
+      className="-mx-4 max-h-12"
+      contentContainerClassName="gap-2 px-4"
       data={environments}
       extraData={scopeId}
       horizontal
@@ -36,7 +36,7 @@ export function SearchScopes({ environments, scopeId, onSelect }: SearchScopesPr
         <Chip
           label={t('nodes:search.all')}
           selected={scopeId === ''}
-          size="sm"
+          size="md"
           onPress={() => selectScope('')}
         />
       }
@@ -44,7 +44,7 @@ export function SearchScopes({ environments, scopeId, onSelect }: SearchScopesPr
         <Chip
           label={environment.title}
           selected={scopeId === environment.id}
-          size="sm"
+          size="md"
           onPress={() => selectScope(environment.id)}
         />
       )}

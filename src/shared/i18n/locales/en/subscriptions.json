@@ -26,9 +26,7 @@
     "premiumTitle_one": "Premium · {{count}} item",
     "premiumTitle_other": "Premium · {{count}} items",
     "freeTitle": "Free plan · {{used}} of {{limit}} items",
-    "loading": "Loading plan...",
-    "premiumSubtitle": "Unlimited items and rooms",
-    "freeSubtitle": "Go Premium for unlimited items and more photos"
+    "loading": "Loading plan..."
   },
   "header": {
     "restoring": "Restoring…",

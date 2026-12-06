@@ -53,7 +53,7 @@ export function ProgressBar({ value, variant = 'primary', className }: ProgressB
       accessibilityValue={indeterminate ? undefined : { min: 0, max: 100, now: percent }}
       accessibilityState={{ busy: indeterminate }}
       className={cn(
-        'h-1.5 overflow-hidden rounded-full',
+        'h-1 overflow-hidden rounded-full',
         variant === 'inverse' ? 'bg-white/30' : 'bg-border',
         className,
       )}>

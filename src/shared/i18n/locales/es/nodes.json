@@ -2,21 +2,28 @@
   "tabs": {
     "home": "Inicio",
     "share": "Compartir",
-    "add": "Agregar",
     "more": "Más"
   },
   "home": {
     "searchLabel": "Buscar un objeto",
     "searchPlaceholder": "Buscar un objeto...",
-    "myEnvironments": "Mis espacios",
     "seeAll": "Ver todos",
-    "recentItems": "Objetos recientes",
+    "recentItems": "Guardados hace poco",
     "noItemsTitle": "Todavía no guardaste ningún objeto",
-    "noItemsBody": "Toca “Agregar” para fotografiar tu primer objeto.",
+    "noItemsBody": "Toca + en la barra inferior para guardar tu primer objeto.",
     "emptyTitle": "Tu casa empieza aquí",
     "emptyDescription": "Empieza creando un espacio, como Dormitorio o Cocina, y guarda tus objetos en él.",
     "emptyAction": "Crear primer espacio",
-    "settings": "Ajustes"
+    "greeting": {
+      "morning": "Buenos días",
+      "afternoon": "Buenas tardes",
+      "evening": "Buenas noches"
+    },
+    "greetingWithName": "{{greeting}}, {{name}}",
+    "question": "¿Qué estás buscando?",
+    "environments": "Espacios",
+    "reminders": "Recordatorios",
+    "remindersPending": "Tienes recordatorios próximos"
   },
   "environments": {
     "itemCount_zero": "Ningún objeto",
@@ -104,7 +111,6 @@
   },
   "itemDetails": {
     "inLabel": "Está en",
-    "inEnvironment": "Está en {{title}}",
     "noEnvironment": "Sin espacio",
     "insideTitle": "Dentro de este objeto",
     "add": "Agregar",
@@ -112,19 +118,20 @@
     "movedTo": "Movido a {{title}}",
     "createdIn": "Registrado en {{title}}",
     "outsideEnvironment": "fuera de un espacio",
-    "move": "Cambió de lugar",
-    "edit": "Editar objeto",
+    "move": "Cambiar de lugar",
     "photoNOf": "Foto {{index}} de {{total}} de {{title}}",
     "deletePhotoTitle": "¿Eliminar foto?",
     "deletePhotoBody": "La foto se eliminará permanentemente.",
     "deleteFailed": "No se pudo eliminar",
     "moveFailed": "No se pudo mover",
-    "inPathLabel": "Está en · {{path}}",
     "addInsideLabel": "Guardar algo dentro de {{title}}",
     "quickAddTitle": "Completa este objeto",
     "quickDetails": "Detalles",
     "quickInside": "Guardar dentro",
-    "quickReminder": "Recordatorio"
+    "quickReminder": "Recordatorio",
+    "lend": "Prestar",
+    "share": "Compartir",
+    "openPlace": "Abrir {{title}}"
   },
   "itemActions": {
     "edit": "Editar objeto",
@@ -431,18 +438,17 @@
   },
   "search": {
     "title": "Buscar",
-    "placeholder": "Buscar un objeto...",
     "recentTitle": "Búsquedas recientes",
     "clear": "Borrar",
     "searchFor": "Buscar {{term}}",
     "forget": "Quitar {{term}} de las búsquedas recientes",
-    "resultCount_zero": "{{count}} resultados",
-    "resultCount_one": "{{count}} resultado",
-    "resultCount_other": "{{count}} resultados",
+    "resultCount_zero": "Ningún objeto con “{{query}}”",
+    "resultCount_one": "{{count}} objeto con “{{query}}”",
+    "resultCount_other": "{{count}} objetos con “{{query}}”",
     "searching": "Buscando...",
-    "emptyTitle": "No se encontró nada",
-    "emptyDescription": "Ningún objeto con “{{query}}”. Revisa la escritura o regístralo ahora para no perderlo de nuevo.",
-    "createAction": "Registrar “{{query}}”",
+    "emptyTitle": "Nada con “{{query}}”",
+    "emptyDescription": "Todavía no hay nada con ese nombre. Bibi puede buscar algo parecido, o puedes guardarlo ahora.",
+    "createAction": "Guardar “{{query}}”",
     "all": "Todos",
     "noLocation": "Sin lugar",
     "deviceResults": "Sin conexión: resultados de lo que ya está guardado en este dispositivo."
@@ -471,5 +477,41 @@
     "moveTitle": "Mover a",
     "storeIn": "Guardar en {{title}}",
     "alreadyHere": "El objeto ya está aquí"
+  },
+  "commandBar": {
+    "placeholder": "Buscar o preguntar a Bibi",
+    "add": "Guardar algo",
+    "voice": "Buscar por voz",
+    "tabs": "Pestañas"
+  },
+  "addMenu": {
+    "title": "Guardar algo",
+    "camera": "Fotografiar objeto",
+    "gallery": "De la galería",
+    "environment": "Nuevo ambiente",
+    "environmentHint": "Dormitorio, cocina, garaje…",
+    "reminder": "Nuevo recordatorio",
+    "reminderHint": "Devolver, revisar, vencimiento",
+    "loan": "Registrar préstamo",
+    "loanHint": "Quién lo llevó y hasta cuándo",
+    "reminderPicker": "¿Recordatorio para qué objeto?",
+    "loanPicker": "¿Qué objeto vas a prestar?"
+  },
+  "voice": {
+    "starting": "Preparando el micrófono…",
+    "listening": "Te escucho…",
+    "hint": "Di el nombre del objeto o haz una pregunta",
+    "stop": "Detener y enviar",
+    "close": "Cerrar",
+    "retry": "Intentar de nuevo",
+    "openSettings": "Abrir ajustes",
+    "silentTitle": "No escuché nada",
+    "silentBody": "Habla cerca del teléfono e inténtalo de nuevo.",
+    "deniedTitle": "Sin acceso al micrófono",
+    "deniedBody": "Permite el micrófono y el reconocimiento de voz en los ajustes para buscar por voz.",
+    "unavailableTitle": "Búsqueda por voz no disponible",
+    "unavailableBody": "Este dispositivo no reconoce voz en el idioma de la app ahora.",
+    "failedTitle": "No pude escuchar",
+    "failedBody": "El reconocimiento de voz falló. Inténtalo de nuevo."
   }
 }

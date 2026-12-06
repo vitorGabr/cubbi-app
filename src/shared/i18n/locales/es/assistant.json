@@ -1,9 +1,5 @@
 {
   "name": "Bibi",
-  "entry": {
-    "title": "Pregúntale a Bibi",
-    "description": "Ella recuerda dónde guardaste cada cosa."
-  },
   "intro": "¡Hola! Soy Bibi, tu asistente de casa. Pregúntame dónde está cualquier cosa, o qué hay guardado en algún lugar.",
   "status": {
     "searching": "Buscando…",
@@ -23,5 +19,10 @@
     "organize": "¿Cómo puedo organizar {{place}}?",
     "documents": "¿Dónde guardé mis documentos?",
     "tips": "Dame un consejo de organización"
+  },
+  "ask": {
+    "title": "Preguntar a Bibi",
+    "subtitle": "“{{query}}” en lenguaje normal",
+    "hint": "Abre la conversación con Bibi preguntando por “{{query}}”"
   }
 }

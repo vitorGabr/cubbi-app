@@ -19,16 +19,16 @@ type IconButtonProps = Omit<PressableProps, 'children' | 'style'> & {
 const variantClasses: Record<IconButtonVariant, string> = {
   camera:
     'rounded-full border border-primary-foreground/20 bg-foreground/60 active:bg-foreground/80',
-  secondary: 'rounded-full bg-secondary active:bg-surface-tertiary',
-  floating: 'rounded-full bg-card shadow-float active:bg-secondary',
+  secondary: 'rounded-full border border-border bg-input active:bg-secondary',
+  floating: 'rounded-full border border-border bg-card active:bg-secondary',
   ghost: 'rounded-full bg-transparent active:bg-secondary',
-  primary: 'rounded-lg bg-secondary active:bg-surface-tertiary',
-  filled: 'rounded-lg bg-primary active:bg-primary/90',
+  primary: 'rounded-full bg-secondary active:bg-surface-tertiary',
+  filled: 'rounded-full bg-primary active:bg-primary-strong',
 };
 
 const sizeClasses: Record<IconButtonSize, string> = {
   sm: 'h-8 w-8',
-  md: 'h-10 w-10',
+  md: 'h-11 w-11',
   lg: 'h-[54px] w-[54px]',
 };
 
