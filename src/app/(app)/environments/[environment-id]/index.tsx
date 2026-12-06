@@ -111,7 +111,7 @@ export default function EnvironmentScreen() {
             ) : (
               <EmptyState
                 description={t('nodes:environments.detail.emptyDescription')}
-                icon3d="caixa-aberta"
+                illustration="caixa-vazia"
                 title={t('nodes:environments.detail.emptyTitle')}
               />
             )}

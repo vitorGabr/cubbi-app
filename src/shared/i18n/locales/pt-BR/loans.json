@@ -84,8 +84,6 @@
   },
   "node": {
     "title": "Empréstimo",
-    "lend": "Emprestar",
-    "lendHint": "Registre com quem este item está",
     "lentTo": "Emprestado a {{name}}",
     "returns": "Volta {{date}}",
     "noDate": "Sem data de devolução",

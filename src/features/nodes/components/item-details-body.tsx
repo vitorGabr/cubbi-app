@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { ItemHistory } from '@/features/nodes/components/item-history';
+import { ItemLocationTrail } from '@/features/nodes/components/item-location-trail';
+import { ItemPrimaryActions } from '@/features/nodes/components/item-primary-actions';
 import { ItemQuickAdd, type ItemQuickAddAction } from '@/features/nodes/components/item-quick-add';
 import { ItemRow } from '@/features/nodes/components/item-row';
+import { nodeRowSubtitle } from '@/features/nodes/services/environment';
 import type { ItemDetailsState } from '@/features/nodes/hooks/use-item-details';
-import { environmentIconOf, nodeRowSubtitle } from '@/features/nodes/services/environment';
-import { itemIconOf } from '@/features/nodes/services/item-icon';
-import { trailLabel } from '@/features/nodes/services/location-trail';
 import type { Node } from '@/features/nodes/types/node.types';
 import { NodeLoanSection } from '@/features/loans/components/node-loan-section';
 import { openPhotoCatalog } from '@/features/photo-catalog/services/open-photo-catalog';
@@ -18,91 +18,46 @@ import { NodeRemindersSection } from '@/features/reminders/components/node-remin
 import { useActiveNodeRemindersQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
-import type { Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 
 export function ItemDetailsBody({
   children,
-  environment,
   environmentTitle,
   history,
-  inlineNote,
   location,
   node,
   note,
   nodeMenu,
+  openMovePicker,
   remindRequest,
   requestReminder,
 }: ItemDetailsState) {
   const { t } = useTranslation(['nodes', 'common']);
   const quickAddActions = useQuickAddActions(node, requestReminder);
-  const pathAbove = trailLabel(location.slice(0, -1));
-  const parentId = node.parentId;
 
   return (
-    <View className="-mt-7 gap-7 rounded-t-3xl bg-background px-5 pb-8 pt-7">
-      <View className="gap-4">
+    <View className="-mt-7 gap-8 rounded-t-3xl bg-background px-6 pb-8 pt-6">
+      <View className="gap-3.5">
         <Text
-          className="font-sans-extrabold text-4xl leading-9 tracking-tighter text-foreground"
+          accessibilityRole="header"
+          className="font-sans-bold text-4xl leading-8.5 tracking-tight text-foreground"
           numberOfLines={3}>
           {node.title}
         </Text>
 
-        <Card
-          accessibilityLabel={
-            environmentTitle
-              ? t('nodes:itemDetails.inEnvironment', {
-                  title: trailLabel(location) || environmentTitle,
-                })
-              : t('nodes:itemDetails.noEnvironment')
-          }
-          className="flex-row items-center gap-3.5 p-3.5"
-          variant="accent"
-          onPress={parentId ? () => openPlace(parentId, location.length) : undefined}>
-          <View className="h-16 w-16 items-center justify-center rounded-lg bg-card">
-            <Icon3D name={placeIconOf(environment, location.length)} size={46} />
-          </View>
-          <View className="min-w-0 flex-1">
-            <Text
-              className="font-sans-bold text-xs uppercase tracking-wide text-accent-foreground"
-              numberOfLines={1}>
-              {pathAbove
-                ? t('nodes:itemDetails.inPathLabel', { path: pathAbove })
-                : t('nodes:itemDetails.inLabel')}
-            </Text>
-            <Text
-              className="mt-0.5 font-sans-extrabold text-xl tracking-snug text-foreground"
-              numberOfLines={1}>
-              {environmentTitle ?? t('nodes:itemDetails.noEnvironment')}
-            </Text>
-            {inlineNote ? (
-              <View className="mt-1 flex-row items-center gap-1">
-                <AppIcon colorClassName="accent-accent-foreground" name="location" size={14} />
-                <Text
-                  className="min-w-0 flex-1 font-sans-semibold text-footnote text-accent-foreground"
-                  numberOfLines={1}>
-                  {note}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-          {parentId ? (
-            <View className="h-8 w-8 items-center justify-center rounded-full bg-card">
-              <AppIcon colorClassName="accent-accent-foreground" name="chevron-right" size={16} />
-            </View>
-          ) : null}
-        </Card>
+        <ItemLocationTrail location={location} />
 
-        {note.length > 0 && !inlineNote ? (
-          <Card className="flex-row items-start gap-3 px-4 py-3.5" variant="filled">
-            <Icon3D name="bloco-de-notas" size={28} />
-            <Text className="min-w-0 flex-1 font-sans text-subhead leading-5.5 text-foreground">
+        {note.length > 0 ? (
+          <View className="flex-row items-start gap-2.5">
+            <AppIcon colorClassName="accent-muted-foreground" name="text" size={18} />
+            <Text className="min-w-0 flex-1 font-sans text-subhead leading-5.5 text-muted-foreground">
               {note}
             </Text>
-          </Card>
+          </View>
         ) : null}
+
+        <ItemPrimaryActions nodeId={node.id} onMove={openMovePicker} />
       </View>
 
       <NodePropertiesSection nodeId={node.id} />
@@ -199,18 +154,6 @@ function useQuickAddActions(node: Node, requestReminder: () => void): ItemQuickA
   return actions;
 }
 
-function openPlace(parentId: string, depth: number): void {
-  router.push(depth <= 1 ? `/environments/${parentId}` : `/nodes/${parentId}`);
-}
-
 function addInside(nodeId: string): void {
   router.push({ pathname: '/nodes/create', params: { parentId: nodeId } });
-}
-
-function placeIconOf(parent: Node | undefined, depth: number): Icon3DName {
-  if (!parent) {
-    return 'caixa-aberta';
-  }
-
-  return depth <= 1 ? environmentIconOf(parent) : itemIconOf(parent);
 }

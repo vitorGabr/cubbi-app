@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +12,6 @@ import {
   View,
 } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { useCSSVariable } from 'uniwind';
 
 import { PremiumBadge, RemoveBadge } from '@/features/nodes/components/photos/photo-badges';
 import type { ItemIconName } from '@/features/nodes/services/item-icon';
@@ -29,7 +27,7 @@ import { cn } from '@/shared/lib/cn';
 import { hasNativeHeader } from '@/shared/lib/native-header';
 
 const HERO_HEIGHT = 300;
-const EMPTY_HERO_HEIGHT = 260;
+const EMPTY_HERO_HEIGHT = 300;
 const PARALLAX_RATE = 0.5;
 
 type ItemPhotoHeroProps = {
@@ -58,10 +56,6 @@ export function ItemPhotoHero({
   onDeletePhoto,
 }: ItemPhotoHeroProps) {
   const { t } = useTranslation(['nodes', 'common']);
-  const heroGradient = useCSSVariable(['--color-tint-teal', '--color-tint-mint']) as [
-    string,
-    string,
-  ];
   const { width } = useWindowDimensions();
   const listRef = useRef<FlatList<NodeImage>>(null);
   const [selected, setSelected] = useState(0);
@@ -90,7 +84,7 @@ export function ItemPhotoHero({
 
   return (
     <Animated.View style={parallaxStyle}>
-      <LinearGradient colors={heroGradient} style={{ height: heroHeight }}>
+      <View className="bg-surface-secondary" style={{ height: heroHeight }}>
         {hasPhotos ? (
           <FlatList
             ref={listRef}
@@ -120,11 +114,14 @@ export function ItemPhotoHero({
           />
         ) : (
           <View
-            className="flex-1 items-center justify-center pb-20"
+            className="flex-1 items-center justify-center gap-4 pb-10"
             style={{ paddingTop: topInset }}>
-            <View className="absolute h-44 w-44 rounded-full bg-white/40 dark:bg-white/5" />
-            <Icon3D name={icon} size={120} />
-            <View className="-mt-1 h-2 w-18 rounded-full bg-foreground/10" />
+            <View className="size-44 items-center justify-center rounded-3xl border-[1.5px] border-dashed border-border-strong">
+              <Icon3D name={icon} size={104} />
+            </View>
+            {canAddPhotos ? (
+              <AddFirstPhotoButton needsPremium={addNeedsPremium} onPress={onAddPhotos} />
+            ) : null}
           </View>
         )}
 
@@ -204,10 +201,7 @@ export function ItemPhotoHero({
             </View>
           </View>
         ) : null}
-        {!hasPhotos && canAddPhotos ? (
-          <AddFirstPhotoButton needsPremium={addNeedsPremium} onPress={onAddPhotos} />
-        ) : null}
-      </LinearGradient>
+      </View>
     </Animated.View>
   );
 }
@@ -220,7 +214,7 @@ type AddFirstPhotoButtonProps = {
 function AddFirstPhotoButton({ needsPremium, onPress }: AddFirstPhotoButtonProps) {
   const { t } = useTranslation(['nodes', 'common']);
   return (
-    <View className="absolute inset-x-0 bottom-12 items-center">
+    <View className="items-center">
       <View>
         <Button
           accessibilityLabel={
@@ -229,7 +223,7 @@ function AddFirstPhotoButton({ needsPremium, onPress }: AddFirstPhotoButtonProps
           icon="camera"
           label={t('nodes:photos.addPhoto')}
           size="sm"
-          variant="inverse"
+          variant="secondary"
           onPress={onPress}
         />
         {needsPremium ? <PremiumBadge /> : null}

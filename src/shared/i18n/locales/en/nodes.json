@@ -111,7 +111,6 @@
   },
   "itemDetails": {
     "inLabel": "Stored in",
-    "inEnvironment": "Stored in {{title}}",
     "noEnvironment": "No space",
     "insideTitle": "Inside this item",
     "add": "Add",
@@ -119,19 +118,20 @@
     "movedTo": "Moved to {{title}}",
     "createdIn": "Added in {{title}}",
     "outsideEnvironment": "outside any space",
-    "move": "Moved somewhere else",
-    "edit": "Edit item",
+    "move": "Move",
     "photoNOf": "Photo {{index}} of {{total}} of {{title}}",
     "deletePhotoTitle": "Delete photo?",
     "deletePhotoBody": "The photo will be removed permanently.",
     "deleteFailed": "Could not delete",
     "moveFailed": "Could not move",
-    "inPathLabel": "In · {{path}}",
     "addInsideLabel": "Store something inside {{title}}",
     "quickAddTitle": "Complete this item",
     "quickDetails": "Details",
     "quickInside": "Store inside",
-    "quickReminder": "Reminder"
+    "quickReminder": "Reminder",
+    "lend": "Lend",
+    "share": "Share",
+    "openPlace": "Open {{title}}"
   },
   "itemActions": {
     "edit": "Edit item",

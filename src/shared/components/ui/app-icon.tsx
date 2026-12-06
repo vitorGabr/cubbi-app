@@ -58,6 +58,7 @@ import LayoutGridCircles from 'lucide-react-native/icons/layout-grid-circles';
 import Mic from 'lucide-react-native/icons/mic';
 import Move from 'lucide-react-native/icons/move';
 import Square from 'lucide-react-native/icons/square';
+import Share2 from 'lucide-react-native/icons/share-2';
 import Users from 'lucide-react-native/icons/users';
 import type { LucideIcon } from 'lucide-react-native';
 import { withUniwind } from 'uniwind';
@@ -121,6 +122,7 @@ export type AppIconName =
   | 'move'
   | 'stop'
   | 'swap'
+  | 'share'
   | 'users';
 
 type AppIconProps = {
@@ -189,6 +191,7 @@ const icons: Record<AppIconName, LucideIcon> = {
   move: Move,
   stop: Square,
   swap: ArrowRightLeft,
+  share: Share2,
   users: Users,
 };
 

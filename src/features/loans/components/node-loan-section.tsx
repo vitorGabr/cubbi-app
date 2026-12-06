@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Alert, Text, View } from 'react-native';
 
@@ -16,7 +15,6 @@ import type { Loan } from '@/features/loans/types/loan.types';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
-import { ListRow } from '@/shared/components/ui/list-row';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { useMountTime } from '@/shared/hooks/use-mount-time';
 import { getApiErrorMessage } from '@/shared/services/api-error';
@@ -29,7 +27,7 @@ export function NodeLoanSection({ nodeId }: NodeLoanSectionProps) {
   const { t } = useTranslation('loans');
   const loanQuery = useQuery(activeLoanQueryOptions(nodeId));
 
-  if (loanQuery.data === undefined) {
+  if (!loanQuery.data) {
     return null;
   }
 
@@ -37,16 +35,7 @@ export function NodeLoanSection({ nodeId }: NodeLoanSectionProps) {
     <View className="gap-2.5">
       <SectionTitle title={t('node.title')} variant="overline" />
       <Card variant="outlined">
-        {loanQuery.data ? (
-          <ActiveLoan loan={loanQuery.data} />
-        ) : (
-          <ListRow
-            icon="person"
-            subtitle={t('node.lendHint')}
-            title={t('node.lend')}
-            onPress={() => router.push(`/nodes/${nodeId}/lend`)}
-          />
-        )}
+        <ActiveLoan loan={loanQuery.data} />
       </Card>
     </View>
   );

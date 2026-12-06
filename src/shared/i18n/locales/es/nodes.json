@@ -111,7 +111,6 @@
   },
   "itemDetails": {
     "inLabel": "Está en",
-    "inEnvironment": "Está en {{title}}",
     "noEnvironment": "Sin espacio",
     "insideTitle": "Dentro de este objeto",
     "add": "Agregar",
@@ -119,19 +118,20 @@
     "movedTo": "Movido a {{title}}",
     "createdIn": "Registrado en {{title}}",
     "outsideEnvironment": "fuera de un espacio",
-    "move": "Cambió de lugar",
-    "edit": "Editar objeto",
+    "move": "Cambiar de lugar",
     "photoNOf": "Foto {{index}} de {{total}} de {{title}}",
     "deletePhotoTitle": "¿Eliminar foto?",
     "deletePhotoBody": "La foto se eliminará permanentemente.",
     "deleteFailed": "No se pudo eliminar",
     "moveFailed": "No se pudo mover",
-    "inPathLabel": "Está en · {{path}}",
     "addInsideLabel": "Guardar algo dentro de {{title}}",
     "quickAddTitle": "Completa este objeto",
     "quickDetails": "Detalles",
     "quickInside": "Guardar dentro",
-    "quickReminder": "Recordatorio"
+    "quickReminder": "Recordatorio",
+    "lend": "Prestar",
+    "share": "Compartir",
+    "openPlace": "Abrir {{title}}"
   },
   "itemActions": {
     "edit": "Editar objeto",
