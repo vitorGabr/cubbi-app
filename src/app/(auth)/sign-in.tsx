@@ -13,18 +13,26 @@ import { AppIconTile } from '@/shared/components/ui/brand-mark';
 import { Divider } from '@/shared/components/ui/divider';
 import { LegalFooter } from '@/shared/components/ui/legal-footer';
 
+const LOGO_SIZE = 50;
+
 function SignInIntro() {
   const { t } = useTranslation(['auth']);
 
   return (
-    <View className="flex-1 justify-center gap-2.5 px-2 py-10">
-      <AppIconTile transparent size={56} className="-m-1.75" />
-      <Text className="mt-4 font-sans-extrabold text-6xl leading-9.25 tracking-tightest text-foreground">
-        {t('auth:signIn.heroTitle')}
-      </Text>
-      <Text className="font-sans text-subhead leading-5.5 text-muted-foreground">
-        {t('auth:signIn.heroSubtitle')}
-      </Text>
+    <View className="gap-5.5 pt-12 pb-10">
+      <View className="size-19 items-center justify-center rounded-panel border border-border bg-card">
+        <AppIconTile transparent size={LOGO_SIZE} />
+      </View>
+      <View className="gap-3">
+        <Text
+          accessibilityRole="header"
+          className="font-sans-bold text-7xl leading-11.5 tracking-tightest text-foreground">
+          {t('auth:signIn.heroTitle')}
+        </Text>
+        <Text className="font-sans text-base leading-6 text-muted-foreground">
+          {t('auth:signIn.heroSubtitle')}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -42,8 +50,8 @@ export default function SignInScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           bounces={false}
-          contentContainerClassName="mx-auto w-full max-w-2xl grow px-5"
-          contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 10 }}
+          contentContainerClassName="mx-auto w-full max-w-2xl grow px-6"
+          contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 16 }}
           keyboardShouldPersistTaps="handled"
           overScrollMode="never"
           showsVerticalScrollIndicator={false}>
@@ -62,15 +70,17 @@ export default function SignInScreen() {
               onPress={social.signInWithApple}
             />
             <FormError message={social.error} />
-            <Divider className="py-1.5" label={t('auth:signIn.or')} />
+            <Divider className="py-1" label={t('auth:signIn.or')} />
             <EmailSignInForm
               disabled={social.pending !== null}
               onSent={(email) => router.push({ pathname: '/verify-email', params: { email } })}
             />
-            <View className="px-3 pt-1">
-              <LegalFooter />
-            </View>
+            <Text className="mt-0.5 text-center font-sans text-footnote leading-4.75 text-muted-foreground">
+              {t('auth:signIn.passwordless')}
+            </Text>
           </View>
+          <View className="min-h-8 flex-1" />
+          <LegalFooter />
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

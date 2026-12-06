@@ -41,6 +41,8 @@
   --text-5xl--line-height: initial;
   --text-6xl: 34px;
   --text-6xl--line-height: initial;
+  --text-7xl: 40px;
+  --text-7xl--line-height: initial;
 
   --tracking-tightest: -1px;
   --tracking-tighter: -0.8px;

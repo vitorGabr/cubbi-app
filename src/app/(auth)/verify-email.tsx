@@ -25,31 +25,38 @@ export default function VerifyEmailScreen() {
   }
 
   return (
-    <Screen edges={['top', 'bottom', 'left', 'right']}>
+    <Screen contentClassName="px-6" edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style="auto" />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerClassName="grow"
+          contentContainerClassName="grow pb-2"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <View className="pt-4">
-            <IconButton accessibilityLabel={t('common:back')} icon="back" onPress={leave} />
+          <View className="-ml-2 pt-2">
+            <IconButton
+              accessibilityLabel={t('common:back')}
+              icon="back"
+              variant="floating"
+              onPress={leave}
+            />
           </View>
 
-          <View className="gap-1.5 pt-6">
-            <Text className="font-sans-extrabold text-4xl leading-9 tracking-tighter text-foreground">
+          <View className="gap-3 pt-8.5">
+            <Text
+              accessibilityRole="header"
+              className="font-sans-bold text-5xl leading-9 tracking-tight text-foreground">
               {t('auth:verifyEmail.title')}
             </Text>
-            <Text className="font-sans text-subhead leading-5.5 text-muted-foreground">
+            <Text className="font-sans text-base leading-6 text-muted-foreground">
               {t('auth:verifyEmail.sentLinkBefore')}
-              <Text className="font-sans-bold text-foreground">{email}</Text>
+              <Text className="font-sans-semibold text-foreground">{email}</Text>
               {t('auth:verifyEmail.sentLinkAfter')}
             </Text>
           </View>
 
-          <View className="pt-7">
+          <View className="pt-6">
             <OpenMailAppCard />
           </View>
 

@@ -1,116 +1,59 @@
-import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Text, useWindowDimensions, View } from 'react-native';
 
-import { OnboardingCanvas } from '@/features/auth/components/onboarding/onboarding-canvas';
-import { OnboardingFade } from '@/features/auth/components/onboarding/onboarding-fade';
-import {
-  Loop,
-  type LoopKind,
-  Reveal,
-} from '@/features/auth/components/onboarding/onboarding-motion';
-import { ONBOARDING_PHOTOS } from '@/features/auth/components/onboarding/onboarding-photos';
+import { Reveal } from '@/features/auth/components/onboarding/onboarding-motion';
+import { useOnboardingArtScale } from '@/features/auth/hooks/use-onboarding-art-scale';
 import type { OnboardingIllustrationProps } from '@/features/auth/types/onboarding.types';
-import { AppImage } from '@/shared/components/ui/app-image';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { RoomArt, type RoomArtName } from '@/shared/components/ui/room-art';
 
-type Room = {
-  photo: number;
-  pillClassName: string;
-};
+const ROOMS = [
+  'quarto',
+  'cozinha',
+  'sala',
+  'garagem',
+  'escritorio',
+  'closet',
+] as const satisfies readonly RoomArtName[];
 
-type RoomColumn = {
-  icon: Icon3DName;
-  drift: Extract<LoopKind, 'driftUp' | 'driftDown'>;
-  driftDuration: number;
-  driftDelay: number;
-  revealDelay: number;
-  rooms: [Room, Room];
-};
-
-const COLUMNS: RoomColumn[] = [
-  {
-    icon: 'cama',
-    drift: 'driftUp',
-    driftDuration: 9000,
-    driftDelay: 0,
-    revealDelay: 50,
-    rooms: [
-      {
-        photo: ONBOARDING_PHOTOS.bedroom,
-        pillClassName: 'h-55 w-26.5 overflow-hidden rounded-full bg-tint-blue',
-      },
-      {
-        photo: ONBOARDING_PHOTOS.kitchen,
-        pillClassName: 'h-55 w-26.5 overflow-hidden rounded-full bg-tint-peach',
-      },
-    ],
-  },
-  {
-    icon: 'sofa',
-    drift: 'driftDown',
-    driftDuration: 9000,
-    driftDelay: 0,
-    revealDelay: 180,
-    rooms: [
-      {
-        photo: ONBOARDING_PHOTOS.livingRoom,
-        pillClassName: 'h-55 w-26.5 overflow-hidden rounded-full bg-tint-mint',
-      },
-      {
-        photo: ONBOARDING_PHOTOS.garage,
-        pillClassName: 'h-55 w-26.5 overflow-hidden rounded-full bg-tint-yellow',
-      },
-    ],
-  },
-  {
-    icon: 'cabide',
-    drift: 'driftUp',
-    driftDuration: 10000,
-    driftDelay: 1000,
-    revealDelay: 310,
-    rooms: [
-      {
-        photo: ONBOARDING_PHOTOS.closet,
-        pillClassName: 'h-55 w-26.5 overflow-hidden rounded-full bg-tint-peach',
-      },
-      {
-        photo: ONBOARDING_PHOTOS.office,
-        pillClassName: 'h-55 w-26.5 overflow-hidden rounded-full bg-tint-blue',
-      },
-    ],
-  },
-];
+const MAX_CONTENT_WIDTH = 672;
+const HORIZONTAL_PADDING = 48;
+const COLUMN_GAP = 12;
+const TILE_HEIGHT = 96;
+const TILE_INSET = 22;
+const REVEAL_STEP = 90;
 
 export function RoomsIllustration({ active }: OnboardingIllustrationProps) {
+  const { t } = useTranslation(['auth']);
+  const { width } = useWindowDimensions();
+  const scale = useOnboardingArtScale();
+  const tileWidth = (Math.min(width, MAX_CONTENT_WIDTH) - HORIZONTAL_PADDING - COLUMN_GAP) / 2;
+  const tileHeight = TILE_HEIGHT * scale;
+
   return (
-    <OnboardingCanvas>
-      <View className="absolute left-5.75 top-0 flex-row gap-3">
-        {COLUMNS.map((column) => (
-          <Reveal
-            key={column.icon}
-            active={active}
-            delay={column.revealDelay}
-            duration={700}
-            offsetY={24}>
-            <Loop
-              active={active}
-              className="gap-3"
-              delay={column.driftDelay}
-              duration={column.driftDuration}
-              kind={column.drift}>
-              {column.rooms.map((room) => (
-                <View key={room.photo} className={room.pillClassName}>
-                  <AppImage className="absolute inset-0" contentFit="cover" source={room.photo} />
-                </View>
-              ))}
-              <View className="absolute left-7.25 top-49 size-12 items-center justify-center rounded-full border border-border bg-card">
-                <Icon3D name={column.icon} size={34} />
-              </View>
-            </Loop>
-          </Reveal>
-        ))}
-      </View>
-      <OnboardingFade edge="top" height={40} />
-      <OnboardingFade edge="bottom" height={80} />
-    </OnboardingCanvas>
+    <View className="flex-1 flex-row flex-wrap content-center gap-x-3 gap-y-3.5">
+      {ROOMS.map((room, index) => (
+        <Reveal
+          active={active}
+          delay={index * REVEAL_STEP}
+          fromScale={0.92}
+          key={room}
+          offsetY={16}>
+          <View className="gap-1.5" style={{ width: tileWidth }}>
+            <View
+              className="items-center justify-center overflow-hidden rounded-xl border border-border bg-input"
+              style={{ height: tileHeight }}>
+              <RoomArt
+                height={tileHeight - TILE_INSET}
+                name={room}
+                width={tileWidth - TILE_INSET}
+              />
+            </View>
+            <Text className="font-sans-medium text-footnote text-foreground">
+              {t(`auth:welcome.illustrations.rooms.${room}`)}
+            </Text>
+          </View>
+        </Reveal>
+      ))}
+    </View>
   );
 }

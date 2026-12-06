@@ -31,7 +31,12 @@ export default function WelcomeScreen() {
   return (
     <Screen contentClassName="px-0" edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style="auto" />
-      <OnboardingHeader onBack={goBack} step={step} total={ONBOARDING_STEPS.length} />
+      <OnboardingHeader
+        step={step}
+        total={ONBOARDING_STEPS.length}
+        onBack={goBack}
+        onSkip={isLast ? undefined : finish}
+      />
 
       <View className="flex-1">
         {ONBOARDING_STEPS.map(({ key, Illustration }, index) => (
@@ -46,8 +51,12 @@ export default function WelcomeScreen() {
         ))}
       </View>
 
-      <View className="px-5 pb-4">
-        <Button label={isLast ? t('auth:welcome.start') : t('common:next')} onPress={next} />
+      <View className="px-6 pb-4">
+        <Button
+          label={isLast ? t('auth:welcome.start') : t('common:next')}
+          size="lg"
+          onPress={next}
+        />
       </View>
     </Screen>
   );

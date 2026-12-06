@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useCSSVariable } from 'uniwind';
 
@@ -10,20 +10,22 @@ type SocialProvider = 'google' | 'apple';
 type SocialButtonProps = {
   provider: SocialProvider;
   label: string;
-  layout?: 'full' | 'compact';
   pending?: boolean;
   disabled?: boolean;
   onPress: () => void;
 };
 
-export function SocialButton({
-  provider,
-  label,
-  layout = 'full',
-  pending,
-  disabled,
-  onPress,
-}: SocialButtonProps) {
+const containerClasses: Record<SocialProvider, string> = {
+  google: 'bg-foreground active:opacity-90',
+  apple: 'border border-border bg-card active:bg-secondary',
+};
+
+const labelClasses: Record<SocialProvider, string> = {
+  google: 'text-background',
+  apple: 'text-foreground',
+};
+
+export function SocialButton({ provider, label, pending, disabled, onPress }: SocialButtonProps) {
   const isDisabled = disabled || pending;
 
   return (
@@ -31,34 +33,32 @@ export function SocialButton({
       accessibilityRole="button"
       accessibilityState={{ busy: pending, disabled: isDisabled }}
       className={cn(
-        'flex-row items-center justify-center gap-3 rounded-lg border-[1.5px] bg-card active:bg-secondary',
-        layout === 'full' ? 'h-14 border-border-strong px-4' : 'h-13.5 flex-1 border-border px-3',
+        'h-14 flex-row items-center justify-center gap-2.5 rounded-full px-6',
+        containerClasses[provider],
         isDisabled && 'opacity-50',
       )}
       disabled={isDisabled}
       onPress={onPress}>
       {pending ? (
-        <Spinner colorClassName="accent-muted-foreground" size="sm" />
+        <Spinner
+          colorClassName={provider === 'google' ? 'accent-background' : 'accent-muted-foreground'}
+          size="sm"
+        />
       ) : provider === 'google' ? (
         <GoogleGlyph />
       ) : (
         <AppleGlyph />
       )}
       <Text
-        className={cn(
-          'font-sans-bold text-foreground',
-          layout === 'full' ? 'text-base' : 'text-subhead',
-        )}
+        className={cn('font-sans-semibold text-base', labelClasses[provider])}
         numberOfLines={1}>
         {label}
       </Text>
-
-      <View className="w-0" />
     </Pressable>
   );
 }
 
-function AppleGlyph({ size = 22 }: { size?: number }) {
+function AppleGlyph({ size = 20 }: { size?: number }) {
   const foregroundColor = useCSSVariable('--color-foreground') as string;
 
   return (
@@ -71,7 +71,7 @@ function AppleGlyph({ size = 22 }: { size?: number }) {
   );
 }
 
-function GoogleGlyph({ size = 22 }: { size?: number }) {
+function GoogleGlyph({ size = 20 }: { size?: number }) {
   return (
     <Svg height={size} viewBox="0 0 24 24" width={size}>
       <Path
