@@ -2,7 +2,7 @@ import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, type TextInputInstance, type TextInputProps } from 'react-native';
 
-import { ComposerSurface } from '@/features/command/components/composer-surface';
+import { GlassCapsule } from '@/features/command/components/glass-capsule';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { cn } from '@/shared/lib/cn';
 
@@ -94,7 +94,7 @@ export function CommandInput({
   const canSubmit = hasText && !submitDisabled;
 
   return (
-    <ComposerSurface>
+    <GlassCapsule interactive className="min-h-14 flex-row items-end gap-0.5 px-1.5 py-1.25">
       <AddButton onPress={onAdd} />
       <TextInput
         accessibilityLabel={placeholder ?? t('commandBar.placeholder')}
@@ -116,6 +116,6 @@ export function CommandInput({
       ) : (
         <VoiceButton onPress={onVoice} />
       )}
-    </ComposerSurface>
+    </GlassCapsule>
   );
 }

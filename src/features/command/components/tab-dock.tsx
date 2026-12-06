@@ -10,7 +10,9 @@ import { useAddMenu } from '@/features/command/hooks/use-add-menu';
 import { SEARCH_QUERY_MAX_LENGTH } from '@/features/nodes/services/search-query';
 import { useKeyboardVisible } from '@/shared/hooks/use-keyboard-visible';
 
+const HOME_INDICATOR_OVERLAP = 8;
 const MIN_BOTTOM_PADDING = 12;
+const KEYBOARD_BOTTOM_PADDING = 8;
 
 type TabDockProps = {
   onHeightChange: (height: number) => void;
@@ -22,6 +24,9 @@ export function TabDock({ onHeightChange }: TabDockProps) {
   const keyboardVisible = useKeyboardVisible();
   const addMenu = useAddMenu();
   const [text, setText] = useState('');
+  const paddingBottom = keyboardVisible
+    ? KEYBOARD_BOTTOM_PADDING
+    : Math.max(insets.bottom - HOME_INDICATOR_OVERLAP, MIN_BOTTOM_PADDING);
 
   function search(): void {
     const term = text.trim();
@@ -35,7 +40,10 @@ export function TabDock({ onHeightChange }: TabDockProps) {
       className="absolute inset-x-0 bottom-0"
       pointerEvents="box-none"
       onLayout={(event) => onHeightChange(event.nativeEvent.layout.height)}>
-      <View className="w-full max-w-2xl self-center px-4 pb-2" pointerEvents="box-none">
+      <View
+        className="w-full max-w-2xl gap-3 self-center px-4 pt-2"
+        pointerEvents="box-none"
+        style={{ paddingBottom }}>
         <CommandInput
           maxLength={SEARCH_QUERY_MAX_LENGTH}
           submitLabel={t('search.title')}
@@ -45,14 +53,12 @@ export function TabDock({ onHeightChange }: TabDockProps) {
           onSubmit={search}
           onVoice={openVoice}
         />
+        {keyboardVisible ? null : (
+          <View className="items-center" pointerEvents="box-none">
+            <TabRail />
+          </View>
+        )}
       </View>
-      {keyboardVisible ? null : (
-        <View
-          className="bg-background pt-1"
-          style={{ paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING) }}>
-          <TabRail />
-        </View>
-      )}
       {addMenu.sheets}
     </View>
   );

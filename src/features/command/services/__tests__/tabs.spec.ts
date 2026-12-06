@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { APP_TABS, tabCapsuleOffset } from '@/features/command/services/tabs';
+import { APP_TABS, tabIndicatorOffset } from '@/features/command/services/tabs';
 
 describe('abas da barra inferior', () => {
   it('mantém Início, Compartilhar e Mais nessa ordem', () => {
@@ -14,17 +14,17 @@ describe('abas da barra inferior', () => {
   });
 });
 
-describe('cápsula da aba ativa', () => {
+describe('pílula da aba ativa', () => {
   it('fica sob a primeira aba no início', () => {
-    expect(tabCapsuleOffset(0, 84, 30)).toBe(0);
+    expect(tabIndicatorOffset(0, 76, 4)).toBe(0);
   });
 
   it('anda uma aba mais o espaço entre elas', () => {
-    expect(tabCapsuleOffset(1, 84, 30)).toBe(114);
-    expect(tabCapsuleOffset(2, 84, 30)).toBe(228);
+    expect(tabIndicatorOffset(1, 76, 4)).toBe(80);
+    expect(tabIndicatorOffset(2, 76, 4)).toBe(160);
   });
 
-  it('não sai da faixa com índice inválido', () => {
-    expect(tabCapsuleOffset(-1, 84, 30)).toBe(0);
+  it('não sai da cápsula com índice inválido', () => {
+    expect(tabIndicatorOffset(-1, 76, 4)).toBe(0);
   });
 });

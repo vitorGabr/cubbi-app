@@ -15,6 +15,6 @@ export const APP_TABS = [
   { name: 'settings', href: '/settings', icon: 'grid', labelKey: 'tabs.more' },
 ] as const satisfies readonly AppTab[];
 
-export function tabCapsuleOffset(index: number, tabWidth: number, gap: number): number {
+export function tabIndicatorOffset(index: number, tabWidth: number, gap: number): number {
   return Math.max(index, 0) * (tabWidth + gap);
 }
