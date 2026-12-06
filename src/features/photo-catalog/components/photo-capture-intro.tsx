@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
+import { BibiMascot } from '@/shared/components/ui/art';
 import { Button } from '@/shared/components/ui/button';
-import { GlyphTile } from '@/shared/components/ui/glyph';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 type PhotoCaptureIntroProps = {
@@ -27,8 +27,8 @@ export function PhotoCaptureIntro({
   return (
     <View className="flex-1 justify-between gap-6 pb-4">
       <View className="flex-1 items-center justify-center gap-3 px-4">
-        <GlyphTile name="camera" size={112} />
-        <Text className="text-center font-sans-extrabold text-2xl tracking-tight text-foreground">
+        <BibiMascot pose="procurando" size={168} />
+        <Text className="text-center font-sans-semibold text-3xl tracking-tight text-foreground">
           {t('catalog:destination', { place: placeTitle })}
         </Text>
         <Text className="text-center font-sans text-subhead leading-5.5 text-muted-foreground">

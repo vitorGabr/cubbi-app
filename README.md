@@ -35,16 +35,17 @@ Também estão disponíveis `bun run android` e `bun run ios`.
 ## Tamanho do bundle
 
 Importe ícones do Lucide por `lucide-react-native/icons/<icone>` (só os registrados em
-`shared/components/ui/app-icon.tsx`) e fontes pelo subdiretório de cada peso. Os ícones 3D são
-WebP locais em `assets/icons-3d`, em quatro variantes (96, 256, 384 e 768 px) geradas por
-`bun run icons:optimize <arte>` a partir da arte original, que não é versionada. O `Icon3D` escolhe
-a variante pela densidade da tela porque o expo-image decodifica assets locais na resolução
-intrínseca do arquivo — um ícone de 768 px vira um bitmap de 2,25 MB mesmo dentro de uma view de
-20 dp. Os ícones de navegação (abas, engrenagem do cabeçalho e lupa da busca) seguem a mesma ideia
-em `assets/nav`, com dois tiers (128 e 256 px) gerados por `bun run icons:nav <pasta-da-arte>`; o
-mesmo comando rasteriza os PNGs @1x/@2x/@3x das abas do `NativeTabs` do iOS. Os imports da
-raiz dessas bibliotecas trazem módulos e assets que o app não usa. Imports apenas de tipos podem
-continuar na raiz, pois são removidos na compilação.
+`shared/components/ui/app-icon.tsx` e, para itens e ambientes, em
+`shared/components/ui/glyph/glyph.registry.ts`) e fontes pelo subdiretório de cada peso. Itens e
+ambientes usam ícones de linha desenhados em código sobre um quadrado em tom pastel (`GlyphTile`);
+o volume em 3D fica só na Bibi, nas artes de ambiente e nos estados vazios. Essas artes são WebP
+locais em `assets/art/<grupo>` (`bibi`, `empty`, `environments`), em quatro variantes (128, 256,
+512 e 768 px) geradas por `bun run art:optimize <grupo> <shared|trimmed> <arquivos.png>` a partir
+da arte original, que não é versionada. `BibiMascot`, `Illustration` e `EnvironmentArt` escolhem a
+variante pela densidade da tela porque o expo-image decodifica assets locais na resolução
+intrínseca do arquivo — uma arte de 768 px vira um bitmap de 2,25 MB mesmo dentro de uma view de
+20 dp. Os imports da raiz dessas bibliotecas trazem módulos e assets que o app não usa. Imports
+apenas de tipos podem continuar na raiz, pois são removidos na compilação.
 
 O `.env` versionado habilita o tree shaking experimental do Expo nos bundles de produção, incluindo
 builds e EAS Update. Para investigar uma incompatibilidade, defina **as duas** variáveis

@@ -21,7 +21,6 @@
     "channel:list": "bunx eas channel:list",
     "art:optimize": "bun scripts/optimize-art.ts",
     "icons:native": "bun scripts/generate-native-icons.ts",
-    "icons:nav": "bun scripts/generate-nav-icons.ts",
     "brand:generate": "bun scripts/generate-brand-assets.ts"
   },
   "dependencies": {

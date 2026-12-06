@@ -2,8 +2,8 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { PlatformUpdate } from '@/features/app-update/schemas/app-update.schema';
+import { BibiMascot } from '@/shared/components/ui/art';
 import { Button } from '@/shared/components/ui/button';
-import { GlyphTile } from '@/shared/components/ui/glyph';
 
 type AppUpdateModalProps = {
   update: PlatformUpdate | null;
@@ -30,8 +30,8 @@ export function AppUpdateModal({ update, onUpdate, onDismiss }: AppUpdateModalPr
           onPress={onDismiss}
         />
         <View className="w-full max-w-sm items-center gap-2 rounded-3xl bg-card px-6 pb-6 pt-7">
-          <GlyphTile name="confirmacao" size={96} />
-          <Text className="mt-2 text-center font-sans-extrabold text-2xl tracking-tight text-foreground">
+          <BibiMascot pose="comemorando" size={128} />
+          <Text className="mt-2 text-center font-sans-semibold text-2xl tracking-tight text-foreground">
             {update?.title}
           </Text>
           <Text className="text-center font-sans text-subhead leading-5.5 text-muted-foreground">

@@ -5,8 +5,6 @@
     "more": "More"
   },
   "home": {
-    "searchLabel": "Search for an item",
-    "searchPlaceholder": "Search for an item...",
     "seeAll": "See all",
     "recentItems": "Recently stored",
     "noItemsTitle": "No items stored yet",
@@ -109,7 +107,9 @@
       "subtitle": "Now you know where it is.",
       "addAnother": "Add another",
       "goHome": "Back to home"
-    }
+    },
+    "searchLabel": "Search for an item",
+    "searchPlaceholder": "Search for an item..."
   },
   "itemDetails": {
     "inLabel": "Stored in",

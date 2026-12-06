@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, Text, View } from 'react-native';
 
 import type { CameraCapture } from '@/features/nodes/hooks/use-camera-capture';
-import { GlyphTile } from '@/shared/components/ui/glyph';
+import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Spinner } from '@/shared/components/ui/spinner';
 
 type CameraViewfinderProps = {
@@ -19,7 +19,9 @@ export function CameraViewfinder({ camera, cameraRef }: CameraViewfinderProps) {
   if (permission && !permission.granted) {
     return (
       <View className="flex-1 items-center justify-center gap-4 px-8">
-        <GlyphTile name="camera" size={88} />
+        <View className="size-22 items-center justify-center rounded-full bg-white/15">
+          <AppIcon color="#FFFFFF" name="camera" size={40} strokeWidth={1.4} />
+        </View>
         <Text className="text-center font-sans-semibold text-subhead leading-5.5 text-white/90">
           {t('nodes:photos.camera.permissionText')}
         </Text>

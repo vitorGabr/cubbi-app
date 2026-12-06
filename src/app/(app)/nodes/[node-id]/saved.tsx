@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { useNodeImagesQuery, useNodeQuery } from '@/features/nodes/hooks/use-node-query';
-import { environmentIconOf } from '@/features/nodes/services/environment';
 import { itemIconOf } from '@/features/nodes/services/item-icon';
+import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
+import { BibiMascot } from '@/shared/components/ui/art';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
 import { GlyphTile } from '@/shared/components/ui/glyph';
@@ -34,9 +35,9 @@ export default function NodeSavedScreen() {
     <Screen edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar style="auto" />
       <View className="flex-1 items-center justify-center gap-6 px-3">
-        <GlyphTile name="confirmacao" size={120} />
+        <BibiMascot pose="comemorando" size={176} />
         <View className="items-center gap-2">
-          <Text className="text-center font-sans-extrabold text-3xl tracking-tight text-foreground">
+          <Text className="text-center font-sans-semibold text-4xl tracking-tight text-foreground">
             {t('nodes:items.saved.title')}
           </Text>
           <Text className="text-center font-sans text-base leading-6 text-muted-foreground">
@@ -45,7 +46,7 @@ export default function NodeSavedScreen() {
         </View>
 
         {node ? (
-          <Card className="w-full flex-row items-center gap-3.5 px-4 py-3.5" variant="accent">
+          <Card className="w-full flex-row items-center gap-3.5 px-4 py-3.5" variant="outlined">
             {photo ? (
               <AppImage
                 cachePolicy="disk"
@@ -57,13 +58,13 @@ export default function NodeSavedScreen() {
               <GlyphTile name={itemIconOf(node)} size={52} />
             )}
             <View className="min-w-0 flex-1">
-              <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
+              <Text className="font-sans-semibold text-base text-foreground" numberOfLines={1}>
                 {node.title}
               </Text>
               {environment ? (
                 <View className="mt-1 flex-row items-center gap-1.5">
-                  <GlyphTile name={environmentIconOf(environment)} size={20} />
-                  <Text className="font-sans-semibold text-sm text-primary" numberOfLines={1}>
+                  <AppIcon colorClassName="accent-primary" name="location" size={14} />
+                  <Text className="font-sans-medium text-sm text-primary" numberOfLines={1}>
                     {environment.title}
                   </Text>
                 </View>

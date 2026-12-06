@@ -7,7 +7,6 @@ import type { Node, NodeImage } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Card } from '@/shared/components/ui/card';
-import { GlyphTile } from '@/shared/components/ui/glyph';
 
 type ItemPhotosRowProps = {
   node: Node;
@@ -41,8 +40,8 @@ export function ItemPhotosRow({ node, images }: ItemPhotosRowProps) {
           source={{ uri: cover.url, cacheKey: `image-${cover.id}` }}
         />
       ) : (
-        <View className="h-12 w-12 items-center justify-center rounded-md bg-success-subtle">
-          <GlyphTile name="camera" size={34} />
+        <View className="h-12 w-12 items-center justify-center rounded-md bg-placeholder">
+          <AppIcon colorClassName="accent-muted-foreground" name="camera" size={22} />
         </View>
       )}
       <View className="min-w-0 flex-1">

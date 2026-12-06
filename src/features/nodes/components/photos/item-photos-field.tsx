@@ -13,7 +13,7 @@ import { usePhotoSessionEditor } from '@/features/nodes/hooks/use-photo-session-
 import { removePhoto } from '@/features/nodes/services/photo-draft';
 import { pickPhotosFromGallery } from '@/features/nodes/services/photo-gallery';
 import type { PhotoStart } from '@/features/nodes/services/photo-start';
-import { GlyphTile } from '@/shared/components/ui/glyph';
+import { AppIcon } from '@/shared/components/ui/app-icon';
 import { cn } from '@/shared/lib/cn';
 
 type ItemPhotosFieldProps = {
@@ -61,10 +61,15 @@ export function ItemPhotosField({ sessionId, autoStart, onAutoStart }: ItemPhoto
       <Pressable
         accessibilityLabel={t('nodes:photos.takeItemPhoto')}
         accessibilityRole="button"
-        className="h-[188px] items-center justify-center gap-2 rounded-panel border-2 border-dashed border-accent-border/40 bg-success-subtle active:bg-accent"
+        className="h-[188px] items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-placeholder-border bg-placeholder active:opacity-85"
         onPress={openCamera}>
-        <GlyphTile name="camera" size={88} />
-        <Text className="font-sans-bold text-base text-foreground">
+        <AppIcon
+          colorClassName="accent-muted-foreground"
+          name="camera"
+          size={40}
+          strokeWidth={1.4}
+        />
+        <Text className="font-sans-semibold text-base text-foreground">
           {t('nodes:photos.takeItemPhoto')}
         </Text>
         <Pressable
@@ -76,7 +81,7 @@ export function ItemPhotosField({ sessionId, autoStart, onAutoStart }: ItemPhoto
             event.stopPropagation();
             void openGallery();
           }}>
-          <GlyphTile name="galeria-de-imagens" size={22} />
+          <AppIcon colorClassName="accent-primary" name="gallery" size={18} />
           <Text className="font-sans-semibold text-sm text-primary">
             {t('nodes:photos.orGallery')}
           </Text>
@@ -144,9 +149,9 @@ export function ItemPhotosField({ sessionId, autoStart, onAutoStart }: ItemPhoto
                 : t('nodes:photos.addPhotos')
             }
             accessibilityRole="button"
-            className="h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-accent-border/40 bg-success-subtle active:bg-accent"
+            className="h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-placeholder-border bg-placeholder active:opacity-85"
             onPress={openCamera}>
-            <GlyphTile name="camera" size={34} />
+            <AppIcon colorClassName="accent-muted-foreground" name="camera" size={22} />
             {gate.needsPremium(photos.length) ? <PremiumBadge /> : null}
           </Pressable>
         ) : null}

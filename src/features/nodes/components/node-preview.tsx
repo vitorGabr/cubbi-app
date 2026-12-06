@@ -2,19 +2,22 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import {
+  environmentArtOf,
   environmentIconOf,
-  environmentTintOf,
   itemCountLabel,
 } from '@/features/nodes/services/environment';
 import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppImage } from '@/shared/components/ui/app-image';
-import { GlyphTile } from '@/shared/components/ui/glyph';
-import { tintBackgroundClass } from '@/shared/design/tints';
-import { cn } from '@/shared/lib/cn';
+import { EnvironmentArt } from '@/shared/components/ui/art';
+import { Glyph } from '@/shared/components/ui/glyph';
 
 export const NODE_PREVIEW_SIZE = { width: 300, height: 300 };
+
+const PREVIEW_GLYPH_SIZE = 72;
+const PREVIEW_GLYPH_STROKE = 1.2;
+const PREVIEW_ART = { width: 240, height: 136 };
 
 type NodePreviewProps = {
   node: NodeListItem;
@@ -36,10 +39,10 @@ export function ItemPreview({ node }: NodePreviewProps) {
   }
 
   return (
-    <View className="items-center justify-center bg-card" style={NODE_PREVIEW_SIZE}>
-      <GlyphTile name={itemIconOf(node)} size={180} />
+    <View className="items-center justify-center gap-4 bg-placeholder" style={NODE_PREVIEW_SIZE}>
+      <Glyph name={itemIconOf(node)} size={PREVIEW_GLYPH_SIZE} strokeWidth={PREVIEW_GLYPH_STROKE} />
       <Text
-        className="mt-3 px-6 text-center font-sans-bold text-base text-foreground"
+        className="px-6 text-center font-sans-semibold text-base text-foreground"
         numberOfLines={2}>
         {node.title}
       </Text>
@@ -48,13 +51,21 @@ export function ItemPreview({ node }: NodePreviewProps) {
 }
 
 export function EnvironmentPreview({ node }: NodePreviewProps) {
+  const art = environmentArtOf(node);
+
   return (
-    <View
-      className={cn('items-center justify-center', tintBackgroundClass[environmentTintOf(node)])}
-      style={NODE_PREVIEW_SIZE}>
-      <GlyphTile name={environmentIconOf(node)} size={160} />
+    <View className="items-center justify-center bg-card" style={NODE_PREVIEW_SIZE}>
+      {art ? (
+        <EnvironmentArt height={PREVIEW_ART.height} name={art} width={PREVIEW_ART.width} />
+      ) : (
+        <Glyph
+          name={environmentIconOf(node)}
+          size={PREVIEW_GLYPH_SIZE}
+          strokeWidth={PREVIEW_GLYPH_STROKE}
+        />
+      )}
       <Text
-        className="mt-3 px-6 text-center font-sans-bold text-base text-foreground"
+        className="mt-4 px-6 text-center font-sans-semibold text-base text-foreground"
         numberOfLines={2}>
         {node.title}
       </Text>

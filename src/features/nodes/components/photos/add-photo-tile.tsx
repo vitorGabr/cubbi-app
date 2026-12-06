@@ -4,7 +4,7 @@ import Sortable from 'react-native-sortables';
 
 import { PremiumBadge } from '@/features/nodes/components/photos/photo-badges';
 import { PHOTO_TILE_HEIGHT } from '@/features/nodes/components/photos/photo-grid-tile';
-import { GlyphTile } from '@/shared/components/ui/glyph';
+import { AppIcon } from '@/shared/components/ui/app-icon';
 
 type AddPhotoTileProps = {
   needsPremium: boolean;
@@ -22,10 +22,15 @@ export function AddPhotoTile({ needsPremium, onPress }: AddPhotoTileProps) {
         accessibilityRole="button"
         onTap={onPress}>
         <View
-          className="items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-accent-border/40 bg-success-subtle"
+          className="items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-placeholder-border bg-placeholder"
           style={{ height: PHOTO_TILE_HEIGHT }}>
-          <GlyphTile name="camera" size={54} />
-          <Text className="font-sans-bold text-sm text-foreground">
+          <AppIcon
+            colorClassName="accent-muted-foreground"
+            name="camera"
+            size={30}
+            strokeWidth={1.5}
+          />
+          <Text className="font-sans-semibold text-sm text-foreground">
             {t('nodes:photos.addPhoto')}
           </Text>
           {needsPremium ? <PremiumBadge /> : null}

@@ -5,8 +5,6 @@
     "more": "Más"
   },
   "home": {
-    "searchLabel": "Buscar un objeto",
-    "searchPlaceholder": "Buscar un objeto...",
     "seeAll": "Ver todos",
     "recentItems": "Guardados hace poco",
     "noItemsTitle": "Todavía no guardaste ningún objeto",
@@ -109,7 +107,9 @@
       "subtitle": "Ahora sabes dónde está.",
       "addAnother": "Agregar otro",
       "goHome": "Volver al inicio"
-    }
+    },
+    "searchLabel": "Buscar un objeto",
+    "searchPlaceholder": "Buscar un objeto..."
   },
   "itemDetails": {
     "inLabel": "Está en",
