@@ -22,6 +22,7 @@
     "icons:optimize": "bun scripts/optimize-3d-icons.ts",
     "icons:native": "bun scripts/generate-native-icons.ts",
     "icons:nav": "bun scripts/generate-nav-icons.ts",
+    "illustrations:optimize": "bun scripts/optimize-illustrations.ts",
     "brand:generate": "bun scripts/generate-brand-assets.ts"
   },
   "dependencies": {

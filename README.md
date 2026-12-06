@@ -43,7 +43,13 @@ intrínseca do arquivo — um ícone de 768 px vira um bitmap de 2,25 MB mesmo d
 20 dp. Os ícones de navegação (abas, engrenagem do cabeçalho e lupa da busca) seguem a mesma ideia
 em `assets/nav`, com dois tiers (128 e 256 px) gerados por `bun run icons:nav <pasta-da-arte>`; o
 mesmo comando rasteriza os PNGs @1x/@2x/@3x das abas do `NativeTabs` do iOS. Os imports da
-raiz dessas bibliotecas trazem módulos e assets que o app não usa. Imports apenas de tipos podem
+raiz dessas bibliotecas trazem módulos e assets que o app não usa.
+
+As ilustrações em 3D da Bibi (`assets/mascot/bibi`, tiers 192, 384 e 768 px), dos estados vazios
+(`assets/illustrations`) e dos cômodos (`assets/rooms`, recortados no conteúdo visível, tiers 384 e
+768 px) saem de `bun run illustrations:optimize <pasta-baixada-do-drive>`, que espera as subpastas
+`01 - Bibi`, `02 - Estados vazios` e `03 - Ambientes`. `BibiMascot`, `Illustration` e `RoomArt`
+escolhem o tier pela densidade da tela, como o `Icon3D`. Imports apenas de tipos podem
 continuar na raiz, pois são removidos na compilação.
 
 O `.env` versionado habilita o tree shaking experimental do Expo nos bundles de produção, incluindo

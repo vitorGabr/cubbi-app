@@ -1,6 +1,6 @@
-import { Image, type ImageSource } from 'expo-image';
+import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { PixelRatio, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -15,16 +15,51 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { BibiPose } from '@/features/assistant/types/assistant.types';
+import { pickAssetTier } from '@/shared/lib/asset-tier';
 
-const POSE_SOURCES: Record<BibiPose, ImageSource> = {
-  oi: require('@/assets/mascot/bibi/oi.webp'),
-  neutro: require('@/assets/mascot/bibi/neutro.webp'),
-  piscando: require('@/assets/mascot/bibi/piscando.webp'),
-  ouvindo: require('@/assets/mascot/bibi/ouvindo.webp'),
-  procurando: require('@/assets/mascot/bibi/procurando.webp'),
-  achou: require('@/assets/mascot/bibi/achou.webp'),
-  alerta: require('@/assets/mascot/bibi/alerta.webp'),
+const TIERS = [192, 384, 768] as const;
+
+type BibiTier = (typeof TIERS)[number];
+
+const POSE_SOURCES: Record<BibiPose, Record<BibiTier, number>> = {
+  oi: {
+    192: require('@/assets/mascot/bibi/192/oi.webp'),
+    384: require('@/assets/mascot/bibi/384/oi.webp'),
+    768: require('@/assets/mascot/bibi/768/oi.webp'),
+  },
+  neutro: {
+    192: require('@/assets/mascot/bibi/192/neutro.webp'),
+    384: require('@/assets/mascot/bibi/384/neutro.webp'),
+    768: require('@/assets/mascot/bibi/768/neutro.webp'),
+  },
+  piscando: {
+    192: require('@/assets/mascot/bibi/192/piscando.webp'),
+    384: require('@/assets/mascot/bibi/384/piscando.webp'),
+    768: require('@/assets/mascot/bibi/768/piscando.webp'),
+  },
+  ouvindo: {
+    192: require('@/assets/mascot/bibi/192/ouvindo.webp'),
+    384: require('@/assets/mascot/bibi/384/ouvindo.webp'),
+    768: require('@/assets/mascot/bibi/768/ouvindo.webp'),
+  },
+  procurando: {
+    192: require('@/assets/mascot/bibi/192/procurando.webp'),
+    384: require('@/assets/mascot/bibi/384/procurando.webp'),
+    768: require('@/assets/mascot/bibi/768/procurando.webp'),
+  },
+  achou: {
+    192: require('@/assets/mascot/bibi/192/achou.webp'),
+    384: require('@/assets/mascot/bibi/384/achou.webp'),
+    768: require('@/assets/mascot/bibi/768/achou.webp'),
+  },
+  alerta: {
+    192: require('@/assets/mascot/bibi/192/alerta.webp'),
+    384: require('@/assets/mascot/bibi/384/alerta.webp'),
+    768: require('@/assets/mascot/bibi/768/alerta.webp'),
+  },
 };
+
+const DENSITY = PixelRatio.get();
 
 const POSES = Object.keys(POSE_SOURCES) as BibiPose[];
 
@@ -53,6 +88,7 @@ export function BibiMascot({ pose, size }: BibiMascotProps) {
   const blinking = useBlink(pose === 'neutro' && !reducedMotion);
   const visiblePose = blinking ? 'piscando' : pose;
   const { motion } = POSE_MOTION[pose];
+  const tier = pickAssetTier(TIERS, size * DENSITY);
   const progress = useSharedValue(0);
   const pop = useSharedValue(1);
 
@@ -123,7 +159,7 @@ export function BibiMascot({ pose, size }: BibiMascotProps) {
           <Image
             accessibilityIgnoresInvertColors
             contentFit="contain"
-            source={POSE_SOURCES[name]}
+            source={POSE_SOURCES[name][tier]}
             style={StyleSheet.absoluteFill}
           />
         </View>

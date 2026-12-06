@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import {
   environmentIconOf,
+  environmentRoomArtOf,
   environmentTintOf,
   isEnvironment,
   itemCountLabel,
@@ -22,6 +23,17 @@ describe('ambientes na v2', () => {
   it('deriva a cor pastel do ícone', () => {
     expect(environmentTintOf({ metadata: { icon: 'cama' } })).toBe('blue');
     expect(environmentTintOf({ metadata: {} })).toBe('sand');
+  });
+
+  it('associa a ilustração do cômodo ao ícone do ambiente', () => {
+    expect(environmentRoomArtOf({ metadata: { icon: 'cama' } })).toBe('quarto');
+    expect(environmentRoomArtOf({ metadata: { icon: 'carro' } })).toBe('garagem');
+    expect(environmentRoomArtOf({ metadata: {} })).toBe('gaveta');
+  });
+
+  it('não tem ilustração de cômodo para banheiro e mala', () => {
+    expect(environmentRoomArtOf({ metadata: { icon: 'banheiro' } })).toBeNull();
+    expect(environmentRoomArtOf({ metadata: { icon: 'mala-de-viagem' } })).toBeNull();
   });
 
   it('pluraliza a contagem de itens', () => {
