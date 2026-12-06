@@ -7,8 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 import { CommandInput } from '@/features/command/components/command-field';
+import { NativeSearchBar } from '@/features/command/components/native-search-bar';
+import { NativeTabRail } from '@/features/command/components/native-tab-rail';
 import { TabRail } from '@/features/command/components/tab-rail';
 import { useAddMenu } from '@/features/command/hooks/use-add-menu';
+import { hasNativeGlassDock } from '@/features/command/native/cubbi-glass-dock';
 import { SEARCH_QUERY_MAX_LENGTH } from '@/features/nodes/services/search-query';
 import { useKeyboardVisible } from '@/shared/hooks/use-keyboard-visible';
 
@@ -58,19 +61,31 @@ export function TabDock({ onHeightChange }: TabDockProps) {
         className="w-full max-w-2xl gap-2.5 self-center px-5 pt-2"
         pointerEvents="box-none"
         style={{ paddingBottom }}>
-        <CommandInput
-          compact
-          maxLength={SEARCH_QUERY_MAX_LENGTH}
-          submitLabel={t('search.title')}
-          value={text}
-          onAdd={addMenu.open}
-          onChangeText={setText}
-          onSubmit={search}
-          onVoice={openVoice}
-        />
+        {hasNativeGlassDock ? (
+          <NativeSearchBar
+            maxLength={SEARCH_QUERY_MAX_LENGTH}
+            submitLabel={t('search.title')}
+            value={text}
+            onAdd={addMenu.open}
+            onChangeText={setText}
+            onSubmit={search}
+            onVoice={openVoice}
+          />
+        ) : (
+          <CommandInput
+            compact
+            maxLength={SEARCH_QUERY_MAX_LENGTH}
+            submitLabel={t('search.title')}
+            value={text}
+            onAdd={addMenu.open}
+            onChangeText={setText}
+            onSubmit={search}
+            onVoice={openVoice}
+          />
+        )}
         {keyboardVisible ? null : (
           <View className="items-center" pointerEvents="box-none">
-            <TabRail />
+            {hasNativeGlassDock ? <NativeTabRail /> : <TabRail />}
           </View>
         )}
       </View>

@@ -32,6 +32,7 @@ export function TabRail() {
   const currentIndex = useRef<number | null>(null);
   const { theme } = useUniwind();
   const dark = theme === 'dark';
+  const lensTint = useCSSVariable('--color-command-lens') as string;
   const indicatorStyle = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
 
   const moveIndicator = useCallback(
@@ -77,7 +78,7 @@ export function TabRail() {
             colorScheme={dark ? 'dark' : 'light'}
             glassEffectStyle="clear"
             style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
-            tintColor={dark ? 'rgba(160, 172, 170, 0.20)' : 'rgba(150, 160, 157, 0.16)'}
+            tintColor={lensTint}
           />
         </Animated.View>
       ) : null}

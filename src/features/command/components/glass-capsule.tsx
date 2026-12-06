@@ -2,7 +2,7 @@ import { BlurView } from 'expo-blur';
 import { GlassView } from 'expo-glass-effect';
 import type { PropsWithChildren } from 'react';
 import { View } from 'react-native';
-import { useUniwind, withUniwind } from 'uniwind';
+import { useCSSVariable, useUniwind, withUniwind } from 'uniwind';
 
 import { useCapsuleSurface } from '@/features/command/hooks/use-capsule-surface';
 import { cn } from '@/shared/lib/cn';
@@ -39,6 +39,7 @@ function CapsuleSurface({ className, compact, interactive, children }: GlassCaps
   const surface = useCapsuleSurface();
   const { theme } = useUniwind();
   const dark = theme === 'dark';
+  const glassTint = useCSSVariable('--color-command-glass') as string;
   const outline = compact ? 'border-command-outline' : 'border-border';
 
   if (surface === 'glass' && compact) {
@@ -49,7 +50,7 @@ function CapsuleSurface({ className, compact, interactive, children }: GlassCaps
           colorScheme={dark ? 'dark' : 'light'}
           glassEffectStyle="clear"
           pointerEvents="none"
-          tintColor={dark ? 'rgba(38, 43, 43, 0.5)' : 'rgba(255, 255, 255, 0.5)'}
+          tintColor={glassTint}
         />
         <View
           className="absolute inset-0 rounded-full border border-command-outline"
