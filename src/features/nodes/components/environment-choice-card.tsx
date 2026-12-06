@@ -8,7 +8,7 @@ import {
 } from '@/features/nodes/services/environment';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
 
@@ -38,7 +38,7 @@ export function EnvironmentChoiceCard({
         className,
       )}
       onPress={onPress}>
-      <Icon3D name={environmentIconOf(node)} size={52} />
+      <GlyphTile name={environmentIconOf(node)} size={52} />
       <View>
         <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
           {node.title}
@@ -76,7 +76,7 @@ export function CreateEnvironmentCard({ onPress, className }: CreateEnvironmentC
         className,
       )}
       onPress={onPress}>
-      <Icon3D name="caixa-aberta" size={52} />
+      <GlyphTile name="caixa-aberta" size={52} />
       <View>
         <Text className="font-sans-bold text-subhead text-primary" numberOfLines={1}>
           {t('nodes:environments.newCard')}

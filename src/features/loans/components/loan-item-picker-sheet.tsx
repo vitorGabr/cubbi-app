@@ -9,7 +9,7 @@ import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { trailLabel } from '@/features/nodes/services/location-trail';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { SearchBar } from '@/shared/components/ui/search-bar';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { Sheet } from '@/shared/components/ui/sheet';
@@ -105,7 +105,7 @@ function PickerRow({ node, onPress }: PickerRowProps) {
       accessibilityRole="button"
       className="min-h-14 flex-row items-center gap-3 rounded-lg px-1 py-1.5 active:bg-secondary"
       onPress={onPress}>
-      <Icon3D name={itemIconOf(node)} size={40} />
+      <GlyphTile name={itemIconOf(node)} size={40} />
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
           {node.title}

@@ -68,7 +68,7 @@ export default function InsightsScreen() {
           <CenteredInView>
             <EmptyState
               description={t('insights:empty.description')}
-              icon3d="resumo-da-casa"
+              illustration="caixa-vazia"
               title={t('insights:empty.title')}
             />
           </CenteredInView>

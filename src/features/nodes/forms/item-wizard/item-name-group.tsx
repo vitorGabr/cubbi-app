@@ -9,7 +9,7 @@ import { type ItemIconName, itemNameSuggestions } from '@/features/nodes/service
 import type { LocalNodeImage } from '@/features/nodes/types/node.types';
 import { withFieldGroup } from '@/shared/components/form';
 import { Chip } from '@/shared/components/ui/chip';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 type ItemNameGroupProps = {
   icon: ItemIconName;
@@ -41,7 +41,7 @@ export const ItemNameGroup = withFieldGroup({
                 autoFocus
                 className="min-h-[64px] rounded-xl"
                 inputClassName="text-xl leading-6.5 font-sans-bold"
-                leading={<Icon3D name="etiqueta" size={36} />}
+                leading={<GlyphTile name="etiqueta" size={36} />}
                 maxLength={200}
                 placeholder={t('nodes:itemWizard.nameStep.placeholder')}
                 returnKeyType="next"

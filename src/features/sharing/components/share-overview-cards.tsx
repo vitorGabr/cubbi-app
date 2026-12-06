@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import type { HouseLoanSummary } from '@/features/sharing/services/house-summary';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { GlyphTile, type GlyphName } from '@/shared/components/ui/glyph';
 
 type ShareOverviewCardsProps = {
   loans: HouseLoanSummary;
@@ -26,7 +26,7 @@ export function ShareOverviewCards({
   return (
     <View className="flex-row gap-2.5">
       <OverviewCard
-        icon3d="livro"
+        glyph="livro"
         subtitle={t('loans.out', { count: loans.out })}
         title={t('loans.title')}
         trailing={
@@ -43,7 +43,7 @@ export function ShareOverviewCards({
         onPress={onOpenLoans}
       />
       <OverviewCard
-        icon3d="sofa"
+        glyph="sofa"
         subtitle={roomsSubtitle}
         title={tSharing('detail.rooms')}
         trailing={
@@ -56,18 +56,18 @@ export function ShareOverviewCards({
 }
 
 type OverviewCardProps = {
-  icon3d: Icon3DName;
+  glyph: GlyphName;
   title: string;
   subtitle: string;
   trailing: ReactNode;
   onPress: () => void;
 };
 
-function OverviewCard({ icon3d, title, subtitle, trailing, onPress }: OverviewCardProps) {
+function OverviewCard({ glyph, title, subtitle, trailing, onPress }: OverviewCardProps) {
   return (
     <Card className="flex-1 gap-1 px-3.5 py-3" variant="outlined" onPress={onPress}>
       <View className="flex-row items-center justify-between">
-        <Icon3D name={icon3d} size={36} />
+        <GlyphTile name={glyph} size={36} />
         {trailing}
       </View>
       <Text className="mt-1 font-sans-bold text-subhead text-foreground" numberOfLines={1}>

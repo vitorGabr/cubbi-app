@@ -1,10 +1,12 @@
 import type { Node } from '@/features/nodes/types/node.types';
+import type { EnvironmentArtName } from '@/shared/components/ui/art/art.catalog';
 import {
   type EnvironmentIconName,
-  type EnvironmentTint,
+  type Tint,
+  environmentArtFor,
   environmentIconFor,
-  environmentTintFor,
-} from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+  glyphTintFor,
+} from '@/shared/components/ui/glyph/glyph.catalog';
 import { t } from '@/shared/i18n/translate';
 
 export function isEnvironment(node: Pick<Node, 'parentId'>): boolean {
@@ -15,8 +17,12 @@ export function environmentIconOf(node: Pick<Node, 'metadata'>): EnvironmentIcon
   return environmentIconFor(node.metadata.icon);
 }
 
-export function environmentTintOf(node: Pick<Node, 'metadata'>): EnvironmentTint {
-  return environmentTintFor(environmentIconOf(node));
+export function environmentTintOf(node: Pick<Node, 'metadata'>): Tint {
+  return glyphTintFor(environmentIconOf(node));
+}
+
+export function environmentArtOf(node: Pick<Node, 'metadata'>): EnvironmentArtName | null {
+  return environmentArtFor(environmentIconOf(node));
 }
 
 export function itemCountLabel(count: number): string {

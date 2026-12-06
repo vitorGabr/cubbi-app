@@ -7,7 +7,7 @@ import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 type LocationRowProps = {
   node: NodeListItem;
@@ -39,7 +39,7 @@ export function LocationRow({ node, subtitle, onPress }: LocationRowProps) {
           style={{ width: VISUAL_SIZE, height: VISUAL_SIZE }}
         />
       ) : (
-        <Icon3D name={isRoot ? environmentIconOf(node) : itemIconOf(node)} size={VISUAL_SIZE} />
+        <GlyphTile name={isRoot ? environmentIconOf(node) : itemIconOf(node)} size={VISUAL_SIZE} />
       )}
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>

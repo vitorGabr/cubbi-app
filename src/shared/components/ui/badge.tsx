@@ -15,7 +15,7 @@ const containerClasses: Record<BadgeVariant, string> = {
   accent: 'bg-accent',
   destructive: 'bg-destructive',
   warning: 'bg-warning-soft',
-  inverse: 'bg-card',
+  inverse: 'bg-foreground',
 };
 
 const labelClasses: Record<BadgeVariant, string> = {
@@ -23,13 +23,13 @@ const labelClasses: Record<BadgeVariant, string> = {
   accent: 'text-accent-foreground',
   destructive: 'text-destructive-solid-foreground',
   warning: 'text-warning-foreground',
-  inverse: 'text-primary',
+  inverse: 'text-background',
 };
 
 export function Badge({ label, variant = 'neutral', className }: BadgeProps) {
   return (
     <View
-      className={cn('self-start rounded-xs px-2.5 py-1.5', containerClasses[variant], className)}>
+      className={cn('self-start rounded-full px-2.5 py-1', containerClasses[variant], className)}>
       <Text className={cn('font-sans-semibold text-xs leading-4', labelClasses[variant])}>
         {label}
       </Text>

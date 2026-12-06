@@ -28,7 +28,7 @@ export function ShareRoomRow({
   return (
     <ListRow
       disabled={disabled}
-      icon3d={roomIconOf(room)}
+      glyph={roomIconOf(room)}
       subtitle={subtitle}
       title={room.title}
       trailing={trailing ?? (people ? <RoomPeople people={people} /> : undefined)}

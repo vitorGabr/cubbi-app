@@ -7,7 +7,7 @@ import type { Node, NodeImage } from '@/features/nodes/types/node.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 type ItemPhotosRowProps = {
   node: Node;
@@ -42,7 +42,7 @@ export function ItemPhotosRow({ node, images }: ItemPhotosRowProps) {
         />
       ) : (
         <View className="h-12 w-12 items-center justify-center rounded-md bg-success-subtle">
-          <Icon3D name="camera" size={34} />
+          <GlyphTile name="camera" size={34} />
         </View>
       )}
       <View className="min-w-0 flex-1">

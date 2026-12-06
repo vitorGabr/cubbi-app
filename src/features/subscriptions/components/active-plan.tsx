@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { PaywallBenefits } from '@/features/subscriptions/components/paywall-benefits';
 import { PaywallHeadline } from '@/features/subscriptions/components/paywall-headline';
 import { getPaywallBenefits } from '@/features/subscriptions/services/paywall-copy';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { ListDivider, ListGroup, ListRow } from '@/shared/components/ui/list-row';
 
 type ActivePlanProps = {
@@ -44,7 +44,7 @@ export function ActivePlan({
             {billingLine ?? t('subscriptions:activePlan.activeLine')}
           </Text>
         </View>
-        <Icon3D name="confirmacao" size={40} />
+        <GlyphTile name="confirmacao" size={40} />
       </View>
       <PaywallBenefits benefits={getPaywallBenefits()} />
       {canManage ? (

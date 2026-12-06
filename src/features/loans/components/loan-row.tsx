@@ -8,7 +8,7 @@ import {
   loanIconOf,
 } from '@/features/loans/services/loan-display';
 import type { Loan } from '@/features/loans/types/loan.types';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { ListRow } from '@/shared/components/ui/list-row';
 
 export type LoanMode = 'lent' | 'borrowed';
@@ -27,13 +27,13 @@ export function LoanRow({ loan, mode, onPress }: LoanRowProps) {
     return (
       <View className="opacity-70">
         <ListRow
-          icon3d={loanIconOf(loan)}
+          glyph={loanIconOf(loan)}
           subtitle={t('list.returnedOn', {
             name: counterpart,
             date: formatLoanDate(loan.returnedAt),
           })}
           title={loan.node.title}
-          trailing={<Icon3D name="confirmacao" size={24} />}
+          trailing={<GlyphTile name="confirmacao" size={24} />}
           onPress={onPress}
         />
       </View>
@@ -42,7 +42,7 @@ export function LoanRow({ loan, mode, onPress }: LoanRowProps) {
 
   return (
     <ListRow
-      icon3d={loanIconOf(loan)}
+      glyph={loanIconOf(loan)}
       subtitle={
         mode === 'lent'
           ? t('list.with', { name: counterpart })

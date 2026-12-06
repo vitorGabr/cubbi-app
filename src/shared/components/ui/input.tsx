@@ -139,9 +139,9 @@ function inputContainerClassName({
   multiline,
 }: Pick<InputFieldProps, 'className' | 'disabled' | 'focused' | 'invalid' | 'multiline'>): string {
   return cn(
-    'flex-row gap-3 rounded-lg border-[1.5px] bg-input px-3.5',
-    multiline ? 'min-h-[120px] items-start py-3.5' : 'min-h-[58px] items-center',
-    invalid ? 'border-destructive' : focused ? 'border-primary' : 'border-transparent',
+    'flex-row gap-3 border-[1.5px] bg-input px-5',
+    multiline ? 'min-h-[120px] items-start rounded-3xl py-4' : 'min-h-14 items-center rounded-full',
+    invalid ? 'border-destructive' : focused ? 'border-primary' : 'border-border',
     disabled && 'opacity-60',
     className,
   );
@@ -156,16 +156,14 @@ function InputLeading({
   if (!icon) return null;
   return (
     <View className={cn(multiline && 'pt-0.5')}>
-      <AppIcon colorClassName="accent-muted-foreground" name={icon} size={22} />
+      <AppIcon colorClassName="accent-muted-foreground" name={icon} size={20} />
     </View>
   );
 }
 
 function InputLabel({ label }: Pick<InputFieldProps, 'label'>) {
   if (!label) return null;
-  return (
-    <Text className="font-sans-semibold text-xs leading-4 text-muted-foreground">{label}</Text>
-  );
+  return <Text className="font-sans-medium text-xs leading-4 text-muted-foreground">{label}</Text>;
 }
 
 function InputControl({
@@ -194,8 +192,8 @@ function InputControl({
     return (
       <Text
         className={cn(
-          'h-[22px] font-sans-semibold text-base leading-5.5',
-          value ? 'text-foreground' : 'text-muted-foreground-2',
+          'h-[22px] font-sans text-base leading-5.5',
+          value ? 'text-foreground' : 'text-muted-foreground',
           inputClassName,
         )}
         numberOfLines={1}>
@@ -207,10 +205,10 @@ function InputControl({
     <TextInput
       editable={isEditable}
       multiline={multiline}
-      placeholderTextColorClassName="accent-muted-foreground-2"
+      placeholderTextColorClassName="accent-muted-foreground"
       style={multiline ? multilineStyle : singleLineStyle}
       className={cn(
-        'p-0 font-sans-semibold text-base leading-5.5 text-foreground',
+        'p-0 font-sans text-base leading-5.5 text-foreground',
         multiline ? 'min-h-[66px]' : 'h-[22px]',
         inputClassName,
       )}
@@ -251,11 +249,11 @@ function InputFrame({ children, disabled, errorMessage, hint, onPress }: InputFr
       {errorMessage ? (
         <Text
           accessibilityLiveRegion="polite"
-          className="px-1 font-sans-medium text-footnote text-destructive-foreground">
+          className="px-2 font-sans-medium text-footnote text-destructive-foreground">
           {errorMessage}
         </Text>
       ) : hint ? (
-        <Text className="px-1 font-sans text-footnote text-muted-foreground-2">{hint}</Text>
+        <Text className="px-2 font-sans text-footnote text-muted-foreground">{hint}</Text>
       ) : null}
     </View>
   );

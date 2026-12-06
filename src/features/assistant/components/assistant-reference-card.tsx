@@ -12,7 +12,7 @@ import { useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { environmentIconOf } from '@/features/nodes/services/environment';
 import { DEFAULT_ITEM_ICON, itemIconOf } from '@/features/nodes/services/item-icon';
 import { Button } from '@/shared/components/ui/button';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { GlyphTile, type GlyphName } from '@/shared/components/ui/glyph';
 
 type AssistantReferenceCardProps = {
   reference: AssistantReference;
@@ -32,7 +32,7 @@ export function AssistantReferenceCard({ reference }: AssistantReferenceCardProp
     <View className="w-[86%] gap-3 self-start rounded-2xl border border-border bg-card p-3">
       <View className="flex-row items-center gap-3">
         <View className="size-13 items-center justify-center rounded-lg bg-secondary">
-          <Icon3D name={icon} size={38} />
+          <GlyphTile name={icon} size={38} />
         </View>
         <View className="min-w-0 flex-1 gap-1.5">
           <Text className="font-sans-extrabold text-subhead text-foreground" numberOfLines={2}>
@@ -67,7 +67,7 @@ export function AssistantReferenceCard({ reference }: AssistantReferenceCardProp
   );
 }
 
-function useReferenceIcon(nodeId: string, environment: boolean): Icon3DName {
+function useReferenceIcon(nodeId: string, environment: boolean): GlyphName {
   const node = useNodeQuery(nodeId).data;
   if (!node) {
     return DEFAULT_ITEM_ICON;

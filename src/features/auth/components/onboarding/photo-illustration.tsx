@@ -23,7 +23,7 @@ import type { OnboardingIllustrationProps } from '@/features/auth/types/onboardi
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 const FLASH_HOLD = 450;
 const FLASH_FADE = 500;
@@ -94,7 +94,7 @@ export function PhotoIllustration({ active }: OnboardingIllustrationProps) {
         duration={700}
         offsetY={60}>
         <Card className="flex-row items-center gap-3 px-3.5 py-3" variant="outlined">
-          <Icon3D name="fone-de-ouvido" size={48} />
+          <GlyphTile name="fone-de-ouvido" size={48} />
           <View className="min-w-0 flex-1">
             <Text className="font-sans-extrabold text-subhead text-foreground" numberOfLines={1}>
               {t('auth:welcome.illustrations.photoItem')}

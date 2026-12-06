@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import type { ShareRoom } from '@/features/sharing/types/share.types';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
-import { environmentIconFor } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import { GlyphTile } from '@/shared/components/ui/glyph';
+import { environmentIconFor } from '@/shared/components/ui/glyph';
 import { Radio } from '@/shared/components/ui/radio';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { Text } from '@/shared/components/ui/text';
@@ -34,7 +34,7 @@ export function InviteRoomPicker({ rooms, selectedIds, onToggle }: InviteRoomPic
               className="flex-row items-center gap-3 py-1 active:opacity-70"
               key={room.nodeId}
               onPress={() => onToggle(room.nodeId)}>
-              <Icon3D name={environmentIconFor(room.metadata.icon)} size={ROOM_ICON_SIZE} />
+              <GlyphTile name={environmentIconFor(room.metadata.icon)} size={ROOM_ICON_SIZE} />
               <Text className="min-w-0 flex-1" numberOfLines={1} variant="body-strong">
                 {room.title}
               </Text>

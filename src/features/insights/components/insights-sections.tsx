@@ -18,7 +18,7 @@ import { buildNodeIndex, nodeLocationLabel } from '@/features/nodes/services/nod
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { formatMoney } from '@/features/properties/services/property-rules';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
 import { SectionTitle } from '@/shared/components/ui/section-title';
@@ -71,7 +71,7 @@ function EnvironmentValueRow({ entry, total }: { entry: EnvironmentValue; total:
       accessibilityRole="button"
       className="flex-row items-center gap-3 rounded-lg py-2 active:bg-secondary"
       onPress={() => router.push(`/environments/${environment.id}`)}>
-      <Icon3D name={environmentIconOf(environment)} size={40} />
+      <GlyphTile name={environmentIconOf(environment)} size={40} />
       <View className="min-w-0 flex-1 gap-1.5">
         <View className="flex-row items-baseline justify-between gap-2">
           <Text

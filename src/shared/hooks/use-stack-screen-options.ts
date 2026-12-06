@@ -32,7 +32,7 @@ export function useStackScreenOptions({
     headerShadowVisible: false,
     headerLargeTitleShadowVisible: false,
     headerBackButtonDisplayMode: 'minimal',
-    headerTitleStyle: { fontFamily: fonts.bold },
-    headerLargeTitleStyle: { fontFamily: fonts.extrabold, color: foregroundColor },
+    headerTitleStyle: { fontFamily: fonts.semibold },
+    headerLargeTitleStyle: { fontFamily: fonts.semibold, color: foregroundColor },
   };
 }

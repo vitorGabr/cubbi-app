@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 
 import { ITEM_ICONS } from '@/features/nodes/services/item-icon';
-import { ENVIRONMENT_ICONS } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import { ENVIRONMENT_ICONS } from '@/shared/components/ui/glyph/glyph.catalog';
 import { t } from '@/shared/i18n/translate';
 
 const itemTitleSchema = v.pipe(

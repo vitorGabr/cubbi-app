@@ -9,7 +9,7 @@ import { environmentFormSchema } from '@/features/nodes/schemas/node.schema';
 import { environmentIconOf } from '@/features/nodes/services/environment';
 import type { Node } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
-import { DEFAULT_ENVIRONMENT_ICON } from '@/shared/components/ui/icon-3d';
+import { DEFAULT_ENVIRONMENT_ICON } from '@/shared/components/ui/glyph';
 import { firstFormError } from '@/shared/lib/form-errors';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 

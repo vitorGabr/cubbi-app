@@ -10,7 +10,7 @@ import {
 import { ONBOARDING_PHOTOS } from '@/features/auth/components/onboarding/onboarding-photos';
 import type { OnboardingIllustrationProps } from '@/features/auth/types/onboarding.types';
 import { AppImage } from '@/shared/components/ui/app-image';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { GlyphTile, type GlyphName } from '@/shared/components/ui/glyph';
 
 type Room = {
   photo: number;
@@ -18,7 +18,7 @@ type Room = {
 };
 
 type RoomColumn = {
-  icon: Icon3DName;
+  icon: GlyphName;
   drift: Extract<LoopKind, 'driftUp' | 'driftDown'>;
   driftDuration: number;
   driftDelay: number;
@@ -103,7 +103,7 @@ export function RoomsIllustration({ active }: OnboardingIllustrationProps) {
                 </View>
               ))}
               <View className="absolute left-7.25 top-49 size-12 items-center justify-center rounded-full border border-border bg-card">
-                <Icon3D name={column.icon} size={34} />
+                <GlyphTile name={column.icon} size={34} />
               </View>
             </Loop>
           </Reveal>

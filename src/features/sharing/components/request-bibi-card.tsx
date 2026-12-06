@@ -9,7 +9,7 @@ import { firstNameOf } from '@/features/sharing/services/share-participants';
 import type { ShareNodeLocation } from '@/features/sharing/types/share-request.types';
 import { AppIconTile } from '@/shared/components/ui/brand-mark';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 const BIBI_AVATAR_SIZE = 24;
 const ITEM_ICON_SIZE = 40;
@@ -58,13 +58,13 @@ function SuggestionBody({
         accessibilityRole="button"
         className="flex-row items-center gap-3 rounded-lg bg-card px-3 py-2.5 active:opacity-80"
         onPress={() => router.push(`/nodes/${suggestion.id}`)}>
-        <Icon3D name={itemIconOf(suggestion)} size={ITEM_ICON_SIZE} />
+        <GlyphTile name={itemIconOf(suggestion)} size={ITEM_ICON_SIZE} />
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
             {suggestion.title}
           </Text>
           <View className="mt-0.5 flex-row items-center gap-1">
-            <Icon3D name="localizacao" size={PIN_ICON_SIZE} />
+            <GlyphTile name="localizacao" size={PIN_ICON_SIZE} />
             <Text
               className="min-w-0 flex-1 font-sans-semibold text-footnote text-accent-foreground"
               numberOfLines={1}>

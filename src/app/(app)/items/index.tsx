@@ -111,7 +111,7 @@ export default function AllItemsScreen() {
                 actionIcon="add"
                 actionLabel={t('nodes:items.addItem')}
                 description={t('nodes:items.emptyDescription')}
-                icon3d="caixa-aberta"
+                illustration="caixa-vazia"
                 title={t('nodes:items.emptyTitle')}
                 onAction={() => router.push('/nodes/create')}
               />

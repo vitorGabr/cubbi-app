@@ -6,7 +6,7 @@ import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { locationLabel } from '@/features/sharing/services/location-label';
 import type { ShareNodeLocation } from '@/features/sharing/types/share-request.types';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 const STATUS_ICON_SIZE = 32;
 const ITEM_ICON_SIZE = 40;
@@ -22,7 +22,7 @@ export function RequestFoundCard({ found, shareNodeId }: RequestFoundCardProps) 
   return (
     <Card className="gap-2.5 p-3.5" variant="accent">
       <View className="flex-row items-center gap-2">
-        <Icon3D name="confirmacao" size={STATUS_ICON_SIZE} />
+        <GlyphTile name="confirmacao" size={STATUS_ICON_SIZE} />
         <Text className="font-sans-extrabold text-body text-accent-foreground">
           {t('request.foundTitle')}
         </Text>
@@ -32,7 +32,7 @@ export function RequestFoundCard({ found, shareNodeId }: RequestFoundCardProps) 
           accessibilityRole="button"
           className="flex-row items-center gap-3 rounded-lg bg-card px-3 py-2.5 active:opacity-80"
           onPress={() => router.push(`/nodes/${found.id}`)}>
-          <Icon3D name={itemIconOf(found)} size={ITEM_ICON_SIZE} />
+          <GlyphTile name={itemIconOf(found)} size={ITEM_ICON_SIZE} />
           <View className="min-w-0 flex-1">
             <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
               {found.title}

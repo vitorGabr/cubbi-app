@@ -17,22 +17,21 @@ type IconButtonProps = Omit<PressableProps, 'children' | 'style'> & {
 };
 
 const variantClasses: Record<IconButtonVariant, string> = {
-  camera:
-    'rounded-full border border-primary-foreground/20 bg-foreground/60 active:bg-foreground/80',
-  secondary: 'rounded-full bg-secondary active:bg-surface-tertiary',
-  floating: 'rounded-full bg-card shadow-float active:bg-secondary',
-  ghost: 'rounded-full bg-transparent active:bg-secondary',
-  primary: 'rounded-lg bg-secondary active:bg-surface-tertiary',
-  filled: 'rounded-lg bg-primary active:bg-primary/90',
+  camera: 'rounded-full border border-white/20 bg-black/45 active:bg-black/65',
+  secondary: 'rounded-full border border-border bg-card active:bg-secondary',
+  floating: 'rounded-full border border-border bg-card active:bg-secondary',
+  ghost: 'rounded-full bg-transparent active:bg-card',
+  primary: 'rounded-full bg-secondary active:bg-surface-tertiary',
+  filled: 'rounded-full bg-primary active:opacity-85',
 };
 
 const sizeClasses: Record<IconButtonSize, string> = {
-  sm: 'h-8 w-8',
-  md: 'h-10 w-10',
-  lg: 'h-[54px] w-[54px]',
+  sm: 'h-9 w-9',
+  md: 'h-11 w-11',
+  lg: 'h-14 w-14',
 };
 
-const iconSizes: Record<IconButtonSize, number> = { sm: 16, md: 20, lg: 22 };
+const iconSizes: Record<IconButtonSize, number> = { sm: 18, md: 22, lg: 24 };
 
 export function IconButton({
   icon,
@@ -65,6 +64,7 @@ export function IconButton({
         }
         name={icon}
         size={iconSizes[size]}
+        strokeWidth={1.9}
       />
     </Pressable>
   );

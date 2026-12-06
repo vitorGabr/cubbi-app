@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { BibiMascot } from '@/features/assistant/components/bibi-mascot';
+import { BibiMascot } from '@/shared/components/ui/art';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
 

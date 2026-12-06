@@ -10,7 +10,7 @@ import { useDeleteAccountMutation } from '@/features/users/hooks/use-delete-acco
 import { FormError } from '@/shared/components/form/form-error';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Screen } from '@/shared/components/ui/screen';
 import { ScreenHeader } from '@/shared/components/ui/screen-header';
 import { openUrl } from '@/shared/lib/open-url';
@@ -89,7 +89,7 @@ export default function DeleteAccountScreen() {
             </Text>
             <Card className="gap-3 p-4" variant="outlined">
               <View className="flex-row items-center gap-3">
-                <Icon3D name="caixa-aberta" size={36} />
+                <GlyphTile name="caixa-aberta" size={36} />
                 <Text className="min-w-0 flex-1 font-sans-bold text-subhead text-foreground">
                   {t('settings:deleteAccount.subscriptionTitle')}
                 </Text>

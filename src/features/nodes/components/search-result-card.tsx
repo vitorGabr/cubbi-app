@@ -10,7 +10,7 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
 import { HighlightedText } from '@/shared/components/ui/highlighted-text';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 type SearchResultCardProps = {
   node: NodeListItem;
@@ -41,7 +41,7 @@ export function SearchResultCard({
       <Pressable
         accessibilityLabel={t('nodes:items.open', { title: node.title })}
         accessibilityRole="button"
-        className="flex-row items-center gap-3.5 rounded-xl border border-border-soft bg-card px-3.5 py-3 shadow-card active:bg-secondary">
+        className="flex-row items-center gap-3.5 rounded-xl border border-border-soft bg-card px-3.5 py-3 active:bg-secondary">
         {node.thumbnailUrl ? (
           <AppImage
             accessibilityLabel={t('nodes:items.photoOf', { title: node.title })}
@@ -55,7 +55,7 @@ export function SearchResultCard({
           />
         ) : (
           <View className="h-13 w-13 items-center justify-center rounded-md bg-secondary">
-            <Icon3D name={itemIconOf(node)} size={40} />
+            <GlyphTile name={itemIconOf(node)} size={40} />
           </View>
         )}
         <View className="min-w-0 flex-1">
@@ -67,7 +67,7 @@ export function SearchResultCard({
           />
           {location ? (
             <View className="mt-1 flex-row items-center gap-1.5">
-              <Icon3D name="localizacao" size={18} />
+              <GlyphTile name="localizacao" size={18} />
               <Text
                 className="min-w-0 flex-1 font-sans-semibold text-footnote text-primary"
                 numberOfLines={1}>

@@ -12,8 +12,8 @@ import {
 import type { PhotoItemDraft } from '@/features/photo-catalog/types/photo-catalog.types';
 import { Badge } from '@/shared/components/ui/badge';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
-import type { EnvironmentTint } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import { GlyphTile } from '@/shared/components/ui/glyph';
+import type { Tint } from '@/shared/components/ui/glyph';
 import { Radio } from '@/shared/components/ui/radio';
 import { Stepper } from '@/shared/components/ui/stepper';
 import { tintBackgroundClass } from '@/shared/design/tints';
@@ -22,7 +22,7 @@ import { haptics } from '@/shared/lib/haptics';
 
 const AnimatedView = withUniwind(Animated.View);
 
-const ITEM_TINTS: readonly EnvironmentTint[] = [
+const ITEM_TINTS: readonly Tint[] = [
   'mint',
   'sky',
   'peach',
@@ -65,7 +65,7 @@ export function PhotoItemCard({ draft, index, onChange }: PhotoItemCardProps) {
               'h-15 w-15 items-center justify-center rounded-lg',
               tintBackgroundClass[tint],
             )}>
-            <Icon3D name={draft.icon} size={42} />
+            <GlyphTile name={draft.icon} size={42} />
           </View>
 
           <View className="min-w-0 flex-1 gap-1.5">

@@ -7,7 +7,7 @@ import { attentionCount, hasInsights } from '@/features/insights/services/insigh
 import { formatMoney } from '@/features/properties/services/property-rules';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 export function InsightsSummaryCard() {
   const { t } = useTranslation(['insights', 'common']);
@@ -32,7 +32,7 @@ export function InsightsSummaryCard() {
       className="flex-row items-center gap-3.5 px-4 py-3.5"
       variant="accent"
       onPress={() => router.push('/insights')}>
-      <Icon3D name="resumo-da-casa" size={48} />
+      <GlyphTile name="resumo-da-casa" size={48} />
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-xs uppercase tracking-wide text-primary">
           {t('insights:summary.title')}

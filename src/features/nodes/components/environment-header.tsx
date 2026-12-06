@@ -9,7 +9,7 @@ import {
 } from '@/features/nodes/services/environment';
 import type { Node } from '@/features/nodes/types/node.types';
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
 import { NavIcon } from '@/shared/components/ui/nav-icon';
@@ -53,7 +53,7 @@ export function EnvironmentHeader({ environment, menu, onSearch }: EnvironmentHe
           'flex-row items-center gap-4 rounded-2xl px-5 py-5',
           tintBackgroundClass[environmentTintOf(environment)],
         )}>
-        <Icon3D name={environmentIconOf(environment)} size={88} />
+        <GlyphTile name={environmentIconOf(environment)} size={88} />
         <View className="min-w-0 flex-1">
           <Text
             className="font-sans-extrabold text-3xl leading-8 tracking-tight text-foreground"

@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { formatReminderDue } from '@/features/reminders/services/reminder-due';
 import { reminderKindOption } from '@/features/reminders/services/reminder-kinds';
 import type { Reminder } from '@/features/reminders/types/reminder.types';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
 
@@ -32,7 +32,7 @@ export function ReminderPreviewCard({ reminder, onPress }: ReminderPreviewCardPr
       style={{ width: REMINDER_PREVIEW_CARD_WIDTH }}
       onPress={onPress}>
       <View className="flex-row items-start justify-between gap-2">
-        <Icon3D name={kind.icon} size={44} />
+        <GlyphTile name={kind.icon} size={44} />
         <View className={cn('rounded-full px-2.5 py-1', due.urgent ? 'bg-primary' : 'bg-card')}>
           <Text
             className={cn(

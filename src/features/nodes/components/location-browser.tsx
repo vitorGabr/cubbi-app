@@ -20,7 +20,7 @@ import type { Node, NodeListItem, NodePathItem } from '@/features/nodes/types/no
 import { LoadingState } from '@/shared/components/feedback/loading-state';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { SearchBar } from '@/shared/components/ui/search-bar';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { isFirstLoad, isWaitingForNetwork } from '@/shared/lib/query-status';
@@ -180,7 +180,7 @@ function SelectedPlace({ title, trail }: SelectedPlaceProps) {
       accessibilityLabel={t('nodes:location.selectedLabel', { path: trailLabel(trail) })}
       className="flex-row items-center gap-3 px-4 py-3"
       variant="accent">
-      <Icon3D name="localizacao" size={40} />
+      <GlyphTile name="localizacao" size={40} />
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-xs uppercase tracking-wide text-primary">
           {t('nodes:location.storeHere')}

@@ -5,8 +5,9 @@ import { AppIcon } from '@/shared/components/ui/app-icon';
 import {
   ENVIRONMENT_ICONS,
   type EnvironmentIconName,
-  Icon3D,
-} from '@/shared/components/ui/icon-3d';
+  Glyph,
+  glyphTintFor,
+} from '@/shared/components/ui/glyph';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
 
@@ -37,12 +38,12 @@ export function EnvironmentIconPicker({
               accessibilityState={{ selected }}
               key={entry.name}
               className={cn(
-                'h-19 w-19 items-center justify-center rounded-xl border-2 active:opacity-80',
-                tintBackgroundClass[entry.tint],
+                'h-16 w-16 items-center justify-center rounded-2xl border-2 active:opacity-80',
+                tintBackgroundClass[glyphTintFor(entry.name)],
                 selected ? 'border-primary' : 'border-transparent',
               )}
               onPress={() => onChange(entry.name)}>
-              <Icon3D name={entry.name} size={48} />
+              <Glyph name={entry.name} size={28} />
               {selected ? (
                 <View className="absolute right-1.5 top-1.5 h-5 w-5 items-center justify-center rounded-full bg-primary">
                   <AppIcon

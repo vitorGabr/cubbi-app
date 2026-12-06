@@ -6,7 +6,7 @@ import { RequestBubble } from '@/features/sharing/components/request-bubble';
 import { RequestFoundCard } from '@/features/sharing/components/request-found-card';
 import type { ShareRequest } from '@/features/sharing/types/share-request.types';
 import { Chip } from '@/shared/components/ui/chip';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 const CHIP_ICON_SIZE = 18;
 
@@ -48,7 +48,7 @@ export function RequestThread({
           <Chip
             label={t('request.updateLocation', { title: updatable.title })}
             size="lg"
-            start={<Icon3D name="localizacao" size={CHIP_ICON_SIZE} />}
+            start={<GlyphTile name="localizacao" size={CHIP_ICON_SIZE} />}
             onPress={onUpdateLocation}
           />
         </View>

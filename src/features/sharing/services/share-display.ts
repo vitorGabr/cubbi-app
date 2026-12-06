@@ -8,14 +8,14 @@ import type {
   ShareNodeMetadata,
   ShareRole,
 } from '@/features/sharing/types/share.types';
-import type { Icon3DName } from '@/shared/components/ui/icon-3d';
+import type { GlyphName } from '@/shared/components/ui/glyph';
 import { t } from '@/shared/i18n/translate';
 
-export function shareIconOf(share: Pick<Share, 'kind' | 'metadata'>): Icon3DName {
+export function shareIconOf(share: Pick<Share, 'kind' | 'metadata'>): GlyphName {
   return share.kind === 'home' ? environmentIconOf(share) : roomIconOf(share);
 }
 
-export function roomIconOf(node: { metadata: ShareNodeMetadata }): Icon3DName {
+export function roomIconOf(node: { metadata: ShareNodeMetadata }): GlyphName {
   return itemIconOf(node);
 }
 

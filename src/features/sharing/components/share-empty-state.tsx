@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { GlyphTile, type GlyphName } from '@/shared/components/ui/glyph';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 
 type ShareEmptyStateProps = {
@@ -71,7 +71,7 @@ export function ShareEmptyState({ onCreate, onJoin }: ShareEmptyStateProps) {
 }
 
 type StartOptionProps = {
-  icon: Icon3DName;
+  icon: GlyphName;
   title: string;
   body: string;
   onPress: () => void;
@@ -81,7 +81,7 @@ function StartOption({ icon, title, body, onPress }: StartOptionProps) {
   return (
     <Card accessibilityLabel={`${title}. ${body}`} onPress={onPress}>
       <View className="flex-row items-center gap-3.5 p-4">
-        <Icon3D name={icon} size={48} />
+        <GlyphTile name={icon} size={48} />
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-body text-foreground">{title}</Text>
           <Text className="mt-0.5 font-sans text-footnote leading-5 text-muted-foreground">

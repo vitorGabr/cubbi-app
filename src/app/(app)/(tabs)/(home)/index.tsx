@@ -92,7 +92,7 @@ export default function HomeScreen() {
           actionIcon="add"
           actionLabel={t('nodes:home.emptyAction')}
           description={t('nodes:home.emptyDescription')}
-          icon3d="caixa-aberta"
+          illustration="caixa-vazia"
           title={t('nodes:home.emptyTitle')}
           onAction={openCreateEnvironment}
         />

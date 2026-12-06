@@ -12,7 +12,7 @@ import { PhotoImage } from '@/features/nodes/components/photos/photo-image';
 import { usePhotoSessionEditor } from '@/features/nodes/hooks/use-photo-session-editor';
 import { removePhoto } from '@/features/nodes/services/photo-draft';
 import { pickPhotosFromGallery } from '@/features/nodes/services/photo-gallery';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { cn } from '@/shared/lib/cn';
 
 type ItemPhotosFieldProps = {
@@ -48,7 +48,7 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
         accessibilityRole="button"
         className="h-[188px] items-center justify-center gap-2 rounded-panel border-2 border-dashed border-accent-border/40 bg-success-subtle active:bg-accent"
         onPress={openCamera}>
-        <Icon3D name="camera" size={88} />
+        <GlyphTile name="camera" size={88} />
         <Text className="font-sans-bold text-base text-foreground">
           {t('nodes:photos.takeItemPhoto')}
         </Text>
@@ -61,7 +61,7 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
             event.stopPropagation();
             void openGallery();
           }}>
-          <Icon3D name="galeria-de-imagens" size={22} />
+          <GlyphTile name="galeria-de-imagens" size={22} />
           <Text className="font-sans-semibold text-sm text-primary">
             {t('nodes:photos.orGallery')}
           </Text>
@@ -131,7 +131,7 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
             accessibilityRole="button"
             className="h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-accent-border/40 bg-success-subtle active:bg-accent"
             onPress={openCamera}>
-            <Icon3D name="camera" size={34} />
+            <GlyphTile name="camera" size={34} />
             {gate.needsPremium(photos.length) ? <PremiumBadge /> : null}
           </Pressable>
         ) : null}

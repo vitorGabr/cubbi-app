@@ -4,10 +4,10 @@ import { Text, View } from 'react-native';
 import type { PaywallUsage } from '@/features/subscriptions/services/paywall-copy';
 import { formatUsageLimit } from '@/features/subscriptions/services/subscription-summary';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { GlyphTile, type GlyphName } from '@/shared/components/ui/glyph';
 import { cn } from '@/shared/lib/cn';
 
-const tiles: { name: Icon3DName; faded: boolean }[] = [
+const tiles: { name: GlyphName; faded: boolean }[] = [
   { name: 'chave', faded: false },
   { name: 'fone-de-ouvido', faded: false },
   { name: 'cabide', faded: false },
@@ -52,7 +52,7 @@ export function PaywallUsageCard({ usage }: { usage: PaywallUsage }) {
               tile.faded && 'opacity-50',
             )}
             key={tile.name}>
-            <Icon3D name={tile.name} size={32} />
+            <GlyphTile name={tile.name} size={32} />
           </View>
         ))}
         <View className="h-11.5 flex-1 flex-row items-center justify-center gap-1.5 rounded-md border-2 border-dashed border-border-strong">

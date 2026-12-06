@@ -8,7 +8,7 @@ import type { OnboardingIllustrationProps } from '@/features/auth/types/onboardi
 import { useTypedText } from '@/features/auth/hooks/use-typed-text';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 function Crumb({ label }: { label: string }) {
   return (
@@ -52,7 +52,7 @@ export function SearchIllustration({ active }: OnboardingIllustrationProps) {
         duration={550}
         offsetY={20}>
         <Card className="flex-row items-center gap-3 px-3.5 py-3" variant="outlined">
-          <Icon3D name="fone-de-ouvido" size={52} />
+          <GlyphTile name="fone-de-ouvido" size={52} />
           <View className="min-w-0 flex-1 gap-1.5">
             <Text className="font-sans-extrabold text-subhead text-foreground" numberOfLines={1}>
               {t('auth:welcome.illustrations.resultTitle')}
@@ -77,7 +77,7 @@ export function SearchIllustration({ active }: OnboardingIllustrationProps) {
         offsetY={20}>
         <View className="opacity-60">
           <Card className="flex-row items-center gap-3 px-3.5 py-2.5" variant="outlined">
-            <Icon3D name="mala-de-viagem" size={40} />
+            <GlyphTile name="mala-de-viagem" size={40} />
             <View className="flex-1">
               <Text className="font-sans-bold text-sm text-foreground" numberOfLines={1}>
                 {t('auth:welcome.illustrations.secondaryTitle')}
@@ -112,7 +112,7 @@ export function SearchIllustration({ active }: OnboardingIllustrationProps) {
             kind="ripple"
           />
           <Loop active={showResults} duration={1600} kind="bounce">
-            <Icon3D name="localizacao" size={84} />
+            <GlyphTile name="localizacao" size={84} />
           </Loop>
         </View>
       </Reveal>

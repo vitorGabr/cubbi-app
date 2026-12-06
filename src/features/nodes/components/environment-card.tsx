@@ -11,7 +11,7 @@ import type { NodeListItem } from '@/features/nodes/types/node.types';
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Spinner } from '@/shared/components/ui/spinner';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
@@ -41,7 +41,7 @@ export function EnvironmentCard({ node, menu, deleting = false }: EnvironmentCar
         )}
         disabled={deleting}>
         <View className="flex-row items-start justify-between">
-          <Icon3D name={environmentIconOf(node)} size={56} />
+          <GlyphTile name={environmentIconOf(node)} size={56} />
           <View className="pt-5">
             {deleting ? (
               <Spinner size="sm" />

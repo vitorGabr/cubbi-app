@@ -7,10 +7,10 @@ import { Loop, Reveal } from '@/features/auth/components/onboarding/onboarding-m
 import { OnboardingSparkle } from '@/features/auth/components/onboarding/onboarding-sparkle';
 import type { OnboardingIllustrationProps } from '@/features/auth/types/onboarding.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { GlyphTile, type GlyphName } from '@/shared/components/ui/glyph';
 
 type Bubble = {
-  icon: Icon3DName;
+  icon: GlyphName;
   iconSize: number;
   positionClassName: string;
   bubbleClassName: string;
@@ -111,7 +111,7 @@ export function PlacesIllustration({ active }: OnboardingIllustrationProps) {
             delay={bubble.floatDelay}
             duration={bubble.floatDuration}
             kind="float">
-            <Icon3D name={bubble.icon} size={bubble.iconSize} />
+            <GlyphTile name={bubble.icon} size={bubble.iconSize} />
           </Loop>
         </Reveal>
       ))}

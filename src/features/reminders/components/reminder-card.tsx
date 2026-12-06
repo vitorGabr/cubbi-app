@@ -5,7 +5,7 @@ import { reminderKindOption } from '@/features/reminders/services/reminder-kinds
 import { describeRepeatDays } from '@/features/reminders/services/reminder-repeat';
 import type { Reminder } from '@/features/reminders/types/reminder.types';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { formatCompactDateTime } from '@/shared/lib/date';
 
 type ReminderCardProps = {
@@ -27,7 +27,7 @@ export function ReminderCard({ reminder, cancelPending, onPress, onCancel }: Rem
       accessibilityRole="button"
       className="flex-row items-center gap-3 rounded-lg bg-inset px-3.5 py-3 active:opacity-70"
       onPress={onPress}>
-      <Icon3D name={kind.icon} size={32} />
+      <GlyphTile name={kind.icon} size={32} />
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
           {kind.label}

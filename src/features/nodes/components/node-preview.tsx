@@ -10,7 +10,7 @@ import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import { AppImage } from '@/shared/components/ui/app-image';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
 
@@ -37,7 +37,7 @@ export function ItemPreview({ node }: NodePreviewProps) {
 
   return (
     <View className="items-center justify-center bg-card" style={NODE_PREVIEW_SIZE}>
-      <Icon3D name={itemIconOf(node)} size={180} />
+      <GlyphTile name={itemIconOf(node)} size={180} />
       <Text
         className="mt-3 px-6 text-center font-sans-bold text-base text-foreground"
         numberOfLines={2}>
@@ -52,7 +52,7 @@ export function EnvironmentPreview({ node }: NodePreviewProps) {
     <View
       className={cn('items-center justify-center', tintBackgroundClass[environmentTintOf(node)])}
       style={NODE_PREVIEW_SIZE}>
-      <Icon3D name={environmentIconOf(node)} size={160} />
+      <GlyphTile name={environmentIconOf(node)} size={160} />
       <Text
         className="mt-3 px-6 text-center font-sans-bold text-base text-foreground"
         numberOfLines={2}>

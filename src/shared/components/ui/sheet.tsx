@@ -36,15 +36,15 @@ type SheetProps = PropsWithChildren<{
 }>;
 
 function Backdrop(props: BottomSheetBackdropProps) {
-  const foregroundColor = useCSSVariable('--color-foreground') as string;
+  const backdropColor = useCSSVariable('--color-backdrop') as string;
   return (
     <BottomSheetBackdrop
       {...props}
       appearsOnIndex={0}
       disappearsOnIndex={-1}
-      opacity={0.55}
+      opacity={1}
       pressBehavior="close"
-      style={[props.style, { backgroundColor: foregroundColor }]}
+      style={[props.style, { backgroundColor: backdropColor }]}
     />
   );
 }
@@ -62,20 +62,26 @@ export function Sheet({
   children,
 }: SheetProps) {
   const { t } = useTranslation('common');
-  const [borderStrongColor, cardColor] = useCSSVariable([
-    '--color-border-strong',
-    '--color-card',
+  const [handleColor, sheetColor, borderColor] = useCSSVariable([
+    '--color-placeholder-border',
+    '--color-popover',
+    '--color-border',
   ]) as string[];
   const { top: topInset } = useSafeAreaInsets();
   const innerRef = useRef<BottomSheetModal>(null);
 
   const handleStyle = useMemo(
-    () => ({ width: 40, height: 5, backgroundColor: borderStrongColor }),
-    [borderStrongColor],
+    () => ({ width: 36, height: 5, backgroundColor: handleColor }),
+    [handleColor],
   );
   const backgroundStyle = useMemo(
-    () => ({ backgroundColor: cardColor, borderRadius: 28 }),
-    [cardColor],
+    () => ({
+      backgroundColor: sheetColor,
+      borderRadius: 32,
+      borderWidth: 1,
+      borderColor,
+    }),
+    [borderColor, sheetColor],
   );
 
   const assignRef = useCallback(
@@ -171,11 +177,11 @@ function SheetHeader({
 }: Pick<SheetProps, 'actionLabel' | 'title'> & { onAction: () => void }) {
   if (!title) return null;
   return (
-    <View className="flex-row items-center justify-between px-5 pb-3 pt-1">
-      <Text className="font-sans-extrabold text-xl text-foreground">{title}</Text>
+    <View className="flex-row items-center justify-between px-6 pb-3 pt-2">
+      <Text className="font-sans-semibold text-body text-foreground">{title}</Text>
       {actionLabel ? (
         <Pressable accessibilityRole="button" hitSlop={8} onPress={onAction}>
-          <Text className="font-sans-semibold text-subhead text-primary">{actionLabel}</Text>
+          <Text className="font-sans-medium text-subhead text-muted-foreground">{actionLabel}</Text>
         </Pressable>
       ) : null}
     </View>

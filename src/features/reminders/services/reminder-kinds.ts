@@ -1,5 +1,5 @@
 import type { ReminderKind } from '@/features/reminders/types/reminder.types';
-import type { EnvironmentTint, Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import type { Tint, GlyphName } from '@/shared/components/ui/glyph';
 import { t } from '@/shared/i18n/translate';
 
 export type ReminderKindOption = {
@@ -8,9 +8,9 @@ export type ReminderKindOption = {
 
   shortLabel: string;
   description: string;
-  icon: Icon3DName;
+  icon: GlyphName;
 
-  tint: EnvironmentTint;
+  tint: Tint;
 };
 
 type ReminderKindVisual = Pick<ReminderKindOption, 'kind' | 'icon' | 'tint'> & {

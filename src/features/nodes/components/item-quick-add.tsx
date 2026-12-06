@@ -3,13 +3,13 @@ import { Text, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
-import type { Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import { GlyphTile } from '@/shared/components/ui/glyph';
+import type { GlyphName } from '@/shared/components/ui/glyph';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 
 export type ItemQuickAddAction = {
   key: string;
-  icon: Icon3DName;
+  icon: GlyphName;
   label: string;
   accessibilityLabel: string;
   onPress: () => void;
@@ -37,7 +37,7 @@ export function ItemQuickAdd({ actions }: ItemQuickAddProps) {
             key={action.key}
             variant="filled"
             onPress={action.onPress}>
-            <Icon3D name={action.icon} size={40} />
+            <GlyphTile name={action.icon} size={40} />
             <Text className="font-sans-bold text-footnote text-foreground" numberOfLines={1}>
               {action.label}
             </Text>

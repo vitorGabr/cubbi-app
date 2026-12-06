@@ -16,7 +16,7 @@ import { itemFormSchema } from '@/features/nodes/schemas/node.schema';
 import type { Node, NodeImage } from '@/features/nodes/types/node.types';
 import { FormError, useAppForm } from '@/shared/components/form';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Input } from '@/shared/components/ui/input';
 import { firstFormError } from '@/shared/lib/form-errors';
 import { getApiErrorMessage } from '@/shared/services/api-error';
@@ -95,7 +95,7 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
           {(field) => (
             <field.TextField
               label={t('nodes:itemForm.nameLabel')}
-              leading={<Icon3D name="etiqueta" size={36} />}
+              leading={<GlyphTile name="etiqueta" size={36} />}
               maxLength={200}
               placeholder={t('nodes:itemForm.namePlaceholder')}
               returnKeyType="next"
@@ -110,7 +110,7 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
                 editable={false}
                 errorMessage={firstFormError(field.state.meta.errors)}
                 label={t('nodes:itemForm.whereLabel')}
-                leading={<Icon3D name="localizacao" size={36} />}
+                leading={<GlyphTile name="localizacao" size={36} />}
                 placeholder={t('nodes:itemForm.wherePlaceholder')}
                 trailing={
                   <AppIcon
@@ -136,7 +136,7 @@ export function ItemForm({ node, images, onSuccess }: ItemFormProps) {
           {(field) => (
             <field.TextField
               label={t('nodes:itemForm.noteLabel')}
-              leading={<Icon3D name="bloco-de-notas" size={36} />}
+              leading={<GlyphTile name="bloco-de-notas" size={36} />}
               maxLength={2000}
               multiline
               placeholder={t('nodes:itemForm.notePlaceholder')}

@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { BibiMascot } from '@/features/assistant/components/bibi-mascot';
-import type { BibiPose } from '@/features/assistant/types/assistant.types';
+import { BibiMascot } from '@/shared/components/ui/art';
+import type { BibiPose } from '@/shared/components/ui/art';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
 import { cn } from '@/shared/lib/cn';

@@ -10,7 +10,7 @@ import type { LocalNodeImage } from '@/features/nodes/types/node.types';
 import { withFieldGroup } from '@/shared/components/form';
 import { Card } from '@/shared/components/ui/card';
 import { Chip } from '@/shared/components/ui/chip';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 type ItemNoteGroupProps = {
   icon: ItemIconName;
@@ -41,7 +41,7 @@ export const ItemNoteGroup = withFieldGroup({
                 autoFocus
                 className="rounded-xl"
                 inputClassName="text-body leading-6"
-                leading={<Icon3D name="bloco-de-notas" size={36} />}
+                leading={<GlyphTile name="bloco-de-notas" size={36} />}
                 maxLength={2000}
                 multiline
                 placeholder={t('nodes:itemWizard.noteStep.placeholder')}
@@ -75,7 +75,7 @@ export const ItemNoteGroup = withFieldGroup({
                     {itemTitle.trim() || t('nodes:itemWizard.noteStep.noName')}
                   </Text>
                   <View className="mt-1 flex-row items-center gap-1.5">
-                    <Icon3D name="localizacao" size={18} />
+                    <GlyphTile name="localizacao" size={18} />
                     <Text
                       className="min-w-0 flex-1 font-sans-semibold text-footnote text-primary"
                       numberOfLines={1}>

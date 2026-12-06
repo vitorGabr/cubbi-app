@@ -1,16 +1,16 @@
 import type {
   AssistantReference,
   AssistantStatus,
-  BibiPose,
   BibiReaction,
 } from '@/features/assistant/types/assistant.types';
+import type { BibiPose } from '@/shared/components/ui/art';
 
 export const ASSISTANT_MESSAGE_MAX_LENGTH = 1_000;
 
 const PROCESSING_POSES = {
   thinking: 'piscando',
   searching: 'procurando',
-  answering: 'neutro',
+  answering: 'neutra',
   finished: 'procurando',
 } as const satisfies Record<AssistantStatus, BibiPose>;
 
@@ -51,5 +51,5 @@ export function bibiPose({
   if (typing) {
     return 'ouvindo';
   }
-  return started ? 'neutro' : 'oi';
+  return started ? 'neutra' : 'oi';
 }

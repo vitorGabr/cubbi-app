@@ -9,7 +9,7 @@ import { CameraRoundButton } from '@/features/nodes/components/photos/camera-rou
 import { CameraViewfinder } from '@/features/nodes/components/photos/camera-viewfinder';
 import type { CameraCapture } from '@/features/nodes/hooks/use-camera-capture';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Spinner } from '@/shared/components/ui/spinner';
 
 type CameraShellProps = {
@@ -92,7 +92,7 @@ export function CameraShell({
           className="h-13 w-13 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
           disabled={busy}
           onPress={onGallery}>
-          <Icon3D name="galeria-de-imagens" size={32} />
+          <GlyphTile name="galeria-de-imagens" size={32} />
         </Pressable>
         <Pressable
           accessibilityLabel={t('photos.camera.shoot')}

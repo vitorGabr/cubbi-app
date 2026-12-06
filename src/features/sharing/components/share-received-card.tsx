@@ -11,7 +11,7 @@ import type { ShareInvitePreview } from '@/features/sharing/types/share.types';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 
 const ICON_SIZE = 44;
@@ -33,7 +33,7 @@ export function ShareReceivedCard({ invite }: ShareReceivedCardProps) {
   return (
     <Card className="gap-3.5 p-4">
       <View className="flex-row items-center gap-3">
-        <Icon3D name={shareIconOf(invite.share)} size={ICON_SIZE} />
+        <GlyphTile name={shareIconOf(invite.share)} size={ICON_SIZE} />
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
             {invite.share.title}

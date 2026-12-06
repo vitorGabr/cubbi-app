@@ -3,10 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, type TextInputProps, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { NavIcon } from '@/shared/components/ui/nav-icon';
 import { cn } from '@/shared/lib/cn';
-
-const SEARCH_ICON_SIZE = 32;
 
 type SearchBarProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
   onClear?: () => void;
@@ -30,25 +27,25 @@ export function SearchBar({
   return (
     <View
       className={cn(
-        'flex-row items-center gap-3 rounded-lg border-[1.5px] bg-secondary px-4',
-        size === 'lg' ? 'h-13' : 'h-12 rounded-md',
-        focused ? 'border-primary' : 'border-transparent',
+        'flex-row items-center gap-2.5 rounded-full border bg-input px-4.5',
+        size === 'lg' ? 'h-14' : 'h-12',
+        focused ? 'border-primary' : 'border-border',
         className,
       )}>
-      <NavIcon
+      <AppIcon
+        colorClassName={focused ? 'accent-foreground' : 'accent-muted-foreground'}
         name="search"
-        size={SEARCH_ICON_SIZE}
-        tintColorClassName={focused ? 'accent-foreground' : 'accent-muted-foreground-2'}
+        size={20}
       />
       <TextInput
         autoCapitalize="none"
         autoCorrect={false}
-        placeholderTextColorClassName="accent-muted-foreground-2"
+        placeholderTextColorClassName="accent-muted-foreground"
         returnKeyType="search"
         value={value}
         className={cn(
-          'h-full flex-1 p-0 font-sans-medium text-foreground',
-          size === 'lg' ? 'text-body' : 'text-subhead',
+          'h-full flex-1 p-0 font-sans text-foreground',
+          size === 'lg' ? 'text-base' : 'text-subhead',
         )}
         onFocus={(event) => {
           setFocused(true);
@@ -64,10 +61,10 @@ export function SearchBar({
         <Pressable
           accessibilityLabel={t('searchBar.clear')}
           accessibilityRole="button"
-          className="h-6 w-6 items-center justify-center rounded-full bg-border-strong"
+          className="h-6 w-6 items-center justify-center rounded-full bg-secondary"
           hitSlop={8}
           onPress={onClear}>
-          <AppIcon colorClassName="accent-card" name="close" size={12} strokeWidth={3} />
+          <AppIcon colorClassName="accent-foreground" name="close" size={13} strokeWidth={2.4} />
         </Pressable>
       ) : null}
     </View>

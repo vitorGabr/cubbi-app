@@ -17,7 +17,7 @@ type ShareCardProps = {
 export function ShareCard({ share, subtitle, people, onPress }: ShareCardProps) {
   return (
     <ListRow
-      icon3d={shareIconOf(share)}
+      glyph={shareIconOf(share)}
       subtitle={subtitle}
       title={share.title}
       trailing={

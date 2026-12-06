@@ -18,8 +18,8 @@ import { NodeRemindersSection } from '@/features/reminders/components/node-remin
 import { useActiveNodeRemindersQuery } from '@/features/reminders/hooks/use-reminder-query';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
-import type { Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import { GlyphTile } from '@/shared/components/ui/glyph';
+import type { GlyphName } from '@/shared/components/ui/glyph';
 import { ListDivider } from '@/shared/components/ui/list-row';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 
@@ -42,7 +42,7 @@ export function ItemDetailsBody({
   const parentId = node.parentId;
 
   return (
-    <View className="-mt-7 gap-7 rounded-t-3xl bg-card px-5 pb-8 pt-7 shadow-sheet">
+    <View className="-mt-7 gap-7 rounded-t-3xl bg-card px-5 pb-8 pt-7">
       <View className="gap-4">
         <Text
           className="font-sans-extrabold text-4xl leading-9 tracking-tighter text-foreground"
@@ -62,7 +62,7 @@ export function ItemDetailsBody({
           variant="accent"
           onPress={parentId ? () => openPlace(parentId, location.length) : undefined}>
           <View className="h-16 w-16 items-center justify-center rounded-lg bg-card">
-            <Icon3D name={placeIconOf(environment, location.length)} size={46} />
+            <GlyphTile name={placeIconOf(environment, location.length)} size={46} />
           </View>
           <View className="min-w-0 flex-1">
             <Text
@@ -97,7 +97,7 @@ export function ItemDetailsBody({
 
         {note.length > 0 && !inlineNote ? (
           <Card className="flex-row items-start gap-3 px-4 py-3.5" variant="filled">
-            <Icon3D name="bloco-de-notas" size={28} />
+            <GlyphTile name="bloco-de-notas" size={28} />
             <Text className="min-w-0 flex-1 font-sans text-subhead leading-5.5 text-foreground">
               {note}
             </Text>
@@ -207,7 +207,7 @@ function addInside(nodeId: string): void {
   router.push({ pathname: '/nodes/create', params: { parentId: nodeId } });
 }
 
-function placeIconOf(parent: Node | undefined, depth: number): Icon3DName {
+function placeIconOf(parent: Node | undefined, depth: number): GlyphName {
   if (!parent) {
     return 'caixa-aberta';
   }

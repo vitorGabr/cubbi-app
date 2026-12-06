@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { type ItemIconName, itemIconLabel } from '@/features/nodes/services/item-icon';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { cn } from '@/shared/lib/cn';
 
 const GRID_COLUMNS = 4;
@@ -40,7 +40,7 @@ export function ItemIconGrid({ icons, value, onChange, trailing }: ItemIconGridP
                 key={icon}
                 style={{ width: size, height: size }}
                 onPress={() => onChange(icon)}>
-                <Icon3D name={icon} size={Math.round(size * 0.62)} />
+                <GlyphTile name={icon} size={Math.round(size * 0.62)} />
                 {selected ? (
                   <View className="absolute -right-1.5 -top-1.5 h-5 w-5 items-center justify-center rounded-full border-2 border-card bg-primary">
                     <AppIcon

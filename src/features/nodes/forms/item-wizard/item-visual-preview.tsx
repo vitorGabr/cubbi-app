@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { ItemIconName } from '@/features/nodes/services/item-icon';
 import type { LocalNodeImage } from '@/features/nodes/types/node.types';
 import { AppImage } from '@/shared/components/ui/app-image';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { cn } from '@/shared/lib/cn';
 
 type ItemVisualPreviewProps = {
@@ -33,7 +33,7 @@ export function ItemVisualPreview({ icon, photo, size, className }: ItemVisualPr
     <View
       className={cn('items-center justify-center bg-accent', className)}
       style={{ width: size, height: size, borderRadius: radius }}>
-      <Icon3D name={icon} size={Math.round(size * 0.75)} />
+      <GlyphTile name={icon} size={Math.round(size * 0.75)} />
     </View>
   );
 }

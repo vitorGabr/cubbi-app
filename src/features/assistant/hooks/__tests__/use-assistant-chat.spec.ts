@@ -117,7 +117,7 @@ describe('useAssistantChat with React Compiler', () => {
     await settle();
 
     expect(view.result.current.pending).toBe(false);
-    expect(view.result.current.reaction).toBe('achou');
+    expect(view.result.current.reaction).toBe('comemorando');
     expect(view.result.current.messages.map((message) => message.role)).toEqual([
       'user',
       'assistant',
@@ -136,7 +136,7 @@ describe('useAssistantChat with React Compiler', () => {
     await settle();
 
     expect(view.result.current.failure).toBe(t('errors:codes.assistant-unavailable'));
-    expect(view.result.current.reaction).toBe('alerta');
+    expect(view.result.current.reaction).toBe('surpresa');
     expect(view.result.current.messages.map((message) => message.role)).toEqual(['user']);
 
     await act(async () => {

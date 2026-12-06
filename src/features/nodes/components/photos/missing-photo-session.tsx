@@ -12,7 +12,7 @@ export function MissingPhotoSession() {
       <EmptyState
         actionLabel={t('common:back')}
         description={t('nodes:photos.missingDescription')}
-        icon3d="galeria-de-imagens"
+        bibi="surpresa"
         title={t('nodes:photos.missingTitle')}
         onAction={() => router.back()}
       />

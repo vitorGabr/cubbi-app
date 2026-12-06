@@ -37,7 +37,7 @@ export function useAssistantChat() {
   });
   const pending = status === 'submitted' || status === 'streaming';
   const visibleMessages = (failure ? withoutPartialAnswer(messages) : messages).filter(hasContent);
-  const reaction: BibiReaction | null = failure ? 'alerta' : found ? 'achou' : null;
+  const reaction: BibiReaction | null = failure ? 'surpresa' : found ? 'comemorando' : null;
 
   useEffect(() => {
     if (!found) return;

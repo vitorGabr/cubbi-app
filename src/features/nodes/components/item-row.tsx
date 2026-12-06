@@ -10,7 +10,7 @@ import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Spinner } from '@/shared/components/ui/spinner';
 import { cn } from '@/shared/lib/cn';
 import { formatShortRelativeDate } from '@/shared/lib/date';
@@ -62,7 +62,7 @@ export function ItemRow({
             transition={150}
           />
         ) : (
-          <Icon3D name={itemIconOf(node)} size={THUMBNAIL_SIZE} />
+          <GlyphTile name={itemIconOf(node)} size={THUMBNAIL_SIZE} />
         )}
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-subhead leading-5 text-foreground" numberOfLines={1}>

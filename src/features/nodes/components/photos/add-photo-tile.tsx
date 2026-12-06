@@ -4,7 +4,7 @@ import Sortable from 'react-native-sortables';
 
 import { PremiumBadge } from '@/features/nodes/components/photos/photo-badges';
 import { PHOTO_TILE_HEIGHT } from '@/features/nodes/components/photos/photo-grid-tile';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 type AddPhotoTileProps = {
   needsPremium: boolean;
@@ -24,7 +24,7 @@ export function AddPhotoTile({ needsPremium, onPress }: AddPhotoTileProps) {
         <View
           className="items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-accent-border/40 bg-success-subtle"
           style={{ height: PHOTO_TILE_HEIGHT }}>
-          <Icon3D name="camera" size={54} />
+          <GlyphTile name="camera" size={54} />
           <Text className="font-sans-bold text-sm text-foreground">
             {t('nodes:photos.addPhoto')}
           </Text>

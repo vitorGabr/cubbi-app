@@ -1,5 +1,5 @@
 import type { Node, NodeMetadata } from '@/features/nodes/types/node.types';
-import type { Icon3DName } from '@/shared/components/ui/icon-3d/icon-3d.catalog';
+import type { GlyphName } from '@/shared/components/ui/glyph';
 import type { resources } from '@/shared/i18n/locales';
 import { t } from '@/shared/i18n/translate';
 import { normalizeText } from '@/shared/lib/normalize-text';
@@ -15,7 +15,7 @@ export const ITEM_ICON_CATEGORIES = [
 export type ItemIconCategory = (typeof ITEM_ICON_CATEGORIES)[number];
 
 type ItemIconEntry = {
-  name: Icon3DName;
+  name: GlyphName;
   category: ItemIconCategory;
 };
 

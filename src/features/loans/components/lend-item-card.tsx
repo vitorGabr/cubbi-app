@@ -1,10 +1,10 @@
 import { Text, View } from 'react-native';
 
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { GlyphTile, type GlyphName } from '@/shared/components/ui/glyph';
 
 type LendItemCardProps = {
-  icon: Icon3DName;
+  icon: GlyphName;
   title: string;
   path: string;
 };
@@ -12,7 +12,7 @@ type LendItemCardProps = {
 export function LendItemCard({ icon, title, path }: LendItemCardProps) {
   return (
     <Card className="flex-row items-center gap-3 px-3.5 py-2" variant="filled">
-      <Icon3D name={icon} size={40} />
+      <GlyphTile name={icon} size={40} />
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
           {title}

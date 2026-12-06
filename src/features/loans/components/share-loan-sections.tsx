@@ -27,7 +27,7 @@ export function LentLoansSection({ loans }: { loans: readonly Loan[] }) {
       {loans.map((loan) => (
         <ListRow
           key={loan.id}
-          icon3d={loanIconOf(loan)}
+          glyph={loanIconOf(loan)}
           subtitle={lentRowSubtitle(loan, now)}
           title={loan.node.title}
           onPress={openLoans}
@@ -49,7 +49,7 @@ export function BorrowedLoansSection({ loans }: { loans: readonly Loan[] }) {
         return (
           <ListRow
             key={loan.id}
-            icon3d={loanIconOf(loan)}
+            glyph={loanIconOf(loan)}
             subtitle={borrowedRowSubtitle(loan)}
             title={loan.node.title}
             trailing={

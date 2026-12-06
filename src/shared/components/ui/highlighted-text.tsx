@@ -12,7 +12,7 @@ type HighlightedTextProps = TextProps & {
 export function HighlightedText({
   text,
   highlight,
-  highlightClassName = 'rounded-xs bg-tint-teal',
+  highlightClassName = 'font-sans-bold text-primary',
   ...props
 }: HighlightedTextProps) {
   const [before, match, after] = splitHighlight(text, highlight);

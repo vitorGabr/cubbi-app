@@ -2,14 +2,14 @@ import type { PropsWithChildren, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
-import { Icon3D, type Icon3DName } from '@/shared/components/ui/icon-3d';
+import { GlyphTile, type GlyphName } from '@/shared/components/ui/glyph';
 import { cn } from '@/shared/lib/cn';
 
 type ListRowProps = {
   title: string;
   subtitle?: string;
 
-  icon3d?: Icon3DName;
+  glyph?: GlyphName;
 
   icon?: AppIconName;
 
@@ -27,12 +27,12 @@ type ListRowProps = {
   accessibilityLabel?: string;
 };
 
-const ICON_3D_SIZE = 40;
+const GLYPH_TILE_SIZE = 44;
 
 export function ListRow({
   title,
   subtitle,
-  icon3d,
+  glyph,
   icon,
   leading,
   value,
@@ -47,7 +47,7 @@ export function ListRow({
 }: ListRowProps) {
   const showChevron = trailing === undefined && (chevron ?? onPress !== undefined);
   const classes = cn(
-    'min-h-[56px] flex-row items-center gap-3 px-4 py-2',
+    'min-h-[56px] flex-row items-center gap-3.5 px-4 py-2.5',
     disabled && 'opacity-50',
     className,
   );
@@ -61,7 +61,7 @@ export function ListRow({
       <ListRowContent
         destructive={destructive}
         icon={icon}
-        icon3d={icon3d}
+        glyph={glyph}
         leading={leading}
         showChevron={showChevron}
         subtitle={subtitle}
@@ -85,7 +85,7 @@ type ListRowContentProps = Omit<
 function ListRowContent({
   title,
   subtitle,
-  icon3d,
+  glyph,
   icon,
   leading,
   value,
@@ -97,21 +97,19 @@ function ListRowContent({
   return (
     <>
       {leading ??
-        (icon3d ? (
-          <Icon3D name={icon3d} size={ICON_3D_SIZE} />
+        (glyph ? (
+          <GlyphTile name={glyph} size={GLYPH_TILE_SIZE} />
         ) : icon ? (
-          <View className="h-8 w-8 items-center justify-center rounded-xs bg-secondary">
-            <AppIcon
-              colorClassName={destructive ? 'accent-destructive' : 'accent-foreground'}
-              name={icon}
-              size={18}
-            />
-          </View>
+          <AppIcon
+            colorClassName={destructive ? 'accent-destructive' : 'accent-foreground'}
+            name={icon}
+            size={22}
+          />
         ) : null)}
       <View className="min-w-0 flex-1">
         <Text
           className={cn(
-            'font-sans-bold text-subhead leading-5',
+            'font-sans-medium text-subhead leading-5',
             destructive ? 'text-destructive' : 'text-foreground',
           )}
           numberOfLines={1}>
@@ -132,7 +130,7 @@ function ListRowContent({
           </Text>
         ) : null)}
       {showChevron ? (
-        <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
+        <AppIcon colorClassName="accent-muted-foreground" name="chevron-right" size={18} />
       ) : null}
     </>
   );
@@ -158,7 +156,7 @@ function ListRowContainer({
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
-        className={cn(classes, 'active:bg-secondary')}
+        className={cn(classes, 'active:bg-card')}
         disabled={disabled}
         onPress={onPress}>
         {children}
@@ -175,12 +173,12 @@ type ListGroupProps = PropsWithChildren<{
 
 export function ListGroup({ children, className }: ListGroupProps) {
   return (
-    <View className={cn('overflow-hidden rounded-xl border border-border-soft bg-card', className)}>
+    <View className={cn('overflow-hidden rounded-2xl border border-border bg-card', className)}>
       {children}
     </View>
   );
 }
 
 export function ListDivider() {
-  return <View className="ml-4 h-px bg-border-soft" />;
+  return <View className="ml-4 h-px bg-border" />;
 }

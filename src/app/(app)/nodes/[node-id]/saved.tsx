@@ -9,7 +9,7 @@ import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Screen } from '@/shared/components/ui/screen';
 
 function goHome(): void {
@@ -34,7 +34,7 @@ export default function NodeSavedScreen() {
     <Screen edges={['top', 'left', 'right', 'bottom']}>
       <StatusBar style="auto" />
       <View className="flex-1 items-center justify-center gap-6 px-3">
-        <Icon3D name="confirmacao" size={120} />
+        <GlyphTile name="confirmacao" size={120} />
         <View className="items-center gap-2">
           <Text className="text-center font-sans-extrabold text-3xl tracking-tight text-foreground">
             {t('nodes:items.saved.title')}
@@ -54,7 +54,7 @@ export default function NodeSavedScreen() {
                 source={{ uri: photo.url, cacheKey: `image-${photo.id}` }}
               />
             ) : (
-              <Icon3D name={itemIconOf(node)} size={52} />
+              <GlyphTile name={itemIconOf(node)} size={52} />
             )}
             <View className="min-w-0 flex-1">
               <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
@@ -62,7 +62,7 @@ export default function NodeSavedScreen() {
               </Text>
               {environment ? (
                 <View className="mt-1 flex-row items-center gap-1.5">
-                  <Icon3D name={environmentIconOf(environment)} size={20} />
+                  <GlyphTile name={environmentIconOf(environment)} size={20} />
                   <Text className="font-sans-semibold text-sm text-primary" numberOfLines={1}>
                     {environment.title}
                   </Text>

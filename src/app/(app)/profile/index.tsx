@@ -8,7 +8,7 @@ import { FormError } from '@/shared/components/form';
 import { Avatar } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Input } from '@/shared/components/ui/input';
 import { ListGroup, ListRow } from '@/shared/components/ui/list-row';
 import { Screen } from '@/shared/components/ui/screen';
@@ -104,7 +104,7 @@ export default function ProfileScreen() {
               className="flex-row items-center gap-3 px-3.5 py-3"
               variant="outlined"
               onPress={() => router.push('/subscription')}>
-              <Icon3D name="caixa-aberta" size={40} />
+              <GlyphTile name="caixa-aberta" size={40} />
               <View className="min-w-0 flex-1">
                 <Text className="font-sans-bold text-subhead text-foreground">
                   {isPro ? t('settings:profile.premium') : t('settings:profile.freePlan')}

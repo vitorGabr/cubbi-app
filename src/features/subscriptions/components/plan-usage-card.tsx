@@ -9,7 +9,7 @@ import {
   isUnlimited,
 } from '@/features/subscriptions/services/subscription-summary';
 import { AppIcon } from '@/shared/components/ui/app-icon';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { ProgressBar } from '@/shared/components/ui/progress-bar';
 
 const PLAN_ICON_SIZE = 40;
@@ -45,7 +45,7 @@ export function PlanUsageCard({ subscription, isPremium, onPress }: PlanUsageCar
         start={{ x: 0, y: 0 }}
         style={{ borderRadius: 20 }}>
         <View className="flex-row items-center gap-3.5 px-4 py-3.5">
-          <Icon3D name="caixa-aberta" size={PLAN_ICON_SIZE} />
+          <GlyphTile name="caixa-aberta" size={PLAN_ICON_SIZE} />
           <View className="min-w-0 flex-1">
             <Text className="font-sans-extrabold text-subhead text-white" numberOfLines={1}>
               {subscription ? title : t('subscriptions:planUsage.loading')}

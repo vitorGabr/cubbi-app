@@ -39,7 +39,7 @@ import type {
 import { FormError } from '@/shared/components/form/form-error';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Button } from '@/shared/components/ui/button';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Radio } from '@/shared/components/ui/radio';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { Sheet } from '@/shared/components/ui/sheet';
@@ -157,7 +157,7 @@ export function ReminderSheet({
       <View className="gap-6 pb-4">
         <View className="flex-row items-center gap-3.5 pt-1">
           <View className="h-13 w-13 items-center justify-center rounded-lg bg-tint-yellow">
-            <Icon3D name="bloco-de-notas" size={34} />
+            <GlyphTile name="bloco-de-notas" size={34} />
           </View>
           <View className="min-w-0 flex-1">
             <Text className="font-sans-extrabold text-2xl tracking-tight text-foreground">
@@ -226,7 +226,7 @@ export function ReminderSheet({
                   )}
                   key={option.kind}
                   onPress={() => setKind(option.kind)}>
-                  <Icon3D name={option.icon} size={30} />
+                  <GlyphTile name={option.icon} size={30} />
                   <View className="min-w-0 flex-1">
                     <Text className="font-sans-bold text-subhead text-foreground">
                       {option.label}

@@ -19,7 +19,7 @@
     "build:preview": "bunx eas build --profile preview --platform android",
     "update:staging": "bunx eas update --branch staging --message",
     "channel:list": "bunx eas channel:list",
-    "icons:optimize": "bun scripts/optimize-3d-icons.ts",
+    "art:optimize": "bun scripts/optimize-art.ts",
     "icons:native": "bun scripts/generate-native-icons.ts",
     "icons:nav": "bun scripts/generate-nav-icons.ts",
     "brand:generate": "bun scripts/generate-brand-assets.ts"

@@ -102,7 +102,7 @@ export default function SearchScreen() {
                   actionIcon="add"
                   actionLabel={t('nodes:search.createAction', { query })}
                   description={t('nodes:search.emptyDescription', { query })}
-                  icon3d="caixa-com-lupa"
+                  illustration="nada-encontrado"
                   title={t('nodes:search.emptyTitle')}
                   onAction={createFromQuery}
                 />

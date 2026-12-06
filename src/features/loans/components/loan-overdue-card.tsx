@@ -13,7 +13,7 @@ import { overdueDays } from '@/features/loans/services/loan-schedule';
 import type { Loan } from '@/features/loans/types/loan.types';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 
 type LoanOverdueCardProps = {
   loan: Loan;
@@ -45,7 +45,7 @@ export function LoanOverdueCard({
       disabled={!onPress}
       onPress={onPress}>
       <View className="flex-row items-center gap-3">
-        <Icon3D name={loanIconOf(loan)} size={44} />
+        <GlyphTile name={loanIconOf(loan)} size={44} />
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-base text-foreground" numberOfLines={1}>
             {loan.node.title}

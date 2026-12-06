@@ -15,7 +15,7 @@ import { overdueDays } from '@/features/loans/services/loan-schedule';
 import type { Loan } from '@/features/loans/types/loan.types';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { ListRow } from '@/shared/components/ui/list-row';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 import { useMountTime } from '@/shared/hooks/use-mount-time';
@@ -64,7 +64,7 @@ function ActiveLoan({ loan }: { loan: Loan }) {
   return (
     <View className="gap-3 p-4">
       <View className="flex-row items-center gap-3">
-        <Icon3D name={loanIconOf(loan)} size={32} />
+        <GlyphTile name={loanIconOf(loan)} size={32} />
         <View className="min-w-0 flex-1">
           <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
             {t('loans:node.lentTo', { name: borrowerFirstName(loan) })}

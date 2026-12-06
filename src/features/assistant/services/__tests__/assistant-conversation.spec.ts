@@ -57,7 +57,7 @@ describe('bibiPose', () => {
   });
 
   it('rests after the conversation starts', () => {
-    expect(bibiPose({ ...idle, started: true })).toBe('neutro');
+    expect(bibiPose({ ...idle, started: true })).toBe('neutra');
   });
 
   it('listens while the user types', () => {
@@ -65,12 +65,12 @@ describe('bibiPose', () => {
   });
 
   it('prefers searching over everything else', () => {
-    expect(bibiPose({ pending: true, reaction: 'achou', typing: true, started: true })).toBe(
+    expect(bibiPose({ pending: true, reaction: 'comemorando', typing: true, started: true })).toBe(
       'procurando',
     );
   });
 
   it('shows the latest reaction', () => {
-    expect(bibiPose({ ...idle, reaction: 'achou', typing: true })).toBe('achou');
+    expect(bibiPose({ ...idle, reaction: 'comemorando', typing: true })).toBe('comemorando');
   });
 });

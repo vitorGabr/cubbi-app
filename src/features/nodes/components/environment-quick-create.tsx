@@ -6,7 +6,7 @@ import { useCreateNodeMutation } from '@/features/nodes/hooks/use-create-node-mu
 import { DEFAULT_ITEM_ICON } from '@/features/nodes/services/item-icon';
 import type { Node, NodePathItem } from '@/features/nodes/types/node.types';
 import { Button } from '@/shared/components/ui/button';
-import { DEFAULT_ENVIRONMENT_ICON } from '@/shared/components/ui/icon-3d';
+import { DEFAULT_ENVIRONMENT_ICON } from '@/shared/components/ui/glyph';
 import { Input } from '@/shared/components/ui/input';
 import { getApiErrorMessage } from '@/shared/services/api-error';
 

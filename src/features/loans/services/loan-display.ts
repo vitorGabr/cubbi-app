@@ -4,12 +4,12 @@ import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { parseLoanDate, overdueDays, daysUntilDue } from '@/features/loans/services/loan-schedule';
 import type { Loan } from '@/features/loans/types/loan.types';
 import { firstNameOf } from '@/features/sharing/services/share-participants';
-import type { Icon3DName } from '@/shared/components/ui/icon-3d';
+import type { GlyphName } from '@/shared/components/ui/glyph';
 import { dateFnsLocale } from '@/shared/i18n/intl';
 import { getLocale } from '@/shared/i18n/locale-preference';
 import { t } from '@/shared/i18n/translate';
 
-export function loanIconOf(loan: Pick<Loan, 'node'>): Icon3DName {
+export function loanIconOf(loan: Pick<Loan, 'node'>): GlyphName {
   return itemIconOf(loan.node);
 }
 

@@ -22,7 +22,7 @@ import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { Button } from '@/shared/components/ui/button';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
 import { cn } from '@/shared/lib/cn';
@@ -123,7 +123,7 @@ export function ItemPhotoHero({
             className="flex-1 items-center justify-center pb-20"
             style={{ paddingTop: topInset }}>
             <View className="absolute h-44 w-44 rounded-full bg-white/40 dark:bg-white/5" />
-            <Icon3D name={icon} size={120} />
+            <GlyphTile name={icon} size={120} />
             <View className="-mt-1 h-2 w-18 rounded-full bg-foreground/10" />
           </View>
         )}
@@ -181,7 +181,7 @@ export function ItemPhotoHero({
                   accessibilityRole="button"
                   className="h-13.5 w-13.5 items-center justify-center rounded-md border-2 border-dashed border-primary bg-white/80 active:opacity-80 dark:bg-card/80"
                   onPress={onAddPhotos}>
-                  <Icon3D name="camera" size={32} />
+                  <GlyphTile name="camera" size={32} />
                   {addNeedsPremium ? (
                     <PremiumBadge />
                   ) : (
@@ -248,7 +248,7 @@ type PhotoThumbProps = {
 function PhotoThumb({ image, selected, onSelect, onDelete }: PhotoThumbProps) {
   const { t } = useTranslation(['nodes', 'common']);
   return (
-    <View className="h-13.5 w-13.5 rounded-md bg-card shadow-float">
+    <View className="h-13.5 w-13.5 rounded-md border border-border bg-card">
       <Pressable
         accessibilityLabel={selected ? t('nodes:photos.featured') : t('nodes:photos.viewPhoto')}
         accessibilityRole="button"

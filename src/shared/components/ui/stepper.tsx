@@ -51,7 +51,7 @@ export function Stepper({ value, onChange, min = 0, max = 999_999, label }: Step
               accessibilityRole="button"
               className={cn(
                 'h-8.5 w-8.5 items-center justify-center rounded-sm active:opacity-70',
-                step.raised && 'bg-card shadow-card',
+                step.raised && 'bg-segment',
                 disabled && 'opacity-40',
               )}
               disabled={disabled}

@@ -13,7 +13,7 @@ export function RequestAskEntry({ shareId }: RequestAskEntryProps) {
   return (
     <ListGroup>
       <ListRow
-        icon3d="localizacao"
+        glyph="localizacao"
         subtitle={t('ask.entrySubtitle')}
         title={t('ask.entryTitle')}
         onPress={() => router.push(`/shares/${shareId}/requests/new`)}

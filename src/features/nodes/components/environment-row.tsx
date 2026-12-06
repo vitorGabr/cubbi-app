@@ -7,7 +7,7 @@ import type { NodeListItem } from '@/features/nodes/types/node.types';
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { cn } from '@/shared/lib/cn';
 
 type EnvironmentRowProps = {
@@ -36,7 +36,7 @@ export function EnvironmentRow({
         selected ? 'border-primary bg-accent' : 'border-transparent',
       )}
       onPress={onPress}>
-      <Icon3D name={environmentIconOf(node)} size={44} />
+      <GlyphTile name={environmentIconOf(node)} size={44} />
       <View className="min-w-0 flex-1">
         <Text className="font-sans-bold text-subhead text-foreground" numberOfLines={1}>
           {node.title}

@@ -53,6 +53,16 @@ import Tag from 'lucide-react-native/icons/tag';
 import Type from 'lucide-react-native/icons/type';
 import ToggleLeft from 'lucide-react-native/icons/toggle-left';
 import Weight from 'lucide-react-native/icons/weight';
+import WifiOff from 'lucide-react-native/icons/wifi-off';
+import Mic from 'lucide-react-native/icons/mic';
+import Square from 'lucide-react-native/icons/square';
+import Users from 'lucide-react-native/icons/users';
+import UserPlus from 'lucide-react-native/icons/user-plus';
+import ArrowLeftRight from 'lucide-react-native/icons/arrow-left-right';
+import Move from 'lucide-react-native/icons/move';
+import Share2 from 'lucide-react-native/icons/share-2';
+import Crown from 'lucide-react-native/icons/crown';
+import Globe from 'lucide-react-native/icons/globe';
 import type { LucideIcon } from 'lucide-react-native';
 import { withUniwind } from 'uniwind';
 
@@ -109,7 +119,17 @@ export type AppIconName =
   | 'tag'
   | 'text'
   | 'toggle'
-  | 'weight';
+  | 'weight'
+  | 'wifi-off'
+  | 'mic'
+  | 'stop'
+  | 'users'
+  | 'user-plus'
+  | 'swap'
+  | 'move'
+  | 'share'
+  | 'crown'
+  | 'globe';
 
 type AppIconProps = {
   name: AppIconName;
@@ -172,9 +192,19 @@ const icons: Record<AppIconName, LucideIcon> = {
   text: Type,
   toggle: ToggleLeft,
   weight: Weight,
+  'wifi-off': WifiOff,
+  mic: Mic,
+  stop: Square,
+  users: Users,
+  'user-plus': UserPlus,
+  swap: ArrowLeftRight,
+  move: Move,
+  share: Share2,
+  crown: Crown,
+  globe: Globe,
 };
 
-function AppIconBase({ name, color, size = 22, strokeWidth = 2 }: AppIconProps) {
+function AppIconBase({ name, color, size = 22, strokeWidth = 1.8 }: AppIconProps) {
   const Icon = icons[name];
 
   return <Icon color={color as string} size={size} strokeWidth={strokeWidth} />;

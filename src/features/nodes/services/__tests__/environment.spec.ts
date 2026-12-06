@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
+  environmentArtOf,
   environmentIconOf,
   environmentTintOf,
   isEnvironment,
@@ -22,6 +23,12 @@ describe('ambientes na v2', () => {
   it('deriva a cor pastel do ícone', () => {
     expect(environmentTintOf({ metadata: { icon: 'cama' } })).toBe('blue');
     expect(environmentTintOf({ metadata: {} })).toBe('sand');
+  });
+
+  it('escolhe a arte do ambiente pelo ícone salvo', () => {
+    expect(environmentArtOf({ metadata: { icon: 'panela' } })).toBe('cozinha');
+    expect(environmentArtOf({ metadata: {} })).toBe('gaveta');
+    expect(environmentArtOf({ metadata: { icon: 'banheiro' } })).toBeNull();
   });
 
   it('pluraliza a contagem de itens', () => {

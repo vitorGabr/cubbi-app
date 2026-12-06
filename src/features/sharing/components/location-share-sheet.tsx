@@ -11,7 +11,7 @@ import { SheetPlaceholder } from '@/shared/components/feedback/sheet-placeholder
 import { initialsFor } from '@/shared/components/ui/avatar-utils';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Screen } from '@/shared/components/ui/screen';
 import { SheetHeader } from '@/shared/components/ui/sheet-header';
 import { Switch } from '@/shared/components/ui/switch';
@@ -46,14 +46,14 @@ export function LocationShareSheet({ nodeId, edges, onClose }: LocationShareShee
           showsVerticalScrollIndicator={false}>
           <Card>
             <View className="h-24 items-center justify-center bg-accent">
-              <Icon3D name={itemIconOf(node)} size={ITEM_ICON_SIZE} />
+              <GlyphTile name={itemIconOf(node)} size={ITEM_ICON_SIZE} />
             </View>
             <View className="gap-1 px-4 pb-3.5 pt-3">
               <Text className="font-sans-extrabold text-body text-foreground" numberOfLines={2}>
                 {node.title}
               </Text>
               <View className="flex-row items-center gap-1">
-                <Icon3D name="localizacao" size={PIN_ICON_SIZE} />
+                <GlyphTile name="localizacao" size={PIN_ICON_SIZE} />
                 <Text
                   className="min-w-0 flex-1 font-sans-semibold text-sm text-accent-foreground"
                   numberOfLines={2}>

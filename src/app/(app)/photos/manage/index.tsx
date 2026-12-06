@@ -12,7 +12,7 @@ import { parsePhotoFlowMode, usePhotoFlow } from '@/features/nodes/hooks/use-pho
 import { type DraftPhoto, makeCover, removePhoto } from '@/features/nodes/services/photo-draft';
 import { pickPhotosFromGallery } from '@/features/nodes/services/photo-gallery';
 import { Button } from '@/shared/components/ui/button';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { NativeHeader } from '@/shared/components/ui/native-header';
 import { Screen } from '@/shared/components/ui/screen';
@@ -144,7 +144,7 @@ export default function PhotoManagerRoute() {
         />
 
         <View className="mt-4 flex-row items-center gap-2.5 rounded-lg bg-inset px-3.5 py-3">
-          <Icon3D name="etiqueta" size={28} />
+          <GlyphTile name="etiqueta" size={28} />
           <Text className="min-w-0 flex-1 font-sans text-footnote leading-4.75 text-muted-foreground">
             {t('nodes:photos.manage.hint')}
           </Text>

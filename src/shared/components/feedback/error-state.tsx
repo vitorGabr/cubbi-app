@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next';
+
 import { EmptyState } from '@/shared/components/feedback/empty-state';
 import { getApiErrorMessage } from '@/shared/services/api-error';
-import { useTranslation } from 'react-i18next';
 
 type ErrorStateProps = {
   error: unknown;
@@ -14,8 +15,9 @@ export function ErrorState({ error, onRetry }: ErrorStateProps) {
     <EmptyState
       actionIcon="refresh"
       actionLabel={onRetry ? t('common:retry') : undefined}
+      actionVariant="secondary"
+      bibi="surpresa"
       description={getApiErrorMessage(error)}
-      icon3d="caixa-aberta"
       title={t('ui:errorState.title')}
       onAction={onRetry}
     />

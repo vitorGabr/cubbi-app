@@ -9,7 +9,7 @@ import {
 import type { Reminder } from '@/features/reminders/types/reminder.types';
 import { Button } from '@/shared/components/ui/button';
 import { Card } from '@/shared/components/ui/card';
-import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { GlyphTile } from '@/shared/components/ui/glyph';
 import { SectionTitle } from '@/shared/components/ui/section-title';
 
 const CARD_GAP = 12;
@@ -69,7 +69,7 @@ function RemindersEmptyCard() {
           onPress={() => router.push('/search')}
         />
       </View>
-      <Icon3D name="lembrete" size={104} />
+      <GlyphTile name="lembrete" size={104} />
     </Card>
   );
 }
