@@ -1,19 +1,16 @@
 {
   "more": {
-    "title": "Mais",
     "openProfile": "Abrir perfil",
     "defaultUserName": "Usuário",
-    "organization": "Organização",
     "myEnvironments": "Meus ambientes",
     "allItems": "Todos os itens",
-    "preferences": "Preferências",
     "reminders": "Lembretes",
     "appearance": "Aparência",
-    "support": "Suporte",
     "help": "Ajuda",
     "helpMailSubject": "Ajuda Onde Tá",
     "privacyPolicy": "Política de privacidade",
-    "insights": "Resumo da casa"
+    "insights": "Resumo da casa",
+    "premium": "Cubbi Premium"
   },
   "appearance": {
     "title": "Aparência",

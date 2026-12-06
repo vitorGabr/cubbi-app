@@ -1,10 +1,4 @@
 {
-  "home": {
-    "title": "Reminders",
-    "emptyTitle": "Nothing to remember for now",
-    "emptyBody": "Flag an item to confirm where it is, return it or not miss its expiry date.",
-    "emptyAction": "Pick an item"
-  },
   "node": {
     "title": "Reminders",
     "add": "Add reminder",
@@ -17,9 +11,6 @@
   "card": {
     "hint": "Tap to change this reminder",
     "remove": "Remove reminder"
-  },
-  "preview": {
-    "hint": "Tap to open the item"
   },
   "datePicker": {
     "title": "Pick date and time",
@@ -109,5 +100,16 @@
     "timezone": "Time zone",
     "timezoneChanged": "Saved as {{saved}}. Save to switch to this device's time zone.",
     "timezoneDetected": "Detected from this device."
+  },
+  "upcoming": {
+    "title": "Reminders",
+    "emptyTitle": "Nothing to remember for now",
+    "emptyBody": "Flag an item to confirm where it is, return it or not miss its expiry date.",
+    "emptyAction": "Create reminder",
+    "hint": "Tap to open the item",
+    "subtitle": "What's coming up for your items.",
+    "create": "New reminder",
+    "preferences": "Alert time",
+    "preferencesHint": "Choose when cubbi alerts you"
   }
 }

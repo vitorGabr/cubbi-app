@@ -24,7 +24,7 @@ const PROBLEM_KEYS = {
 export default function VoiceScreen() {
   const { t } = useTranslation('nodes');
   const voice = useVoiceCapture((prompt) => {
-    router.replace({ pathname: '/assistant', params: { prompt } });
+    router.dismissTo({ pathname: '/assistant', params: { prompt, nonce: String(Date.now()) } });
   });
 
   return (

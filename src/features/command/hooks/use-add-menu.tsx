@@ -78,5 +78,5 @@ export function useAddMenu() {
     </>
   );
 
-  return { open: () => setMenuVisible(true), sheets };
+  return { open: () => setMenuVisible(true), run: runAction, sheets };
 }

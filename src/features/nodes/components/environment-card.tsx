@@ -4,16 +4,15 @@ import { Pressable, Text, View } from 'react-native';
 import { EnvironmentPreview, NODE_PREVIEW_SIZE } from '@/features/nodes/components/node-preview';
 import {
   environmentIconOf,
-  environmentTintOf,
+  environmentRoomArtOf,
   itemCountLabel,
 } from '@/features/nodes/services/environment';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
-import { AppIcon } from '@/shared/components/ui/app-icon';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
+import { RoomArt } from '@/shared/components/ui/room-art';
 import { Spinner } from '@/shared/components/ui/spinner';
-import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
 
 type EnvironmentCardProps = {
@@ -22,8 +21,14 @@ type EnvironmentCardProps = {
   deleting?: boolean;
 };
 
+const ART_WIDTH = 110;
+const ART_HEIGHT = 62;
+const ICON_SIZE = 56;
+
 export function EnvironmentCard({ node, menu, deleting = false }: EnvironmentCardProps) {
   const { t } = useTranslation(['nodes', 'common']);
+  const roomArt = environmentRoomArtOf(node);
+
   return (
     <ContextMenu
       href={`/environments/${node.id}`}
@@ -34,27 +39,22 @@ export function EnvironmentCard({ node, menu, deleting = false }: EnvironmentCar
         accessibilityLabel={t('nodes:environments.open', { title: node.title })}
         accessibilityRole="button"
         accessibilityState={{ busy: deleting, disabled: deleting }}
-        className={cn(
-          'flex-1 gap-2 rounded-xl px-3.5 py-3 active:opacity-80',
-          tintBackgroundClass[environmentTintOf(node)],
-          deleting && 'opacity-40',
-        )}
+        className={cn('w-33 gap-2 active:opacity-70', deleting && 'opacity-40')}
         disabled={deleting}>
-        <View className="flex-row items-start justify-between">
-          <Icon3D name={environmentIconOf(node)} size={56} />
-          <View className="pt-5">
-            {deleting ? (
-              <Spinner size="sm" />
-            ) : (
-              <AppIcon colorClassName="accent-brand" name="chevron-right" size={16} />
-            )}
-          </View>
+        <View className="h-21 items-center justify-center overflow-hidden rounded-xl border border-border bg-input">
+          {deleting ? (
+            <Spinner size="sm" />
+          ) : roomArt ? (
+            <RoomArt height={ART_HEIGHT} name={roomArt} width={ART_WIDTH} />
+          ) : (
+            <Icon3D name={environmentIconOf(node)} size={ICON_SIZE} />
+          )}
         </View>
-        <View>
-          <Text className="font-sans-bold text-base leading-5 text-foreground" numberOfLines={1}>
+        <View className="gap-px">
+          <Text className="font-sans-semibold text-sm text-foreground" numberOfLines={1}>
             {node.title}
           </Text>
-          <Text className="mt-0.5 font-sans text-sm text-muted-foreground">
+          <Text className="font-sans text-xs text-muted-foreground">
             {itemCountLabel(node.childrenCount)}
           </Text>
         </View>

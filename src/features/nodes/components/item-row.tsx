@@ -15,8 +15,11 @@ import { Spinner } from '@/shared/components/ui/spinner';
 import { cn } from '@/shared/lib/cn';
 import { formatShortRelativeDate } from '@/shared/lib/date';
 
+type ItemRowVariant = 'card' | 'plain';
+
 type ItemRowProps = {
   node: NodeListItem;
+  variant?: ItemRowVariant;
   subtitle?: string;
   showDate?: boolean;
   href: Href;
@@ -24,10 +27,17 @@ type ItemRowProps = {
   deleting?: boolean;
 };
 
-const THUMBNAIL_SIZE = 40;
+const THUMBNAIL_SIZE = 48;
+const ICON_SIZE = 34;
+
+const variantClasses: Record<ItemRowVariant, string> = {
+  card: 'px-4 active:bg-secondary',
+  plain: 'rounded-lg px-2 active:bg-secondary',
+};
 
 export function ItemRow({
   node,
+  variant = 'card',
   subtitle,
   showDate = true,
   href,
@@ -46,7 +56,8 @@ export function ItemRow({
         accessibilityRole="button"
         accessibilityState={{ busy: deleting, disabled: deleting }}
         className={cn(
-          'min-h-14.5 flex-row items-center gap-3 px-4 py-2 active:bg-secondary',
+          'min-h-16 flex-row items-center gap-3.5 py-2',
+          variantClasses[variant],
           deleting && 'opacity-40',
         )}
         disabled={deleting}>
@@ -54,7 +65,7 @@ export function ItemRow({
           <AppImage
             accessibilityLabel={t('nodes:items.photoOf', { title: node.title })}
             cachePolicy="disk"
-            className="rounded-md bg-secondary"
+            className="rounded-md border border-border bg-secondary"
             contentFit="cover"
             recyclingKey={node.id}
             source={{ uri: node.thumbnailUrl, cacheKey: thumbnailCacheKey(node.thumbnailUrl) }}
@@ -62,10 +73,14 @@ export function ItemRow({
             transition={150}
           />
         ) : (
-          <Icon3D name={itemIconOf(node)} size={THUMBNAIL_SIZE} />
+          <View className="size-12 items-center justify-center rounded-md border border-border bg-input">
+            <Icon3D name={itemIconOf(node)} size={ICON_SIZE} />
+          </View>
         )}
-        <View className="min-w-0 flex-1">
-          <Text className="font-sans-bold text-subhead leading-5 text-foreground" numberOfLines={1}>
+        <View className="min-w-0 flex-1 gap-0.75">
+          <Text
+            className="font-sans-medium text-subhead leading-5 text-foreground"
+            numberOfLines={1}>
             {node.title}
           </Text>
           {subtitle ? (
@@ -81,11 +96,13 @@ export function ItemRow({
         ) : (
           <>
             {showDate ? (
-              <Text className="font-sans text-footnote text-muted-foreground">
+              <Text className="font-sans text-xs text-muted-foreground">
                 {formatShortRelativeDate(node.updatedAt)}
               </Text>
             ) : null}
-            <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
+            {variant === 'card' ? (
+              <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
+            ) : null}
           </>
         )}
       </Pressable>

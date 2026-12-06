@@ -17,7 +17,7 @@ export function ShareSection({ title, children }: ShareSectionProps) {
 
   return (
     <View className="gap-2">
-      <SectionTitle title={title} variant="overline" />
+      <SectionTitle className="mx-2" title={title} variant="overline" />
       <ListGroup>
         {rows.map((row, index) => (
           <Fragment key={index}>

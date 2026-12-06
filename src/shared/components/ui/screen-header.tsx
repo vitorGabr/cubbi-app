@@ -48,7 +48,7 @@ export function ScreenHeader({
           left={
             inline ? (
               <Text
-                className="font-sans-extrabold text-2xl tracking-tighter text-foreground"
+                className="font-sans-semibold text-2xl tracking-tight text-foreground"
                 numberOfLines={1}>
                 {title}
               </Text>
@@ -80,7 +80,7 @@ export function ScreenHeader({
           <View className="h-10 w-10" />
         )}
         <Text
-          className="mx-2 min-w-0 flex-1 text-center font-sans-bold text-xl text-foreground"
+          className="mx-2 min-w-0 flex-1 text-center font-sans-semibold text-lg text-foreground"
           numberOfLines={1}>
           {title}
         </Text>
@@ -110,8 +110,8 @@ export function ScreenHeader({
           <Text
             numberOfLines={2}
             className={cn(
-              'min-w-0 flex-1 font-sans-extrabold tracking-tighter text-foreground',
-              variant === 'plain' ? 'text-3xl leading-7.5' : 'text-4xl leading-8',
+              'min-w-0 flex-1 font-sans-semibold tracking-tight text-foreground',
+              variant === 'plain' ? 'text-3xl leading-8' : 'text-4xl leading-8.5',
             )}>
             {title}
           </Text>
@@ -132,10 +132,8 @@ function ScreenHeaderActionButton({ action }: { action: ScreenHeaderAction }) {
     return (
       <IconButton
         accessibilityLabel={action.label}
-        colorClassName="accent-primary"
         disabled={action.disabled}
         icon={action.icon}
-        variant="ghost"
         onPress={action.onPress}
       />
     );

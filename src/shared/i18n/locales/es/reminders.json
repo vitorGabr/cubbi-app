@@ -1,10 +1,4 @@
 {
-  "home": {
-    "title": "Recordatorios",
-    "emptyTitle": "Nada que recordar por ahora",
-    "emptyBody": "Marca un ítem para confirmar dónde está, devolverlo o no perder la fecha de vencimiento.",
-    "emptyAction": "Elegir un ítem"
-  },
   "node": {
     "title": "Recordatorios",
     "add": "Agregar recordatorio",
@@ -17,9 +11,6 @@
   "card": {
     "hint": "Toca para cambiar este recordatorio",
     "remove": "Quitar recordatorio"
-  },
-  "preview": {
-    "hint": "Toca para abrir el ítem"
   },
   "datePicker": {
     "title": "Elegir fecha y hora",
@@ -109,5 +100,16 @@
     "timezone": "Zona horaria",
     "timezoneChanged": "Guardada como {{saved}}. Guarda para usar la zona horaria de este dispositivo.",
     "timezoneDetected": "Detectada desde este dispositivo."
+  },
+  "upcoming": {
+    "title": "Recordatorios",
+    "emptyTitle": "Nada que recordar por ahora",
+    "emptyBody": "Marca un ítem para confirmar dónde está, devolverlo o no perder la fecha de vencimiento.",
+    "emptyAction": "Crear recordatorio",
+    "hint": "Toca para abrir el ítem",
+    "subtitle": "Lo que viene para tus objetos.",
+    "create": "Nuevo recordatorio",
+    "preferences": "Hora de los avisos",
+    "preferencesHint": "Elige cuándo cubbi te avisa"
   }
 }

@@ -1,54 +1,77 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { AppIconTile, BrandWordmark } from '@/shared/components/ui/brand-mark';
-import { NativeHeader } from '@/shared/components/ui/native-header';
-import { NavIcon } from '@/shared/components/ui/nav-icon';
-import { hasNativeHeader } from '@/shared/lib/native-header';
+import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { Avatar } from '@/shared/components/ui/avatar';
+import { IconButton } from '@/shared/components/ui/icon-button';
+import { useDayPeriod } from '@/shared/hooks/use-day-period';
+import { firstNameOf } from '@/shared/lib/greeting';
 
-const GEAR_SIZE = 34;
+type HomeHeaderProps = {
+  hasUpcomingReminders?: boolean;
+  question?: boolean;
+};
 
-export function HomeHeader() {
-  if (hasNativeHeader) {
-    return (
-      <NativeHeader
-        left={
-          <View className="flex-row items-center gap-2.5">
-            <AppIconTile transparent className="-m-1" size={40} />
-            <BrandWordmark size={28} />
-          </View>
-        }
-        right={<SettingsButton />}
-      />
-    );
-  }
+export function HomeHeader({ hasUpcomingReminders = false, question = true }: HomeHeaderProps) {
+  const { t } = useTranslation(['nodes', 'settings']);
+  const { session } = useAuthSession();
+  const fullName = session?.user.name ?? '';
+  const firstName = firstNameOf(fullName);
+  const dayPeriod = useDayPeriod();
+  const greeting = t(`nodes:home.greeting.${dayPeriod}`);
 
   return (
-    <View className="flex-row items-center justify-between py-2">
-      <View className="flex-row items-center gap-2.5">
-        <AppIconTile transparent className="-m-1.5" size={46} />
-        <BrandWordmark size={34} />
+    <View className="gap-8.5">
+      <View className="flex-row items-center justify-between">
+        <Pressable
+          accessibilityLabel={t('settings:more.openProfile')}
+          accessibilityRole="button"
+          className="active:opacity-70"
+          hitSlop={6}
+          onPress={openMore}>
+          <Avatar
+            imageUri={session?.user.image}
+            name={fullName || t('settings:more.defaultUserName')}
+            size="md"
+            variant="outline"
+          />
+        </Pressable>
+        <View>
+          <IconButton
+            accessibilityHint={hasUpcomingReminders ? t('nodes:home.remindersPending') : undefined}
+            accessibilityLabel={t('nodes:home.reminders')}
+            icon="bell"
+            onPress={openReminders}
+          />
+          {hasUpcomingReminders ? (
+            <View
+              className="absolute top-2.5 right-2.75 size-2 rounded-full bg-primary"
+              pointerEvents="none"
+            />
+          ) : null}
+        </View>
       </View>
-      <SettingsButton />
+      <View className="gap-1.5 px-2">
+        <Text className="font-sans text-subhead text-muted-foreground">
+          {firstName ? t('nodes:home.greetingWithName', { greeting, name: firstName }) : greeting}
+        </Text>
+        {question ? (
+          <Text
+            accessibilityRole="header"
+            className="font-sans-semibold text-4xl leading-8.5 tracking-tight text-foreground">
+            {t('nodes:home.question')}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
 
-function SettingsButton() {
-  const { t } = useTranslation(['nodes', 'common']);
-  return (
-    <Pressable
-      accessibilityLabel={t('nodes:home.settings')}
-      accessibilityRole="button"
-      className="active:opacity-60"
-      hitSlop={10}
-      onPress={openSettings}>
-      <NavIcon name="gear" size={GEAR_SIZE} tintColorClassName="accent-primary" />
-    </Pressable>
-  );
+function openMore(): void {
+  router.navigate('/settings');
 }
 
-function openSettings(): void {
-  router.navigate('/settings');
+function openReminders(): void {
+  router.push('/reminders');
 }

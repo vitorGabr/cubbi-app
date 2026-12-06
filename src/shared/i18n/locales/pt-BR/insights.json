@@ -2,12 +2,6 @@
   "title": "Resumo da casa",
   "subtitle": "O que vence, quanto vale e o que precisa de atenção.",
   "loading": "Montando o resumo...",
-  "summary": {
-    "title": "Resumo da casa",
-    "value": "{{value}} em itens",
-    "attention_one": "{{count}} item pede atenção",
-    "attention_other": "{{count}} itens pedem atenção"
-  },
   "value": {
     "title": "Quanto vale",
     "subtitle_one": "Soma do valor de {{count}} item",

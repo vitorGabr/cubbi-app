@@ -33,7 +33,6 @@ export default function ShareScreen() {
 
   return (
     <QueryGate
-      background="inset"
       header={<ScreenHeader title={t('title')} variant="plain" />}
       query={sharesQuery}
       waitFor={[invitesQuery]}>
@@ -85,7 +84,7 @@ function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
   }
 
   return (
-    <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
+    <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <ScrollView
         contentContainerClassName="gap-5 px-5 pb-10"

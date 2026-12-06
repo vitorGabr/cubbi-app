@@ -7,15 +7,23 @@
   "home": {
     "searchLabel": "Buscar um item",
     "searchPlaceholder": "Buscar um item...",
-    "myEnvironments": "Meus ambientes",
     "seeAll": "Ver todos",
-    "recentItems": "Itens recentes",
+    "recentItems": "Guardados há pouco",
     "noItemsTitle": "Nenhum item guardado ainda",
-    "noItemsBody": "Toque em “Adicionar” para fotografar seu primeiro item.",
+    "noItemsBody": "Toque no + da barra de baixo para guardar o primeiro item.",
     "emptyTitle": "Sua casa começa aqui",
     "emptyDescription": "Comece criando um ambiente, como Quarto ou Cozinha, e guarde seus itens nele.",
     "emptyAction": "Criar primeiro ambiente",
-    "settings": "Configurações"
+    "greeting": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite"
+    },
+    "greetingWithName": "{{greeting}}, {{name}}",
+    "question": "O que você está procurando?",
+    "environments": "Ambientes",
+    "reminders": "Lembretes",
+    "remindersPending": "Você tem lembretes chegando"
   },
   "environments": {
     "itemCount_zero": "Nenhum item",
@@ -425,18 +433,17 @@
   },
   "search": {
     "title": "Buscar",
-    "placeholder": "Buscar um item...",
     "recentTitle": "Buscas recentes",
     "clear": "Limpar",
     "searchFor": "Buscar {{term}}",
     "forget": "Remover {{term}} das buscas recentes",
-    "resultCount_zero": "{{count}} resultados",
-    "resultCount_one": "{{count}} resultado",
-    "resultCount_other": "{{count}} resultados",
+    "resultCount_zero": "Nenhum item com “{{query}}”",
+    "resultCount_one": "{{count}} item com “{{query}}”",
+    "resultCount_other": "{{count}} itens com “{{query}}”",
     "searching": "Procurando...",
-    "emptyTitle": "Nada encontrado",
-    "emptyDescription": "Nenhum item com “{{query}}”. Confira a escrita ou cadastre agora para não perder de novo.",
-    "createAction": "Cadastrar “{{query}}”",
+    "emptyTitle": "Nada com “{{query}}”",
+    "emptyDescription": "Ainda não tem nada com esse nome. A Bibi pode procurar por algo parecido, ou você guarda agora.",
+    "createAction": "Guardar “{{query}}”",
     "all": "Todos",
     "noLocation": "Sem local",
     "deviceResults": "Sem conexão: resultados do que já está salvo neste aparelho."
@@ -470,7 +477,6 @@
     "placeholder": "Buscar ou perguntar à Bibi",
     "add": "Guardar algo",
     "voice": "Buscar por voz",
-    "ask": "Perguntar à Bibi",
     "tabs": "Abas"
   },
   "addMenu": {

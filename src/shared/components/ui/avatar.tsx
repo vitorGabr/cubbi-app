@@ -6,11 +6,13 @@ import { initialsFor } from '@/shared/components/ui/avatar-utils';
 import { cn } from '@/shared/lib/cn';
 
 type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
+type AvatarVariant = 'filled' | 'outline';
 
 type AvatarProps = {
   name: string;
   imageUri?: string | null;
   size?: AvatarSize;
+  variant?: AvatarVariant;
   className?: string;
 };
 
@@ -21,6 +23,14 @@ const sizeClasses: Record<AvatarSize, string> = {
   xl: 'h-[120px] w-[120px]',
 };
 
+const variantClasses: Record<AvatarVariant, { container: string; text: string }> = {
+  filled: { container: 'bg-primary', text: 'font-sans-extrabold text-primary-foreground' },
+  outline: {
+    container: 'border border-border bg-input',
+    text: 'font-sans-semibold text-foreground',
+  },
+};
+
 const textClasses: Record<AvatarSize, string> = {
   sm: 'text-xs',
   md: 'text-base',
@@ -28,14 +38,21 @@ const textClasses: Record<AvatarSize, string> = {
   xl: 'text-[44px]',
 };
 
-export function Avatar({ name, imageUri, size = 'lg', className }: AvatarProps) {
+export function Avatar({
+  name,
+  imageUri,
+  size = 'lg',
+  variant = 'filled',
+  className,
+}: AvatarProps) {
   const { t } = useTranslation('ui');
 
   return (
     <View
       accessibilityLabel={t('avatar.label', { name })}
       className={cn(
-        'items-center justify-center overflow-hidden rounded-full bg-primary',
+        'items-center justify-center overflow-hidden rounded-full',
+        variantClasses[variant].container,
         sizeClasses[size],
         className,
       )}>
@@ -47,7 +64,7 @@ export function Avatar({ name, imageUri, size = 'lg', className }: AvatarProps) 
           source={{ uri: imageUri }}
         />
       ) : (
-        <Text className={cn('font-sans-extrabold text-primary-foreground', textClasses[size])}>
+        <Text className={cn(variantClasses[variant].text, textClasses[size])}>
           {initialsFor(name)}
         </Text>
       )}

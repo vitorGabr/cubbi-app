@@ -1,10 +1,4 @@
 {
-  "home": {
-    "title": "Lembretes",
-    "emptyTitle": "Nada pra lembrar por enquanto",
-    "emptyBody": "Marque um item pra confirmar onde ele está, devolver ou não perder a validade.",
-    "emptyAction": "Escolher um item"
-  },
   "node": {
     "title": "Lembretes",
     "add": "Adicionar lembrete",
@@ -17,9 +11,6 @@
   "card": {
     "hint": "Toque para alterar este lembrete",
     "remove": "Remover lembrete"
-  },
-  "preview": {
-    "hint": "Toque para abrir o item"
   },
   "datePicker": {
     "title": "Escolher data e hora",
@@ -109,5 +100,16 @@
     "timezone": "Fuso horário",
     "timezoneChanged": "Salvo como {{saved}}. Salve para passar a usar o fuso deste aparelho.",
     "timezoneDetected": "Detectado a partir deste aparelho."
+  },
+  "upcoming": {
+    "title": "Lembretes",
+    "emptyTitle": "Nada pra lembrar por enquanto",
+    "emptyBody": "Marque um item pra confirmar onde ele está, devolver ou não perder a validade.",
+    "emptyAction": "Criar lembrete",
+    "hint": "Toque para abrir o item",
+    "subtitle": "O que vem por aí com os seus itens.",
+    "create": "Novo lembrete",
+    "preferences": "Horário dos avisos",
+    "preferencesHint": "Escolha quando o cubbi te avisa"
   }
 }

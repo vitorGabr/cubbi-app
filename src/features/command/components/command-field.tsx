@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { AppIcon } from '@/shared/components/ui/app-icon';
+import { cn } from '@/shared/lib/cn';
 
 const ICON_STROKE = 1.9;
 
@@ -20,7 +21,7 @@ type CommandFieldActions = {
 
 function CommandFieldFrame({ children }: PropsWithChildren) {
   return (
-    <View className="h-14 flex-row items-center gap-0.5 rounded-full border border-border bg-input px-1.5">
+    <View className="min-h-14 flex-row items-end gap-0.5 rounded-3xl border border-border bg-input px-1.5 py-1.25">
       {children}
     </View>
   );
@@ -54,12 +55,23 @@ function VoiceButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-function SendButton({ label, onPress }: { label: string; onPress: () => void }) {
+type SendButtonProps = {
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+};
+
+function SendButton({ label, disabled, onPress }: SendButtonProps) {
   return (
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
-      className="mx-0.5 size-10 items-center justify-center rounded-full bg-primary active:bg-primary-strong"
+      accessibilityState={{ disabled }}
+      className={cn(
+        'm-0.5 size-10 items-center justify-center rounded-full bg-primary active:bg-primary-strong',
+        disabled && 'opacity-40',
+      )}
+      disabled={disabled}
       onPress={onPress}>
       <AppIcon
         colorClassName="accent-primary-foreground"
@@ -100,6 +112,7 @@ type CommandInputProps = CommandFieldActions &
   Omit<TextInputProps, 'className' | 'onSubmitEditing' | 'style' | 'value'> & {
     value: string;
     submitLabel: string;
+    submitDisabled?: boolean;
     onSubmit: () => void;
     inputRef?: Ref<TextInputInstance>;
   };
@@ -107,6 +120,7 @@ type CommandInputProps = CommandFieldActions &
 export function CommandInput({
   value,
   submitLabel,
+  submitDisabled = false,
   onAdd,
   onSubmit,
   onVoice,
@@ -116,13 +130,14 @@ export function CommandInput({
 }: CommandInputProps) {
   const { t } = useTranslation('nodes');
   const hasText = value.trim().length > 0;
+  const canSubmit = hasText && !submitDisabled;
 
   return (
     <CommandFieldFrame>
       <AddButton onPress={onAdd} />
       <TextInput
         accessibilityLabel={placeholder ?? t('commandBar.placeholder')}
-        className="h-full flex-1 px-1 font-sans text-base text-foreground"
+        className="max-h-28 min-h-11 flex-1 px-1 py-2.75 font-sans text-base leading-5.5 text-foreground"
         placeholder={placeholder ?? t('commandBar.placeholder')}
         placeholderTextColorClassName="accent-muted-foreground"
         ref={inputRef}
@@ -131,12 +146,12 @@ export function CommandInput({
         submitBehavior="submit"
         value={value}
         onSubmitEditing={() => {
-          if (hasText) onSubmit();
+          if (canSubmit) onSubmit();
         }}
         {...props}
       />
       {hasText ? (
-        <SendButton label={submitLabel} onPress={onSubmit} />
+        <SendButton disabled={!canSubmit} label={submitLabel} onPress={onSubmit} />
       ) : (
         <VoiceButton onPress={onVoice} />
       )}
