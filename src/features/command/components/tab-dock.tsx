@@ -1,8 +1,10 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { processColor, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
 
 import { CommandInput } from '@/features/command/components/command-field';
 import { TabRail } from '@/features/command/components/tab-rail';
@@ -24,6 +26,12 @@ export function TabDock({ onHeightChange }: TabDockProps) {
   const keyboardVisible = useKeyboardVisible();
   const addMenu = useAddMenu();
   const [text, setText] = useState('');
+  const background = useCSSVariable('--color-background') ?? '#ffffff';
+  const color = processColor(background);
+  const rgb =
+    typeof color === 'number'
+      ? `${(color >>> 16) & 255}, ${(color >>> 8) & 255}, ${color & 255}`
+      : '255, 255, 255';
   const paddingBottom = keyboardVisible
     ? KEYBOARD_BOTTOM_PADDING
     : Math.max(insets.bottom - HOME_INDICATOR_OVERLAP, MIN_BOTTOM_PADDING);
@@ -40,6 +48,12 @@ export function TabDock({ onHeightChange }: TabDockProps) {
       className="absolute inset-x-0 bottom-0"
       pointerEvents="box-none"
       onLayout={(event) => onHeightChange(event.nativeEvent.layout.height)}>
+      <LinearGradient
+        colors={[`rgba(${rgb}, 0)`, `rgba(${rgb}, 0.94)`, background]}
+        locations={[0, 0.42, 1]}
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { top: -24 }]}
+      />
       <View
         className="w-full max-w-2xl gap-2.5 self-center px-5 pt-2"
         pointerEvents="box-none"

@@ -1,25 +1,14 @@
-import { requireOptionalNativeModule } from 'expo';
 import { BlurView } from 'expo-blur';
-import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { GlassView } from 'expo-glass-effect';
 import type { PropsWithChildren } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { useUniwind, withUniwind } from 'uniwind';
 
-import { capsuleSurfaceFor } from '@/features/command/services/capsule-surface';
+import { useCapsuleSurface } from '@/features/command/hooks/use-capsule-surface';
 import { cn } from '@/shared/lib/cn';
 
 const StyledGlassView = withUniwind(GlassView);
 const StyledBlurView = withUniwind(BlurView);
-
-function hasNativeModule(name: string): boolean {
-  return Platform.OS === 'ios' && requireOptionalNativeModule(name) !== null;
-}
-
-const surface = capsuleSurfaceFor({
-  liquidGlass:
-    hasNativeModule('ExpoGlassEffect') && isLiquidGlassAvailable() && isGlassEffectAPIAvailable(),
-  blur: hasNativeModule('ExpoBlur'),
-});
 
 type GlassCapsuleProps = PropsWithChildren<{
   className?: string;
@@ -47,9 +36,29 @@ export function GlassCapsule({
 }
 
 function CapsuleSurface({ className, compact, interactive, children }: GlassCapsuleProps) {
+  const surface = useCapsuleSurface();
   const { theme } = useUniwind();
   const dark = theme === 'dark';
   const outline = compact ? 'border-command-outline' : 'border-border';
+
+  if (surface === 'glass' && compact) {
+    return (
+      <View className={cn('rounded-full', className)}>
+        <StyledGlassView
+          className="absolute inset-0 rounded-full"
+          colorScheme={dark ? 'dark' : 'light'}
+          glassEffectStyle="clear"
+          pointerEvents="none"
+          tintColor={dark ? 'rgba(38, 43, 43, 0.5)' : 'rgba(255, 255, 255, 0.5)'}
+        />
+        <View
+          className="absolute inset-0 rounded-full border border-command-outline"
+          pointerEvents="none"
+        />
+        {children}
+      </View>
+    );
+  }
 
   if (surface === 'glass') {
     return (

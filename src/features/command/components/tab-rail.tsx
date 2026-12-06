@@ -1,7 +1,8 @@
+import { GlassView } from 'expo-glass-effect';
 import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
-import { createContext, use, useCallback, useEffect, useRef } from 'react';
+import { createContext, use, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -9,8 +10,9 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { useCSSVariable } from 'uniwind';
+import { useCSSVariable, useUniwind } from 'uniwind';
 
+import { useCapsuleSurface } from '@/features/command/hooks/use-capsule-surface';
 import { APP_TABS, TAB_RAIL_METRICS, tabIndicatorOffset } from '@/features/command/services/tabs';
 import { AppIcon, type AppIconName } from '@/shared/components/ui/app-icon';
 import { haptics } from '@/shared/lib/haptics';
@@ -23,17 +25,23 @@ const MoveIndicatorContext = createContext<(index: number) => void>(() => undefi
 
 export function TabRail() {
   const { t } = useTranslation('nodes');
+  const hasNativeDockGlass = useCapsuleSurface() === 'glass';
   const reducedMotion = useReducedMotion();
   const offset = useSharedValue(0);
-  const placed = useRef(false);
+  const [placed, setPlaced] = useState(false);
+  const currentIndex = useRef<number | null>(null);
+  const { theme } = useUniwind();
+  const dark = theme === 'dark';
   const indicatorStyle = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
 
   const moveIndicator = useCallback(
     (index: number) => {
+      if (index === currentIndex.current) return;
+      const animate = currentIndex.current !== null && !reducedMotion;
+      currentIndex.current = index;
       const target = tabIndicatorOffset(index, tabWidth, gap);
-      const animate = placed.current && !reducedMotion;
       offset.set(animate ? withSpring(target, INDICATOR_SPRING) : target);
-      placed.current = true;
+      setPlaced(true);
     },
     [offset, reducedMotion],
   );
@@ -44,11 +52,13 @@ export function TabRail() {
       accessibilityRole="tablist"
       className="flex-row"
       style={{ columnGap: gap }}>
-      <Animated.View
-        className="absolute top-0.5 left-0 h-10 rounded-full bg-command-tab-selected"
-        pointerEvents="none"
-        style={[{ width: tabWidth }, indicatorStyle]}
-      />
+      {placed && !hasNativeDockGlass ? (
+        <Animated.View
+          className="absolute top-0.5 left-0 h-10 rounded-full bg-command-tab-selected"
+          pointerEvents="none"
+          style={[{ width: tabWidth }, indicatorStyle]}
+        />
+      ) : null}
       <MoveIndicatorContext value={moveIndicator}>
         {APP_TABS.map((tab, index) => (
           <TabTrigger asChild key={tab.name} name={tab.name}>
@@ -56,6 +66,21 @@ export function TabRail() {
           </TabTrigger>
         ))}
       </MoveIndicatorContext>
+      {placed && hasNativeDockGlass ? (
+        // Draw above the icons so UIKit can refract them as the lens crosses the rail.
+        <Animated.View
+          className="absolute top-0.5 left-0 z-10 h-10"
+          collapsable={false}
+          pointerEvents="none"
+          style={[{ width: tabWidth }, indicatorStyle]}>
+          <GlassView
+            colorScheme={dark ? 'dark' : 'light'}
+            glassEffectStyle="clear"
+            style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
+            tintColor={dark ? 'rgba(160, 172, 170, 0.20)' : 'rgba(150, 160, 157, 0.16)'}
+          />
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
@@ -76,7 +101,7 @@ function TabButton({
 }: TabButtonProps) {
   const moveIndicator = use(MoveIndicatorContext);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isFocused) moveIndicator(index);
   }, [index, isFocused, moveIndicator]);
 
