@@ -27,30 +27,41 @@ function CommandFieldFrame({ children }: PropsWithChildren) {
   );
 }
 
-function AddButton({ onPress }: { onPress: () => void }) {
+type FieldButtonProps = {
+  compact?: boolean;
+  onPress: () => void;
+};
+
+function AddButton({ compact = false, onPress }: FieldButtonProps) {
   const { t } = useTranslation('nodes');
 
   return (
     <Pressable
       accessibilityLabel={t('commandBar.add')}
       accessibilityRole="button"
-      className="size-11 items-center justify-center rounded-full active:bg-secondary"
+      className={cn(
+        'items-center justify-center rounded-full active:bg-secondary',
+        compact ? 'size-9' : 'size-11',
+      )}
       onPress={onPress}>
-      <AppIcon name="add" size={24} strokeWidth={ICON_STROKE} />
+      <AppIcon name="add" size={compact ? 20 : 24} strokeWidth={ICON_STROKE} />
     </Pressable>
   );
 }
 
-function VoiceButton({ onPress }: { onPress: () => void }) {
+function VoiceButton({ compact = false, onPress }: FieldButtonProps) {
   const { t } = useTranslation('nodes');
 
   return (
     <Pressable
       accessibilityLabel={t('commandBar.voice')}
       accessibilityRole="button"
-      className="size-11 items-center justify-center rounded-full active:bg-secondary"
+      className={cn(
+        'items-center justify-center rounded-full active:bg-secondary',
+        compact ? 'size-9' : 'size-11',
+      )}
       onPress={onPress}>
-      <AppIcon name="mic" size={22} strokeWidth={ICON_STROKE} />
+      <AppIcon name="mic" size={compact ? 18 : 22} strokeWidth={ICON_STROKE} />
     </Pressable>
   );
 }
@@ -87,24 +98,46 @@ type CommandLauncherProps = CommandFieldActions & {
   onOpen: () => void;
 };
 
-export function CommandLauncher({ onAdd, onOpen, onVoice }: CommandLauncherProps) {
+export function CommandLauncher(props: CommandLauncherProps) {
+  return (
+    <CommandFieldFrame>
+      <LauncherActions {...props} />
+    </CommandFieldFrame>
+  );
+}
+
+type CommandAccessoryProps = CommandLauncherProps & {
+  compact?: boolean;
+};
+
+export function CommandAccessory(props: CommandAccessoryProps) {
+  return (
+    <View className="flex-1 flex-row items-center gap-0.5 px-1.5">
+      <LauncherActions {...props} />
+    </View>
+  );
+}
+
+function LauncherActions({ compact = false, onAdd, onOpen, onVoice }: CommandAccessoryProps) {
   const { t } = useTranslation('nodes');
   const placeholder = t('commandBar.placeholder');
 
   return (
-    <CommandFieldFrame>
-      <AddButton onPress={onAdd} />
+    <>
+      <AddButton compact={compact} onPress={onAdd} />
       <Pressable
         accessibilityLabel={placeholder}
         accessibilityRole="search"
-        className="h-11 flex-1 justify-center px-1"
+        className={cn('flex-1 justify-center px-1', compact ? 'h-9' : 'h-11')}
         onPress={onOpen}>
-        <Text className="font-sans text-base text-muted-foreground" numberOfLines={1}>
+        <Text
+          className={cn('font-sans text-muted-foreground', compact ? 'text-subhead' : 'text-base')}
+          numberOfLines={1}>
           {placeholder}
         </Text>
       </Pressable>
-      <VoiceButton onPress={onVoice} />
-    </CommandFieldFrame>
+      <VoiceButton compact={compact} onPress={onVoice} />
+    </>
   );
 }
 

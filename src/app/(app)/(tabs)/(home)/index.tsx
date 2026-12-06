@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 
+import { TabSafeArea } from '@/features/command/components/tab-safe-area';
 import { EnvironmentCard } from '@/features/nodes/components/environment-card';
 import { HomeHeader } from '@/features/nodes/components/home-header';
 import { ItemRow } from '@/features/nodes/components/item-row';
@@ -171,7 +172,7 @@ function HomeStateScreen({ hasUpcomingReminders, children }: HomeStateScreenProp
     <Screen contentClassName="px-4 pt-2" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <HomeHeader hasUpcomingReminders={hasUpcomingReminders} question={false} />
-      {children}
+      <TabSafeArea>{children}</TabSafeArea>
     </Screen>
   );
 }

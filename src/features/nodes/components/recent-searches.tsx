@@ -4,10 +4,10 @@ import { Pressable, Text, View } from 'react-native';
 import type { SearchState } from '@/features/nodes/hooks/use-search';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 
-type RecentSearchesProps = Pick<
-  SearchState,
-  'clearRecent' | 'forgetSearch' | 'recent' | 'setQuery' | 'setText'
->;
+type RecentSearchesProps = Pick<SearchState, 'clearRecent' | 'forgetSearch' | 'recent'> & {
+  setQuery: (term: string) => void;
+  setText: (term: string) => void;
+};
 
 export function RecentSearches({
   clearRecent,
