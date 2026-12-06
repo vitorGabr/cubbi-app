@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  attentionCount,
   daysBetween,
   groupDeadlines,
   hasInsights,
@@ -66,13 +65,11 @@ describe('valueShare', () => {
 describe('hasInsights', () => {
   it('fica vazio sem nenhum detalhe cadastrado', () => {
     expect(hasInsights(empty)).toBe(false);
-    expect(attentionCount(empty)).toBe(0);
   });
 
-  it('conta o que pede atenção', () => {
+  it('reconhece o que pede atenção', () => {
     const insights = { ...empty, deadlines: [expired], damaged: [node] };
 
     expect(hasInsights(insights)).toBe(true);
-    expect(attentionCount(insights)).toBe(2);
   });
 });

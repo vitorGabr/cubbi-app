@@ -1,9 +1,10 @@
 {
-  "home": {
+  "list": {
     "title": "Lembretes",
     "emptyTitle": "Nada pra lembrar por enquanto",
     "emptyBody": "Marque um item pra confirmar onde ele está, devolver ou não perder a validade.",
-    "emptyAction": "Escolher um item"
+    "emptyAction": "Escolher um item",
+    "hint": "Toque para abrir o item"
   },
   "node": {
     "title": "Lembretes",
@@ -17,9 +18,6 @@
   "card": {
     "hint": "Toque para alterar este lembrete",
     "remove": "Remover lembrete"
-  },
-  "preview": {
-    "hint": "Toque para abrir o item"
   },
   "datePicker": {
     "title": "Escolher data e hora",

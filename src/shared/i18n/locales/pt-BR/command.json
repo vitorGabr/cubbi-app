@@ -1,0 +1,39 @@
+{
+  "field": {
+    "placeholder": "Buscar ou perguntar à Bibi",
+    "add": "Guardar algo",
+    "voice": "Buscar por voz",
+    "ask": "Perguntar à Bibi"
+  },
+  "tabs": {
+    "label": "Abas"
+  },
+  "add": {
+    "title": "Guardar algo",
+    "camera": "Fotografar item",
+    "gallery": "Da galeria",
+    "environment": "Novo ambiente",
+    "environmentHint": "Quarto, cozinha, garagem…",
+    "reminder": "Novo lembrete",
+    "reminderHint": "Devolver, conferir, validade",
+    "reminderPicker": "Lembrete para qual item?",
+    "loan": "Registrar empréstimo",
+    "loanHint": "Quem levou e até quando"
+  },
+  "voice": {
+    "title": "Falando com a Bibi",
+    "listening": "Estou ouvindo…",
+    "hint": "Fale o que você procura, como “onde deixei a chave reserva”.",
+    "close": "Fechar",
+    "stop": "Parar e perguntar",
+    "deniedTitle": "Microfone bloqueado",
+    "deniedDescription": "Permita o microfone e o reconhecimento de fala nos ajustes para falar com a Bibi.",
+    "openSettings": "Abrir ajustes",
+    "unavailableTitle": "Voz indisponível",
+    "unavailableDescription": "Este aparelho não oferece reconhecimento de fala agora. Você ainda pode digitar sua pergunta.",
+    "noSpeech": "Não ouvi nada. Toque no microfone para tentar de novo.",
+    "failed": "Não consegui entender. Toque no microfone para tentar de novo.",
+    "restart": "Ouvir de novo",
+    "type": "Digitar"
+  }
+}

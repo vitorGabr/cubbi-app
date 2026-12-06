@@ -1,9 +1,10 @@
 {
-  "home": {
+  "list": {
     "title": "Recordatorios",
     "emptyTitle": "Nada que recordar por ahora",
     "emptyBody": "Marca un ítem para confirmar dónde está, devolverlo o no perder la fecha de vencimiento.",
-    "emptyAction": "Elegir un ítem"
+    "emptyAction": "Elegir un ítem",
+    "hint": "Toca para abrir el ítem"
   },
   "node": {
     "title": "Recordatorios",
@@ -17,9 +18,6 @@
   "card": {
     "hint": "Toca para cambiar este recordatorio",
     "remove": "Quitar recordatorio"
-  },
-  "preview": {
-    "hint": "Toca para abrir el ítem"
   },
   "datePicker": {
     "title": "Elegir fecha y hora",

@@ -1,30 +1,33 @@
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, KeyboardAvoidingView, Platform, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   BibiBubble,
+  BibiLabel,
   ErrorBubble,
   TypingBubble,
 } from '@/features/assistant/components/assistant-bubbles';
-import { AssistantComposer } from '@/features/assistant/components/assistant-composer';
 import { AssistantHeader } from '@/features/assistant/components/assistant-header';
 import { AssistantMessageItem } from '@/features/assistant/components/assistant-message-item';
 import { AssistantSuggestions } from '@/features/assistant/components/assistant-suggestions';
 import { useAssistantChat } from '@/features/assistant/hooks/use-assistant-chat';
 import { useAssistantSuggestions } from '@/features/assistant/hooks/use-assistant-suggestions';
-import { bibiPose } from '@/features/assistant/services/assistant-conversation';
+import {
+  ASSISTANT_MESSAGE_MAX_LENGTH,
+  bibiPose,
+} from '@/features/assistant/services/assistant-conversation';
 import type {
   AssistantStatus,
   AssistantUIMessage,
 } from '@/features/assistant/types/assistant.types';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
-import { hasLiquidGlass } from '@/shared/components/ui/glass-surface';
+import { CommandDock } from '@/features/command/components/command-dock';
+import { CommandInput } from '@/features/command/components/command-field';
+import { useAddFlow } from '@/features/command/hooks/use-add-flow';
 import { Screen } from '@/shared/components/ui/screen';
-import { useKeyboardVisible } from '@/shared/hooks/use-keyboard-visible';
-import { cn } from '@/shared/lib/cn';
 
 const PROCESSING_KEYS = {
   thinking: 'assistant:status.thinking',
@@ -33,32 +36,52 @@ const PROCESSING_KEYS = {
   finished: 'assistant:status.answering',
 } as const satisfies Record<AssistantStatus, string>;
 
-const COMPOSER_GAP = 12;
-const COMPOSER_KEYBOARD_GAP = 8;
 const SCROLL_BOTTOM_THRESHOLD = 80;
 
 export default function AssistantScreen() {
   const ownerId = useAuthSession().session?.user.id;
+  const params = useLocalSearchParams<{ prompt?: string; at?: string }>();
   const [conversation, setConversation] = useState(0);
+  const [answeredPromptId, setAnsweredPromptId] = useState<string>();
+  const promptText = params.prompt?.trim() ?? '';
+  const promptId = `${params.at ?? ''}:${promptText}`;
+  const pendingPrompt =
+    promptText && promptId !== answeredPromptId ? { id: promptId, text: promptText } : undefined;
 
   return (
     <AssistantConversation
       key={`${ownerId}:${conversation}`}
+      pendingPrompt={pendingPrompt}
       onClear={() => setConversation((current) => current + 1)}
+      onPromptSent={setAnsweredPromptId}
     />
   );
 }
 
-function AssistantConversation({ onClear }: { onClear: () => void }) {
+type PendingPrompt = {
+  id: string;
+  text: string;
+};
+
+type AssistantConversationProps = {
+  pendingPrompt?: PendingPrompt;
+  onClear: () => void;
+  onPromptSent: (id: string) => void;
+};
+
+function AssistantConversation({
+  pendingPrompt,
+  onClear,
+  onPromptSent,
+}: AssistantConversationProps) {
   const { t } = useTranslation(['assistant']);
   const chat = useAssistantChat();
   const suggestions = useAssistantSuggestions();
-  const keyboardVisible = useKeyboardVisible();
-  const insets = useSafeAreaInsets();
+  const addFlow = useAddFlow();
   const [text, setText] = useState('');
-  const [composerHeight, setComposerHeight] = useState(0);
   const listRef = useRef<FlatList<AssistantUIMessage>>(null);
   const followMessages = useRef(true);
+  const sentPromptId = useRef<string>(undefined);
   const processingLabel = t(PROCESSING_KEYS[chat.processing]);
   const pose = bibiPose({
     pending: chat.pending,
@@ -68,16 +91,24 @@ function AssistantConversation({ onClear }: { onClear: () => void }) {
     started: chat.messages.length > 0,
   });
 
+  useEffect(() => {
+    if (!pendingPrompt || sentPromptId.current === pendingPrompt.id) return;
+    if (submit(pendingPrompt.text)) {
+      sentPromptId.current = pendingPrompt.id;
+      onPromptSent(pendingPrompt.id);
+    }
+  });
+
   function followLatest(): void {
     if (followMessages.current) listRef.current?.scrollToEnd({ animated: false });
   }
 
-  function submit(value: string): void {
-    if (chat.send(value)) {
-      followMessages.current = true;
-      listRef.current?.scrollToEnd({ animated: true });
-      setText('');
-    }
+  function submit(value: string): boolean {
+    if (!chat.send(value)) return false;
+    followMessages.current = true;
+    listRef.current?.scrollToEnd({ animated: true });
+    setText('');
+    return true;
   }
 
   return (
@@ -92,9 +123,7 @@ function AssistantConversation({ onClear }: { onClear: () => void }) {
           onClear={onClear}
         />
         <FlatList
-          contentContainerClassName="gap-2.5 px-4 pt-4"
-          contentContainerStyle={{ paddingBottom: composerHeight + COMPOSER_GAP }}
-          contentInsetAdjustmentBehavior="automatic"
+          contentContainerClassName="gap-5.5 px-4 pb-4 pt-6"
           data={chat.messages}
           keyboardDismissMode="interactive"
           keyboardShouldPersistTaps="handled"
@@ -104,12 +133,17 @@ function AssistantConversation({ onClear }: { onClear: () => void }) {
           showsVerticalScrollIndicator={false}
           ListFooterComponent={
             chat.showProcessing ? (
-              <TypingBubble label={processingLabel} />
+              <TypingBubble label={processingLabel} pose={pose} />
             ) : chat.failure ? (
               <ErrorBubble text={chat.failure} onRetry={chat.retry} />
             ) : undefined
           }
-          ListHeaderComponent={<BibiBubble text={t('assistant:intro')} />}
+          ListHeaderComponent={
+            <View className="gap-3">
+              <BibiLabel pose="oi" />
+              <BibiBubble text={t('assistant:intro')} />
+            </View>
+          }
           onContentSizeChange={followLatest}
           onLayout={followLatest}
           onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
@@ -118,28 +152,26 @@ function AssistantConversation({ onClear }: { onClear: () => void }) {
               SCROLL_BOTTOM_THRESHOLD;
           }}
           scrollEventThrottle={16}
-          scrollIndicatorInsets={{ bottom: composerHeight }}
         />
-        <View
-          className={cn('absolute inset-x-0 bottom-0', !hasLiquidGlass && 'bg-background')}
-          style={{
-            paddingBottom: keyboardVisible
-              ? COMPOSER_KEYBOARD_GAP
-              : Math.max(insets.bottom, COMPOSER_GAP),
-          }}
-          onLayout={(event) => setComposerHeight(event.nativeEvent.layout.height)}>
+        <CommandDock>
           <AssistantSuggestions
             disabled={chat.pending}
             suggestions={suggestions}
             onSelect={submit}
           />
-          <AssistantComposer
+          <CommandInput
             disabled={chat.pending}
+            maxLength={ASSISTANT_MESSAGE_MAX_LENGTH}
+            placeholder={t('assistant:placeholder')}
+            submitLabel={t('assistant:send')}
             value={text}
+            onAdd={addFlow.open}
             onChangeText={setText}
             onSubmit={() => submit(text)}
+            onVoice={() => router.push('/voice')}
           />
-        </View>
+        </CommandDock>
+        {addFlow.sheets}
       </Screen>
     </KeyboardAvoidingView>
   );

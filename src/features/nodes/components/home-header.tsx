@@ -1,54 +1,62 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { AppIconTile, BrandWordmark } from '@/shared/components/ui/brand-mark';
-import { NativeHeader } from '@/shared/components/ui/native-header';
-import { NavIcon } from '@/shared/components/ui/nav-icon';
-import { hasNativeHeader } from '@/shared/lib/native-header';
+import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
+import { homeGreeting } from '@/features/nodes/services/home-greeting';
+import { AppIcon } from '@/shared/components/ui/app-icon';
+import { initialsFor } from '@/shared/components/ui/avatar-utils';
 
-const GEAR_SIZE = 34;
+type HomeHeaderProps = {
+  hasReminders?: boolean;
+  showQuestion?: boolean;
+};
 
-export function HomeHeader() {
-  if (hasNativeHeader) {
-    return (
-      <NativeHeader
-        left={
-          <View className="flex-row items-center gap-2.5">
-            <AppIconTile transparent className="-m-1" size={40} />
-            <BrandWordmark size={28} />
-          </View>
-        }
-        right={<SettingsButton />}
-      />
-    );
-  }
+export function HomeHeader({ hasReminders = false, showQuestion = true }: HomeHeaderProps) {
+  const { t } = useTranslation('nodes');
+  const name = useAuthSession().session?.user.name;
 
   return (
-    <View className="flex-row items-center justify-between py-2">
-      <View className="flex-row items-center gap-2.5">
-        <AppIconTile transparent className="-m-1.5" size={46} />
-        <BrandWordmark size={34} />
+    <View className="gap-8">
+      <View className="flex-row items-center justify-between">
+        <Pressable
+          accessibilityLabel={t('home.openProfile')}
+          accessibilityRole="button"
+          className="size-11 items-center justify-center rounded-full border border-border bg-card active:bg-secondary"
+          onPress={openMore}>
+          <Text className="font-sans-semibold text-base text-foreground">
+            {initialsFor(name ?? '').slice(0, 1)}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityLabel={t('home.reminders')}
+          accessibilityRole="button"
+          className="size-11 items-center justify-center rounded-full border border-border bg-card active:bg-secondary"
+          onPress={openReminders}>
+          <AppIcon name="bell" size={22} />
+          {hasReminders ? (
+            <View className="absolute right-2.5 top-2.5 size-2 rounded-full bg-primary" />
+          ) : null}
+        </Pressable>
       </View>
-      <SettingsButton />
+      <View className="gap-1.5 px-2">
+        <Text className="font-sans text-subhead text-muted-foreground">{homeGreeting(name)}</Text>
+        {showQuestion ? (
+          <Text
+            accessibilityRole="header"
+            className="font-sans-semibold text-4xl leading-8.5 tracking-tight text-foreground">
+            {t('home.question')}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
 
-function SettingsButton() {
-  const { t } = useTranslation(['nodes', 'common']);
-  return (
-    <Pressable
-      accessibilityLabel={t('nodes:home.settings')}
-      accessibilityRole="button"
-      className="active:opacity-60"
-      hitSlop={10}
-      onPress={openSettings}>
-      <NavIcon name="gear" size={GEAR_SIZE} tintColorClassName="accent-primary" />
-    </Pressable>
-  );
+function openMore(): void {
+  router.navigate('/settings');
 }
 
-function openSettings(): void {
-  router.navigate('/settings');
+function openReminders(): void {
+  router.push('/reminders');
 }

@@ -1,0 +1,39 @@
+{
+  "field": {
+    "placeholder": "Busca o pregúntale a Bibi",
+    "add": "Guardar algo",
+    "voice": "Buscar por voz",
+    "ask": "Preguntarle a Bibi"
+  },
+  "tabs": {
+    "label": "Pestañas"
+  },
+  "add": {
+    "title": "Guardar algo",
+    "camera": "Fotografiar objeto",
+    "gallery": "Desde la galería",
+    "environment": "Nuevo espacio",
+    "environmentHint": "Dormitorio, cocina, garaje…",
+    "reminder": "Nuevo recordatorio",
+    "reminderHint": "Devolver, revisar, vencimiento",
+    "reminderPicker": "¿Recordatorio para qué objeto?",
+    "loan": "Registrar préstamo",
+    "loanHint": "Quién lo llevó y hasta cuándo"
+  },
+  "voice": {
+    "title": "Hablando con Bibi",
+    "listening": "Te estoy escuchando…",
+    "hint": "Di lo que buscas, como “dónde dejé la llave de repuesto”.",
+    "close": "Cerrar",
+    "stop": "Detener y preguntar",
+    "deniedTitle": "Micrófono bloqueado",
+    "deniedDescription": "Permite el micrófono y el reconocimiento de voz en Ajustes para hablar con Bibi.",
+    "openSettings": "Abrir Ajustes",
+    "unavailableTitle": "Voz no disponible",
+    "unavailableDescription": "Este dispositivo no puede reconocer voz ahora. Aún puedes escribir tu pregunta.",
+    "noSpeech": "No escuché nada. Toca el micrófono para intentar de nuevo.",
+    "failed": "No pude entenderte. Toca el micrófono para intentar de nuevo.",
+    "restart": "Escuchar de nuevo",
+    "type": "Escribir"
+  }
+}

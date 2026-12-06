@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import {
   isEnvironmentReference,
@@ -11,8 +10,10 @@ import type { AssistantReference } from '@/features/assistant/types/assistant.ty
 import { useNodeQuery } from '@/features/nodes/hooks/use-node-query';
 import { environmentIconOf } from '@/features/nodes/services/environment';
 import { DEFAULT_ITEM_ICON, itemIconOf } from '@/features/nodes/services/item-icon';
-import { Button } from '@/shared/components/ui/button';
+import { AppIcon } from '@/shared/components/ui/app-icon';
 import { GlyphTile, type GlyphName } from '@/shared/components/ui/glyph';
+
+const LOCATION_SEPARATOR = ' › ';
 
 type AssistantReferenceCardProps = {
   reference: AssistantReference;
@@ -22,48 +23,37 @@ export function AssistantReferenceCard({ reference }: AssistantReferenceCardProp
   const { t } = useTranslation(['assistant']);
   const environment = isEnvironmentReference(reference);
   const icon = useReferenceIcon(reference.id, environment);
-  const location = referenceLocation(reference);
+  const location = referenceLocation(reference).join(LOCATION_SEPARATOR);
 
   function open(): void {
     router.push(environment ? `/environments/${reference.id}` : `/nodes/${reference.id}`);
   }
 
   return (
-    <View className="w-[86%] gap-3 self-start rounded-2xl border border-border bg-card p-3">
-      <View className="flex-row items-center gap-3">
-        <View className="size-13 items-center justify-center rounded-lg bg-secondary">
-          <GlyphTile name={icon} size={38} />
-        </View>
-        <View className="min-w-0 flex-1 gap-1.5">
-          <Text className="font-sans-extrabold text-subhead text-foreground" numberOfLines={2}>
-            {reference.title}
-          </Text>
-          {location.length > 0 ? (
-            <View className="flex-row flex-wrap items-center gap-1">
-              {location.map((title, index) => (
-                <Fragment key={`${index}-${title}`}>
-                  {index > 0 ? (
-                    <Text className="font-sans text-xs text-muted-foreground-3">›</Text>
-                  ) : null}
-                  <View className="rounded-xs bg-accent px-2 py-0.75">
-                    <Text
-                      className="font-sans-bold text-xs text-accent-foreground"
-                      numberOfLines={1}>
-                      {title}
-                    </Text>
-                  </View>
-                </Fragment>
-              ))}
-            </View>
-          ) : null}
-        </View>
+    <Pressable
+      accessibilityHint={environment ? t('assistant:openEnvironment') : t('assistant:openItem')}
+      accessibilityLabel={location ? `${reference.title}, ${location}` : reference.title}
+      accessibilityRole="button"
+      className="flex-row items-center gap-3.5 rounded-2xl border border-border bg-card p-3 active:bg-secondary"
+      onPress={open}>
+      <GlyphTile name={icon} size={64} />
+      <View className="min-w-0 flex-1 gap-1.5">
+        <Text className="font-sans-semibold text-subhead text-foreground" numberOfLines={2}>
+          {reference.title}
+        </Text>
+        {location ? (
+          <View className="flex-row items-center gap-1.5">
+            <AppIcon colorClassName="accent-primary" name="location" size={14} strokeWidth={2} />
+            <Text
+              className="min-w-0 flex-1 font-sans text-footnote text-muted-foreground"
+              numberOfLines={1}>
+              {location}
+            </Text>
+          </View>
+        ) : null}
       </View>
-      <Button
-        label={environment ? t('assistant:openEnvironment') : t('assistant:openItem')}
-        size="sm"
-        onPress={open}
-      />
-    </View>
+      <AppIcon colorClassName="accent-muted-foreground" name="chevron-right" size={18} />
+    </Pressable>
   );
 }
 

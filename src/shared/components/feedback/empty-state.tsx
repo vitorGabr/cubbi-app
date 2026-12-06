@@ -18,6 +18,9 @@ type EmptyStateProps = EmptyStateArt & {
   actionIcon?: AppIconName;
   actionVariant?: ButtonVariant;
   onAction?: () => void;
+  secondaryActionLabel?: string;
+  onSecondaryAction?: () => void;
+  artSize?: number;
 };
 
 const ART_SIZE = 184;
@@ -32,10 +35,15 @@ export function EmptyState({
   actionIcon,
   actionVariant = 'primary',
   onAction,
+  secondaryActionLabel,
+  onSecondaryAction,
+  artSize = ART_SIZE,
 }: EmptyStateProps) {
+  const hasSecondary = Boolean(secondaryActionLabel && onSecondaryAction);
+
   return (
     <View className="flex-1 items-center justify-center gap-3.5 px-8 py-12">
-      <EmptyStateVisual bibi={bibi} icon={icon} illustration={illustration} />
+      <EmptyStateVisual bibi={bibi} icon={icon} illustration={illustration} size={artSize} />
       <Text className="mt-2 text-center font-sans-bold text-2xl leading-7.5 tracking-snug text-foreground">
         {title}
       </Text>
@@ -44,7 +52,7 @@ export function EmptyState({
       </Text>
       {actionLabel && onAction ? (
         <Button
-          className="mt-2.5 self-center"
+          className={hasSecondary ? 'mt-2.5 self-stretch' : 'mt-2.5 self-center'}
           icon={actionIcon}
           label={actionLabel}
           size={actionVariant === 'primary' ? 'lg' : 'md'}
@@ -52,16 +60,24 @@ export function EmptyState({
           onPress={onAction}
         />
       ) : null}
+      {secondaryActionLabel && onSecondaryAction ? (
+        <Button
+          className="self-stretch"
+          label={secondaryActionLabel}
+          variant="secondary"
+          onPress={onSecondaryAction}
+        />
+      ) : null}
     </View>
   );
 }
 
-function EmptyStateVisual({ illustration, bibi, icon }: EmptyStateArt) {
+function EmptyStateVisual({ illustration, bibi, icon, size }: EmptyStateArt & { size: number }) {
   if (illustration) {
-    return <Illustration name={illustration} size={ART_SIZE} />;
+    return <Illustration name={illustration} size={size} />;
   }
   if (bibi) {
-    return <BibiMascot pose={bibi} size={ART_SIZE} />;
+    return <BibiMascot pose={bibi} size={size} />;
   }
   if (icon) {
     return (

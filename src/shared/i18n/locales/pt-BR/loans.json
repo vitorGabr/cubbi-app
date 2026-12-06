@@ -52,10 +52,7 @@
     "failedTitle": "Não foi possível concluir"
   },
   "picker": {
-    "title": "Escolher item",
-    "search": "Buscar um item",
-    "recent": "Recentes",
-    "none": "Nenhum item encontrado."
+    "title": "Escolher item"
   },
   "lend": {
     "title": "Emprestar",

@@ -2,21 +2,32 @@
   "tabs": {
     "home": "Home",
     "share": "Share",
-    "add": "Add",
     "more": "More"
   },
   "home": {
     "searchLabel": "Search for an item",
     "searchPlaceholder": "Search for an item...",
-    "myEnvironments": "My spaces",
     "seeAll": "See all",
-    "recentItems": "Recent items",
+    "recentItems": "Recently stored",
     "noItemsTitle": "No items stored yet",
-    "noItemsBody": "Tap “Add” to photograph your first item.",
+    "noItemsBody": "Tap + below to photograph your first item.",
     "emptyTitle": "Your home starts here",
     "emptyDescription": "Start by creating a space, like Bedroom or Kitchen, and store your items in it.",
     "emptyAction": "Create first space",
-    "settings": "Settings"
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "greetingNamed": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "question": "What are you looking for?",
+    "environments": "Spaces",
+    "openProfile": "Open profile and settings",
+    "reminders": "Reminders"
   },
   "environments": {
     "itemCount_zero": "No items",
@@ -76,9 +87,7 @@
     },
     "picker": {
       "title": "Where is it?",
-      "confirm": "Confirm",
-      "searchPlaceholder": "Search spaces",
-      "noMatch": "No space matching “{{query}}”."
+      "confirm": "Confirm"
     }
   },
   "items": {
@@ -426,21 +435,22 @@
   },
   "search": {
     "title": "Search",
-    "placeholder": "Search for an item...",
     "recentTitle": "Recent searches",
     "clear": "Clear",
     "searchFor": "Search {{term}}",
     "forget": "Remove {{term}} from recent searches",
-    "resultCount_zero": "{{count}} results",
-    "resultCount_one": "{{count}} result",
-    "resultCount_other": "{{count}} results",
+    "resultCount_zero": "No items matching “{{query}}”",
+    "resultCount_one": "{{count}} item matching “{{query}}”",
+    "resultCount_other": "{{count}} items matching “{{query}}”",
     "searching": "Searching...",
-    "emptyTitle": "Nothing found",
-    "emptyDescription": "No item matching “{{query}}”. Check the spelling or add it now so you never lose it again.",
-    "createAction": "Add “{{query}}”",
+    "emptyTitle": "Nothing called “{{query}}”",
+    "emptyDescription": "There's nothing with that name yet. Bibi can look for something similar, or you can store it now.",
+    "createAction": "Store {{query}}",
     "all": "All",
     "noLocation": "No location",
-    "deviceResults": "Offline: results from what is already saved on this device."
+    "deviceResults": "Offline: results from what is already saved on this device.",
+    "askBibi": "Ask Bibi",
+    "askBibiHint": "“{{query}}” in plain words"
   },
   "location": {
     "loading": "Loading places...",
@@ -466,5 +476,10 @@
     "moveTitle": "Move to",
     "storeIn": "Store in {{title}}",
     "alreadyHere": "The item is already here"
+  },
+  "itemPicker": {
+    "search": "Search for an item",
+    "recent": "Recent",
+    "none": "No items found."
   }
 }

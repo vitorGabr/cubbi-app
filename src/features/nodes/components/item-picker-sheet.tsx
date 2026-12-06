@@ -16,8 +16,9 @@ import { Sheet } from '@/shared/components/ui/sheet';
 import { Spinner } from '@/shared/components/ui/spinner';
 import { useSheet } from '@/shared/hooks/use-sheet';
 
-type LoanItemPickerSheetProps = {
+type ItemPickerSheetProps = {
   visible: boolean;
+  title: string;
   onSelect: (node: NodeListItem) => void;
   onClose: () => void;
 };
@@ -26,8 +27,8 @@ const SNAP_POINTS = ['85%'];
 const SEARCH_DEBOUNCE_MS = 300;
 const RECENT_LIMIT = 20;
 
-export function LoanItemPickerSheet({ visible, onSelect, onClose }: LoanItemPickerSheetProps) {
-  const { t } = useTranslation(['loans', 'common']);
+export function ItemPickerSheet({ visible, title, onSelect, onClose }: ItemPickerSheetProps) {
+  const { t } = useTranslation(['nodes', 'common']);
   const { ref, present, dismiss, onDismiss } = useSheet();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -59,7 +60,7 @@ export function LoanItemPickerSheet({ visible, onSelect, onClose }: LoanItemPick
       ref={ref}
       scrollable
       snapPoints={SNAP_POINTS}
-      title={t('loans:picker.title')}
+      title={title}
       onDismiss={() => {
         onDismiss();
         setText('');
@@ -68,20 +69,22 @@ export function LoanItemPickerSheet({ visible, onSelect, onClose }: LoanItemPick
       }}>
       <View className="gap-3 pb-2">
         <SearchBar
-          placeholder={t('loans:picker.search')}
+          placeholder={t('nodes:itemPicker.search')}
           size="md"
           value={text}
           onChangeText={setText}
           onClear={() => setText('')}
         />
-        {searching ? null : <SectionTitle title={t('loans:picker.recent')} variant="overline" />}
+        {searching ? null : (
+          <SectionTitle title={t('nodes:itemPicker.recent')} variant="overline" />
+        )}
         {loading ? (
           <View className="items-center py-8">
             <Spinner />
           </View>
         ) : items.length === 0 ? (
           <Text className="py-6 text-center font-sans text-sm text-muted-foreground">
-            {t('loans:picker.none')}
+            {t('nodes:itemPicker.none')}
           </Text>
         ) : (
           items.map((node) => (

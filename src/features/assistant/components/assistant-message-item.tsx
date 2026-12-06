@@ -1,6 +1,10 @@
 import { View } from 'react-native';
 
-import { BibiBubble, UserBubble } from '@/features/assistant/components/assistant-bubbles';
+import {
+  BibiBubble,
+  BibiLabel,
+  UserBubble,
+} from '@/features/assistant/components/assistant-bubbles';
 import { AssistantReferenceCard } from '@/features/assistant/components/assistant-reference-card';
 import {
   messageReferences,
@@ -22,7 +26,8 @@ export function AssistantMessageItem({ message }: AssistantMessageItemProps) {
   const references = primaryReferences(messageReferences(message));
 
   return (
-    <View className="gap-2.5">
+    <View className="gap-3">
+      <BibiLabel />
       {text.length > 0 ? <BibiBubble text={text} /> : null}
       {references.map((reference) => (
         <AssistantReferenceCard key={reference.id} reference={reference} />

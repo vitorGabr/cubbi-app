@@ -7,7 +7,6 @@ import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
-import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
 import { GlyphTile } from '@/shared/components/ui/glyph';
@@ -22,9 +21,10 @@ type ItemRowProps = {
   href: Href;
   menu?: NodeMenu;
   deleting?: boolean;
+  inset?: boolean;
 };
 
-const THUMBNAIL_SIZE = 40;
+const THUMBNAIL_SIZE = 48;
 
 export function ItemRow({
   node,
@@ -33,6 +33,7 @@ export function ItemRow({
   href,
   menu,
   deleting = false,
+  inset = true,
 }: ItemRowProps) {
   const { t } = useTranslation(['nodes', 'common']);
   return (
@@ -46,7 +47,8 @@ export function ItemRow({
         accessibilityRole="button"
         accessibilityState={{ busy: deleting, disabled: deleting }}
         className={cn(
-          'min-h-14.5 flex-row items-center gap-3 px-4 py-2 active:bg-secondary',
+          'min-h-16 flex-row items-center gap-3.5 py-2 active:opacity-70',
+          inset && 'px-4',
           deleting && 'opacity-40',
         )}
         disabled={deleting}>
@@ -54,7 +56,7 @@ export function ItemRow({
           <AppImage
             accessibilityLabel={t('nodes:items.photoOf', { title: node.title })}
             cachePolicy="disk"
-            className="rounded-md bg-secondary"
+            className="rounded-md bg-placeholder"
             contentFit="cover"
             recyclingKey={node.id}
             source={{ uri: node.thumbnailUrl, cacheKey: thumbnailCacheKey(node.thumbnailUrl) }}
@@ -64,30 +66,23 @@ export function ItemRow({
         ) : (
           <GlyphTile name={itemIconOf(node)} size={THUMBNAIL_SIZE} />
         )}
-        <View className="min-w-0 flex-1">
-          <Text className="font-sans-bold text-subhead leading-5 text-foreground" numberOfLines={1}>
+        <View className="min-w-0 flex-1 gap-0.75">
+          <Text className="font-sans-medium text-subhead text-foreground" numberOfLines={1}>
             {node.title}
           </Text>
           {subtitle ? (
-            <Text
-              className="font-sans text-footnote leading-4.5 text-muted-foreground"
-              numberOfLines={1}>
+            <Text className="font-sans text-footnote text-muted-foreground" numberOfLines={1}>
               {subtitle}
             </Text>
           ) : null}
         </View>
         {deleting ? (
           <Spinner size="sm" />
-        ) : (
-          <>
-            {showDate ? (
-              <Text className="font-sans text-footnote text-muted-foreground">
-                {formatShortRelativeDate(node.updatedAt)}
-              </Text>
-            ) : null}
-            <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
-          </>
-        )}
+        ) : showDate ? (
+          <Text className="font-sans text-xs text-muted-foreground">
+            {formatShortRelativeDate(node.updatedAt)}
+          </Text>
+        ) : null}
       </Pressable>
     </ContextMenu>
   );

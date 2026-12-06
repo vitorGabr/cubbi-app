@@ -1,9 +1,5 @@
 {
   "name": "Bibi",
-  "entry": {
-    "title": "Ask Bibi",
-    "description": "She remembers where you put everything."
-  },
   "intro": "Hi! I'm Bibi, your home assistant. Ask me where anything is, or what's stored somewhere.",
   "status": {
     "searching": "Searching…",

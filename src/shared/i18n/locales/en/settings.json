@@ -3,17 +3,16 @@
     "title": "More",
     "openProfile": "Open profile",
     "defaultUserName": "User",
-    "organization": "Organization",
     "myEnvironments": "My rooms",
     "allItems": "All items",
-    "preferences": "Preferences",
     "reminders": "Reminders",
     "appearance": "Appearance",
-    "support": "Support",
     "help": "Help",
     "helpMailSubject": "cubbi help",
     "privacyPolicy": "Privacy policy",
-    "insights": "Home summary"
+    "insights": "Home summary",
+    "premium": "Cubbi Premium",
+    "reminderTime": "Reminder time"
   },
   "appearance": {
     "title": "Appearance",

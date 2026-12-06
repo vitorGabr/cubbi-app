@@ -2,21 +2,32 @@
   "tabs": {
     "home": "Início",
     "share": "Compartilhar",
-    "add": "Adicionar",
     "more": "Mais"
   },
   "home": {
     "searchLabel": "Buscar um item",
     "searchPlaceholder": "Buscar um item...",
-    "myEnvironments": "Meus ambientes",
     "seeAll": "Ver todos",
-    "recentItems": "Itens recentes",
+    "recentItems": "Guardados há pouco",
     "noItemsTitle": "Nenhum item guardado ainda",
-    "noItemsBody": "Toque em “Adicionar” para fotografar seu primeiro item.",
+    "noItemsBody": "Toque no + aqui embaixo para fotografar seu primeiro item.",
     "emptyTitle": "Sua casa começa aqui",
     "emptyDescription": "Comece criando um ambiente, como Quarto ou Cozinha, e guarde seus itens nele.",
     "emptyAction": "Criar primeiro ambiente",
-    "settings": "Configurações"
+    "greeting": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite"
+    },
+    "greetingNamed": {
+      "morning": "Bom dia, {{name}}",
+      "afternoon": "Boa tarde, {{name}}",
+      "evening": "Boa noite, {{name}}"
+    },
+    "question": "O que você está procurando?",
+    "environments": "Ambientes",
+    "openProfile": "Abrir perfil e ajustes",
+    "reminders": "Lembretes"
   },
   "environments": {
     "itemCount_zero": "Nenhum item",
@@ -76,9 +87,7 @@
     },
     "picker": {
       "title": "Onde está?",
-      "confirm": "Confirmar",
-      "searchPlaceholder": "Buscar ambiente",
-      "noMatch": "Nenhum ambiente com “{{query}}”."
+      "confirm": "Confirmar"
     }
   },
   "items": {
@@ -426,21 +435,22 @@
   },
   "search": {
     "title": "Buscar",
-    "placeholder": "Buscar um item...",
     "recentTitle": "Buscas recentes",
     "clear": "Limpar",
     "searchFor": "Buscar {{term}}",
     "forget": "Remover {{term}} das buscas recentes",
-    "resultCount_zero": "{{count}} resultados",
-    "resultCount_one": "{{count}} resultado",
-    "resultCount_other": "{{count}} resultados",
+    "resultCount_zero": "Nenhum item com “{{query}}”",
+    "resultCount_one": "{{count}} item com “{{query}}”",
+    "resultCount_other": "{{count}} itens com “{{query}}”",
     "searching": "Procurando...",
-    "emptyTitle": "Nada encontrado",
-    "emptyDescription": "Nenhum item com “{{query}}”. Confira a escrita ou cadastre agora para não perder de novo.",
-    "createAction": "Cadastrar “{{query}}”",
+    "emptyTitle": "Nada com “{{query}}”",
+    "emptyDescription": "Ainda não tem nada com esse nome. A Bibi pode procurar por algo parecido, ou você guarda agora.",
+    "createAction": "Guardar {{query}}",
     "all": "Todos",
     "noLocation": "Sem local",
-    "deviceResults": "Sem conexão: resultados do que já está salvo neste aparelho."
+    "deviceResults": "Sem conexão: resultados do que já está salvo neste aparelho.",
+    "askBibi": "Perguntar à Bibi",
+    "askBibiHint": "“{{query}}” em linguagem normal"
   },
   "location": {
     "loading": "Carregando lugares...",
@@ -466,5 +476,10 @@
     "moveTitle": "Mover para",
     "storeIn": "Guardar em {{title}}",
     "alreadyHere": "O item já está aqui"
+  },
+  "itemPicker": {
+    "search": "Buscar um item",
+    "recent": "Recentes",
+    "none": "Nenhum item encontrado."
   }
 }

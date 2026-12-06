@@ -5,6 +5,10 @@ const VERSION = '2.0.6';
 const WEB_DOMAINS = ['www.cubbi.site', 'cubbi.site'];
 const EMAIL_SIGN_IN_PATH = '/entrar';
 const INVITE_PATH_PREFIX = '/c/';
+const MICROPHONE_PERMISSION =
+  'Permita que o cubbi use o microfone para você buscar e perguntar à Bibi por voz.';
+const SPEECH_RECOGNITION_PERMISSION =
+  'Permita que o cubbi transcreva o que você fala para buscar seus itens.';
 const NATIVE_LOCALES = {
   'pt-BR': './src/shared/i18n/native/pt-BR.json',
   en: './src/shared/i18n/native/en.json',
@@ -94,7 +98,7 @@ export default (): ExpoConfig => {
           photosPermission:
             'Permita que o cubbi acesse suas fotos para registrar onde seus itens estão.',
           cameraPermission: 'Permita que o cubbi use a câmera para fotografar seus itens.',
-          microphonePermission: false,
+          microphonePermission: MICROPHONE_PERMISSION,
         },
       ],
       [
@@ -104,6 +108,13 @@ export default (): ExpoConfig => {
             'Permita que o cubbi use a câmera para fotografar onde seus itens estão.',
           recordAudioAndroid: false,
           barcodeScannerEnabled: false,
+        },
+      ],
+      [
+        'expo-speech-recognition',
+        {
+          microphonePermission: MICROPHONE_PERMISSION,
+          speechRecognitionPermission: SPEECH_RECOGNITION_PERMISSION,
         },
       ],
       ['expo-navigation-bar', { hidden: true }],

@@ -7,7 +7,7 @@ import {
   getUpcomingReminders,
 } from '@/features/reminders/services/apis';
 
-export const UPCOMING_REMINDERS_LIMIT = 5;
+export const UPCOMING_REMINDERS_LIMIT = 20;
 
 export function nodeRemindersQueryOptions(nodeId: string) {
   return queryOptions({

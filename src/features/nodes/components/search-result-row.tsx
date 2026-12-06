@@ -6,31 +6,30 @@ import { itemIconOf } from '@/features/nodes/services/item-icon';
 import { thumbnailCacheKey } from '@/features/nodes/services/node-thumbnail';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
-import { AppIcon } from '@/shared/components/ui/app-icon';
 import { AppImage } from '@/shared/components/ui/app-image';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
-import { HighlightedText } from '@/shared/components/ui/highlighted-text';
 import { GlyphTile } from '@/shared/components/ui/glyph';
+import { HighlightedText } from '@/shared/components/ui/highlighted-text';
 
-type SearchResultCardProps = {
+type SearchResultRowProps = {
   node: NodeListItem;
   highlight: string;
-
   location: string;
   onPress?: () => void;
   menu?: NodeMenu;
 };
 
-const THUMBNAIL_SIZE = 52;
+const THUMBNAIL_SIZE = 48;
 
-export function SearchResultCard({
+export function SearchResultRow({
   node,
   highlight,
   location,
   onPress,
   menu,
-}: SearchResultCardProps) {
+}: SearchResultRowProps) {
   const { t } = useTranslation(['nodes', 'common']);
+
   return (
     <ContextMenu
       href={`/nodes/${node.id}`}
@@ -41,12 +40,12 @@ export function SearchResultCard({
       <Pressable
         accessibilityLabel={t('nodes:items.open', { title: node.title })}
         accessibilityRole="button"
-        className="flex-row items-center gap-3.5 rounded-xl border border-border-soft bg-card px-3.5 py-3 active:bg-secondary">
+        className="flex-row items-center gap-3.5 py-2 active:opacity-70">
         {node.thumbnailUrl ? (
           <AppImage
             accessibilityLabel={t('nodes:items.photoOf', { title: node.title })}
             cachePolicy="disk"
-            className="rounded-md bg-secondary"
+            className="rounded-md bg-placeholder"
             contentFit="cover"
             recyclingKey={node.id}
             source={{ uri: node.thumbnailUrl, cacheKey: thumbnailCacheKey(node.thumbnailUrl) }}
@@ -54,29 +53,21 @@ export function SearchResultCard({
             transition={150}
           />
         ) : (
-          <View className="h-13 w-13 items-center justify-center rounded-md bg-secondary">
-            <GlyphTile name={itemIconOf(node)} size={40} />
-          </View>
+          <GlyphTile name={itemIconOf(node)} size={THUMBNAIL_SIZE} />
         )}
-        <View className="min-w-0 flex-1">
+        <View className="min-w-0 flex-1 gap-0.75">
           <HighlightedText
-            className="font-sans-bold text-base leading-5.25 text-foreground"
+            className="font-sans-medium text-subhead text-foreground"
             highlight={highlight}
             numberOfLines={2}
             text={node.title}
           />
           {location ? (
-            <View className="mt-1 flex-row items-center gap-1.5">
-              <GlyphTile name="localizacao" size={18} />
-              <Text
-                className="min-w-0 flex-1 font-sans-semibold text-footnote text-primary"
-                numberOfLines={1}>
-                {location}
-              </Text>
-            </View>
+            <Text className="font-sans text-footnote text-muted-foreground" numberOfLines={1}>
+              {location}
+            </Text>
           ) : null}
         </View>
-        <AppIcon colorClassName="accent-muted-foreground-3" name="chevron-right" size={16} />
       </Pressable>
     </ContextMenu>
   );

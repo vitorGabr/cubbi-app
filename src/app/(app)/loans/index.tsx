@@ -5,12 +5,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import { LoanItemPickerSheet } from '@/features/loans/components/loan-item-picker-sheet';
 import type { LoanMode } from '@/features/loans/components/loan-row';
 import { LoanTabContent } from '@/features/loans/components/loan-tab-content';
 import { loansQueryOptions } from '@/features/loans/hooks/loan.query-options';
 import { useLoanActions } from '@/features/loans/hooks/use-loan-actions';
 import { activeLoans } from '@/features/loans/services/loan-schedule';
+import { ItemPickerSheet } from '@/features/nodes/components/item-picker-sheet';
 import type { LoanList } from '@/features/loans/types/loan.types';
 import { QueryGate } from '@/shared/components/feedback/query-gate';
 import { Button } from '@/shared/components/ui/button';
@@ -80,7 +80,8 @@ function LoansContent({ loans, onRefresh }: LoansContentProps) {
         <Button icon="add" label={t('list.lend')} onPress={() => setPickerVisible(true)} />
       </View>
       {actions.sheet}
-      <LoanItemPickerSheet
+      <ItemPickerSheet
+        title={t('picker.title')}
         visible={pickerVisible}
         onClose={() => setPickerVisible(false)}
         onSelect={(node) => {

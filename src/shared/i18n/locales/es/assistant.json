@@ -1,9 +1,5 @@
 {
   "name": "Bibi",
-  "entry": {
-    "title": "Pregúntale a Bibi",
-    "description": "Ella recuerda dónde guardaste cada cosa."
-  },
   "intro": "¡Hola! Soy Bibi, tu asistente de casa. Pregúntame dónde está cualquier cosa, o qué hay guardado en algún lugar.",
   "status": {
     "searching": "Buscando…",

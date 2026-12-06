@@ -2,12 +2,6 @@
   "title": "Resumen de la casa",
   "subtitle": "Lo que vence, cuánto vale y lo que necesita atención.",
   "loading": "Armando el resumen...",
-  "summary": {
-    "title": "Resumen de la casa",
-    "value": "{{value}} en artículos",
-    "attention_one": "{{count}} artículo necesita atención",
-    "attention_other": "{{count}} artículos necesitan atención"
-  },
   "value": {
     "title": "Cuánto vale",
     "subtitle_one": "Suma del valor de {{count}} artículo",

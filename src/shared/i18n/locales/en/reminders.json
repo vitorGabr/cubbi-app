@@ -1,9 +1,10 @@
 {
-  "home": {
+  "list": {
     "title": "Reminders",
     "emptyTitle": "Nothing to remember for now",
     "emptyBody": "Flag an item to confirm where it is, return it or not miss its expiry date.",
-    "emptyAction": "Pick an item"
+    "emptyAction": "Pick an item",
+    "hint": "Tap to open the item"
   },
   "node": {
     "title": "Reminders",
@@ -17,9 +18,6 @@
   "card": {
     "hint": "Tap to change this reminder",
     "remove": "Remove reminder"
-  },
-  "preview": {
-    "hint": "Tap to open the item"
   },
   "datePicker": {
     "title": "Pick date and time",

@@ -3,18 +3,21 @@ import { Pressable, Text, View } from 'react-native';
 
 import { EnvironmentPreview, NODE_PREVIEW_SIZE } from '@/features/nodes/components/node-preview';
 import {
+  environmentArtOf,
   environmentIconOf,
-  environmentTintOf,
   itemCountLabel,
 } from '@/features/nodes/services/environment';
 import type { NodeListItem } from '@/features/nodes/types/node.types';
 import type { NodeMenu } from '@/shared/components/ui/action-sheet';
-import { AppIcon } from '@/shared/components/ui/app-icon';
+import { EnvironmentArt } from '@/shared/components/ui/art';
 import { ContextMenu } from '@/shared/components/ui/context-menu';
 import { GlyphTile } from '@/shared/components/ui/glyph';
 import { Spinner } from '@/shared/components/ui/spinner';
-import { tintBackgroundClass } from '@/shared/design/tints';
 import { cn } from '@/shared/lib/cn';
+
+export const ENVIRONMENT_CARD_WIDTH = 132;
+const ART_WIDTH = 110;
+const ART_HEIGHT = 62;
 
 type EnvironmentCardProps = {
   node: NodeListItem;
@@ -24,6 +27,8 @@ type EnvironmentCardProps = {
 
 export function EnvironmentCard({ node, menu, deleting = false }: EnvironmentCardProps) {
   const { t } = useTranslation(['nodes', 'common']);
+  const art = environmentArtOf(node);
+
   return (
     <ContextMenu
       href={`/environments/${node.id}`}
@@ -34,27 +39,26 @@ export function EnvironmentCard({ node, menu, deleting = false }: EnvironmentCar
         accessibilityLabel={t('nodes:environments.open', { title: node.title })}
         accessibilityRole="button"
         accessibilityState={{ busy: deleting, disabled: deleting }}
-        className={cn(
-          'flex-1 gap-2 rounded-xl px-3.5 py-3 active:opacity-80',
-          tintBackgroundClass[environmentTintOf(node)],
-          deleting && 'opacity-40',
-        )}
-        disabled={deleting}>
-        <View className="flex-row items-start justify-between">
-          <GlyphTile name={environmentIconOf(node)} size={56} />
-          <View className="pt-5">
-            {deleting ? (
+        className={cn('gap-2 active:opacity-80', deleting && 'opacity-40')}
+        disabled={deleting}
+        style={{ width: ENVIRONMENT_CARD_WIDTH }}>
+        <View className="h-21 items-center justify-center overflow-hidden rounded-xl border border-border bg-card">
+          {art ? (
+            <EnvironmentArt height={ART_HEIGHT} name={art} width={ART_WIDTH} />
+          ) : (
+            <GlyphTile name={environmentIconOf(node)} round size={48} />
+          )}
+          {deleting ? (
+            <View className="absolute inset-0 items-center justify-center">
               <Spinner size="sm" />
-            ) : (
-              <AppIcon colorClassName="accent-brand" name="chevron-right" size={16} />
-            )}
-          </View>
+            </View>
+          ) : null}
         </View>
-        <View>
-          <Text className="font-sans-bold text-base leading-5 text-foreground" numberOfLines={1}>
+        <View className="gap-px">
+          <Text className="font-sans-semibold text-sm text-foreground" numberOfLines={1}>
             {node.title}
           </Text>
-          <Text className="mt-0.5 font-sans text-sm text-muted-foreground">
+          <Text className="font-sans text-xs text-muted-foreground">
             {itemCountLabel(node.childrenCount)}
           </Text>
         </View>

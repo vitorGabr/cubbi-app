@@ -52,10 +52,7 @@
     "failedTitle": "No se pudo completar"
   },
   "picker": {
-    "title": "Elegir objeto",
-    "search": "Buscar un objeto",
-    "recent": "Recientes",
-    "none": "No se encontraron objetos."
+    "title": "Elegir objeto"
   },
   "lend": {
     "title": "Prestar",

@@ -48,7 +48,3 @@ export function hasInsights(insights: InventoryInsights): boolean {
     insights.damaged.length > 0
   );
 }
-
-export function attentionCount(insights: InventoryInsights): number {
-  return insights.deadlines.length + insights.outOfStock.length + insights.damaged.length;
-}

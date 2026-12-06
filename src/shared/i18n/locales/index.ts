@@ -15,6 +15,7 @@ import ptBRSharing from '@/shared/i18n/locales/pt-BR/sharing.json';
 import ptBRInvites from '@/shared/i18n/locales/pt-BR/invites.json';
 import ptBRLoans from '@/shared/i18n/locales/pt-BR/loans.json';
 import ptBRRequests from '@/shared/i18n/locales/pt-BR/requests.json';
+import ptBRCommand from '@/shared/i18n/locales/pt-BR/command.json';
 import enCommon from '@/shared/i18n/locales/en/common.json';
 import enAuth from '@/shared/i18n/locales/en/auth.json';
 import enNodes from '@/shared/i18n/locales/en/nodes.json';
@@ -32,6 +33,7 @@ import enSharing from '@/shared/i18n/locales/en/sharing.json';
 import enInvites from '@/shared/i18n/locales/en/invites.json';
 import enLoans from '@/shared/i18n/locales/en/loans.json';
 import enRequests from '@/shared/i18n/locales/en/requests.json';
+import enCommand from '@/shared/i18n/locales/en/command.json';
 import esCommon from '@/shared/i18n/locales/es/common.json';
 import esAuth from '@/shared/i18n/locales/es/auth.json';
 import esNodes from '@/shared/i18n/locales/es/nodes.json';
@@ -49,6 +51,7 @@ import esSharing from '@/shared/i18n/locales/es/sharing.json';
 import esInvites from '@/shared/i18n/locales/es/invites.json';
 import esLoans from '@/shared/i18n/locales/es/loans.json';
 import esRequests from '@/shared/i18n/locales/es/requests.json';
+import esCommand from '@/shared/i18n/locales/es/command.json';
 
 export const namespaces = [
   'common',
@@ -68,6 +71,7 @@ export const namespaces = [
   'invites',
   'loans',
   'requests',
+  'command',
 ] as const;
 
 export type Namespace = (typeof namespaces)[number];
@@ -91,6 +95,7 @@ export const resources = {
     invites: ptBRInvites,
     loans: ptBRLoans,
     requests: ptBRRequests,
+    command: ptBRCommand,
   },
   en: {
     common: enCommon,
@@ -110,6 +115,7 @@ export const resources = {
     invites: enInvites,
     loans: enLoans,
     requests: enRequests,
+    command: enCommand,
   },
   es: {
     common: esCommon,
@@ -129,5 +135,6 @@ export const resources = {
     invites: esInvites,
     loans: esLoans,
     requests: esRequests,
+    command: esCommand,
   },
 } as const;

@@ -38,6 +38,7 @@ import { usePhotoSession } from '@/features/nodes/hooks/use-photo-session';
 import { itemWizardSchema, type ItemWizardValues } from '@/features/nodes/schemas/node.schema';
 import { withItemIcon } from '@/features/nodes/services/item-icon';
 import type { PhotoCommitResult } from '@/features/nodes/services/photo-commit';
+import { photoStartOf } from '@/features/nodes/services/photo-start';
 import {
   endPhotoSession,
   getPhotoSession,
@@ -75,7 +76,8 @@ const STEP_FIELDS = {
 
 export default function CreateNodeScreen() {
   const { t } = useTranslation(['nodes', 'common']);
-  const params = useLocalSearchParams<{ parentId?: string; title?: string }>();
+  const params = useLocalSearchParams<{ parentId?: string; title?: string; start?: string }>();
+  const [photoStart, setPhotoStart] = useState(() => photoStartOf(params.start));
   // O header nativo é opaco aqui, então a tela começa abaixo dele e o KeyboardAvoidingView (que
   // mede a posição relativa ao pai) precisa descontar a altura do header.
   const headerHeight = useHeaderHeight();
@@ -217,7 +219,13 @@ export default function CreateNodeScreen() {
             showsVerticalScrollIndicator={false}>
             <Animated.View entering={FadeInRight.duration(220)} key={step}>
               {step === 'visual' ? (
-                <ItemVisualGroup fields="visual" form={form} photoSessionId={photoSessionId} />
+                <ItemVisualGroup
+                  fields="visual"
+                  form={form}
+                  photoSessionId={photoSessionId}
+                  photoStart={photoStart}
+                  onPhotoStart={() => setPhotoStart(undefined)}
+                />
               ) : null}
 
               {step === 'name' ? (

@@ -1,0 +1,39 @@
+{
+  "field": {
+    "placeholder": "Search or ask Bibi",
+    "add": "Store something",
+    "voice": "Search by voice",
+    "ask": "Ask Bibi"
+  },
+  "tabs": {
+    "label": "Tabs"
+  },
+  "add": {
+    "title": "Store something",
+    "camera": "Photograph an item",
+    "gallery": "From gallery",
+    "environment": "New space",
+    "environmentHint": "Bedroom, kitchen, garage…",
+    "reminder": "New reminder",
+    "reminderHint": "Return, check, expiry",
+    "reminderPicker": "Reminder for which item?",
+    "loan": "Record a loan",
+    "loanHint": "Who took it and until when"
+  },
+  "voice": {
+    "title": "Talking to Bibi",
+    "listening": "I'm listening…",
+    "hint": "Say what you're looking for, like “where did I leave the spare key”.",
+    "close": "Close",
+    "stop": "Stop and ask",
+    "deniedTitle": "Microphone blocked",
+    "deniedDescription": "Allow the microphone and speech recognition in Settings to talk to Bibi.",
+    "openSettings": "Open Settings",
+    "unavailableTitle": "Voice unavailable",
+    "unavailableDescription": "This device can't recognize speech right now. You can still type your question.",
+    "noSpeech": "I didn't hear anything. Tap the microphone to try again.",
+    "failed": "I couldn't understand that. Tap the microphone to try again.",
+    "restart": "Listen again",
+    "type": "Type instead"
+  }
+}

@@ -19,8 +19,9 @@ import {
 import { useCreateShare } from '@/features/sharing/hooks/use-create-share';
 import { QueryGate } from '@/shared/components/feedback/query-gate';
 import { Screen } from '@/shared/components/ui/screen';
-import { ScreenHeader } from '@/shared/components/ui/screen-header';
+import { IconButton } from '@/shared/components/ui/icon-button';
 import { SegmentedControl } from '@/shared/components/ui/segmented-control';
+import { TabHeader } from '@/shared/components/ui/tab-header';
 import { usePullToRefresh } from '@/shared/hooks/use-pull-to-refresh';
 import type { Share, ShareInvitePreview, ShareList } from '@/features/sharing/types/share.types';
 
@@ -33,8 +34,7 @@ export default function ShareScreen() {
 
   return (
     <QueryGate
-      background="inset"
-      header={<ScreenHeader title={t('title')} variant="plain" />}
+      header={<TabHeader title={t('title')} />}
       query={sharesQuery}
       waitFor={[invitesQuery]}>
       {(shares) => (
@@ -73,10 +73,10 @@ function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
       <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
         <StatusBar style="auto" />
         <ScrollView
-          contentContainerClassName="gap-5 px-5 pb-6"
+          contentContainerClassName="gap-5 px-4 pb-6 pt-2"
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}>
-          <ScreenHeader title={t('title')} variant="plain" />
+          <TabHeader title={t('title')} />
           <ShareEmptyState onCreate={create.open} onJoin={openInvites} />
         </ScrollView>
         {create.sheet}
@@ -85,10 +85,10 @@ function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
   }
 
   return (
-    <Screen background="inset" contentClassName="px-0" edges={['top', 'left', 'right']}>
+    <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <ScrollView
-        contentContainerClassName="gap-5 px-5 pb-10"
+        contentContainerClassName="gap-5 px-4 pb-8 pt-2"
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={
           <RefreshControl
@@ -99,11 +99,11 @@ function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
           />
         }
         showsVerticalScrollIndicator={false}>
-        <ScreenHeader
-          action={{ label: t('new'), icon: 'add', onPress: create.open }}
-          inline
+        <TabHeader
+          right={
+            <IconButton accessibilityLabel={t('new')} icon="user-plus" onPress={create.open} />
+          }
           title={t('title')}
-          variant="plain"
         />
         <ShareLists
           borrowedLoansCount={borrowedLoans.length}
@@ -141,6 +141,8 @@ function ShareLists({
   return (
     <>
       <SegmentedControl
+        className="ml-2"
+        fill={false}
         options={[
           { value: 'mine', label: `${t('tabs.mine')} · ${mineCount}` },
           { value: 'withMe', label: `${t('tabs.withMe')} · ${withMeCount}` },

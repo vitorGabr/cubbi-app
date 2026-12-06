@@ -52,10 +52,7 @@
     "failedTitle": "Couldn't complete"
   },
   "picker": {
-    "title": "Choose an item",
-    "search": "Search for an item",
-    "recent": "Recent",
-    "none": "No items found."
+    "title": "Choose an item"
   },
   "lend": {
     "title": "Lend",

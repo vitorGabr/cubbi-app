@@ -5,9 +5,6 @@ import { Text, View } from 'react-native';
 import { BibiMascot } from '@/shared/components/ui/art';
 import type { BibiPose } from '@/shared/components/ui/art';
 import { IconButton } from '@/shared/components/ui/icon-button';
-import { NativeHeader } from '@/shared/components/ui/native-header';
-import { cn } from '@/shared/lib/cn';
-import { hasNativeHeader } from '@/shared/lib/native-header';
 
 type AssistantHeaderProps = {
   pose: BibiPose;
@@ -18,60 +15,31 @@ type AssistantHeaderProps = {
 export function AssistantHeader({ pose, canClear, onClear }: AssistantHeaderProps) {
   const { t } = useTranslation(['assistant']);
 
-  if (hasNativeHeader) {
-    return (
-      <NativeHeader
-        actions={[
-          {
-            label: t('assistant:newChat'),
-            icon: 'new-chat',
-            disabled: !canClear,
-            onPress: onClear,
-          },
-        ]}
-        titleView={<BibiIdentity compact pose={pose} />}
-      />
-    );
-  }
-
   return (
-    <View className="h-18 flex-row items-center gap-2.5 border-b border-border-soft pl-2 pr-5">
-      <IconButton
-        accessibilityLabel={t('assistant:back')}
-        icon="back"
-        variant="ghost"
-        onPress={() => router.back()}
-      />
-      <BibiIdentity pose={pose} />
+    <View className="min-h-11 flex-row items-center justify-between px-4 pt-2">
+      <IconButton accessibilityLabel={t('assistant:back')} icon="back" onPress={goBack} />
+      <View className="flex-row items-center gap-2">
+        <View className="size-8 items-center justify-center overflow-hidden rounded-full bg-accent">
+          <BibiMascot pose={pose} size={30} />
+        </View>
+        <Text accessibilityRole="header" className="font-sans-semibold text-body text-foreground">
+          {t('assistant:name')}
+        </Text>
+      </View>
       <IconButton
         accessibilityLabel={t('assistant:newChat')}
         disabled={!canClear}
         icon="new-chat"
-        variant="ghost"
         onPress={onClear}
       />
     </View>
   );
 }
 
-type BibiIdentityProps = {
-  pose: BibiPose;
-  compact?: boolean;
-};
-
-function BibiIdentity({ pose, compact = false }: BibiIdentityProps) {
-  const { t } = useTranslation(['assistant']);
-
-  return (
-    <View className={cn('flex-row items-center', compact ? 'gap-2' : 'min-w-0 flex-1 gap-2.5')}>
-      <View
-        className={cn(
-          'items-center justify-center rounded-full bg-accent',
-          compact ? 'size-9' : 'size-15',
-        )}>
-        <BibiMascot pose={pose} size={compact ? 32 : 56} />
-      </View>
-      <Text className="font-sans-extrabold text-body text-foreground">{t('assistant:name')}</Text>
-    </View>
-  );
+function goBack(): void {
+  if (router.canGoBack()) {
+    router.back();
+  } else {
+    router.replace('/');
+  }
 }

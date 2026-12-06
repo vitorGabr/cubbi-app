@@ -2,21 +2,32 @@
   "tabs": {
     "home": "Inicio",
     "share": "Compartir",
-    "add": "Agregar",
     "more": "Más"
   },
   "home": {
     "searchLabel": "Buscar un objeto",
     "searchPlaceholder": "Buscar un objeto...",
-    "myEnvironments": "Mis espacios",
     "seeAll": "Ver todos",
-    "recentItems": "Objetos recientes",
+    "recentItems": "Guardados hace poco",
     "noItemsTitle": "Todavía no guardaste ningún objeto",
-    "noItemsBody": "Toca “Agregar” para fotografiar tu primer objeto.",
+    "noItemsBody": "Toca + abajo para fotografiar tu primer objeto.",
     "emptyTitle": "Tu casa empieza aquí",
     "emptyDescription": "Empieza creando un espacio, como Dormitorio o Cocina, y guarda tus objetos en él.",
     "emptyAction": "Crear primer espacio",
-    "settings": "Ajustes"
+    "greeting": {
+      "morning": "Buenos días",
+      "afternoon": "Buenas tardes",
+      "evening": "Buenas noches"
+    },
+    "greetingNamed": {
+      "morning": "Buenos días, {{name}}",
+      "afternoon": "Buenas tardes, {{name}}",
+      "evening": "Buenas noches, {{name}}"
+    },
+    "question": "¿Qué estás buscando?",
+    "environments": "Espacios",
+    "openProfile": "Abrir perfil y ajustes",
+    "reminders": "Recordatorios"
   },
   "environments": {
     "itemCount_zero": "Ningún objeto",
@@ -76,9 +87,7 @@
     },
     "picker": {
       "title": "¿Dónde está?",
-      "confirm": "Confirmar",
-      "searchPlaceholder": "Buscar espacio",
-      "noMatch": "Ningún espacio con “{{query}}”."
+      "confirm": "Confirmar"
     }
   },
   "items": {
@@ -431,21 +440,22 @@
   },
   "search": {
     "title": "Buscar",
-    "placeholder": "Buscar un objeto...",
     "recentTitle": "Búsquedas recientes",
     "clear": "Borrar",
     "searchFor": "Buscar {{term}}",
     "forget": "Quitar {{term}} de las búsquedas recientes",
-    "resultCount_zero": "{{count}} resultados",
-    "resultCount_one": "{{count}} resultado",
-    "resultCount_other": "{{count}} resultados",
+    "resultCount_zero": "Ningún objeto con “{{query}}”",
+    "resultCount_one": "{{count}} objeto con “{{query}}”",
+    "resultCount_other": "{{count}} objetos con “{{query}}”",
     "searching": "Buscando...",
-    "emptyTitle": "No se encontró nada",
-    "emptyDescription": "Ningún objeto con “{{query}}”. Revisa la escritura o regístralo ahora para no perderlo de nuevo.",
-    "createAction": "Registrar “{{query}}”",
+    "emptyTitle": "Nada con “{{query}}”",
+    "emptyDescription": "Todavía no hay nada con ese nombre. Bibi puede buscar algo parecido, o puedes guardarlo ahora.",
+    "createAction": "Guardar {{query}}",
     "all": "Todos",
     "noLocation": "Sin lugar",
-    "deviceResults": "Sin conexión: resultados de lo que ya está guardado en este dispositivo."
+    "deviceResults": "Sin conexión: resultados de lo que ya está guardado en este dispositivo.",
+    "askBibi": "Preguntarle a Bibi",
+    "askBibiHint": "“{{query}}” en lenguaje natural"
   },
   "location": {
     "loading": "Cargando lugares...",
@@ -471,5 +481,10 @@
     "moveTitle": "Mover a",
     "storeIn": "Guardar en {{title}}",
     "alreadyHere": "El objeto ya está aquí"
+  },
+  "itemPicker": {
+    "search": "Buscar un objeto",
+    "recent": "Recientes",
+    "none": "No se encontraron objetos."
   }
 }

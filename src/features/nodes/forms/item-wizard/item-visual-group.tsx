@@ -4,18 +4,21 @@ import { Text, View } from 'react-native';
 import { ItemIconQuickPicker } from '@/features/nodes/components/item-icon-quick-picker';
 import { ItemPhotosField } from '@/features/nodes/components/photos/item-photos-field';
 import { ITEM_VISUAL_DEFAULTS } from '@/features/nodes/forms/item-wizard/item-wizard.types';
+import type { PhotoStart } from '@/features/nodes/services/photo-start';
 import { StepHeading } from '@/features/nodes/forms/item-wizard/step-heading';
 import { withFieldGroup } from '@/shared/components/form';
 
 type ItemVisualGroupProps = {
   photoSessionId: string;
+  photoStart?: PhotoStart;
+  onPhotoStart?: () => void;
 };
 
 /** Etapa 1 · fotos ou ícone do item. */
 export const ItemVisualGroup = withFieldGroup({
   defaultValues: ITEM_VISUAL_DEFAULTS,
   props: {} as ItemVisualGroupProps,
-  render: function Render({ group, photoSessionId }) {
+  render: function Render({ group, photoSessionId, photoStart, onPhotoStart }) {
     const { t } = useTranslation(['nodes', 'common']);
 
     return (
@@ -25,7 +28,11 @@ export const ItemVisualGroup = withFieldGroup({
           title={t('nodes:itemWizard.visualStep.title')}
         />
 
-        <ItemPhotosField sessionId={photoSessionId} />
+        <ItemPhotosField
+          autoStart={photoStart}
+          sessionId={photoSessionId}
+          onAutoStart={onPhotoStart}
+        />
 
         <View className="flex-row items-center gap-3">
           <View className="h-px flex-1 bg-border" />

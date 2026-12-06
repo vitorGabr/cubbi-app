@@ -1,11 +1,15 @@
 import { getLocales } from 'expo-localization';
 
-import { type AppLocale, DEFAULT_LOCALE, matchAppLocale } from '@/shared/i18n/locale';
+import { type AppLocale, matchAppLocale } from '@/shared/i18n/locale';
+
+export function getDeviceLanguageTags(): string[] {
+  try {
+    return getLocales().map((locale) => locale.languageTag);
+  } catch {
+    return [];
+  }
+}
 
 export function getDeviceLocale(): AppLocale {
-  try {
-    return matchAppLocale(getLocales().map((locale) => locale.languageTag));
-  } catch {
-    return DEFAULT_LOCALE;
-  }
+  return matchAppLocale(getDeviceLanguageTags());
 }

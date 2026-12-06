@@ -8,6 +8,7 @@ type SegmentedControlProps<Value extends string> = {
   value: Value;
   onChange: (value: Value) => void;
   fill?: boolean;
+  className?: string;
 };
 
 export function SegmentedControl<Value extends string>({
@@ -15,11 +16,12 @@ export function SegmentedControl<Value extends string>({
   value,
   onChange,
   fill = true,
+  className,
 }: SegmentedControlProps<Value>) {
   return (
     <View
       accessibilityRole="radiogroup"
-      className={cn('flex-row gap-1.5 rounded-full bg-card p-1', !fill && 'self-start')}>
+      className={cn('flex-row gap-1.5 rounded-full bg-card p-1', !fill && 'self-start', className)}>
       {options.map((option) => {
         const selected = option.value === value;
 
