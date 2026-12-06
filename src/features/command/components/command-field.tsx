@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { type Ref, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, type TextInputInstance, type TextInputProps } from 'react-native';
 
@@ -72,6 +72,7 @@ function SendButton({ label, disabled, onPress }: SendButtonProps) {
 type CommandInputProps = CommandFieldActions &
   Omit<TextInputProps, 'className' | 'onSubmitEditing' | 'style' | 'value'> & {
     value: string;
+    compact?: boolean;
     submitLabel: string;
     submitDisabled?: boolean;
     onSubmit: () => void;
@@ -80,6 +81,7 @@ type CommandInputProps = CommandFieldActions &
 
 export function CommandInput({
   value,
+  compact = false,
   submitLabel,
   submitDisabled = false,
   onAdd,
@@ -87,25 +89,45 @@ export function CommandInput({
   onVoice,
   inputRef,
   placeholder,
+  onFocus,
+  onBlur,
   ...props
 }: CommandInputProps) {
   const { t } = useTranslation('nodes');
+  const [focused, setFocused] = useState(false);
   const hasText = value.trim().length > 0;
+  const centerPlaceholder = compact && !focused && value.length === 0;
   const canSubmit = hasText && !submitDisabled;
 
   return (
-    <GlassCapsule interactive className="min-h-14 flex-row items-end gap-0.5 px-1.5 py-1.25">
+    <GlassCapsule
+      compact={compact}
+      interactive
+      className={cn('flex-row items-end gap-0.5 px-1.5', compact ? 'py-px' : 'min-h-14 py-1.25')}>
       <AddButton onPress={onAdd} />
       <TextInput
         accessibilityLabel={placeholder ?? t('commandBar.placeholder')}
-        className="max-h-28 min-h-11 flex-1 px-1 py-2.75 font-sans text-base leading-5.5 text-foreground"
+        className={cn(
+          'max-h-28 min-h-11 flex-1 px-1 py-2.75 font-sans text-base leading-5.5 text-foreground',
+          centerPlaceholder && 'text-center',
+        )}
         placeholder={placeholder ?? t('commandBar.placeholder')}
-        placeholderTextColorClassName="accent-muted-foreground"
+        placeholderTextColorClassName={
+          compact ? 'accent-command-inactive' : 'accent-muted-foreground'
+        }
         ref={inputRef}
         returnKeyType="send"
         selectionColorClassName="accent-primary"
         submitBehavior="submit"
         value={value}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
         onSubmitEditing={() => {
           if (canSubmit) onSubmit();
         }}

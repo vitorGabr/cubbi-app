@@ -12,6 +12,8 @@
   --font-sans-bold: 'PlusJakartaSans_700Bold';
   --font-sans-extrabold: 'PlusJakartaSans_800ExtraBold';
 
+  --shadow-command: 0 2px 10px rgba(0, 0, 0, 0.07);
+
   --radius-sheet: 28px;
   --radius-panel: 22px;
 
@@ -97,6 +99,11 @@
       --color-accent: #e8f2ef;
       --color-accent-foreground: #0a4a44;
       --color-accent-border: #0a4a44;
+
+      --color-command-tab-selected: #ededed;
+      --color-command-inactive: #6b6b6b;
+      --color-command-surface: #f7f7f7;
+      --color-command-outline: #dedede;
 
       --color-pill: #e8f2ef;
       --color-pill-foreground: #0a4a44;
@@ -205,6 +212,11 @@
       --color-accent: #16302b;
       --color-accent-foreground: #4fc4b1;
       --color-accent-border: #4fc4b1;
+
+      --color-command-tab-selected: #212121;
+      --color-command-inactive: #a1a1a1;
+      --color-command-surface: #1c1c1c;
+      --color-command-outline: #373737;
 
       --color-pill: #1f2826;
       --color-pill-foreground: #f3f5f4;

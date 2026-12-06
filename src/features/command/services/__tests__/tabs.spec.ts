@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { APP_TABS, tabIndicatorOffset } from '@/features/command/services/tabs';
+import { APP_TABS, TAB_RAIL_METRICS, tabIndicatorOffset } from '@/features/command/services/tabs';
 
 describe('abas da barra inferior', () => {
   it('mantém Início, Compartilhar e Mais nessa ordem', () => {
@@ -15,16 +15,21 @@ describe('abas da barra inferior', () => {
 });
 
 describe('pílula da aba ativa', () => {
+  const { tabWidth, tabHeight, gap } = TAB_RAIL_METRICS;
+
+  it('mantém a altura de toque mesmo com uma pílula visual menor', () => {
+    expect(tabHeight).toBeGreaterThanOrEqual(44);
+  });
   it('fica sob a primeira aba no início', () => {
-    expect(tabIndicatorOffset(0, 76, 4)).toBe(0);
+    expect(tabIndicatorOffset(0, tabWidth, gap)).toBe(0);
   });
 
   it('anda uma aba mais o espaço entre elas', () => {
-    expect(tabIndicatorOffset(1, 76, 4)).toBe(80);
-    expect(tabIndicatorOffset(2, 76, 4)).toBe(160);
+    expect(tabIndicatorOffset(1, tabWidth, gap)).toBe(86);
+    expect(tabIndicatorOffset(2, tabWidth, gap)).toBe(172);
   });
 
-  it('não sai da cápsula com índice inválido', () => {
-    expect(tabIndicatorOffset(-1, 76, 4)).toBe(0);
+  it('não sai da fileira com índice inválido', () => {
+    expect(tabIndicatorOffset(-1, tabWidth, gap)).toBe(0);
   });
 });

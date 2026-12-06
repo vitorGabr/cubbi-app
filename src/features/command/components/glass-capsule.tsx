@@ -23,22 +23,33 @@ const surface = capsuleSurfaceFor({
 
 type GlassCapsuleProps = PropsWithChildren<{
   className?: string;
+  compact?: boolean;
   interactive?: boolean;
 }>;
 
-export function GlassCapsule({ className, interactive = false, children }: GlassCapsuleProps) {
+export function GlassCapsule({
+  className,
+  compact = false,
+  interactive = false,
+  children,
+}: GlassCapsuleProps) {
   return (
-    <View className="rounded-3xl shadow-float dark:shadow-float-dark">
-      <CapsuleSurface className={className} interactive={interactive}>
+    <View
+      className={cn(
+        'rounded-3xl',
+        compact ? 'shadow-command dark:shadow-none' : 'shadow-float dark:shadow-float-dark',
+      )}>
+      <CapsuleSurface className={className} compact={compact} interactive={interactive}>
         {children}
       </CapsuleSurface>
     </View>
   );
 }
 
-function CapsuleSurface({ className, interactive, children }: GlassCapsuleProps) {
+function CapsuleSurface({ className, compact, interactive, children }: GlassCapsuleProps) {
   const { theme } = useUniwind();
   const dark = theme === 'dark';
+  const outline = compact ? 'border-command-outline' : 'border-border';
 
   if (surface === 'glass') {
     return (
@@ -54,7 +65,7 @@ function CapsuleSurface({ className, interactive, children }: GlassCapsuleProps)
 
   if (surface === 'blur') {
     return (
-      <View className={cn('overflow-hidden rounded-3xl border border-border', className)}>
+      <View className={cn('overflow-hidden rounded-3xl border', outline, className)}>
         <StyledBlurView
           className="absolute inset-0"
           intensity={80}
@@ -66,6 +77,14 @@ function CapsuleSurface({ className, interactive, children }: GlassCapsuleProps)
   }
 
   return (
-    <View className={cn('rounded-3xl border border-border bg-card', className)}>{children}</View>
+    <View
+      className={cn(
+        'rounded-3xl border',
+        outline,
+        compact ? 'bg-command-surface' : 'bg-card',
+        className,
+      )}>
+      {children}
+    </View>
   );
 }

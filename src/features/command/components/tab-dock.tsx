@@ -41,10 +41,11 @@ export function TabDock({ onHeightChange }: TabDockProps) {
       pointerEvents="box-none"
       onLayout={(event) => onHeightChange(event.nativeEvent.layout.height)}>
       <View
-        className="w-full max-w-2xl gap-3 self-center px-4 pt-2"
+        className="w-full max-w-2xl gap-2.5 self-center px-5 pt-2"
         pointerEvents="box-none"
         style={{ paddingBottom }}>
         <CommandInput
+          compact
           maxLength={SEARCH_QUERY_MAX_LENGTH}
           submitLabel={t('search.title')}
           value={text}
