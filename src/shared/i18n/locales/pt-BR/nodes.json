@@ -2,7 +2,6 @@
   "tabs": {
     "home": "Início",
     "share": "Compartilhar",
-    "add": "Adicionar",
     "more": "Mais"
   },
   "home": {
@@ -466,5 +465,42 @@
     "moveTitle": "Mover para",
     "storeIn": "Guardar em {{title}}",
     "alreadyHere": "O item já está aqui"
+  },
+  "commandBar": {
+    "placeholder": "Buscar ou perguntar à Bibi",
+    "add": "Guardar algo",
+    "voice": "Buscar por voz",
+    "ask": "Perguntar à Bibi",
+    "tabs": "Abas"
+  },
+  "addMenu": {
+    "title": "Guardar algo",
+    "camera": "Fotografar item",
+    "gallery": "Da galeria",
+    "environment": "Novo ambiente",
+    "environmentHint": "Quarto, cozinha, garagem…",
+    "reminder": "Novo lembrete",
+    "reminderHint": "Devolver, conferir, validade",
+    "loan": "Registrar empréstimo",
+    "loanHint": "Quem levou e até quando",
+    "reminderPicker": "Lembrete para qual item?",
+    "loanPicker": "Emprestar qual item?"
+  },
+  "voice": {
+    "starting": "Preparando o microfone…",
+    "listening": "Estou ouvindo…",
+    "hint": "Fale o nome do item ou faça uma pergunta",
+    "stop": "Parar e enviar",
+    "close": "Fechar",
+    "retry": "Tentar de novo",
+    "openSettings": "Abrir ajustes",
+    "silentTitle": "Não ouvi nada",
+    "silentBody": "Fale perto do celular e tente de novo.",
+    "deniedTitle": "Sem acesso ao microfone",
+    "deniedBody": "Libere o microfone e o reconhecimento de fala nos ajustes para buscar por voz.",
+    "unavailableTitle": "Busca por voz indisponível",
+    "unavailableBody": "Este aparelho não reconhece fala no idioma do app agora.",
+    "failedTitle": "Não deu para ouvir",
+    "failedBody": "O reconhecimento de voz falhou. Tente de novo."
   }
 }

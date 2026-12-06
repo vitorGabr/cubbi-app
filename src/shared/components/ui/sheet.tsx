@@ -36,15 +36,15 @@ type SheetProps = PropsWithChildren<{
 }>;
 
 function Backdrop(props: BottomSheetBackdropProps) {
-  const foregroundColor = useCSSVariable('--color-foreground') as string;
+  const backdropColor = useCSSVariable('--color-backdrop') as string;
   return (
     <BottomSheetBackdrop
       {...props}
       appearsOnIndex={0}
       disappearsOnIndex={-1}
-      opacity={0.55}
+      opacity={1}
       pressBehavior="close"
-      style={[props.style, { backgroundColor: foregroundColor }]}
+      style={[props.style, { backgroundColor: backdropColor }]}
     />
   );
 }
@@ -74,7 +74,7 @@ export function Sheet({
     [borderStrongColor],
   );
   const backgroundStyle = useMemo(
-    () => ({ backgroundColor: cardColor, borderRadius: 28 }),
+    () => ({ backgroundColor: cardColor, borderRadius: 32 }),
     [cardColor],
   );
 
@@ -172,7 +172,7 @@ function SheetHeader({
   if (!title) return null;
   return (
     <View className="flex-row items-center justify-between px-5 pb-3 pt-1">
-      <Text className="font-sans-extrabold text-xl text-foreground">{title}</Text>
+      <Text className="font-sans-semibold text-body text-foreground">{title}</Text>
       {actionLabel ? (
         <Pressable accessibilityRole="button" hitSlop={8} onPress={onAction}>
           <Text className="font-sans-semibold text-subhead text-primary">{actionLabel}</Text>

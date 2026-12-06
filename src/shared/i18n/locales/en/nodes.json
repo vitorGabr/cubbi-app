@@ -2,7 +2,6 @@
   "tabs": {
     "home": "Home",
     "share": "Share",
-    "add": "Add",
     "more": "More"
   },
   "home": {
@@ -466,5 +465,42 @@
     "moveTitle": "Move to",
     "storeIn": "Store in {{title}}",
     "alreadyHere": "The item is already here"
+  },
+  "commandBar": {
+    "placeholder": "Search or ask Bibi",
+    "add": "Store something",
+    "voice": "Search by voice",
+    "ask": "Ask Bibi",
+    "tabs": "Tabs"
+  },
+  "addMenu": {
+    "title": "Store something",
+    "camera": "Photograph item",
+    "gallery": "From gallery",
+    "environment": "New space",
+    "environmentHint": "Bedroom, kitchen, garage…",
+    "reminder": "New reminder",
+    "reminderHint": "Return, check, expiry",
+    "loan": "Log a loan",
+    "loanHint": "Who took it and until when",
+    "reminderPicker": "Reminder for which item?",
+    "loanPicker": "Lend which item?"
+  },
+  "voice": {
+    "starting": "Getting the microphone ready…",
+    "listening": "I'm listening…",
+    "hint": "Say the item name or ask a question",
+    "stop": "Stop and send",
+    "close": "Close",
+    "retry": "Try again",
+    "openSettings": "Open settings",
+    "silentTitle": "I didn't hear anything",
+    "silentBody": "Speak close to the phone and try again.",
+    "deniedTitle": "No microphone access",
+    "deniedBody": "Allow microphone and speech recognition in settings to search by voice.",
+    "unavailableTitle": "Voice search unavailable",
+    "unavailableBody": "This device can't recognize speech in the app's language right now.",
+    "failedTitle": "Couldn't listen",
+    "failedBody": "Speech recognition failed. Try again."
   }
 }

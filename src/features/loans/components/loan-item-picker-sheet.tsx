@@ -18,6 +18,7 @@ import { useSheet } from '@/shared/hooks/use-sheet';
 
 type LoanItemPickerSheetProps = {
   visible: boolean;
+  title?: string;
   onSelect: (node: NodeListItem) => void;
   onClose: () => void;
 };
@@ -26,7 +27,12 @@ const SNAP_POINTS = ['85%'];
 const SEARCH_DEBOUNCE_MS = 300;
 const RECENT_LIMIT = 20;
 
-export function LoanItemPickerSheet({ visible, onSelect, onClose }: LoanItemPickerSheetProps) {
+export function LoanItemPickerSheet({
+  visible,
+  title,
+  onSelect,
+  onClose,
+}: LoanItemPickerSheetProps) {
   const { t } = useTranslation(['loans', 'common']);
   const { ref, present, dismiss, onDismiss } = useSheet();
   const [text, setText] = useState('');
@@ -59,7 +65,7 @@ export function LoanItemPickerSheet({ visible, onSelect, onClose }: LoanItemPick
       ref={ref}
       scrollable
       snapPoints={SNAP_POINTS}
-      title={t('loans:picker.title')}
+      title={title ?? t('loans:picker.title')}
       onDismiss={() => {
         onDismiss();
         setText('');

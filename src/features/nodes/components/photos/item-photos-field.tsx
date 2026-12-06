@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -15,12 +15,15 @@ import { pickPhotosFromGallery } from '@/features/nodes/services/photo-gallery';
 import { Icon3D } from '@/shared/components/ui/icon-3d';
 import { cn } from '@/shared/lib/cn';
 
+export type PhotoCaptureStart = 'camera' | 'gallery';
+
 type ItemPhotosFieldProps = {
   sessionId: string;
+  autoStart?: PhotoCaptureStart;
 };
 
 /** Fotos do item durante o cadastro: ficam só no rascunho e sobem quando o item é salvo. */
-export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
+export function ItemPhotosField({ sessionId, autoStart }: ItemPhotosFieldProps) {
   const { t } = useTranslation(['nodes', 'common']);
   const { gate, photos, addFiles, setPhotos } = usePhotoSessionEditor(sessionId);
   const [selected, setSelected] = useState(0);
@@ -40,6 +43,18 @@ export function ItemPhotosField({ sessionId }: ItemPhotosFieldProps) {
       addFiles(await pickPhotosFromGallery(gate.remainingSlots(photos.length)));
     }
   }
+
+  const startCapture = useEffectEvent((start: PhotoCaptureStart) => {
+    if (start === 'camera') {
+      openCamera();
+    } else {
+      void openGallery();
+    }
+  });
+
+  useEffect(() => {
+    if (autoStart) startCapture(autoStart);
+  }, [autoStart]);
 
   if (!previewed) {
     return (

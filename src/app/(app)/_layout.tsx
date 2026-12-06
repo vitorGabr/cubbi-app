@@ -68,6 +68,10 @@ export default function AppLayout() {
         name="photo-catalog"
         options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }}
       />
+      <Stack.Screen
+        name="voice"
+        options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }}
+      />
     </Stack>
   );
 }

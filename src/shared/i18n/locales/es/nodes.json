@@ -2,7 +2,6 @@
   "tabs": {
     "home": "Inicio",
     "share": "Compartir",
-    "add": "Agregar",
     "more": "Más"
   },
   "home": {
@@ -471,5 +470,42 @@
     "moveTitle": "Mover a",
     "storeIn": "Guardar en {{title}}",
     "alreadyHere": "El objeto ya está aquí"
+  },
+  "commandBar": {
+    "placeholder": "Buscar o preguntar a Bibi",
+    "add": "Guardar algo",
+    "voice": "Buscar por voz",
+    "ask": "Preguntar a Bibi",
+    "tabs": "Pestañas"
+  },
+  "addMenu": {
+    "title": "Guardar algo",
+    "camera": "Fotografiar objeto",
+    "gallery": "De la galería",
+    "environment": "Nuevo ambiente",
+    "environmentHint": "Dormitorio, cocina, garaje…",
+    "reminder": "Nuevo recordatorio",
+    "reminderHint": "Devolver, revisar, vencimiento",
+    "loan": "Registrar préstamo",
+    "loanHint": "Quién lo llevó y hasta cuándo",
+    "reminderPicker": "¿Recordatorio para qué objeto?",
+    "loanPicker": "¿Qué objeto vas a prestar?"
+  },
+  "voice": {
+    "starting": "Preparando el micrófono…",
+    "listening": "Te escucho…",
+    "hint": "Di el nombre del objeto o haz una pregunta",
+    "stop": "Detener y enviar",
+    "close": "Cerrar",
+    "retry": "Intentar de nuevo",
+    "openSettings": "Abrir ajustes",
+    "silentTitle": "No escuché nada",
+    "silentBody": "Habla cerca del teléfono e inténtalo de nuevo.",
+    "deniedTitle": "Sin acceso al micrófono",
+    "deniedBody": "Permite el micrófono y el reconocimiento de voz en los ajustes para buscar por voz.",
+    "unavailableTitle": "Búsqueda por voz no disponible",
+    "unavailableBody": "Este dispositivo no reconoce voz en el idioma de la app ahora.",
+    "failedTitle": "No pude escuchar",
+    "failedBody": "El reconocimiento de voz falló. Inténtalo de nuevo."
   }
 }

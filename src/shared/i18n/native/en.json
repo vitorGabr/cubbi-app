@@ -1,6 +1,8 @@
 {
   "ios": {
     "NSPhotoLibraryUsageDescription": "Allow cubbi to access your photos to record where your items are.",
-    "NSCameraUsageDescription": "Allow cubbi to use the camera to photograph where your items are."
+    "NSCameraUsageDescription": "Allow cubbi to use the camera to photograph where your items are.",
+    "NSMicrophoneUsageDescription": "Allow cubbi to use the microphone so you can search items and talk to Bibi.",
+    "NSSpeechRecognitionUsageDescription": "Allow cubbi to transcribe your voice to search items and chat with Bibi."
   }
 }

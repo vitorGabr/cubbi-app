@@ -1,6 +1,8 @@
 {
   "ios": {
     "NSPhotoLibraryUsageDescription": "Permita que o cubbi acesse suas fotos para registrar onde seus itens estão.",
-    "NSCameraUsageDescription": "Permita que o cubbi use a câmera para fotografar onde seus itens estão."
+    "NSCameraUsageDescription": "Permita que o cubbi use a câmera para fotografar onde seus itens estão.",
+    "NSMicrophoneUsageDescription": "Permita que o cubbi use o microfone para você buscar itens e falar com a Bibi.",
+    "NSSpeechRecognitionUsageDescription": "Permita que o cubbi transcreva sua voz para buscar itens e conversar com a Bibi."
   }
 }
