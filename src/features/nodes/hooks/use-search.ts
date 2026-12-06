@@ -7,6 +7,7 @@ import { useNodeActions } from '@/features/nodes/hooks/use-node-actions';
 import { useRootNodesQuery } from '@/features/nodes/hooks/use-node-query';
 import { buildNodeIndex } from '@/features/nodes/services/node-location';
 import { pushRecentSearch, removeRecentSearch } from '@/features/nodes/services/recent-searches';
+import { searchTextFromParam } from '@/features/nodes/services/search-query';
 import {
   loadRecentSearches,
   saveRecentSearches,
@@ -16,9 +17,9 @@ import type { NodeListItem } from '@/features/nodes/types/node.types';
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function useSearch() {
-  const params = useLocalSearchParams<{ 'root-id'?: string }>();
-  const [text, setText] = useState('');
-  const [query, setQuery] = useState('');
+  const params = useLocalSearchParams<{ 'root-id'?: string; q?: string }>();
+  const [text, setText] = useState(() => searchTextFromParam(params.q));
+  const [query, setQuery] = useState(() => searchTextFromParam(params.q).trim());
 
   const [scopeId, setScopeId] = useState(params['root-id'] ?? '');
   const [recent, setRecent] = useState(loadRecentSearches);

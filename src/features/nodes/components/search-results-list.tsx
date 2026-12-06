@@ -16,15 +16,9 @@ type SearchResultsListProps = {
   search: SearchState;
   onAskBibi: (prompt: string) => void;
   onFillSearch: (term: string) => void;
-  underNativeBars?: boolean;
 };
 
-export function SearchResultsList({
-  search,
-  onAskBibi,
-  onFillSearch,
-  underNativeBars = false,
-}: SearchResultsListProps) {
+export function SearchResultsList({ search, onAskBibi, onFillSearch }: SearchResultsListProps) {
   const { t } = useTranslation(['nodes', 'assistant']);
   const {
     clearRecent,
@@ -48,9 +42,7 @@ export function SearchResultsList({
 
   return (
     <FlatList
-      automaticallyAdjustKeyboardInsets={underNativeBars}
       contentContainerClassName="grow gap-1 px-4 pb-6 pt-1"
-      contentInsetAdjustmentBehavior={underNativeBars ? 'automatic' : 'never'}
       data={isSearching ? [] : results}
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"

@@ -1,14 +1,8 @@
-import type { PropsWithChildren, Ref } from 'react';
+import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Pressable,
-  Text,
-  TextInput,
-  type TextInputInstance,
-  type TextInputProps,
-  View,
-} from 'react-native';
+import { Pressable, TextInput, type TextInputInstance, type TextInputProps } from 'react-native';
 
+import { ComposerSurface } from '@/features/command/components/composer-surface';
 import { AppIcon } from '@/shared/components/ui/app-icon';
 import { cn } from '@/shared/lib/cn';
 
@@ -19,49 +13,30 @@ type CommandFieldActions = {
   onVoice: () => void;
 };
 
-function CommandFieldFrame({ children }: PropsWithChildren) {
-  return (
-    <View className="min-h-14 flex-row items-end gap-0.5 rounded-3xl border border-border bg-input px-1.5 py-1.25">
-      {children}
-    </View>
-  );
-}
-
-type FieldButtonProps = {
-  compact?: boolean;
-  onPress: () => void;
-};
-
-function AddButton({ compact = false, onPress }: FieldButtonProps) {
+function AddButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation('nodes');
 
   return (
     <Pressable
       accessibilityLabel={t('commandBar.add')}
       accessibilityRole="button"
-      className={cn(
-        'items-center justify-center rounded-full active:bg-secondary',
-        compact ? 'size-9' : 'size-11',
-      )}
+      className="size-11 items-center justify-center rounded-full active:bg-secondary"
       onPress={onPress}>
-      <AppIcon name="add" size={compact ? 20 : 24} strokeWidth={ICON_STROKE} />
+      <AppIcon name="add" size={24} strokeWidth={ICON_STROKE} />
     </Pressable>
   );
 }
 
-function VoiceButton({ compact = false, onPress }: FieldButtonProps) {
+function VoiceButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation('nodes');
 
   return (
     <Pressable
       accessibilityLabel={t('commandBar.voice')}
       accessibilityRole="button"
-      className={cn(
-        'items-center justify-center rounded-full active:bg-secondary',
-        compact ? 'size-9' : 'size-11',
-      )}
+      className="size-11 items-center justify-center rounded-full active:bg-secondary"
       onPress={onPress}>
-      <AppIcon name="mic" size={compact ? 18 : 22} strokeWidth={ICON_STROKE} />
+      <AppIcon name="mic" size={22} strokeWidth={ICON_STROKE} />
     </Pressable>
   );
 }
@@ -94,53 +69,6 @@ function SendButton({ label, disabled, onPress }: SendButtonProps) {
   );
 }
 
-type CommandLauncherProps = CommandFieldActions & {
-  onOpen: () => void;
-};
-
-export function CommandLauncher(props: CommandLauncherProps) {
-  return (
-    <CommandFieldFrame>
-      <LauncherActions {...props} />
-    </CommandFieldFrame>
-  );
-}
-
-type CommandAccessoryProps = CommandLauncherProps & {
-  compact?: boolean;
-};
-
-export function CommandAccessory(props: CommandAccessoryProps) {
-  return (
-    <View className="flex-1 flex-row items-center gap-0.5 px-1.5">
-      <LauncherActions {...props} />
-    </View>
-  );
-}
-
-function LauncherActions({ compact = false, onAdd, onOpen, onVoice }: CommandAccessoryProps) {
-  const { t } = useTranslation('nodes');
-  const placeholder = t('commandBar.placeholder');
-
-  return (
-    <>
-      <AddButton compact={compact} onPress={onAdd} />
-      <Pressable
-        accessibilityLabel={placeholder}
-        accessibilityRole="search"
-        className={cn('flex-1 justify-center px-1', compact ? 'h-9' : 'h-11')}
-        onPress={onOpen}>
-        <Text
-          className={cn('font-sans text-muted-foreground', compact ? 'text-subhead' : 'text-base')}
-          numberOfLines={1}>
-          {placeholder}
-        </Text>
-      </Pressable>
-      <VoiceButton compact={compact} onPress={onVoice} />
-    </>
-  );
-}
-
 type CommandInputProps = CommandFieldActions &
   Omit<TextInputProps, 'className' | 'onSubmitEditing' | 'style' | 'value'> & {
     value: string;
@@ -166,7 +94,7 @@ export function CommandInput({
   const canSubmit = hasText && !submitDisabled;
 
   return (
-    <CommandFieldFrame>
+    <ComposerSurface>
       <AddButton onPress={onAdd} />
       <TextInput
         accessibilityLabel={placeholder ?? t('commandBar.placeholder')}
@@ -188,6 +116,6 @@ export function CommandInput({
       ) : (
         <VoiceButton onPress={onVoice} />
       )}
-    </CommandFieldFrame>
+    </ComposerSurface>
   );
 }

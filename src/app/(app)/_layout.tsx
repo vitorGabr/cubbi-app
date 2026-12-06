@@ -3,7 +3,7 @@ import { type NativeStackNavigationOptions, Stack } from 'expo-router';
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
 import { useRegisterPushDevice } from '@/features/reminders/hooks/use-register-push-device';
 import { useStackScreenOptions } from '@/shared/hooks/use-stack-screen-options';
-import { supportsLiquidGlass, supportsNestedFormSheet } from '@/shared/lib/native-header';
+import { supportsNestedFormSheet } from '@/shared/lib/native-header';
 
 const stackSheetOptions: NativeStackNavigationOptions = supportsNestedFormSheet
   ? {
@@ -37,7 +37,7 @@ export default function AppLayout() {
   return (
     <Stack screenOptions={screenOptions}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="search" options={{ headerShown: supportsLiquidGlass }} />
+      <Stack.Screen name="search" options={{ headerShown: false }} />
       <Stack.Screen name="assistant" options={{ headerShown: false }} />
       <Stack.Screen
         name="nodes/create"
