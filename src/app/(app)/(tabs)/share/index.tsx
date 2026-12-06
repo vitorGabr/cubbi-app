@@ -9,7 +9,6 @@ import {
   useActiveBorrowedLoans,
   useActiveLentLoans,
 } from '@/features/loans/hooks/use-active-loans';
-import { TabDockSpacer } from '@/features/command/components/tab-dock-inset';
 import { ShareEmptyState } from '@/features/sharing/components/share-empty-state';
 import { SharedByMeSections } from '@/features/sharing/components/shared-by-me-sections';
 import { SharedWithMeSections } from '@/features/sharing/components/shared-with-me-sections';
@@ -73,12 +72,11 @@ function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
       <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
         <StatusBar style="auto" />
         <ScrollView
-          contentContainerClassName="gap-5 px-5 pb-2"
+          contentContainerClassName="gap-5 px-5 pb-6"
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}>
           <ScreenHeader title={t('title')} variant="plain" />
           <ShareEmptyState onCreate={create.open} onJoin={openInvites} />
-          <TabDockSpacer />
         </ScrollView>
         {create.sheet}
       </Screen>
@@ -89,7 +87,7 @@ function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <ScrollView
-        contentContainerClassName="gap-5 px-5 pb-2"
+        contentContainerClassName="gap-5 px-5 pb-10"
         contentInsetAdjustmentBehavior="automatic"
         refreshControl={
           <RefreshControl
@@ -113,7 +111,6 @@ function ShareContent({ shares, invites, onRefresh }: ShareContentProps) {
           lentLoansCount={lentLoans.length}
           owned={owned}
         />
-        <TabDockSpacer />
       </ScrollView>
       {create.sheet}
     </Screen>

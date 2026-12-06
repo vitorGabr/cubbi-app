@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 
-import { TabDockSpacer } from '@/features/command/components/tab-dock-inset';
 import { EnvironmentCard } from '@/features/nodes/components/environment-card';
 import { HomeHeader } from '@/features/nodes/components/home-header';
 import { ItemRow } from '@/features/nodes/components/item-row';
@@ -86,7 +85,7 @@ export default function HomeScreen() {
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <ScrollView
-        contentContainerClassName="gap-7 px-4 pt-2 pb-2"
+        contentContainerClassName="gap-7 px-4 pt-2 pb-8"
         refreshControl={
           <RefreshControl
             colorsClassName="accent-primary"
@@ -154,7 +153,6 @@ export default function HomeScreen() {
             ))
           )}
         </View>
-        <TabDockSpacer />
       </ScrollView>
 
       {nodeActionsSheet}
@@ -173,8 +171,7 @@ function HomeStateScreen({ hasUpcomingReminders, children }: HomeStateScreenProp
     <Screen contentClassName="px-4 pt-2" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <HomeHeader hasUpcomingReminders={hasUpcomingReminders} question={false} />
-      <View className="flex-1">{children}</View>
-      <TabDockSpacer />
+      {children}
     </Screen>
   );
 }

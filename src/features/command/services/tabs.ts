@@ -1,50 +1,21 @@
-import type { Href } from 'expo-router';
-
 import type { AppIconName } from '@/shared/components/ui/app-icon';
 
-type AppTab = {
-  name: string;
-  href: Href;
-  icon: AppIconName;
-  symbol: string;
-  selectedSymbol: string;
-  labelKey: 'tabs.home' | 'tabs.share' | 'tabs.more';
-};
+const TABS = {
+  '(home)': { icon: 'home', labelKey: 'tabs.home' },
+  share: { icon: 'users', labelKey: 'tabs.share' },
+  settings: { icon: 'grid', labelKey: 'tabs.more' },
+} as const satisfies Record<string, { icon: AppIconName; labelKey: string }>;
 
-export const APP_TABS = [
-  {
-    name: '(home)',
-    href: '/',
-    icon: 'home',
-    symbol: 'house',
-    selectedSymbol: 'house.fill',
-    labelKey: 'tabs.home',
-  },
-  {
-    name: 'share',
-    href: '/share',
-    icon: 'users',
-    symbol: 'person.2',
-    selectedSymbol: 'person.2.fill',
-    labelKey: 'tabs.share',
-  },
-  {
-    name: 'settings',
-    href: '/settings',
-    icon: 'grid',
-    symbol: 'square.grid.2x2',
-    selectedSymbol: 'square.grid.2x2.fill',
-    labelKey: 'tabs.more',
-  },
-] as const satisfies readonly AppTab[];
+type TabRouteName = keyof typeof TABS;
 
-export const TAB_RAIL_METRICS = { tabWidth: 66, tabHeight: 44, gap: 20 } as const;
-
-export function tabRailWidth(count: number, tabWidth: number, gap: number): number {
-  if (count <= 0) return 0;
-  return count * tabWidth + (count - 1) * gap;
+function isTabRouteName(name: string): name is TabRouteName {
+  return name in TABS;
 }
 
-export function tabIndicatorOffset(index: number, tabWidth: number, gap: number): number {
-  return Math.max(index, 0) * (tabWidth + gap);
+export function tabIconFor(routeName: string): AppIconName {
+  return isTabRouteName(routeName) ? TABS[routeName].icon : 'home';
+}
+
+export function tabLabelKeyFor(routeName: string): (typeof TABS)[TabRouteName]['labelKey'] {
+  return isTabRouteName(routeName) ? TABS[routeName].labelKey : 'tabs.home';
 }

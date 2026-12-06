@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { TabDockSpacer } from '@/features/command/components/tab-dock-inset';
 import { AppearanceSheet } from '@/features/appearance/components/appearance-sheet';
 import { LanguageSheet } from '@/features/appearance/components/language-sheet';
 import { useThemePreference } from '@/features/appearance/hooks/use-theme-preference';
@@ -50,7 +49,7 @@ export default function MoreScreen() {
     <Screen contentClassName="px-0" edges={['top', 'left', 'right']}>
       <StatusBar style="auto" />
       <ScrollView
-        contentContainerClassName="gap-3.5 px-4 pb-2 pt-2"
+        contentContainerClassName="gap-3.5 px-4 pb-10 pt-2"
         showsVerticalScrollIndicator={false}>
         <ProfilePlanRow
           imageUri={session?.user.image}
@@ -120,7 +119,6 @@ export default function MoreScreen() {
         <Text className="pt-2 text-center font-sans text-xs text-muted-foreground-3">
           {appVersionLabel()}
         </Text>
-        <TabDockSpacer />
       </ScrollView>
 
       <AppearanceSheet visible={appearanceVisible} onClose={() => setAppearanceVisible(false)} />
