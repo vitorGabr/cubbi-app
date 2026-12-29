@@ -149,6 +149,44 @@ final class DataOwnershipFreshnessTests: XCTestCase {
         XCTAssertFalse(last.coverage.isSearchPartial)
     }
 
+    func testOptimizedSearchPaginationScopeAndCanonicalPathsRemainAuthoritative() async throws {
+        let store = try NodeStore(accountID: "owner")
+        let root = fixture("root", childrenCount: 2)
+        let other = fixture("other", childrenCount: 1)
+        let folder = fixture("folder", parent: root.id, childrenCount: 520)
+        let rare = fixture("rare-result", parent: root.id)
+        let foreignScope = fixture("rare-other", parent: other.id)
+        let children = (0..<520).map { fixture("ordinary-\($0)", parent: folder.id) }
+        try await store.reconcileRoots([root,other])
+        try await store.reconcileChildren([folder,rare], parentId: root.id)
+        try await store.reconcileChildren([foreignScope], parentId: other.id)
+        try await store.reconcileChildren(children, parentId: folder.id)
+
+        let rareGlobal = try await store.search("rare")
+        let rareScoped = try await store.search("rare", rootId: root.id)
+        let broad = try await store.search("ordinary", rootId: root.id, limit: 20, offset: 500)
+        let emptyPage = try await store.search("ordinary", rootId: root.id, limit: 20, offset: 600)
+        let short = try await store.search("or", rootId: folder.id)
+        XCTAssertEqual(rareGlobal.meta.total, 2)
+        XCTAssertEqual(rareScoped.data.map(\.id), [rare.id])
+        XCTAssertEqual(broad.meta.total, 520)
+        XCTAssertEqual(broad.data.count, 20)
+        XCTAssertEqual(emptyPage.meta.total, 520)
+        XCTAssertTrue(emptyPage.data.isEmpty)
+        XCTAssertEqual(short.meta.total, 520)
+        XCTAssertTrue(broad.data.allSatisfy { $0.ancestors.map(\.id) == [root.id,folder.id] })
+
+        try await store.reconcileRoots([other])
+        let removedFolder = try await store.children(of: folder.id)
+        let removedSearch = try await store.search("ordinary", rootId: root.id)
+        let remaining = try await store.search("rare")
+        let removedOwnership = try await store.containsOwnedNode(folder.id)
+        XCTAssertFalse(removedOwnership)
+        XCTAssertTrue(removedFolder.isEmpty)
+        XCTAssertEqual(removedSearch.meta.total, 0)
+        XCTAssertEqual(remaining.data.map(\.id), [foreignScope.id])
+    }
+
     private func fixture(_ id: String, parent: String? = nil, childrenCount: Int = 0) -> NodeListItem {
         .init(node: .init(id: id, parentId: parent, title: id, description: nil, metadata: [:],
             childrenCount: childrenCount, sortKey: id, createdAt: "2026-12-01", updatedAt: "2026-12-01"),

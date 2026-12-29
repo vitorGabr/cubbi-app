@@ -279,8 +279,7 @@ public actor NodeStore {
     public func children(of parentId: String) throws -> [NodeListItem] {
         let database = try activeDatabase()
         return try database.read { db in
-            guard try Self.isReachable(parentId, db: db) else { return [] }
-            return try Self.list(.children(parentId), db: db)
+            try Self.list(.children(parentId), db: db)
         }
     }
 
@@ -456,18 +455,29 @@ public actor NodeStore {
         }
         return try database.read { db in
             let filter = try Self.searchFilter(term: term, rootId: rootId, now: now, db: db)
-            let total = try Int.fetchOne(db, sql: filter.sql + " SELECT COUNT(*) FROM matches", arguments: filter.arguments) ?? 0
             var arguments = filter.arguments
             arguments += [limit, offset]
+            // One candidate/reachability evaluation for count and page, including an empty page.
             let rows = try Row.fetchAll(
                 db,
-                sql: filter.sql + " SELECT payload FROM matches ORDER BY rank DESC, updated_at DESC, id ASC LIMIT ? OFFSET ?",
+                sql: filter.sql + """
+                    SELECT tally.total, n.payload FROM (SELECT COUNT(*) AS total FROM matches) tally
+                    LEFT JOIN (
+                        SELECT rank, updated_at, id FROM matches
+                        ORDER BY rank DESC, updated_at DESC, id ASC LIMIT ? OFFSET ?
+                    ) page ON 1 LEFT JOIN nodes n ON n.id=page.id
+                    ORDER BY page.rank DESC, page.updated_at DESC, page.id ASC
+                    """,
                 arguments: arguments
             )
-            let items = try rows.map { row in
-                let item = try JSONDecoder().decode(NodeListItem.self, from: row["payload"])
-                let ancestors = try Self.currentPath(item.id, db: db).dropLast()
-                return NodeListItem(node: item.node, thumbnailUrl: item.thumbnailUrl, ancestors: Array(ancestors))
+            let total: Int = rows.first?["total"] ?? 0
+            let decoder = JSONDecoder()
+            var paths: [String: [NodePathItem]] = [:]
+            let items = try rows.compactMap { row -> NodeListItem? in
+                guard let payload: Data = row["payload"] else { return nil }
+                let item = try decoder.decode(NodeListItem.self, from: payload)
+                let ancestors = try Self.ancestorPath(item.parentId, cache: &paths, db: db)
+                return NodeListItem(node: item.node, thumbnailUrl: item.thumbnailUrl, ancestors: ancestors)
             }
             return NodeSearchResult(data: items, meta: .init(total: total, limit: limit, offset: offset), source: "device")
         }
@@ -863,17 +873,32 @@ public actor NodeStore {
     }
 
     private static func canonicalRecent(_ items: [NodeListItem], db: Database) throws -> [NodeListItem] {
-        try items.map { item in
+        var paths: [String: [NodePathItem]] = [:]
+        return try items.map { item in
             guard let current = try Self.item(id: item.id, db: db),
                   try Self.isReachable(item.id, db: db),
                   !Self.isOlder(current.updatedAt, than: item.updatedAt) else { return item }
-            let ancestry = try Self.currentPath(item.id, db: db).dropLast()
-            return NodeListItem(node: current.node, thumbnailUrl: current.thumbnailUrl, ancestors: Array(ancestry))
+            let ancestry = try Self.ancestorPath(current.parentId, cache: &paths, db: db)
+            return NodeListItem(node: current.node, thumbnailUrl: current.thumbnailUrl, ancestors: ancestry)
         }
     }
 
+    // Follow exactly the same authoritative membership edges as reachableCTE,
+    // in reverse. Single-item checks are O(depth), not O(inventory).
+    // UNION deduplicates cycles and only an authenticated root terminates a valid path.
     private static func isReachable(_ id: String, db: Database) throws -> Bool {
-        (try Int.fetchOne(db, sql: reachableCTE + " SELECT 1 FROM reachable WHERE id = ?", arguments: [id])) != nil
+        (try Int.fetchOne(db, sql: """
+            WITH RECURSIVE ancestry(id,parent_id) AS (
+                SELECT id,parent_id FROM nodes WHERE id=?
+                UNION
+                SELECT n.id,n.parent_id FROM ancestry a
+                JOIN scope_membership m ON m.scope_key='children:'||a.parent_id AND m.node_id=a.id
+                JOIN nodes n ON n.id=a.parent_id
+            )
+            SELECT 1 FROM ancestry a
+            JOIN scope_membership m ON m.scope_key='roots' AND m.node_id=a.id
+            WHERE a.parent_id IS NULL LIMIT 1
+            """, arguments: [id])) != nil
     }
 
     private static func item(id: String, db: Database) throws -> NodeListItem? {
@@ -882,19 +907,37 @@ public actor NodeStore {
     }
 
     private static func list(_ scope: Scope, db: Database) throws -> [NodeListItem] {
-        let rows = try Row.fetchAll(
-            db,
-            sql: reachableCTE + """
-             SELECT n.payload FROM scope_membership m
-             JOIN nodes n ON n.id = m.node_id
-             JOIN reachable r ON r.id = n.id
-             WHERE m.scope_key = ?
-             ORDER BY m.position, n.id
-             """,
-            arguments: [scope.key]
-        )
+        let sql: String
+        let arguments: StatementArguments
+        switch scope {
+        case .roots:
+            sql = """
+                SELECT n.payload FROM scope_membership m
+                JOIN nodes n ON n.id=m.node_id AND n.parent_id IS NULL
+                WHERE m.scope_key=? ORDER BY m.position,n.id
+                """
+            arguments = [scope.key]
+        case .children(let parentId):
+            guard try isReachable(parentId, db: db) else { return [] }
+            sql = """
+                SELECT n.payload FROM scope_membership m
+                JOIN nodes n ON n.id=m.node_id AND n.parent_id=?
+                WHERE m.scope_key=? ORDER BY m.position,n.id
+                """
+            arguments = [parentId,scope.key]
+        case .recent:
+            // Recent membership alone cannot authorize a node.
+            sql = reachableCTE + """
+                SELECT n.payload FROM scope_membership m JOIN nodes n ON n.id=m.node_id
+                JOIN reachable r ON r.id=n.id WHERE m.scope_key=? ORDER BY m.position,n.id
+                """
+            arguments = [scope.key]
+        }
+        let rows = try Row.fetchAll(db, sql: sql, arguments: arguments)
+        var paths: [String: [NodePathItem]] = [:]
+        let decoder = JSONDecoder()
         return try rows.compactMap { row in
-            let value = try JSONDecoder().decode(NodeListItem.self, from: row["payload"])
+            let value = try decoder.decode(NodeListItem.self, from: row["payload"])
             switch scope {
             case .roots:
                 guard value.parentId == nil else { return nil }
@@ -903,20 +946,34 @@ public actor NodeStore {
             case .recent:
                 break
             }
-            let ancestors = try currentPath(value.id, db: db).dropLast()
-            return NodeListItem(node: value.node, thumbnailUrl: value.thumbnailUrl, ancestors: Array(ancestors))
+            let ancestors = try ancestorPath(value.parentId, cache: &paths, db: db)
+            return NodeListItem(node: value.node, thumbnailUrl: value.thumbnailUrl, ancestors: ancestors)
         }
     }
 
     private static func currentPath(_ id: String, db: Database) throws -> [NodePathItem] {
+        var paths: [String: [NodePathItem]] = [:]
+        return try ancestorPath(id, cache: &paths, db: db)
+    }
+
+    // Cache only inside the read transaction. No stored ancestry can outlive a
+    // move/revocation; siblings share the exact same canonical parent path.
+    private static func ancestorPath(_ id: String?, cache: inout [String: [NodePathItem]], db: Database) throws -> [NodePathItem] {
+        guard let id else { return [] }
+        if let cached = cache[id] { return cached }
         var steps: [NodePathItem] = []
+        var suffix: [NodePathItem] = []
         var next: String? = id
         var visited = Set<String>()
-        while let current = next, visited.insert(current).inserted, let node = try item(id: current, db: db) {
+        while let current = next, visited.insert(current).inserted {
+            if let cached = cache[current] { suffix = cached; break }
+            guard let node = try item(id: current, db: db) else { break }
             steps.append(.init(id: node.id, title: node.title))
             next = node.parentId
         }
-        return Array(steps.reversed())
+        let path = suffix + Array(steps.reversed())
+        cache[id] = path
+        return path
     }
 
     private static func writeScope(_ scope: Scope, complete: Bool, revision: Int64, db: Database) throws {
@@ -1188,44 +1245,94 @@ public actor NodeStore {
     }
 
     private static func searchFilter(term: String, rootId: String?, now: Date, db: Database) throws -> (sql: String, arguments: StatementArguments) {
-        var sql = reachableCTE
-        var args: StatementArguments = []
-        var rootFilter = ""
-        if let rootId {
-            sql += """
-            , descendants(id) AS (
-                SELECT id FROM reachable WHERE id = ?
-                UNION
-                SELECT n.id FROM descendants d
-                JOIN scope_membership m ON m.scope_key = 'children:' || d.id
-                JOIN nodes n ON n.id=m.node_id AND n.parent_id=d.id
-            )
-            """
-            args += [rootId]
-            rootFilter = " AND n.id IN (SELECT id FROM descendants WHERE id <> ?)"
-        }
         let fts = term.count >= 3 ? try hasFTS(db) : false
-        let ftsJoin = fts ? " JOIN node_search ON node_search.rowid=n.rowid" : ""
-        let ftsFilter = fts ? " AND node_search MATCH ?" : ""
-        sql += """
-        , matches AS (
-            SELECT n.id,n.payload,n.updated_at,
-                CASE WHEN instr(n.normalized_title, ?) > 0 THEN 3
-                     WHEN instr(n.normalized_description, ?) > 0 THEN 2
-                     WHEN d.fetched_at BETWEEN ? AND ? AND instr(n.normalized_properties, ?) > 0 THEN 1
-                     ELSE 0 END AS rank
-            FROM nodes n JOIN reachable r ON r.id=n.id
-            LEFT JOIN node_details d ON d.node_id=n.id
-            \(ftsJoin)
-            WHERE (instr(n.normalized_title, ?) > 0 OR instr(n.normalized_description, ?) > 0 OR (d.fetched_at BETWEEN ? AND ? AND instr(n.normalized_properties, ?) > 0))
-            \(rootFilter)\(ftsFilter)
-        )
-        """
+        let pattern = "\"" + term.replacingOccurrences(of: "\"", with: "\"\"") + "\""
         let current = now.timeIntervalSince1970
         let earliest = current - detailsCacheMaximumAge
-        args += [term,term,earliest,current,term,term,term,earliest,current,term]
-        if let rootId { args += [rootId] }
-        if fts { args += ["\"" + term.replacingOccurrences(of: "\"", with: "\"\"") + "\""] }
+        let rankArguments: StatementArguments = [term,term,earliest,current,term,term,term,earliest,current,term]
+        // For broad searches, forward traversal visits each authorized node once
+        // instead of building candidate x ancestor pairs. Probe only 513 FTS rows.
+        let candidateCount = fts ? try Int.fetchOne(db, sql: """
+            SELECT COUNT(*) FROM (SELECT rowid FROM node_search WHERE node_search MATCH ? LIMIT 513)
+            """, arguments: [pattern]) ?? 0 : 513
+        if candidateCount > 512 || !fts {
+            var args: StatementArguments = []
+            var sql = reachableCTE
+            var scopeFilter = ""
+            if let rootId {
+                // A scoped tree can seed directly at its root after validating
+                // the root's authoritative chain in this same read transaction.
+                guard try isReachable(rootId, db: db) else {
+                    return ("WITH matches(id,updated_at,rank) AS (SELECT id,updated_at,0 FROM nodes WHERE 0)", [])
+                }
+                sql = """
+                    WITH RECURSIVE reachable(id) AS (
+                        SELECT id FROM nodes WHERE id=?
+                        UNION
+                        SELECT n.id FROM reachable r
+                        JOIN scope_membership m ON m.scope_key='children:'||r.id
+                        JOIN nodes n ON n.id=m.node_id AND n.parent_id=r.id
+                    )
+                    """
+                args += [rootId]
+                scopeFilter = " AND n.id<>?"
+            }
+            let source = fts ? "node_search CROSS JOIN nodes n ON n.rowid=node_search.rowid" : "nodes n"
+            let ftsFilter = fts ? " AND node_search MATCH ?" : ""
+            sql += """
+                , matches AS MATERIALIZED (
+                    SELECT n.id,n.updated_at,
+                        CASE WHEN instr(n.normalized_title, ?) > 0 THEN 3
+                             WHEN instr(n.normalized_description, ?) > 0 THEN 2
+                             WHEN d.fetched_at BETWEEN ? AND ? AND instr(n.normalized_properties, ?) > 0 THEN 1
+                             ELSE 0 END AS rank
+                    FROM \(source) JOIN reachable r ON r.id=n.id
+                    LEFT JOIN node_details d ON d.node_id=n.id
+                    WHERE (instr(n.normalized_title, ?) > 0 OR instr(n.normalized_description, ?) > 0 OR (d.fetched_at BETWEEN ? AND ? AND instr(n.normalized_properties, ?) > 0))
+                    \(scopeFilter)\(ftsFilter)
+                )
+                """
+            args += rankArguments
+            if let rootId { args += [rootId] }
+            if fts { args += [pattern] }
+            return (sql,args)
+        }
+        // CROSS JOIN pins FTS as the driving index instead of scanning the full
+        // inventory and probing the virtual table once per reachable node.
+        let source = fts ? "node_search CROSS JOIN nodes n ON n.rowid=node_search.rowid" : "nodes n"
+        let ftsFilter = fts ? " AND node_search MATCH ?" : ""
+        let scopedFilter = rootId == nil ? "" : """
+            AND c.id<>? AND EXISTS(SELECT 1 FROM ancestry a WHERE a.candidate_id=c.id AND a.id=?)
+            """
+        let sql = """
+            WITH RECURSIVE candidates AS MATERIALIZED (
+                SELECT n.id,n.parent_id,n.updated_at,
+                    CASE WHEN instr(n.normalized_title, ?) > 0 THEN 3
+                         WHEN instr(n.normalized_description, ?) > 0 THEN 2
+                         WHEN d.fetched_at BETWEEN ? AND ? AND instr(n.normalized_properties, ?) > 0 THEN 1
+                         ELSE 0 END AS rank
+                FROM \(source) LEFT JOIN node_details d ON d.node_id=n.id
+                WHERE (instr(n.normalized_title, ?) > 0 OR instr(n.normalized_description, ?) > 0 OR (d.fetched_at BETWEEN ? AND ? AND instr(n.normalized_properties, ?) > 0))
+                \(ftsFilter)
+            ), ancestry(candidate_id,id,parent_id) AS (
+                SELECT id,id,parent_id FROM candidates
+                UNION
+                SELECT a.candidate_id,n.id,n.parent_id FROM ancestry a
+                JOIN scope_membership m ON m.scope_key='children:'||a.parent_id AND m.node_id=a.id
+                JOIN nodes n ON n.id=a.parent_id
+            ), authorized AS (
+                SELECT DISTINCT a.candidate_id FROM ancestry a
+                JOIN scope_membership m ON m.scope_key='roots' AND m.node_id=a.id
+                WHERE a.parent_id IS NULL
+            ), matches AS MATERIALIZED (
+                SELECT c.id,c.updated_at,c.rank FROM candidates c
+                JOIN authorized v ON v.candidate_id=c.id
+                WHERE 1=1 \(scopedFilter)
+            )
+            """
+        var args = rankArguments
+        if fts { args += [pattern] }
+        if let rootId { args += [rootId,rootId] }
         return (sql, args)
     }
 

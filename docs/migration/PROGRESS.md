@@ -59,3 +59,9 @@
 - Sessão nativa: cookie assinado pareado ao token do Better Auth e candidato isolado até revalidar o mesmo usuário; fixtures sintéticas usam formato real de wire sem HMAC válido de produção. Revisão final e CI continuam em curso. F01–F43 ainda não considerados aceitos de ponta a ponta.
 
 - RevenueCat: marcador não sensível persistido por conta/origem antes de invocar StoreKit, operação ambígua bloqueia repetição mesmo após reiniciar; restauração/sincronização sem cobrança seguem disponíveis; confirmação atual do servidor e entitlement para liberar. Seis testes sintéticos adicionados, ainda não executados. Não impede compra concorrente em outro aparelho nem sobrevive a desinstalação; requer confirmação de transação no backend para garantia global. Não realizar compra real.
+
+## Quinta onda — otimização SQL dirigida por benchmark
+
+- Investigação isolou CTE recursiva repetida, N+1 de caminhos e FTS sem índice dirigindo candidato. Implementada seleção adaptativa de busca, materialização única de contagem/página, prova de ancestralidade por candidato ou percurso autorizado, caminho canônico reutilizado somente durante a transação. Testes SQL de órfãos, ciclos, busca ampla/curta, paginação e TTL conferidos.
+- Teste sintético Linux SQL + JSON em disco, 10k registros/30 amostras: p50 global 35,948 → 1,583 ms; pasta 40,611 → 0,352 ms, não equivalentes a Swift/macOS nem iPhone. Ver tabela p95 e contexto em PERFORMANCE.md; repetir benchmark Swift e medir físico.
+- 529 testes React Native passaram novamente no ambiente local com lint/tipos/formato. Nenhuma alteração no Android/React Native ou master. CI nativo da terceira/quarta onda 52627689748 iniciado; incorporar a otimização antes de executar toda a suíte para agrupar alterações e evitar build redundante.

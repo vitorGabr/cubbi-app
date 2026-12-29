@@ -29,3 +29,18 @@ Swift 6.3.3, Xcode 26.6, macOS 26.7.3, runner Intel x86_64 (4 CPUs lógicas/15.0
 | Detalhe em cache               |   47,407 |  142,769 |   23,677 |   223,068 |
 
 [Logs oficiais](https://github.com/vitorGabr/cubbi-app/actions/runs/52624511951). **As metas não estão demonstradas:** busca e pasta ficaram acima dos alvos até neste cenário host/Debug; detalhe p95 também. Revisar custo de CTE recursiva, N+1 de caminho e FTS, aplicar otimizações sem reduzir prova de acesso, repetir o mesmo fixture e executar Release em aparelhos físicos conforme roteiro. Não extrapolar FPS, memória ou inicialização; nenhum dado físico coletado.
+
+### Investigação e otimização SQL — quinta onda
+
+A investigação isolou varreduras recursivas repetidas e N+1 de caminho no SQLite. Em Linux (SQLite 3.55, Python SQL + JSON, fixture sintética local em disco com 10.000 nós, 30 iterações aquecidas), a comparação controlada da implementação SQL antiga e nova apresentou:
+
+| Operação        | Antes p50/p95 ms | Depois p50/p95 ms |
+| --------------- | ---------------: | ----------------: |
+| Busca global    |  35,948 / 45,497 |     1,583 / 3,805 |
+| Busca em escopo | 51,559 / 111,521 |     1,701 / 2,838 |
+| Pasta           |  40,611 / 49,545 |     0,352 / 0,489 |
+| Detalhe         |  16,239 / 22,819 |     0,063 / 0,152 |
+
+EXPLAIN QUERY PLAN verificou FTS dirigindo busca pelo rowid, chave de escopo/anterior e materialização única de correspondências. Busca seletiva valida ancestralidade de cada candidato; busca ampla/curta visita uma vez apenas a árvore autorizada. Cache de caminho somente dentro da transação, não persistido; TTL de propriedade, provas de propriedade, revogação, total e paginação preservados. Testes SQL verificaram termos curtos, amplos (9.910 resultados globais), página vazia com total, órfão e ciclo destacado.
+
+**Não confundir com o benchmark Swift macOS nem com iPhone.** A comparação Linux indica redução do custo SQL isolado, não comprova metas de produto. A próxima execução Swift deve repetir o mesmo fixture/macOS e depois medir em dispositivo Release. Ingestão permanece um gargalo a investigar.
