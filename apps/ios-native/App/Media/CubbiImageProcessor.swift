@@ -1,3 +1,4 @@
+import CubbiCore
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -27,23 +28,41 @@ enum CubbiMediaError: LocalizedError {
 }
 
 enum CubbiMediaFiles {
+    private final class WorkspaceState: @unchecked Sendable {
+        private let lock = NSLock()
+        private let processID = UUID()
+        private var workspace: MediaTemporaryWorkspace?
+
+        func resolve() throws -> MediaTemporaryWorkspace {
+            try lock.withLock {
+                if let workspace { return workspace }
+                let parent = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("cubbi-media", isDirectory: true)
+                let created = try MediaTemporaryWorkspace(parent: parent, processID: processID)
+                try CubbiMediaFiles.protect(parent)
+                try CubbiMediaFiles.protect(created.directory)
+                workspace = created
+                return created
+            }
+        }
+    }
+
+    private static let workspaceState = WorkspaceState()
+
+    static func purgeOrphansAtStartup() async {
+        let worker = Task.detached(priority: .utility) {
+            _ = try? workspaceState.resolve()
+        }
+        await worker.value
+    }
+
     static func temporaryURL(fileExtension: String) throws -> URL {
-        let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("cubbi-media", isDirectory: true)
-        try FileManager.default.createDirectory(
-            at: directory,
-            withIntermediateDirectories: true,
-            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
-        )
-        let cleanExtension = fileExtension.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
-        return directory
-            .appendingPathComponent(UUID().uuidString)
-            .appendingPathExtension(cleanExtension.isEmpty ? "img" : cleanExtension)
+        try workspaceState.resolve().fileURL(fileExtension: fileExtension)
     }
 
     static func protect(_ url: URL) throws {
         try FileManager.default.setAttributes(
-            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+            [.protectionKey: FileProtectionType.complete],
             ofItemAtPath: url.path
         )
     }

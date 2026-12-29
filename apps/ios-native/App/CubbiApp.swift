@@ -8,6 +8,7 @@ struct CubbiApp: App {
     @MainActor init() {
         CubbiLaunchPerformance.startOnce()
         CubbiMetricCapture.startIfEnabled()
+        Task { await CubbiMediaFiles.purgeOrphansAtStartup() }
     }
 
     var body: some Scene {

@@ -367,7 +367,9 @@ struct NodePhotoManagerView: View {
     private func preview(_ draft: MediaPhotoDraft) -> some View {
         switch draft.source {
         case .saved(let image):
-            CubbiRemoteImage(url: URL(string: image.url), maxPixelSize: 256)
+            CubbiRemoteImage(url: URL(string: image.url), maxPixelSize: 256, expiresAt: image.urlExpiresAt) {
+                model.error = MediaText.text("photos.loadFailed")
+            }
         case .local(let file, _):
             CubbiLocalMediaImage(url: file.url, maxPixelSize: 256)
         }

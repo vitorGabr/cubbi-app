@@ -35,7 +35,15 @@ struct SharedNodeView: View {
                         ScrollView(.horizontal) {
                             HStack(spacing: 12) {
                                 ForEach(access.details.images) { photo in
-                                    CubbiRemoteImage(url: URL(string: photo.url), maxPixelSize: 640)
+                                    CubbiRemoteImage(url: URL(string: photo.url), maxPixelSize: 640, expiresAt: photo.urlExpiresAt) {
+                                        revision &+= 1
+                                        self.access = nil
+                                        children = []
+                                        action = nil
+                                        confirmDelete = false
+                                        busy = false
+                                        failed = true
+                                    }
                                         .frame(width: 220, height: 170)
                                         .clipShape(RoundedRectangle(cornerRadius: 16))
                                 }

@@ -201,7 +201,7 @@ private final class CubbiCaptureDelegate: NSObject, AVCapturePhotoCaptureDelegat
             guard let data = photo.fileDataRepresentation() else { throw CubbiMediaError.photoUnavailable }
             let url = try CubbiMediaFiles.temporaryURL(fileExtension: "jpg")
             do {
-                try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                try data.write(to: url, options: [.atomic, .completeFileProtection])
                 result = .success(url)
             } catch {
                 CubbiMediaFiles.remove(url)

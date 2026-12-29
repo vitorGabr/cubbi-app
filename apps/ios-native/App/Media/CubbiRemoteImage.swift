@@ -1,3 +1,4 @@
+import CubbiCore
 import Foundation
 import SwiftUI
 
@@ -37,6 +38,7 @@ enum CubbiSignedImageLoader {
             throw CubbiMediaError.invalidRemoteResponse
         }
 
+        try CubbiMediaFiles.protect(file)
         let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         guard size > 0, size <= CubbiImageProcessor.maximumUploadBytes else {
             throw CubbiMediaError.imageTooLarge
@@ -62,45 +64,80 @@ struct CubbiRemoteImage: View {
     let url: URL?
     var contentMode: ContentMode = .fill
     var maxPixelSize = 512
+    let expiresAt: String?
+    let onAccessRejected: (() -> Void)?
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var display: Display?
 
-    init(url: URL?, contentMode: ContentMode = .fill, maxPixelSize: Int = 512) {
+    init(
+        url: URL?, contentMode: ContentMode = .fill, maxPixelSize: Int = 512,
+        expiresAt: String? = nil, onAccessRejected: (() -> Void)? = nil
+    ) {
         self.url = url
         self.contentMode = contentMode
         self.maxPixelSize = maxPixelSize
+        self.expiresAt = expiresAt
+        self.onAccessRejected = onAccessRejected
     }
 
     private struct Request: Equatable, Sendable {
         let url: URL?
         let maxPixelSize: Int
+        let expiresAt: String?
+        let foreground: Bool
     }
 
     private struct Display {
         let request: Request
         let image: CubbiDecodedImage
+        let deadline: RemoteImageDeadline
     }
 
-    private var requested: Request { Request(url: url, maxPixelSize: maxPixelSize) }
+    private var requested: Request {
+        Request(url: url, maxPixelSize: maxPixelSize, expiresAt: expiresAt, foreground: scenePhase == .active)
+    }
 
     var body: some View {
         let request = requested
         CubbiDecodedImageSurface(
-            image: display?.request == request ? display?.image : nil,
+            image: visibleImage(for: request),
             contentMode: contentMode
         )
         .task(id: request) {
             display = nil
-            guard let url, !Task.isCancelled else { return }
+            guard request.foreground, let url = request.url, !Task.isCancelled else { return }
             do {
-                let decoded = try await CubbiSignedImageLoader.load(url: url, maxPixelSize: maxPixelSize)
+                let deadline = try RemoteImageDeadline.resolve(url: url, explicitExpiry: request.expiresAt)
+                guard deadline.permitsDisplay() else { return }
+                let decoded = try await CubbiSignedImageLoader.load(url: url, maxPixelSize: request.maxPixelSize)
                 try Task.checkCancellation()
-                guard request == requested else { return }
-                display = Display(request: request, image: decoded)
+                guard request == requested, deadline.permitsDisplay() else { return }
+                display = Display(request: request, image: decoded, deadline: deadline)
+                if let expiry = deadline.date {
+                    while expiry > Date() {
+                        let delay = min(3_600, max(0, expiry.timeIntervalSinceNow))
+                        try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                    }
+                    guard !Task.isCancelled, request == requested else { return }
+                    display = nil
+                }
+            } catch CubbiSignedImageLoader.Failure.accessRejected {
+                guard !Task.isCancelled, request == requested else { return }
+                display = nil
+                onAccessRejected?()
             } catch {
-                return
+                guard !Task.isCancelled, request == requested else { return }
+                display = nil
             }
         }
+        .onDisappear { display = nil }
+    }
+
+    private func visibleImage(for request: Request) -> CubbiDecodedImage? {
+        guard request.foreground, let display, display.request == request,
+              display.deadline.permitsDisplay() else { return nil }
+        return display.image
     }
 }
 
