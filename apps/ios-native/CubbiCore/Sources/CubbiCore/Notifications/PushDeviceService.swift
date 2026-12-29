@@ -86,13 +86,13 @@ public actor PushDeviceService {
         try await api.validateSession(accountID: accountID, generation: generation)
         guard let deviceID else { return }
         guard let uuid = UUID(uuidString: deviceID) else { throw PushCompatibilityError.unsafeRegistrationState }
-        let deviceID = uuid.uuidString.lowercased()
+        let normalizedDeviceID = uuid.uuidString.lowercased()
         let importKey = "legacy-imported:" + accountID
-        if try storage.read(key: importKey) == deviceID { return }
+        if try storage.read(key: importKey) == normalizedDeviceID { return }
         var ids = try knownDeviceIDs(accountID: accountID)
-        ids.insert(deviceID)
+        ids.insert(normalizedDeviceID)
         try storeDeviceIDs(ids, accountID: accountID)
-        try storage.write(deviceID, key: importKey)
+        try storage.write(normalizedDeviceID, key: importKey)
     }
 
     private func registerCurrent(expoToken: ExpoPushToken, language: AppLanguage, accountID: String,
