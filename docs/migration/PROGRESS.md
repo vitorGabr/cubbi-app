@@ -35,3 +35,5 @@
 - Paridade aceita end-to-end ainda não certificada; 24 testes Core passaram na fundação, segunda execução do CI da interface pendente.
 
 - Segunda onda: análise sintática de 101 arquivos Swift sem erros de parser e verificador de localização 741 chaves × 3 idiomas (454 literais diretos verificadas). Isso é verificação estática, não compilação. Fluxos UI sintéticos e benchmark serão executados em runner macOS standard Xcode 27; imagens de teste sintéticas serão exportadas para logs se a execução for bem-sucedida, sem TestFlight/EAS ou armazenamento de artefatos pago.
+
+- PR #19: tentativa inicial Xcode 27 run 52621765258 foi encerrada antes da alocação de runner, sem teste Swift/UI. Nova tentativa em runner macOS 26 Intel padrão público (sem custo adicional), alinhada à correção de compilação da fundação em `d50bdcc`. Xcode 27 continua uma validação futura se a capacidade standard estiver disponível; resultados Intel e ARM de simulador não equivalem a dispositivo físico.
