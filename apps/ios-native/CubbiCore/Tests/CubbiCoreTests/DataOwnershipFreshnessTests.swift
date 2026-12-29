@@ -187,6 +187,56 @@ final class DataOwnershipFreshnessTests: XCTestCase {
         XCTAssertEqual(remaining.data.map(\.id), [foreignScope.id])
     }
 
+    func testIdenticalScopeRefreshKeepsDetailsIndexAndAdvancesConflictRevision() async throws {
+        let store = try NodeStore(accountID: "owner")
+        let root = fixture("root", childrenCount: 1)
+        let child = fixture("child", parent: root.id)
+        try await store.reconcileRoots([root])
+        try await store.reconcileChildren([child], parentId: root.id)
+        let now = Date()
+        let cached = details(child, path: [.init(id: root.id, title: root.title), .init(id: child.id, title: child.title)],
+            property: .object(["value": .object(["type": .string("text"), "text": .string("keep-index")])]))
+        try await store.saveDetails(cached, expectedID: child.id, now: now)
+        let staleRevision = try await store.reserveRevision()
+        try await store.reconcileChildren([child], parentId: root.id)
+        let after = try await store.details(for: child.id, now: now)
+        let search = try await store.search("keep-index", now: now)
+        let fetched = try await store.detailFetchedAt(child.id)
+        XCTAssertEqual(after, cached)
+        XCTAssertEqual(search.data.map(\.id), [child.id])
+        XCTAssertEqual(fetched?.timeIntervalSince1970 ?? 0, now.timeIntervalSince1970, accuracy: 0.001)
+        let stale = try await store.saveDetails(cached, expectedID: child.id, revision: staleRevision, now: now)
+        XCTAssertEqual(stale, .stale)
+    }
+
+    func testAdditiveRefreshStillPrunesAfterRemoteParentChange() async throws {
+        let store = try NodeStore(accountID: "owner")
+        let first = fixture("first", childrenCount: 1)
+        let second = fixture("second", childrenCount: 1)
+        let child = fixture("child", parent: first.id, childrenCount: 1)
+        let leaf = fixture("leaf", parent: child.id)
+        try await store.reconcileRoots([first,second])
+        try await store.reconcileChildren([child], parentId: first.id)
+        try await store.reconcileChildren([leaf], parentId: child.id)
+        let oldRevision = try await store.reserveRevision()
+        let moved = fixture(child.id, parent: second.id, childrenCount: 1)
+        try await store.reconcileChildren([moved], parentId: second.id)
+        let oldChildren = try await store.children(of: first.id)
+        let movedChildren = try await store.children(of: second.id)
+        let leafSearch = try await store.search("leaf", rootId: second.id)
+        XCTAssertTrue(oldChildren.isEmpty)
+        XCTAssertEqual(movedChildren.map(\.id), [child.id])
+        XCTAssertEqual(leafSearch.data.first?.ancestors.map(\.id), [second.id,child.id])
+        try await store.reconcileChildren([child], parentId: first.id, revision: oldRevision)
+        let afterStale = try await store.children(of: first.id)
+        XCTAssertTrue(afterStale.isEmpty)
+        try await store.reconcileRoots([first])
+        let denied = try await store.search("leaf")
+        let absent = try await store.containsOwnedNode(child.id)
+        XCTAssertTrue(denied.data.isEmpty)
+        XCTAssertFalse(absent)
+    }
+
     private func fixture(_ id: String, parent: String? = nil, childrenCount: Int = 0) -> NodeListItem {
         .init(node: .init(id: id, parentId: parent, title: id, description: nil, metadata: [:],
             childrenCount: childrenCount, sortKey: id, createdAt: "2026-12-01", updatedAt: "2026-12-01"),

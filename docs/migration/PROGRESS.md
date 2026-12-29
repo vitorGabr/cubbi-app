@@ -67,3 +67,10 @@
 - 529 testes React Native passaram novamente no ambiente local com lint/tipos/formato. Nenhuma alteração no Android/React Native ou master. CI nativo da terceira/quarta onda 52627689748 iniciado; incorporar a otimização antes de executar toda a suíte para agrupar alterações e evitar build redundante.
 
 - CI 52627901690: Swift Core compile failed before running tests due duplicate `deviceID` declaration in `PushDeviceService.adoptLegacyRegistration` (guard binding + normalized variable). Renamed normalized value; no behavior change. Retry required. Meanwhile second wave app build succeeded (52626885446); UI tests pending.
+
+## Sexta onda — regressões de segurança e custo de ingestão
+
+- Dois novos XCTest UI restritos a DEBUG e loopback: login A, logout confirmado, login B (inventário de A nunca aparece na Home/busca) e revogação de item aberto durante refresh (título, descrição e ações removidos). Contas e cookies sintéticos independentes, nenhuma chamada produtiva. Testes ainda não executados; câmera real exige iPhone.
+- Otimização adicional de ingestão mapeada por benchmark SQL Linux controlado: eliminação de prune de toda a árvore em snapshots aditivos/idênticos, preservando revisão, TTL, CAS e full prune em perda de acesso/movimentação. Migração v7 e dois testes Core adicionais. Implementação reconstruída após reinicialização do cloud, aguardando CI Swift. Ver PERFORMANCE.md para condições e limites.
+- Validação real de backend local ficou bloqueada por ausência de checkout autenticado e infraestrutura de banco isolado; contrato foi auditado e existem suítes de integração do backend. Não executar migrações/testes destrutivos em banco de produção, não usar credenciais reais para fixtures. Preparar ambiente descartável com egress restrito antes de rodar testes do serviço. A validação de produção e física continua pendente.
+- Entrega auxiliar de regressões/ingestão preservada separadamente enquanto CI da quinta onda executa, para não cancelar outra compilação antes de obter evidência.

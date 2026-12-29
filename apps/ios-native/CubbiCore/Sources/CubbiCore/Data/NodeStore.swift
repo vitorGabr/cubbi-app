@@ -548,8 +548,10 @@ public actor NodeStore {
             try Self.invalidateExtras(revision: revision, db: db)
             if let parentId = node.parentId, try !Self.isReachable(parentId, db: db) { return }
             let ancestors = try node.parentId.map { try Self.currentPath($0, db: db) } ?? []
+            let old = try Self.item(id: node.id, db: db)
             guard try Self.upsert(NodeListItem(node: node, thumbnailUrl: nil, ancestors: ancestors), properties: nil, revision: revision, db: db) else { return }
             try Self.attach(node.id, scope: .parent(node.parentId), revision: revision, db: db)
+            if let old, old.parentId != node.parentId { try Self.pruneUnreachable(db) }
         }
     }
 
@@ -693,38 +695,61 @@ public actor NodeStore {
             }
 
             let incomingIDs = Set(accepted.map(\.id))
-            let previousIDs = try String.fetchAll(db, sql: "SELECT node_id FROM scope_membership WHERE scope_key = ?", arguments: [scope.key])
-            for id in previousIDs where !incomingIDs.contains(id) {
+            let previousRows = try Row.fetchAll(db, sql: "SELECT node_id,position FROM scope_membership WHERE scope_key=? ORDER BY position,node_id", arguments: [scope.key])
+            let previousIDs = previousRows.map { row -> String in row["node_id"] }
+            let omittedIDs = Set(previousIDs).subtracting(incomingIDs)
+            for id in omittedIDs {
                 if try Self.nodeRevision(id, db: db) > revision {
                     try Self.writeScope(scope, complete: false, revision: revision, db: db)
                     return true
                 }
             }
-            for item in accepted {
-                guard let current = try Self.item(id: item.id, db: db),
-                      try Self.wouldReject(item.node, revision: revision, db: db) else { continue }
-                if current.parentId != item.parentId || current.sortKey != item.sortKey {
-                    try Self.writeScope(scope, complete: false, revision: revision, db: db)
-                    return true
-                }
-            }
+            // Inspect all conflicts before membership changes, retaining only a
+            // bounded chunk of old decoded rows at any moment.
             var extrasChanged = false
+            var mayDisconnect = !omittedIDs.isEmpty
             if case .recent = scope {} else { extrasChanged = hadScope && Set(previousIDs) != incomingIDs }
-            for item in accepted {
-                if let current = try Self.item(id: item.id, db: db),
-                   current.node != item.node,
-                   try !Self.wouldReject(item.node, revision: revision, db: db) {
-                    extrasChanged = true
+            for start in stride(from: 0, to: accepted.count, by: 250) {
+                let chunk = accepted[start..<min(start + 250, accepted.count)]
+                let existing = try Self.existingNodes(chunk.map(\.id), db: db)
+                for item in chunk {
+                    guard let old = existing[item.id] else { continue }
+                    if Self.wouldReject(item.node, revision: revision, old: old) {
+                        if old.item.parentId != item.parentId || old.item.sortKey != item.sortKey {
+                            try Self.writeScope(scope, complete: false, revision: revision, db: db)
+                            return true
+                        }
+                        continue
+                    }
+                    if old.item.node != item.node { extrasChanged = true }
+                    if old.item.parentId != item.parentId { mayDisconnect = true }
                 }
             }
             if extrasChanged { try Self.invalidateExtras(revision: revision, db: db) }
-            try db.execute(sql: "DELETE FROM scope_membership WHERE scope_key = ?", arguments: [scope.key])
-            for (index, item) in accepted.enumerated() {
-                _ = try Self.upsert(item, properties: nil, revision: revision, db: db)
-                try db.execute(sql: "INSERT INTO scope_membership(scope_key, node_id, position) VALUES (?, ?, ?)", arguments: [scope.key, item.id, index])
+            let sameMembership = accepted.map(\.id) == previousIDs && previousRows.enumerated().allSatisfy { entry in
+                let position: Int = entry.element["position"]
+                return position == entry.offset
+            }
+            if !sameMembership {
+                try db.execute(sql: "DELETE FROM scope_membership WHERE scope_key = ?", arguments: [scope.key])
+            }
+            let fts = try Self.hasFTS(db)
+            let encoder = JSONEncoder()
+            for start in stride(from: 0, to: accepted.count, by: 250) {
+                let chunk = accepted[start..<min(start + 250, accepted.count)]
+                let existing = try Self.existingNodes(chunk.map(\.id), db: db)
+                for index in chunk.indices {
+                    let item = chunk[index]
+                    _ = try Self.upsert(item, properties: nil, revision: revision, old: existing[item.id], fts: fts, encoder: encoder, db: db)
+                    if !sameMembership {
+                        try db.execute(sql: "INSERT INTO scope_membership(scope_key, node_id, position) VALUES (?, ?, ?)", arguments: [scope.key, item.id, index])
+                    }
+                }
             }
             try Self.writeScope(scope, complete: accepted.count == items.count, revision: revision, db: db)
-            if case .recent = scope {} else { try Self.pruneUnreachable(db) }
+            // New nodes/unchanged parents cannot disconnect a previously valid
+            // authoritative path. v7 establishes this invariant for old caches.
+            if case .recent = scope {} else if mayDisconnect || revokesMembership { try Self.pruneUnreachable(db) }
             return true
         }
     }
@@ -823,6 +848,11 @@ public actor NodeStore {
                 ALTER TABLE inventory_extra_state ADD COLUMN access_revision INTEGER NOT NULL DEFAULT 0;
                 CREATE INDEX node_details_fetched_idx ON node_details(fetched_at);
                 """)
+        }
+        migrator.registerMigration("inventory-v7") { db in
+            // Remove any orphan left by earlier cache versions before enabling
+            // the additive-only fast path; destructive paths still prune.
+            try Self.pruneUnreachable(db)
         }
         try migrator.migrate(database)
         return try database.write { db in
@@ -1209,19 +1239,78 @@ public actor NodeStore {
         return !isOlder(timestamp, than: node.updatedAt) && storedRevision > revision
     }
 
+    private struct ExistingNode {
+        let item: NodeListItem
+        let rowID: Int64
+        let updatedAt: String
+        let revision: Int64
+        let title: String
+        let description: String
+        let properties: String
+        let hadDetails: Bool
+
+        init(row: Row, decoder: JSONDecoder) throws {
+            item = try decoder.decode(NodeListItem.self, from: row["payload"])
+            rowID = row["local_rowid"]
+            updatedAt = row["updated_at"]
+            revision = row["response_revision"]
+            title = row["normalized_title"]
+            description = row["normalized_description"]
+            properties = row["normalized_properties"]
+            hadDetails = row["had_details"]
+        }
+    }
+
+    private static func existingNodes(_ ids: [String], db: Database) throws -> [String: ExistingNode] {
+        guard !ids.isEmpty else { return [:] }
+        let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
+        var arguments: StatementArguments = []
+        for id in ids { arguments += [id] }
+        let rows = try Row.fetchAll(db, sql: """
+            SELECT n.rowid AS local_rowid,n.payload,n.updated_at,n.response_revision,
+                   n.normalized_title,n.normalized_description,n.normalized_properties,
+                   d.node_id IS NOT NULL AS had_details
+            FROM nodes n LEFT JOIN node_details d ON d.node_id=n.id
+            WHERE n.id IN (\(placeholders))
+            """, arguments: arguments)
+        var result: [String: ExistingNode] = [:]
+        let decoder = JSONDecoder()
+        for row in rows {
+            let old = try ExistingNode(row: row, decoder: decoder)
+            result[old.item.id] = old
+        }
+        return result
+    }
+
+    private static func wouldReject(_ node: Node, revision: Int64, old: ExistingNode) -> Bool {
+        if isOlder(node.updatedAt, than: old.updatedAt) { return true }
+        return !isOlder(old.updatedAt, than: node.updatedAt) && old.revision > revision
+    }
+
     @discardableResult
     private static func upsert(_ item: NodeListItem, properties: String?, revision: Int64, db: Database) throws -> Bool {
-        guard try !wouldReject(item.node, revision: revision, db: db) else { return false }
-        let old = try Row.fetchOne(db, sql: "SELECT updated_at, normalized_properties FROM nodes WHERE id = ?", arguments: [item.id])
-        let oldTimestamp: String? = old?["updated_at"]
-        let oldProperties: String? = old?["normalized_properties"]
-        let hadDetails = try Int.fetchOne(db, sql: "SELECT 1 FROM node_details WHERE node_id = ?", arguments: [item.id]) != nil
-        let retainedProperties = properties ?? (oldTimestamp == item.updatedAt && hadDetails ? oldProperties ?? "" : "")
-        if oldTimestamp != item.updatedAt {
+        let old = try existingNodes([item.id], db: db)[item.id]
+        return try upsert(item, properties: properties, revision: revision, old: old, fts: hasFTS(db), encoder: JSONEncoder(), db: db)
+    }
+
+    @discardableResult
+    private static func upsert(_ item: NodeListItem, properties: String?, revision: Int64, old: ExistingNode?, fts: Bool, encoder: JSONEncoder, db: Database) throws -> Bool {
+        if let old, wouldReject(item.node, revision: revision, old: old) { return false }
+        let retainedProperties = properties ?? (old?.updatedAt == item.updatedAt && old?.hadDetails == true ? old?.properties ?? "" : "")
+        if let old, old.updatedAt != item.updatedAt {
             try db.execute(sql: "DELETE FROM node_details WHERE node_id = ?", arguments: [item.id])
         }
         let title = normalize(item.title)
         let description = normalize(item.description ?? "")
+        let sameIndex = old.map { $0.title == title && $0.description == description && $0.properties == retainedProperties } ?? false
+        if let old, old.item == item, sameIndex {
+            // Advance the anti-stale node revision but keep identical payloads,
+            // indexed text, and the original detail freshness timestamp.
+            if revision > old.revision {
+                try db.execute(sql: "UPDATE nodes SET response_revision=? WHERE id=?", arguments: [revision,item.id])
+            }
+            return true
+        }
         try db.execute(
             sql: """
             INSERT INTO nodes(id,parent_id,updated_at,payload,normalized_title,normalized_description,normalized_properties,response_revision,children_count)
@@ -1230,12 +1319,16 @@ public actor NodeStore {
                 payload=excluded.payload,normalized_title=excluded.normalized_title,
                 normalized_description=excluded.normalized_description,normalized_properties=excluded.normalized_properties,response_revision=MAX(response_revision,excluded.response_revision),children_count=excluded.children_count
             """,
-            arguments: [item.id, item.parentId, item.updatedAt, try JSONEncoder().encode(item), title, description, retainedProperties, revision, max(0,item.childrenCount)]
+            arguments: [item.id, item.parentId, item.updatedAt, try encoder.encode(item), title, description, retainedProperties, revision, max(0,item.childrenCount)]
         )
-        if try hasFTS(db),
-           let rowID = try Int64.fetchOne(db, sql: "SELECT rowid FROM nodes WHERE id = ?", arguments: [item.id]) {
-            try db.execute(sql: "DELETE FROM node_search WHERE rowid = ?", arguments: [rowID])
-            try db.execute(sql: "INSERT INTO node_search(rowid,title,description,properties) VALUES (?,?,?,?)", arguments: [rowID, title, description, retainedProperties])
+        if fts && !sameIndex {
+            let rowID: Int64?
+            if let old { rowID = old.rowID }
+            else { rowID = try Int64.fetchOne(db, sql: "SELECT rowid FROM nodes WHERE id = ?", arguments: [item.id]) }
+            if let rowID {
+                if old != nil { try db.execute(sql: "DELETE FROM node_search WHERE rowid = ?", arguments: [rowID]) }
+                try db.execute(sql: "INSERT INTO node_search(rowid,title,description,properties) VALUES (?,?,?,?)", arguments: [rowID, title, description, retainedProperties])
+            }
         }
         return true
     }
