@@ -35,6 +35,21 @@ struct NodeDetailView: View {
     }
 
     var body: some View {
+        mediaPresentations
+        .confirmationDialog("Excluir?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Excluir", role: .destructive) { Task { await delete() } }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Esta ação exclui o item ou ambiente. Os objetos guardados nele também podem ser afetados.")
+        }
+        .alert("Não foi possível concluir", isPresented: Binding(
+            get: { mutationError != nil }, set: { if !$0 { mutationError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(mutationError ?? "") }
+    }
+
+    private var detailContent: some View {
         Group {
             if visibleEpoch == session.revocationEpoch, !session.revocationInProgress, let details = model.details {
                 ScrollView {
@@ -86,6 +101,10 @@ struct NodeDetailView: View {
                 CubbiLoadingState(title: CubbiLocalization.text("Abrindo…"))
             }
         }
+    }
+
+    private var navigationContent: some View {
+        detailContent
         .background(CubbiColors.background)
         .navigationTitle(visibleEpoch == session.revocationEpoch && !session.revocationInProgress ? model.details?.node.title ?? "" : "")
         .navigationBarTitleDisplayMode(.inline)
@@ -117,29 +136,7 @@ struct NodeDetailView: View {
             visibleEpoch = session.revocationEpoch
             if !session.revocationInProgress { await model.load() }
         }
-        .onChange(of: session.revocationEpoch) { epoch in
-            revocationReload?.cancel()
-            model.invalidateSnapshot()
-            visibleEpoch = epoch
-            extrasRevision &+= 1
-            suppressDismissRefresh = showEdit || showCreate || showPhotos || showCatalog || showLend ||
-                showShareLocation || selectedChildForEdit != nil || showReminder
-            showEdit = false
-            showCreate = false
-            showMove = false
-            showPhotos = false
-            showCatalog = false
-            showLend = false
-            showShareLocation = false
-            showReminder = false
-            selectedChildForEdit = nil
-            selectedChildForDelete = nil
-            selectedChildToOpen = nil
-            showingChild = false
-            confirmDelete = false
-            mutationError = nil
-            if !session.revocationInProgress { revocationReload = Task { await model.loadAuthorizedLocal() } }
-        }
+        .onChange(of: session.revocationEpoch) { epoch in handleRevocation(epoch) }
         .onDisappear {
             revocationReload?.cancel()
             model.cancelLoads()
@@ -150,6 +147,10 @@ struct NodeDetailView: View {
         .navigationDestination(isPresented: $showingChild) {
             if let childID = selectedChildToOpen { NodeDetailView(id: childID, repository: repository) }
         }
+    }
+
+    private var editPresentations: some View {
+        navigationContent
         .sheet(item: $selectedChildForEdit, onDismiss: refresh) { child in
             NodeEditorView(repository: repository, kind: .item, existing: child)
         }
@@ -186,6 +187,10 @@ struct NodeDetailView: View {
                 Task { await move(to: parent.id) }
             }
         }
+    }
+
+    private var mediaPresentations: some View {
+        editPresentations
         .fullScreenCover(isPresented: $showPhotos, onDismiss: refresh) {
             if !session.revocationInProgress, visibleEpoch == session.revocationEpoch, let details = model.details {
                 InventoryMediaPaywallHost(reason: .photos) { paywall in
@@ -222,17 +227,32 @@ struct NodeDetailView: View {
                 ShareLocationView(api: session.api, generation: session.generation, details: details)
             }
         }
-        .confirmationDialog("Excluir?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Excluir", role: .destructive) { Task { await delete() } }
-            Button("Cancelar", role: .cancel) {}
-        } message: {
-            Text("Esta ação exclui o item ou ambiente. Os objetos guardados nele também podem ser afetados.")
-        }
-        .alert("Não foi possível concluir", isPresented: Binding(
-            get: { mutationError != nil }, set: { if !$0 { mutationError = nil } }
-        )) {
-            Button("OK", role: .cancel) {}
-        } message: { Text(mutationError ?? "") }
+    }
+
+    private func handleRevocation(_ epoch: UInt64) {
+        revocationReload?.cancel()
+        model.invalidateSnapshot()
+        visibleEpoch = epoch
+        extrasRevision &+= 1
+        let editingPresented = showEdit || showCreate || showPhotos
+        let sharingPresented = showCatalog || showLend || showShareLocation
+        let childEditingPresented = selectedChildForEdit != nil || showReminder
+        suppressDismissRefresh = editingPresented || sharingPresented || childEditingPresented
+        showEdit = false
+        showCreate = false
+        showMove = false
+        showPhotos = false
+        showCatalog = false
+        showLend = false
+        showShareLocation = false
+        showReminder = false
+        selectedChildForEdit = nil
+        selectedChildForDelete = nil
+        selectedChildToOpen = nil
+        showingChild = false
+        confirmDelete = false
+        mutationError = nil
+        if !session.revocationInProgress { revocationReload = Task { await model.loadAuthorizedLocal() } }
     }
 
     private func photoHero(_ details: NodeDetails) -> some View {

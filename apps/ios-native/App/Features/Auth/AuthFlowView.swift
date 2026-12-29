@@ -108,7 +108,6 @@ private struct WelcomeFlowView: View {
             .accessibilityIdentifier("auth.welcome.next")
         }
         .padding(20)
-        .accessibilityIdentifier("auth.welcome")
         .task(id: index) {
             await Task.yield()
             titleFocused = true

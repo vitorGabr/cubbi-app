@@ -44,3 +44,16 @@ A investigação isolou varreduras recursivas repetidas e N+1 de caminho no SQLi
 EXPLAIN QUERY PLAN verificou FTS dirigindo busca pelo rowid, chave de escopo/anterior e materialização única de correspondências. Busca seletiva valida ancestralidade de cada candidato; busca ampla/curta visita uma vez apenas a árvore autorizada. Cache de caminho somente dentro da transação, não persistido; TTL de propriedade, provas de propriedade, revogação, total e paginação preservados. Testes SQL verificaram termos curtos, amplos (9.910 resultados globais), página vazia com total, órfão e ciclo destacado.
 
 **Não confundir com o benchmark Swift macOS nem com iPhone.** A comparação Linux indica redução do custo SQL isolado, não comprova metas de produto. A próxima execução Swift deve repetir o mesmo fixture/macOS e depois medir em dispositivo Release. Ingestão permanece um gargalo a investigar.
+
+## Segunda medição Swift após otimização — CI 52629071563
+
+Mesma classe de runner Intel/macOS 26.7.3, Swift 6.3.3, Debug, 10.000 registros sintéticos em SQLite disco aquecido, 30 amostras/3 warmups, actor hop e decode. 151 testes Core passaram sem falhas. Ingestão 34.476,645 ms (otimização da sexta onda ainda não incluída).
+
+| Operação | p50 (ms) | p95 (ms) | min (ms) | max (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Busca global | 20,075 | 27,306 | 15,587 | 31,345 |
+| Busca em escopo | 16,012 | 21,202 | 12,236 | 21,861 |
+| Pasta 110 filhos | 14,320 | 19,707 | 9,019 | 19,964 |
+| Detalhe | 2,451 | 3,023 | 1,697 | 3,134 |
+
+[Run oficial](https://github.com/vitorGabr/cubbi-app/actions/runs/52629071563). Busca/pasta/detalhe atingiram metas p95 no host Debug, comparado p95 original 371,386 / 448,448 / 142,769 ms. Não confundir com iPhone: sem métricas físicas de lançamento/frame/memória; medição Release em aparelhos permanece exigida.
