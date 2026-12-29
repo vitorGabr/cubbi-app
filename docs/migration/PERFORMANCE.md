@@ -1,13 +1,13 @@
 # Performance — objetivos e protocolo
 
-| Métrica | Meta | Resultado atual |
-|---|---:|---|
-| Cold launch + dados locais | <500 ms | Não medido |
-| Busca local (10.000 objetos) | <30 ms | Não medido |
-| Pasta cache | <50 ms | Não medido |
-| Detalhe cache | <50 ms | Não medido |
-| Scroll | 120/60 FPS conforme hardware | Não medido |
-| Memória idle | <100 MB preferencial | Não medido |
+| Métrica                      |                         Meta | Resultado atual |
+| ---------------------------- | ---------------------------: | --------------- |
+| Cold launch + dados locais   |                      <500 ms | Não medido      |
+| Busca local (10.000 objetos) |                       <30 ms | Não medido      |
+| Pasta cache                  |                       <50 ms | Não medido      |
+| Detalhe cache                |                       <50 ms | Não medido      |
+| Scroll                       | 120/60 FPS conforme hardware | Não medido      |
+| Memória idle                 |         <100 MB preferencial | Não medido      |
 
 Baseline RN: Home coordena roots, recents (limite 100) e lembretes; cache persistido query schema 2, validade 7 dias; fallback offline filtra cache em JS, não índice SQL. Imagens usam Expo Image/cache e manipulação client, mais JS/bridge e queries independentes. Estas são hipóteses de custo, não medições de gargalo. Swift: leitura de scopes locais primeiro, observação granular, query/index paginada, operações pesadas fora MainActor, downsampling ImageIO/AVFoundation, limitação de concorrência, tarefas canceláveis, cache com limite e limpeza por sessão.
 
