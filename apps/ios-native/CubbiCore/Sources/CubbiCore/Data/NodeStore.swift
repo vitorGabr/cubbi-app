@@ -1,0 +1,693 @@
+import CryptoKit
+import Foundation
+import GRDB
+
+public struct NodeScopeState: Sendable, Equatable {
+    public let fetchedAt: Date
+    public let isComplete: Bool
+}
+
+public enum NodeStoreError: Error, Equatable, Sendable {
+    case invalidAccount
+    case accountMismatch
+    case closed
+    case invalidScope
+    case invalidDetails
+}
+
+public enum NodeDetailsWriteResult: Sendable, Equatable {
+    case saved, stale, unavailable, accessChanged
+}
+
+public actor NodeStore {
+    public nonisolated let accountID: String
+    private var database: DatabaseQueue?
+    private let accountDirectory: URL?
+    private var revision: Int64
+
+    public init(accountID: String, directory: URL) throws {
+        guard !accountID.isEmpty else { throw NodeStoreError.invalidAccount }
+        let digest = SHA256.hash(data: Data(accountID.utf8)).map { String(format: "%02x", $0) }.joined()
+        var accountDirectory = directory.appendingPathComponent("inventory-" + digest, isDirectory: true)
+        try FileManager.default.createDirectory(at: accountDirectory, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try accountDirectory.setResourceValues(values)
+        #if os(iOS)
+        try FileManager.default.setAttributes(
+            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+            ofItemAtPath: accountDirectory.path
+        )
+        #endif
+        let database = try DatabaseQueue(path: accountDirectory.appendingPathComponent("inventory.sqlite").path)
+        let revision = try Self.prepare(database, accountID: accountID)
+        self.revision = revision
+        self.accountID = accountID
+        self.accountDirectory = accountDirectory
+        self.database = database
+    }
+
+    public init(accountID: String) throws {
+        guard !accountID.isEmpty else { throw NodeStoreError.invalidAccount }
+        let database = try DatabaseQueue()
+        let revision = try Self.prepare(database, accountID: accountID)
+        self.revision = revision
+        self.accountID = accountID
+        self.accountDirectory = nil
+        self.database = database
+    }
+
+    public func reserveRevision() throws -> Int64 {
+        _ = try activeDatabase()
+        revision += 1
+        return revision
+    }
+
+    public func containsOwnedNode(_ id: String) throws -> Bool {
+        let database = try activeDatabase()
+        return try database.read { db in try Self.isReachable(id, db: db) }
+    }
+
+    public func validatedRemoteItems(_ items: [NodeListItem]) throws -> [NodeListItem] {
+        guard Set(items.map(\.id)).count == items.count else { throw NodeStoreError.invalidScope }
+        let database = try activeDatabase()
+        return try database.read { db in
+            let roots = Set(try Self.list(.roots, db: db).map(\.id))
+            return try items.compactMap { item in
+                if let current = try Self.item(id: item.id, db: db),
+                   try Self.isReachable(item.id, db: db) {
+                    let ancestry = try Self.currentPath(current.id, db: db).dropLast()
+                    let visible = NodeListItem(node: current.node, thumbnailUrl: current.thumbnailUrl, ancestors: Array(ancestry))
+                    if Self.isOlder(item.updatedAt, than: current.updatedAt) || item.updatedAt == current.updatedAt {
+                        return visible
+                    }
+                }
+                if item.parentId == nil {
+                    guard roots.contains(item.id) else { return nil }
+                    return item
+                }
+                let path = item.ancestors.map(\.id)
+                guard let rootID = path.first, roots.contains(rootID), path.last == item.parentId,
+                      Set(path).count == path.count, !path.contains(item.id) else { return nil }
+                return item
+            }
+        }
+    }
+
+    public func roots() throws -> [NodeListItem] {
+        try readList(scope: .roots)
+    }
+
+    public func children(of parentId: String) throws -> [NodeListItem] {
+        let database = try activeDatabase()
+        return try database.read { db in
+            guard try Self.isReachable(parentId, db: db) else { return [] }
+            return try Self.list(.children(parentId), db: db)
+        }
+    }
+
+    public func recent(limit: Int) throws -> [NodeListItem] {
+        try readList(scope: .recent(Self.pageLimit(limit)))
+    }
+
+    public func scopeStatus(parentId: String?) throws -> NodeScopeState? {
+        let database = try activeDatabase()
+        let scope = Scope.parent(parentId)
+        return try database.read { db in
+            if let parentId, try !Self.isReachable(parentId, db: db) { return nil }
+            guard let row = try Row.fetchOne(db, sql: "SELECT fetched_at, is_complete FROM scope_state WHERE scope_key = ?", arguments: [scope.key]) else {
+                return nil
+            }
+            return NodeScopeState(
+                fetchedAt: Date(timeIntervalSince1970: row["fetched_at"]),
+                isComplete: row["is_complete"]
+            )
+        }
+    }
+
+    public func details(for id: String) throws -> NodeDetails? {
+        let database = try activeDatabase()
+        return try database.read { db in
+            guard try Self.isReachable(id, db: db),
+                  let bytes = try Data.fetchOne(db, sql: "SELECT payload FROM node_details WHERE node_id = ?", arguments: [id]) else {
+                return nil
+            }
+            let details = try JSONDecoder().decode(NodeDetails.self, from: bytes)
+            guard let current = try Self.item(id: id, db: db) else { return nil }
+            return NodeDetails(
+                node: current.node,
+                path: try Self.currentPath(id, db: db),
+                images: details.images,
+                properties: details.properties,
+                reminders: details.reminders,
+                history: details.history
+            )
+        }
+    }
+
+    public func search(_ query: String, rootId: String? = nil, limit: Int = 50, offset: Int = 0) throws -> NodeSearchResult {
+        let database = try activeDatabase()
+        let term = Self.normalize(query)
+        let limit = Self.pageLimit(limit)
+        let offset = max(0, offset)
+        guard !term.isEmpty else {
+            return NodeSearchResult(data: [], meta: .init(total: 0, limit: limit, offset: offset), source: "device")
+        }
+        return try database.read { db in
+            let filter = try Self.searchFilter(term: term, rootId: rootId, db: db)
+            let total = try Int.fetchOne(db, sql: filter.sql + " SELECT COUNT(*) FROM matches", arguments: filter.arguments) ?? 0
+            var arguments = filter.arguments
+            arguments += [limit, offset]
+            let rows = try Row.fetchAll(
+                db,
+                sql: filter.sql + " SELECT payload FROM matches ORDER BY rank DESC, updated_at DESC, id ASC LIMIT ? OFFSET ?",
+                arguments: arguments
+            )
+            let items = try rows.map { row in
+                let item = try JSONDecoder().decode(NodeListItem.self, from: row["payload"])
+                let ancestors = try Self.currentPath(item.id, db: db).dropLast()
+                return NodeListItem(node: item.node, thumbnailUrl: item.thumbnailUrl, ancestors: Array(ancestors))
+            }
+            return NodeSearchResult(data: items, meta: .init(total: total, limit: limit, offset: offset), source: "device")
+        }
+    }
+
+    @discardableResult
+    public func reconcileRoots(_ items: [NodeListItem], revision: Int64? = nil) throws -> Bool {
+        try reconcile(items, scope: .roots, incomingRevision: revision)
+    }
+
+    @discardableResult
+    public func reconcileChildren(_ items: [NodeListItem], parentId: String, revision: Int64? = nil) throws -> Bool {
+        try reconcile(items, scope: .children(parentId), incomingRevision: revision)
+    }
+
+    @discardableResult
+    public func reconcileRecent(_ items: [NodeListItem], limit: Int, revision: Int64? = nil) throws -> Bool {
+        try reconcile(items, scope: .recent(Self.pageLimit(limit)), incomingRevision: revision)
+    }
+
+    @discardableResult
+    public func saveDetails(_ details: NodeDetails, expectedID: String, revision incomingRevision: Int64? = nil) throws -> NodeDetailsWriteResult {
+        guard details.node.id == expectedID, details.path.last?.id == expectedID else {
+            throw NodeStoreError.invalidDetails
+        }
+        let database = try activeDatabase()
+        let revision = try incomingRevision ?? reserveRevision()
+        return try database.write { db in
+            guard try Self.isReachable(expectedID, db: db), let existing = try Self.item(id: expectedID, db: db) else {
+                return .unavailable
+            }
+            guard try !Self.wouldReject(details.node, revision: revision, db: db) else { return .stale }
+            let currentPath = try Self.currentPath(expectedID, db: db)
+            guard existing.parentId == details.node.parentId,
+                  Array(details.path.dropLast()).map(\.id) == currentPath.dropLast().map(\.id) else {
+                if try currentPath.contains(where: { try Self.nodeRevision($0.id, db: db) > revision }) {
+                    return .stale
+                }
+                try Self.removeMemberships(expectedID, revision: revision, db: db)
+                try Self.pruneUnreachable(db)
+                return .accessChanged
+            }
+            let item = NodeListItem(
+                node: details.node,
+                thumbnailUrl: details.images.first?.url,
+                ancestors: Array(details.path.dropLast())
+            )
+            let properties = Self.searchableProperties(details.properties)
+            guard try Self.upsert(item, properties: properties, revision: revision, db: db) else { return .stale }
+            try db.execute(
+                sql: "INSERT INTO node_details(node_id, payload) VALUES (?, ?) ON CONFLICT(node_id) DO UPDATE SET payload=excluded.payload",
+                arguments: [expectedID, try JSONEncoder().encode(details)]
+            )
+            return .saved
+        }
+    }
+
+    public func applyCreated(_ node: Node) throws {
+        let database = try activeDatabase()
+        let revision = try reserveRevision()
+        try database.write { db in
+            if let parentId = node.parentId, try !Self.isReachable(parentId, db: db) { return }
+            let ancestors = try node.parentId.map { try Self.currentPath($0, db: db) } ?? []
+            guard try Self.upsert(NodeListItem(node: node, thumbnailUrl: nil, ancestors: ancestors), properties: nil, revision: revision, db: db) else { return }
+            try Self.attach(node.id, scope: .parent(node.parentId), revision: revision, db: db)
+        }
+    }
+
+    public func applyUpdated(_ node: Node) throws {
+        let database = try activeDatabase()
+        let revision = try reserveRevision()
+        try database.write { db in
+            guard try Self.isReachable(node.id, db: db), let old = try Self.item(id: node.id, db: db),
+                  try !Self.wouldReject(node, revision: revision, db: db) else { return }
+            if old.parentId != node.parentId {
+                try Self.removeMemberships(node.id, revision: revision, db: db)
+                try Self.pruneUnreachable(db)
+                return
+            }
+            _ = try Self.upsert(NodeListItem(node: node, thumbnailUrl: old.thumbnailUrl, ancestors: old.ancestors), properties: nil, revision: revision, db: db)
+            try Self.writeScope(.parent(node.parentId), complete: false, revision: revision, db: db)
+        }
+    }
+
+    public func applyMoved(_ node: Node) throws {
+        let database = try activeDatabase()
+        let revision = try reserveRevision()
+        try database.write { db in
+            guard try Self.isReachable(node.id, db: db), let old = try Self.item(id: node.id, db: db),
+                  try !Self.wouldReject(node, revision: revision, db: db) else { return }
+            if old.parentId == node.parentId {
+                _ = try Self.upsert(NodeListItem(node: node, thumbnailUrl: old.thumbnailUrl, ancestors: old.ancestors), properties: nil, revision: revision, db: db)
+                try Self.writeScope(.parent(node.parentId), complete: false, revision: revision, db: db)
+                return
+            }
+            try Self.removeMemberships(node.id, revision: revision, db: db)
+            if let parentId = node.parentId, try !Self.isReachable(parentId, db: db) {
+                try Self.pruneUnreachable(db)
+                return
+            }
+            let ancestors = try node.parentId.map { try Self.currentPath($0, db: db) } ?? []
+            _ = try Self.upsert(NodeListItem(node: node, thumbnailUrl: old.thumbnailUrl, ancestors: ancestors), properties: nil, revision: revision, db: db)
+            try Self.attach(node.id, scope: .parent(node.parentId), revision: revision, db: db)
+            try Self.pruneUnreachable(db)
+        }
+    }
+
+    public func removeDeniedOrDeleted(_ id: String) throws {
+        let database = try activeDatabase()
+        let revision = try reserveRevision()
+        try database.write { db in
+            try Self.purgeSubtree(id, revision: revision, db: db)
+        }
+    }
+
+    public func purgeAccess() throws {
+        let database = try activeDatabase()
+        _ = try reserveRevision()
+        try database.write { db in
+            if try Self.hasFTS(db) { try db.execute(sql: "DELETE FROM node_search") }
+            try db.execute(sql: "DELETE FROM node_details; DELETE FROM scope_membership; DELETE FROM scope_state; DELETE FROM nodes;")
+        }
+    }
+
+    public func invalidate() throws {
+        let wasActive = database != nil
+        database = nil
+        guard wasActive, let accountDirectory else { return }
+        if FileManager.default.fileExists(atPath: accountDirectory.path) {
+            try FileManager.default.removeItem(at: accountDirectory)
+        }
+    }
+
+    public func closeKeepingCache() {
+        database = nil
+    }
+
+    private enum Scope: Sendable {
+        case roots
+        case children(String)
+        case recent(Int)
+
+        var key: String {
+            switch self {
+            case .roots: "roots"
+            case .children(let id): "children:" + id
+            case .recent(let limit): "recent:" + String(limit)
+            }
+        }
+
+        static func parent(_ id: String?) -> Self {
+            id.map(Self.children) ?? .roots
+        }
+    }
+
+    private func activeDatabase() throws -> DatabaseQueue {
+        guard let database else { throw NodeStoreError.closed }
+        return database
+    }
+
+    private func readList(scope: Scope) throws -> [NodeListItem] {
+        let database = try activeDatabase()
+        return try database.read { db in try Self.list(scope, db: db) }
+    }
+
+    private func reconcile(_ items: [NodeListItem], scope: Scope, incomingRevision: Int64?) throws -> Bool {
+        guard Set(items.map(\.id)).count == items.count else { throw NodeStoreError.invalidScope }
+        let database = try activeDatabase()
+        let revision = try incomingRevision ?? reserveRevision()
+        return try database.write { db in
+            let previousRevision = try Self.scopeRevision(scope, db: db)
+            guard revision >= previousRevision else { return true }
+            let accepted: [NodeListItem]
+            switch scope {
+            case .roots:
+                guard items.allSatisfy({ $0.parentId == nil }) else { throw NodeStoreError.invalidScope }
+                accepted = items
+            case .children(let parentId):
+                guard try Self.isReachable(parentId, db: db) else { return false }
+                guard items.allSatisfy({ $0.parentId == parentId && $0.id != parentId }) else {
+                    throw NodeStoreError.invalidScope
+                }
+                accepted = items
+            case .recent:
+                accepted = try items.filter { item in
+                    guard try Self.isReachable(item.id, db: db),
+                          let current = try Self.item(id: item.id, db: db) else { return false }
+                    return current.parentId == item.parentId
+                }
+            }
+
+            let incomingIDs = Set(accepted.map(\.id))
+            let previousIDs = try String.fetchAll(db, sql: "SELECT node_id FROM scope_membership WHERE scope_key = ?", arguments: [scope.key])
+            for id in previousIDs where !incomingIDs.contains(id) {
+                if try Self.nodeRevision(id, db: db) > revision {
+                    try Self.writeScope(scope, complete: false, revision: revision, db: db)
+                    return true
+                }
+            }
+            for item in accepted {
+                guard let current = try Self.item(id: item.id, db: db),
+                      try Self.wouldReject(item.node, revision: revision, db: db) else { continue }
+                if current.parentId != item.parentId || current.sortKey != item.sortKey {
+                    try Self.writeScope(scope, complete: false, revision: revision, db: db)
+                    return true
+                }
+            }
+            try db.execute(sql: "DELETE FROM scope_membership WHERE scope_key = ?", arguments: [scope.key])
+            for (index, item) in accepted.enumerated() {
+                _ = try Self.upsert(item, properties: nil, revision: revision, db: db)
+                try db.execute(sql: "INSERT INTO scope_membership(scope_key, node_id, position) VALUES (?, ?, ?)", arguments: [scope.key, item.id, index])
+            }
+            try Self.writeScope(scope, complete: accepted.count == items.count, revision: revision, db: db)
+            if case .recent = scope {} else { try Self.pruneUnreachable(db) }
+            return true
+        }
+    }
+
+    private static func prepare(_ database: DatabaseQueue, accountID: String) throws -> Int64 {
+        var migrator = DatabaseMigrator()
+        migrator.registerMigration("inventory-v1") { db in
+            try db.execute(sql: """
+                CREATE TABLE cache_identity (account_id TEXT NOT NULL);
+                CREATE TABLE nodes (
+                    id TEXT PRIMARY KEY NOT NULL,
+                    parent_id TEXT,
+                    updated_at TEXT NOT NULL,
+                    payload BLOB NOT NULL,
+                    normalized_title TEXT NOT NULL,
+                    normalized_description TEXT NOT NULL,
+                    normalized_properties TEXT NOT NULL
+                );
+                CREATE INDEX nodes_parent_idx ON nodes(parent_id);
+                CREATE TABLE scope_membership (
+                    scope_key TEXT NOT NULL,
+                    node_id TEXT NOT NULL,
+                    position INTEGER NOT NULL,
+                    PRIMARY KEY (scope_key, node_id)
+                );
+                CREATE INDEX scope_order_idx ON scope_membership(scope_key, position);
+                CREATE INDEX scope_node_idx ON scope_membership(node_id);
+                CREATE TABLE scope_state (
+                    scope_key TEXT PRIMARY KEY NOT NULL,
+                    fetched_at DOUBLE NOT NULL,
+                    is_complete BOOLEAN NOT NULL
+                );
+                CREATE TABLE node_details (node_id TEXT PRIMARY KEY NOT NULL, payload BLOB NOT NULL);
+                """)
+            do {
+                try db.execute(sql: "CREATE VIRTUAL TABLE node_search USING fts5(title, description, properties, tokenize='trigram')")
+            } catch {
+                try db.execute(sql: "CREATE TABLE node_search_unavailable (reason TEXT NOT NULL)")
+            }
+        }
+        migrator.registerMigration("inventory-v2") { db in
+            try db.execute(sql: """
+                ALTER TABLE nodes ADD COLUMN response_revision INTEGER NOT NULL DEFAULT 0;
+                ALTER TABLE scope_state ADD COLUMN response_revision INTEGER NOT NULL DEFAULT 0;
+                """)
+        }
+        try migrator.migrate(database)
+        return try database.write { db in
+            let existing = try String.fetchAll(db, sql: "SELECT account_id FROM cache_identity")
+            if existing.isEmpty {
+                try db.execute(sql: "INSERT INTO cache_identity(account_id) VALUES (?)", arguments: [accountID])
+            } else if existing != [accountID] {
+                throw NodeStoreError.accountMismatch
+            }
+            let nodeRevision = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(response_revision), 0) FROM nodes") ?? 0
+            let scopeRevision = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(response_revision), 0) FROM scope_state") ?? 0
+            return max(nodeRevision, scopeRevision)
+        }
+    }
+
+    private static let reachableCTE = """
+        WITH RECURSIVE reachable(id) AS (
+            SELECT n.id FROM scope_membership m
+            JOIN nodes n ON n.id = m.node_id
+            WHERE m.scope_key = 'roots' AND n.parent_id IS NULL
+            UNION
+            SELECT n.id FROM reachable r
+            JOIN scope_membership m ON m.scope_key = 'children:' || r.id
+            JOIN nodes n ON n.id = m.node_id AND n.parent_id = r.id
+        )
+        """
+
+    private static func isReachable(_ id: String, db: Database) throws -> Bool {
+        (try Int.fetchOne(db, sql: reachableCTE + " SELECT 1 FROM reachable WHERE id = ?", arguments: [id])) != nil
+    }
+
+    private static func item(id: String, db: Database) throws -> NodeListItem? {
+        guard let data = try Data.fetchOne(db, sql: "SELECT payload FROM nodes WHERE id = ?", arguments: [id]) else { return nil }
+        return try JSONDecoder().decode(NodeListItem.self, from: data)
+    }
+
+    private static func list(_ scope: Scope, db: Database) throws -> [NodeListItem] {
+        let rows = try Row.fetchAll(
+            db,
+            sql: reachableCTE + """
+             SELECT n.payload FROM scope_membership m
+             JOIN nodes n ON n.id = m.node_id
+             JOIN reachable r ON r.id = n.id
+             WHERE m.scope_key = ?
+             ORDER BY m.position, n.id
+             """,
+            arguments: [scope.key]
+        )
+        return try rows.compactMap { row in
+            let value = try JSONDecoder().decode(NodeListItem.self, from: row["payload"])
+            switch scope {
+            case .roots:
+                guard value.parentId == nil else { return nil }
+            case .children(let parentId):
+                guard value.parentId == parentId else { return nil }
+            case .recent:
+                break
+            }
+            let ancestors = try currentPath(value.id, db: db).dropLast()
+            return NodeListItem(node: value.node, thumbnailUrl: value.thumbnailUrl, ancestors: Array(ancestors))
+        }
+    }
+
+    private static func currentPath(_ id: String, db: Database) throws -> [NodePathItem] {
+        var steps: [NodePathItem] = []
+        var next: String? = id
+        var visited = Set<String>()
+        while let current = next, visited.insert(current).inserted, let node = try item(id: current, db: db) {
+            steps.append(.init(id: node.id, title: node.title))
+            next = node.parentId
+        }
+        return Array(steps.reversed())
+    }
+
+    private static func writeScope(_ scope: Scope, complete: Bool, revision: Int64, db: Database) throws {
+        try db.execute(
+            sql: """
+            INSERT INTO scope_state(scope_key, fetched_at, is_complete, response_revision) VALUES (?, ?, ?, ?)
+            ON CONFLICT(scope_key) DO UPDATE SET fetched_at=excluded.fetched_at, is_complete=excluded.is_complete, response_revision=MAX(response_revision, excluded.response_revision)
+            """,
+            arguments: [scope.key, Date().timeIntervalSince1970, complete, revision]
+        )
+    }
+
+    private static func attach(_ id: String, scope: Scope, revision: Int64, db: Database) throws {
+        try db.execute(
+            sql: """
+            INSERT INTO scope_membership(scope_key, node_id, position)
+            SELECT ?, ?, COALESCE(MAX(position) + 1, 0) FROM scope_membership WHERE scope_key = ?
+            ON CONFLICT(scope_key, node_id) DO NOTHING
+            """,
+            arguments: [scope.key, id, scope.key]
+        )
+        try writeScope(scope, complete: false, revision: revision, db: db)
+    }
+
+    private static func removeMemberships(_ id: String, revision: Int64, db: Database) throws {
+        try db.execute(sql: "UPDATE scope_state SET is_complete = 0, response_revision = MAX(response_revision, ?) WHERE scope_key IN (SELECT scope_key FROM scope_membership WHERE node_id = ?)", arguments: [revision, id])
+        try db.execute(sql: "DELETE FROM scope_membership WHERE node_id = ?", arguments: [id])
+        try db.execute(sql: "DELETE FROM node_details WHERE node_id = ?", arguments: [id])
+    }
+
+    private static func pruneUnreachable(_ db: Database) throws {
+        try db.execute(sql: reachableCTE + """
+         UPDATE scope_state SET is_complete=0
+         WHERE scope_key LIKE 'recent:%'
+           AND scope_key IN (SELECT scope_key FROM scope_membership WHERE node_id NOT IN (SELECT id FROM reachable))
+         """)
+        try db.execute(sql: reachableCTE + """
+         DELETE FROM scope_membership
+         WHERE (scope_key LIKE 'children:%' AND substr(scope_key, 10) NOT IN (SELECT id FROM reachable))
+            OR (scope_key LIKE 'recent:%' AND node_id NOT IN (SELECT id FROM reachable))
+         """)
+        try db.execute(sql: reachableCTE + """
+         DELETE FROM scope_state WHERE scope_key LIKE 'children:%' AND substr(scope_key, 10) NOT IN (SELECT id FROM reachable)
+         """)
+        try db.execute(sql: reachableCTE + " DELETE FROM node_details WHERE node_id NOT IN (SELECT id FROM reachable)")
+    }
+
+    private static func purgeSubtree(_ id: String, revision: Int64, db: Database) throws {
+        let descendants = """
+            WITH RECURSIVE denied(id) AS (
+                SELECT ?
+                UNION
+                SELECT n.id FROM nodes n JOIN denied d ON n.parent_id = d.id
+            )
+            """
+        let args: StatementArguments = [id]
+        try db.execute(sql: descendants + " UPDATE scope_state SET is_complete=0, response_revision=MAX(response_revision, ?) WHERE scope_key IN (SELECT scope_key FROM scope_membership WHERE node_id IN (SELECT id FROM denied))", arguments: [id, revision])
+        try db.execute(sql: descendants + " DELETE FROM scope_membership WHERE node_id IN (SELECT id FROM denied) OR scope_key IN (SELECT 'children:' || id FROM denied)", arguments: args)
+        try db.execute(sql: descendants + " DELETE FROM scope_state WHERE scope_key IN (SELECT 'children:' || id FROM denied)", arguments: args)
+        try db.execute(sql: descendants + " DELETE FROM node_details WHERE node_id IN (SELECT id FROM denied)", arguments: args)
+        if try hasFTS(db) {
+            try db.execute(sql: descendants + " DELETE FROM node_search WHERE rowid IN (SELECT rowid FROM nodes WHERE id IN (SELECT id FROM denied))", arguments: args)
+        }
+        try db.execute(sql: descendants + " DELETE FROM nodes WHERE id IN (SELECT id FROM denied)", arguments: args)
+    }
+
+    private static func scopeRevision(_ scope: Scope, db: Database) throws -> Int64 {
+        try Int64.fetchOne(db, sql: "SELECT response_revision FROM scope_state WHERE scope_key=?", arguments: [scope.key]) ?? 0
+    }
+
+    private static func nodeRevision(_ id: String, db: Database) throws -> Int64 {
+        try Int64.fetchOne(db, sql: "SELECT response_revision FROM nodes WHERE id=?", arguments: [id]) ?? 0
+    }
+
+    private static func isOlder(_ candidate: String, than existing: String) -> Bool {
+        guard candidate != existing else { return false }
+        if candidate.count == existing.count && candidate.hasSuffix("Z") && existing.hasSuffix("Z") {
+            return candidate < existing
+        }
+        let parser = ISO8601DateFormatter()
+        func parse(_ value: String) -> Date? {
+            parser.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            if let date = parser.date(from: value) { return date }
+            parser.formatOptions = [.withInternetDateTime]
+            return parser.date(from: value)
+        }
+        if let left = parse(candidate), let right = parse(existing) { return left < right }
+        return candidate < existing
+    }
+
+    private static func wouldReject(_ node: Node, revision: Int64, db: Database) throws -> Bool {
+        guard let old = try Row.fetchOne(db, sql: "SELECT updated_at, response_revision FROM nodes WHERE id = ?", arguments: [node.id]) else { return false }
+        let timestamp: String = old["updated_at"]
+        let storedRevision: Int64 = old["response_revision"]
+        if isOlder(node.updatedAt, than: timestamp) { return true }
+        return !isOlder(timestamp, than: node.updatedAt) && storedRevision > revision
+    }
+
+    @discardableResult
+    private static func upsert(_ item: NodeListItem, properties: String?, revision: Int64, db: Database) throws -> Bool {
+        guard try !wouldReject(item.node, revision: revision, db: db) else { return false }
+        let old = try Row.fetchOne(db, sql: "SELECT updated_at, normalized_properties FROM nodes WHERE id = ?", arguments: [item.id])
+        let oldTimestamp: String? = old?["updated_at"]
+        let oldProperties: String? = old?["normalized_properties"]
+        let hadDetails = try Int.fetchOne(db, sql: "SELECT 1 FROM node_details WHERE node_id = ?", arguments: [item.id]) != nil
+        let retainedProperties = properties ?? (oldTimestamp == item.updatedAt && hadDetails ? oldProperties ?? "" : "")
+        if oldTimestamp != item.updatedAt {
+            try db.execute(sql: "DELETE FROM node_details WHERE node_id = ?", arguments: [item.id])
+        }
+        let title = normalize(item.title)
+        let description = normalize(item.description ?? "")
+        try db.execute(
+            sql: """
+            INSERT INTO nodes(id,parent_id,updated_at,payload,normalized_title,normalized_description,normalized_properties,response_revision)
+            VALUES (?,?,?,?,?,?,?,?)
+            ON CONFLICT(id) DO UPDATE SET parent_id=excluded.parent_id,updated_at=excluded.updated_at,
+                payload=excluded.payload,normalized_title=excluded.normalized_title,
+                normalized_description=excluded.normalized_description,normalized_properties=excluded.normalized_properties,response_revision=MAX(response_revision,excluded.response_revision)
+            """,
+            arguments: [item.id, item.parentId, item.updatedAt, try JSONEncoder().encode(item), title, description, retainedProperties, revision]
+        )
+        if try hasFTS(db),
+           let rowID = try Int64.fetchOne(db, sql: "SELECT rowid FROM nodes WHERE id = ?", arguments: [item.id]) {
+            try db.execute(sql: "DELETE FROM node_search WHERE rowid = ?", arguments: [rowID])
+            try db.execute(sql: "INSERT INTO node_search(rowid,title,description,properties) VALUES (?,?,?,?)", arguments: [rowID, title, description, retainedProperties])
+        }
+        return true
+    }
+
+    private static func hasFTS(_ db: Database) throws -> Bool {
+        (try Int.fetchOne(db, sql: "SELECT 1 FROM sqlite_master WHERE type='table' AND name='node_search'")) != nil
+    }
+
+    private static func searchFilter(term: String, rootId: String?, db: Database) throws -> (sql: String, arguments: StatementArguments) {
+        var sql = reachableCTE
+        var args: StatementArguments = []
+        var rootFilter = ""
+        if let rootId {
+            sql += """
+            , descendants(id) AS (
+                SELECT id FROM reachable WHERE id = ?
+                UNION
+                SELECT n.id FROM descendants d
+                JOIN scope_membership m ON m.scope_key = 'children:' || d.id
+                JOIN nodes n ON n.id=m.node_id AND n.parent_id=d.id
+            )
+            """
+            args += [rootId]
+            rootFilter = " AND n.id IN (SELECT id FROM descendants WHERE id <> ?)"
+        }
+        let fts = term.count >= 3 ? try hasFTS(db) : false
+        let ftsJoin = fts ? " JOIN node_search ON node_search.rowid=n.rowid" : ""
+        let ftsFilter = fts ? " AND node_search MATCH ?" : ""
+        sql += """
+        , matches AS (
+            SELECT n.id,n.payload,n.updated_at,
+                CASE WHEN instr(n.normalized_title, ?) > 0 THEN 3
+                     WHEN instr(n.normalized_description, ?) > 0 THEN 2
+                     WHEN instr(n.normalized_properties, ?) > 0 THEN 1
+                     ELSE 0 END AS rank
+            FROM nodes n JOIN reachable r ON r.id=n.id
+            \(ftsJoin)
+            WHERE (instr(n.normalized_title, ?) > 0 OR instr(n.normalized_description, ?) > 0 OR instr(n.normalized_properties, ?) > 0)
+            \(rootFilter)\(ftsFilter)
+        )
+        """
+        args += [term, term, term, term, term, term]
+        if let rootId { args += [rootId] }
+        if fts { args += ["\"" + term.replacingOccurrences(of: "\"", with: "\"\"") + "\""] }
+        return (sql, args)
+    }
+
+    private static func searchableProperties(_ properties: [JSONValue]) -> String {
+        properties.compactMap { property in
+            guard let value = property["value"] else { return nil }
+            switch value["type"]?.stringValue {
+            case "text": return value["text"]?.stringValue
+            case "list": return value["selected"]?.stringValue
+            default: return nil
+            }
+        }.map(normalize).joined(separator: "\u{1F}")
+    }
+
+    private static func normalize(_ value: String) -> String {
+        value.folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US_POSIX"))
+            .lowercased()
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func pageLimit(_ limit: Int) -> Int {
+        min(max(1, limit), 100)
+    }
+}
