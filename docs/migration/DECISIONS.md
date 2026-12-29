@@ -1,0 +1,23 @@
+# Decisões e bloqueios
+
+| ID | Decisão | Justificativa / condição |
+|---|---|---|
+| D01 | Monorepo, RN raiz preservada, iOS em apps/ios-native, Android nativo futuro | Compatibilidade e desenvolvimento independente. |
+| D02 | SwiftUI + APIs Apple, GRDB/FTS5, URLSession, Keychain | Nativo, assíncrono, local-first, sem framework JS. |
+| D03 | Leitura offline, escrita confirmada no servidor | Mutations atuais networkMode always, retry false; não há contrato de sync write/idempotência. |
+| D04 | Contratos da implementação RN prevalecem sobre snapshot swagger.json quando divergem | Swagger não contém rotas atuais details, sharing integral, loans, properties, catalog etc. Backend somente após aprovação. |
+| D05 | Dados privados e compartilhados separados; sem cache persistente share sem prova de revogação | Node payload não informa owner/share; generic node deep link também abre compartilhados. |
+| D06 | Push nativo bloqueado para produção até ponte Expo ou APNs suportado | Swagger RegisterPushDevice exige Expo/ExponentPushToken; token APNs bruto inválido. Registrar callbacks nativos não equivale a push funcional. |
+| D07 | Nenhuma telemetria nova de analytics por paridade | HEAD auditado não contém PostHog/analytics, embora versões anteriores tenham discutido. |
+| D08 | Não reutilizar sessão Expo cegamente | Serviços/namespace Keychain e formato cookie precisam de prova; reautenticar de forma segura. |
+| D09 | CI apenas runner macOS padrão, visibilidade pública confirmada | GitHub Docs: https://docs.github.com/en/actions/reference/runners/github-hosted-runners; sem runners larger, sem publicar build. |
+| D10 | Não marcar integração Apple/Google/RevenueCat/push testada sem credenciais e ambiente apropriados | Testes isolados/contratos não provam serviço externo nem entitlement de release. |
+
+| D11 | Manter iOS 16.4+ | Expo SDK 58 suporta 16.4; Observation somente quando disponível ou ObservableObject como fallback. |
+
+## Bloqueios abertos
+
+- Backend: APNs ou protocolo compatível Expo; não modificar serviços de produção sem autorização.
+- Contratos Swagger desatualizados: obter backend/revisão real se houver necessidade de delta/offline writes, push ou ajustes OAuth.
+- Produção/licenciamento: signing, Associated Domains/AASA, Apple Sign-In, Google browser OAuth, RevenueCat iOS public SDK key e sandbox. Nenhuma credencial secreta no repositório.
+- Performance física e comparação visual requerem iPhone real e build autorizado fora desta CI.
