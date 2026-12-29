@@ -250,6 +250,7 @@ private final class InventoryHomeModel: ObservableObject {
             roots = refreshed
         } catch {
             guard rootRequest == request, !Task.isCancelled else { return }
+            if isAccessFailure(error) { revokeDisplay(); return }
             roots = try? await repository.localRoots()
             rootsError = String(localized: "Não foi possível atualizar os ambientes.")
         }
@@ -272,9 +273,25 @@ private final class InventoryHomeModel: ObservableObject {
             recent = refreshed
         } catch {
             guard recentRequest == request, !Task.isCancelled else { return }
+            if isAccessFailure(error) { revokeDisplay(); return }
             recent = try? await repository.localRecent(limit: 100).filter { $0.parentId != nil }
             recentError = String(localized: "Não foi possível atualizar os itens recentes.")
         }
+    }
+
+    private func isAccessFailure(_ error: Error) -> Bool {
+        if let api = error as? APIError, [401, 403, 404].contains(api.statusCode) { return true }
+        if let repository = error as? NodeRepositoryError, [.closed, .accountChanged, .accessDenied].contains(repository) { return true }
+        return false
+    }
+
+    private func revokeDisplay() {
+        rootRequest = UUID()
+        recentRequest = UUID()
+        roots = nil
+        recent = nil
+        rootsError = String(localized: "Seu inventário não está disponível.")
+        recentError = rootsError
     }
 }
 

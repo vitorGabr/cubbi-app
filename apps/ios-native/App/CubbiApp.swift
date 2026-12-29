@@ -159,19 +159,14 @@ private final class InventoryScope: ObservableObject {
     @Published private(set) var error: String?
     private var revision: UInt64 = 0
     private var openingStore: Task<NodeStore, Error>?
+    private var cleanupTask: Task<Void, Never>?
 
     func open(userID: String, api: APIClient) async {
         if owner == userID, repository != nil { return }
         revision &+= 1
         let opening = revision
-        let previous = repository
-        let previousOpening = openingStore
-        openingStore = nil
-        repository = nil
-        owner = nil
-        error = nil
-        if let previous { try? await previous.invalidate() }
-        if let previousOpening, let stale = try? await previousOpening.value { try? await stale.invalidate() }
+        let cleanup = beginCleanup()
+        await cleanup.value
         guard opening == revision, !Task.isCancelled else { return }
         do {
             let directory = try FileManager.default.url(for: .applicationSupportDirectory,
@@ -206,13 +201,23 @@ private final class InventoryScope: ObservableObject {
 
     func purge() async {
         revision &+= 1
+        await beginCleanup().value
+    }
+
+    private func beginCleanup() -> Task<Void, Never> {
+        let previousCleanup = cleanupTask
         let old = repository
         let pending = openingStore
         openingStore = nil
         repository = nil
         owner = nil
         error = nil
-        if let old { try? await old.invalidate() }
-        if let pending, let store = try? await pending.value { try? await store.invalidate() }
+        let cleanup = Task {
+            await previousCleanup?.value
+            if let old { try? await old.invalidate() }
+            if let pending, let store = try? await pending.value { try? await store.invalidate() }
+        }
+        cleanupTask = cleanup
+        return cleanup
     }
 }

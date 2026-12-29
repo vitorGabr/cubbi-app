@@ -22,6 +22,13 @@ public actor NodeRepository {
         return result
     }
 
+    public func ownsLocalNode(_ id: String) async throws -> Bool {
+        let revision = try await beginLocalRead()
+        let result = try await store.containsOwnedNode(id)
+        try await verifyLocalRead(revision)
+        return result
+    }
+
     public func localChildren(of parentId: String) async throws -> [NodeListItem] {
         let revision = try await beginLocalRead()
         let result = try await store.children(of: parentId)

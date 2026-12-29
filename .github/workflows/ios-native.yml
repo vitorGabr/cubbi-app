@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - migration/swift-native
-      - migration/ios-*
     paths:
       - 'apps/ios-native/**'
       - '.github/workflows/ios-native.yml'

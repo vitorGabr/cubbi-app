@@ -18,10 +18,13 @@ private enum CubbiSignedImageLoader {
         url: URL,
         maxPixelSize: Int
     ) async throws -> CubbiDecodedImage {
-        guard url.scheme?.lowercased() == "https" else {
+        guard url.scheme?.lowercased() == "https", url.host != nil,
+              url.user == nil, url.password == nil, url.fragment == nil else {
             throw CubbiMediaError.invalidRemoteResponse
         }
-        let (file, response) = try await session.download(from: url)
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        request.httpShouldHandleCookies = false
+        let (file, response) = try await session.download(for: request, delegate: RejectSignedImageRedirects())
         defer { CubbiMediaFiles.remove(file) }
 
         guard let http = response as? HTTPURLResponse,
@@ -36,6 +39,18 @@ private enum CubbiSignedImageLoader {
         }
 
         return try await CubbiImageProcessor.decode(sourceURL: file, maxPixelSize: maxPixelSize)
+    }
+}
+
+private final class RejectSignedImageRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
     }
 }
 

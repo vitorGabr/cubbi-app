@@ -57,6 +57,7 @@ private struct LocationLevelView: View {
     @State private var showCreate = false
     @State private var title = ""
     @State private var creating = false
+    @State private var ambiguousTitle: String?
 
     var body: some View {
         Group {
@@ -65,7 +66,10 @@ private struct LocationLevelView: View {
                     if let parent {
                         Section {
                             CubbiPrimaryButton(title: String(localized: "Guardar em \(parent.title)"), systemImage: "checkmark") {
-                                select(parent)
+                                Task {
+                                    if (try? await repository.ownsLocalNode(parent.id)) == true { select(parent) }
+                                    else { rows = nil; errorMessage = String(localized: "Este local não está mais disponível.") }
+                                }
                             }
                             .disabled(!allowingCurrent && currentID == parent.id)
                             .listRowBackground(Color.clear)
@@ -95,7 +99,7 @@ private struct LocationLevelView: View {
         .alert(parent == nil ? "Criar ambiente" : "Criar local", isPresented: $showCreate) {
             TextField("Nome", text: $title)
             Button("Criar") { Task { await create() } }
-                .disabled(creating || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(creating || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || ambiguousTitle == title.trimmingCharacters(in: .whitespacesAndNewlines))
             Button("Cancelar", role: .cancel) { title = "" }
         }
     }
@@ -111,7 +115,7 @@ private struct LocationLevelView: View {
             }
             let status = try await repository.scopeStatus(parentId: parent?.id)
             guard !Task.isCancelled else { return }
-            if !local.isEmpty || status != nil { rows = local }
+            if !local.isEmpty || status != nil { rows = local } else { rows = nil }
         } catch {
             guard !Task.isCancelled else { return }
         }
@@ -126,13 +130,20 @@ private struct LocationLevelView: View {
             rows = refreshed
         } catch {
             guard !Task.isCancelled else { return }
+            if let parent, (try? await repository.ownsLocalNode(parent.id)) != true { rows = nil }
+            else if let api = error as? APIError, [401, 403, 404].contains(api.statusCode) { rows = nil }
             errorMessage = String(localized: "Não foi possível atualizar os locais.")
         }
     }
 
     private func create() async {
         let value = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !creating, !value.isEmpty, value.count <= 200 else { return }
+        guard !creating, !value.isEmpty, value.count <= 200, ambiguousTitle != value else { return }
+        if let parent, (try? await repository.ownsLocalNode(parent.id)) != true {
+            rows = nil
+            errorMessage = String(localized: "Este local não está mais disponível.")
+            return
+        }
         creating = true
         defer { creating = false }
         do {
@@ -140,9 +151,12 @@ private struct LocationLevelView: View {
                 parentId: parent?.id, title: value, metadata: ["icon": .string("caixa-aberta")]
             ))
             title = ""
+            ambiguousTitle = nil
             select(NodePathItem(id: created.id, title: created.title))
             CubbiHaptics.success()
         } catch {
+            if let api = error as? APIError, (400..<500).contains(api.statusCode), api.statusCode != 408 { ambiguousTitle = nil }
+            else { ambiguousTitle = value }
             await load()
             errorMessage = String(localized: "Não foi possível confirmar a criação. Confira a lista antes de tentar novamente.")
         }

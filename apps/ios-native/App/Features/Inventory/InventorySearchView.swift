@@ -169,6 +169,7 @@ struct InventorySearchView: View {
         } catch is CancellationError {
         } catch {
             guard !Task.isCancelled, request == requestID, key == searchKey else { return }
+            await recoverLocalResults(key, request: request)
             errorMessage = String(localized: "Busca online indisponível. Os resultados deste dispositivo podem estar incompletos.")
         }
     }
@@ -194,8 +195,22 @@ struct InventorySearchView: View {
             total = page.meta.total
         } catch {
             guard request == requestID, key == searchKey else { return }
+            await recoverLocalResults(key, request: request)
             errorMessage = String(localized: "Não foi possível carregar mais resultados.")
         }
+    }
+
+    private func recoverLocalResults(_ key: SearchKey, request: UUID) async {
+        guard request == requestID, key == searchKey else { return }
+        results = []
+        total = 0
+        nextOffset = nil
+        source = "device"
+        guard let local = try? await repository.localSearch(key.query, rootId: key.scopeID, limit: pageSize, offset: 0),
+              request == requestID, key == searchKey, !Task.isCancelled else { return }
+        results = local.data
+        total = local.meta.total
+        nextOffset = local.meta.total > local.data.count ? local.data.count : nil
     }
 
     private func remember() {

@@ -335,9 +335,15 @@ private final class NodeDetailModel: ObservableObject {
     }
 
     func load() async {
-        async let details: Void = loadDetails()
-        async let children: Void = loadChildren()
-        _ = await (details, children)
+        if (try? await repository.ownsLocalNode(id)) == true {
+            async let details: Void = loadDetails()
+            async let children: Void = loadChildren()
+            _ = await (details, children)
+        } else {
+            await loadDetails()
+            guard details != nil, !Task.isCancelled else { return }
+            await loadChildren()
+        }
     }
 
     func loadDetails() async {
