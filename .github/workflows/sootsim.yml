@@ -1,0 +1,40 @@
+name: Peach Preview
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number to preview (dispatch from that PR branch)
+        required: false
+        type: string
+concurrency:
+  group: contrast-preview-pr-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  peach:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: "false"
+      - uses: sootbean/soot-preview-action@v1
+        with:
+          start: bun run start
+          build-env: ${{ secrets.PREVIEW_APP_ENV }}
+          pr_number: ${{ inputs.pr_number }}
+    name: Peach preview
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      actions: read
+      id-token: write
