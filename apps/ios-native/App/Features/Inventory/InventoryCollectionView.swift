@@ -25,10 +25,10 @@ struct InventoryCollectionView: View {
                     }
                     if rows.isEmpty {
                         CubbiEmptyState(
-                            title: String(localized: "Nada por aqui ainda"),
-                            message: String(localized: "Adicione informações para começar."),
+                            title: CubbiLocalization.text("Nada por aqui ainda"),
+                            message: CubbiLocalization.text("Adicione informações para começar."),
                             systemImage: "shippingbox",
-                            actionTitle: String(localized: "Adicionar"),
+                            actionTitle: CubbiLocalization.text("Adicionar"),
                             action: { showCreate = true }
                         )
                     } else {
@@ -49,7 +49,7 @@ struct InventoryCollectionView: View {
             } else if let errorMessage {
                 CubbiErrorState(message: errorMessage, retry: { Task { await load() } })
             } else {
-                CubbiLoadingState(title: String(localized: "Carregando…"))
+                CubbiLoadingState(title: CubbiLocalization.text("Carregando…"))
             }
         }
         .navigationTitle(kind == .environments ? Text("Meus ambientes") : Text("Todos os itens"))
@@ -78,7 +78,7 @@ struct InventoryCollectionView: View {
                         await load()
                         CubbiHaptics.success()
                     } catch {
-                        errorMessage = String(localized: "Não foi possível excluir.")
+                        errorMessage = CubbiLocalization.text("Não foi possível excluir.")
                     }
                 }
             }
@@ -128,7 +128,7 @@ struct InventoryCollectionView: View {
             case .environments: rows = try? await repository.localRoots()
             case .items: rows = try? await repository.localRecent(limit: 100).filter { $0.parentId != nil }
             }
-            errorMessage = String(localized: "Não foi possível atualizar.")
+            errorMessage = CubbiLocalization.text("Não foi possível atualizar.")
         }
     }
 }

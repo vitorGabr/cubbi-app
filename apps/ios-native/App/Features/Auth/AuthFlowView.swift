@@ -8,7 +8,7 @@ struct AuthFlowView: View {
         Group {
             switch model.phase {
             case .booting:
-                CubbiLoadingState(title: String(localized: "Carregando o Cubbi…"))
+                CubbiLoadingState(title: CubbiLocalization.text("Carregando o Cubbi…"))
             case .signedOut:
                 switch model.screen {
                 case .welcome: WelcomeFlowView(finish: model.finishWelcome)
@@ -19,7 +19,7 @@ struct AuthFlowView: View {
                 ProfileNameView(model: model)
             case .unavailable:
                 CubbiErrorState(
-                    message: model.errorMessage ?? String(localized: "Não foi possível acessar sua conta."),
+                    message: model.errorMessage ?? CubbiLocalization.text("Não foi possível acessar sua conta."),
                     retry: { Task { await model.restore() } }
                 )
             case .signedIn:
@@ -33,9 +33,9 @@ struct AuthFlowView: View {
 
 private struct WelcomeFlowView: View {
     struct Slide {
-        let icon: String
-        let title: LocalizedStringKey
-        let description: LocalizedStringKey
+        let illustration: WelcomeIllustration.Kind
+        let title: String.LocalizationValue
+        let description: String.LocalizationValue
     }
 
     let finish: () -> Void
@@ -43,10 +43,10 @@ private struct WelcomeFlowView: View {
     @State private var index = 0
 
     private let slides = [
-        Slide(icon: "localizacao", title: "Tudo tem um lugar", description: "Guarde onde cada coisa fica e encontre quando precisar."),
-        Slide(icon: "camera", title: "Fotografe e pronto", description: "Tire uma foto do item na hora de guardar. Leva menos de 10 segundos."),
-        Slide(icon: "cama", title: "Organize por ambiente", description: "Quarto, cozinha, garagem… crie os ambientes da sua casa e guarde cada item no lugar certo."),
-        Slide(icon: "caixa-com-lupa", title: "Encontre em segundos", description: "Digite o nome e o Cubbi mostra o ambiente e o lugar exato.")
+        Slide(illustration: .places, title: "Tudo tem um lugar", description: "Guarde onde cada coisa fica e encontre quando precisar."),
+        Slide(illustration: .photo, title: "Fotografe e pronto", description: "Tire uma foto do item na hora de guardar. Leva menos de 10 segundos."),
+        Slide(illustration: .rooms, title: "Organize por ambiente", description: "Quarto, cozinha, garagem… crie os ambientes da sua casa e guarde cada item no lugar certo."),
+        Slide(illustration: .search, title: "Encontre em segundos", description: "Digite o nome e o Cubbi mostra o ambiente e o lugar exato.")
     ]
 
     var body: some View {
@@ -75,13 +75,14 @@ private struct WelcomeFlowView: View {
                 .accessibilityLabel("Progresso")
             ScrollView {
                 VStack(spacing: 25) {
-                    Cubbi3DIcon(name: slides[index].icon, size: 140)
+                    WelcomeIllustration(kind: slides[index].illustration)
+                        .transition(reduceMotion ? .identity : .opacity)
                         .accessibilityHidden(true)
-                    Text(slides[index].title)
+                    Text(CubbiLocalization.text(slides[index].title))
                         .font(.largeTitle.weight(.heavy))
                         .foregroundStyle(CubbiColors.foreground)
                         .accessibilityAddTraits(.isHeader)
-                    Text(slides[index].description)
+                    Text(CubbiLocalization.text(slides[index].description))
                         .font(.body)
                         .foregroundStyle(CubbiColors.secondaryForeground)
                 }
@@ -91,9 +92,14 @@ private struct WelcomeFlowView: View {
                 .frame(maxWidth: .infinity)
             }
             CubbiPrimaryButton(
-                title: index == slides.count - 1 ? String(localized: "Começar") : String(localized: "Próximo")
+                title: index == slides.count - 1 ? CubbiLocalization.text("Começar") : CubbiLocalization.text("Próximo")
             ) {
-                if index == slides.count - 1 { finish() } else { changeIndex(index + 1) }
+                if index == slides.count - 1 {
+                    CubbiHaptics.success()
+                    finish()
+                } else {
+                    changeIndex(index + 1)
+                }
             }
             .accessibilityIdentifier("auth.welcome.next")
         }
@@ -109,6 +115,155 @@ private struct WelcomeFlowView: View {
             withAnimation(.easeInOut(duration: 0.2)) { index = next }
         }
         CubbiHaptics.selection()
+    }
+}
+
+private struct WelcomeIllustration: View {
+    enum Kind { case places, photo, rooms, search }
+    let kind: Kind
+
+    var body: some View {
+        Group {
+            switch kind {
+            case .places: places
+            case .photo: photo
+            case .rooms: rooms
+            case .search: search
+            }
+        }
+        .frame(maxWidth: 380)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var places: some View {
+        VStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(CubbiColors.accent)
+                    .frame(width: 148, height: 148)
+                Circle()
+                    .strokeBorder(CubbiColors.primary.opacity(0.15), style: StrokeStyle(lineWidth: 1.5, dash: [5, 6]))
+                    .frame(width: 198, height: 198)
+                CubbiAssetImage(name: "bibi-oi", fallbackSystemImage: "sparkles")
+                    .frame(width: 138, height: 138)
+                bubble("chave").offset(x: -91, y: -69)
+                bubble("fone-de-ouvido").offset(x: 87, y: -64)
+                bubble("livro").offset(x: -89, y: 67)
+                bubble("mala-de-viagem").offset(x: 91, y: 65)
+            }
+            .frame(height: 210)
+            exampleLocation(icon: "chave", title: "Chave reserva", detail: "Entrada · gaveta do aparador")
+        }
+    }
+
+    private var photo: some View {
+        VStack(spacing: 10) {
+            ZStack(alignment: .bottomTrailing) {
+                WelcomeAssetPhoto(name: "onboarding-gaveta", fallback: "tray.full", height: 180)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20)
+                            .strokeBorder(CubbiColors.border, lineWidth: 1)
+                    }
+                Image(systemName: "camera.fill")
+                    .font(.title2)
+                    .foregroundStyle(CubbiColors.primaryForeground)
+                    .frame(width: 56, height: 56)
+                    .background(CubbiColors.primary, in: Circle())
+                    .padding(10)
+            }
+            exampleLocation(icon: "fone-de-ouvido", title: "Fone de ouvido", detail: "Quarto · gaveta da mesa")
+            Label("Salvo", systemImage: "checkmark.circle.fill")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(CubbiColors.primary)
+        }
+    }
+
+    private var rooms: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                room(name: "onboarding-quarto", title: "Quarto", icon: "bed.double")
+                room(name: "onboarding-cozinha", title: "Cozinha", icon: "fork.knife")
+            }
+            HStack(spacing: 12) {
+                room(name: "onboarding-sala", title: "Sala", icon: "sofa")
+                room(name: "onboarding-garagem", title: "Garagem", icon: "car")
+            }
+        }
+    }
+
+    private var search: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Image(systemName: "magnifyingglass")
+                Text("fone de ouvido").font(.subheadline.weight(.semibold))
+                Spacer()
+                Image(systemName: "xmark.circle.fill").opacity(0.6)
+            }
+            .foregroundStyle(CubbiColors.secondaryForeground)
+            .padding(12)
+            .background(CubbiColors.inset, in: RoundedRectangle(cornerRadius: 14))
+            ZStack(alignment: .bottomTrailing) {
+                WelcomeAssetPhoto(name: "onboarding-quarto", fallback: "bed.double", height: 148)
+                CubbiAssetImage(name: "bibi-achou", fallbackSystemImage: "checkmark.circle.fill")
+                    .frame(width: 90, height: 90)
+                    .padding(4)
+            }
+            exampleLocation(icon: "fone-de-ouvido", title: "Fone de ouvido", detail: "Quarto · Mesa · Gaveta 2")
+        }
+    }
+
+    private func bubble(_ name: String) -> some View {
+        Cubbi3DIcon(name: name, size: 39)
+            .frame(width: 58, height: 58)
+            .background(CubbiColors.card, in: Circle())
+            .overlay {
+                Circle().strokeBorder(CubbiColors.border)
+            }
+    }
+
+    private func exampleLocation(icon: String, title: String.LocalizationValue, detail: String.LocalizationValue) -> some View {
+        CubbiCard {
+            HStack(spacing: 10) {
+                Cubbi3DIcon(name: icon, size: 39)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(CubbiLocalization.text(title)).font(.subheadline.weight(.bold))
+                        .foregroundStyle(CubbiColors.foreground)
+                    Text(CubbiLocalization.text(detail)).font(.caption.weight(.medium))
+                        .foregroundStyle(CubbiColors.primary)
+                }
+                Spacer()
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(CubbiColors.primary)
+            }
+        }
+    }
+
+    private func room(name: String, title: String.LocalizationValue, icon: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            WelcomeAssetPhoto(name: name, fallback: icon, height: 83)
+            Text(CubbiLocalization.text(title)).font(.caption.weight(.semibold))
+                .foregroundStyle(CubbiColors.foreground)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .background(CubbiColors.card, in: RoundedRectangle(cornerRadius: 16))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16).strokeBorder(CubbiColors.border)
+        }
+    }
+}
+
+private struct WelcomeAssetPhoto: View {
+    let name: String
+    let fallback: String
+    let height: CGFloat
+
+    var body: some View {
+        CubbiAssetImage(name: name, fallbackSystemImage: fallback)
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .background(CubbiColors.inset)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
 
@@ -173,7 +328,7 @@ private struct SignInView: View {
 
                 if let message = model.errorMessage { AuthInlineError(message: message) }
 
-                CubbiPrimaryButton(title: String(localized: "Continuar com e-mail"), isLoading: model.pending, action: send)
+                CubbiPrimaryButton(title: CubbiLocalization.text("Continuar com e-mail"), isLoading: model.pending, action: send)
                     .disabled(model.pending || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("auth.email.send")
 
@@ -255,7 +410,7 @@ private struct VerifyEmailView: View {
                         }
                     }
                 if let message = model.errorMessage { AuthInlineError(message: message) }
-                CubbiPrimaryButton(title: String(localized: "Entrar"), isLoading: model.pending) {
+                CubbiPrimaryButton(title: CubbiLocalization.text("Entrar"), isLoading: model.pending) {
                     focused = false
                     Task { await model.verifyOTP(code) }
                 }
@@ -310,7 +465,7 @@ private struct ProfileNameView: View {
                     .accessibilityIdentifier("profile.name")
                     .onSubmit(save)
                 if let message = model.errorMessage { AuthInlineError(message: message) }
-                CubbiPrimaryButton(title: String(localized: "Continuar"), isLoading: model.pending, action: save)
+                CubbiPrimaryButton(title: CubbiLocalization.text("Continuar"), isLoading: model.pending, action: save)
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).count < 2 || model.pending)
                 Button("Sair da conta", role: .destructive) {
                     Task { await model.signOut() }

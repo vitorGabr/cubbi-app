@@ -6,10 +6,17 @@ enum InventoryRoute: Hashable {
     case environments
     case allItems
     case search(String?)
+    case assistant
+    case insights
 }
 
 struct InventoryHomeView: View {
     let repository: NodeRepository
+    let refreshRevision: Int
+    let externalNodeID: String?
+    let onExternalNodeOpened: (String) -> Void
+    @EnvironmentObject private var session: NativeSessionFeatures
+    @State private var extrasRevision = 0
     @StateObject private var model: InventoryHomeModel
     @State private var path: [InventoryRoute] = []
     @State private var showEnvironmentEditor = false
@@ -18,8 +25,12 @@ struct InventoryHomeView: View {
     @State private var deletingNode: Node?
     @State private var alertMessage: String?
 
-    init(repository: NodeRepository) {
+    init(repository: NodeRepository, refreshRevision: Int = 0,
+         externalNodeID: String? = nil, onExternalNodeOpened: @escaping (String) -> Void = { _ in }) {
         self.repository = repository
+        self.refreshRevision = refreshRevision
+        self.externalNodeID = externalNodeID
+        self.onExternalNodeOpened = onExternalNodeOpened
         _model = StateObject(wrappedValue: InventoryHomeModel(repository: repository))
     }
 
@@ -28,7 +39,14 @@ struct InventoryHomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     searchLink
+                    assistantLink
                     environmentsSection
+                    InventoryInsightsSummaryView(service: session.extras, onOpen: { path.append(.insights) })
+                        .id("insights-\(extrasRevision)")
+                    if model.recent?.isEmpty == false {
+                        UpcomingRemindersView(service: session.extras, onOpenNode: { path.append(.node($0)) })
+                            .id("reminders-\(extrasRevision)")
+                    }
                     recentSection
                 }
                 .padding(20)
@@ -56,13 +74,24 @@ struct InventoryHomeView: View {
                     InventoryCollectionView(repository: repository, kind: .items)
                 case .search(let rootID):
                     InventorySearchView(repository: repository, initialRootID: rootID)
+                case .assistant:
+                    AssistantView(api: session.api, accountID: session.accountID,
+                                  expectedGeneration: session.generation, onOpenNode: { path.append(.node($0)) })
+                case .insights:
+                    InventoryInsightsView(service: session.extras, onOpenNode: { path.append(.node($0)) })
                 }
             }
-            .refreshable { await model.load() }
+            .refreshable { await reload() }
             .task { await model.load() }
-            .onChange(of: path) { value in
-                if value.isEmpty { Task { await model.load() } }
+            .task(id: externalNodeID) {
+                guard let externalNodeID else { return }
+                if path.last != .node(externalNodeID) { path.append(.node(externalNodeID)) }
+                onExternalNodeOpened(externalNodeID)
             }
+            .onChange(of: path) { value in
+                if value.isEmpty { Task { await reload() } }
+            }
+            .onChange(of: refreshRevision) { _ in Task { await reload() } }
             .sheet(isPresented: $showEnvironmentEditor, onDismiss: refreshAfterEdit) {
                 NodeEditorView(repository: repository, kind: .environment)
             }
@@ -106,6 +135,29 @@ struct InventoryHomeView: View {
         .accessibilityIdentifier("inventory.search")
     }
 
+    private var assistantLink: some View {
+        NavigationLink(value: InventoryRoute.assistant) {
+            CubbiCard {
+                HStack(spacing: 12) {
+                    CubbiAssetImage(name: "bibi-oi", fallbackSystemImage: "sparkles")
+                        .frame(width: 52, height: 52)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Pergunte à Bibi").font(.headline)
+                            .foregroundStyle(CubbiColors.foreground)
+                        Text("Ela lembra onde você guardou cada coisa.")
+                            .font(.subheadline)
+                            .foregroundStyle(CubbiColors.secondaryForeground)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(CubbiColors.secondaryForeground)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("inventory.assistant")
+    }
+
     private var environmentsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -119,10 +171,10 @@ struct InventoryHomeView: View {
             if let roots = model.roots {
                 if roots.isEmpty {
                     CubbiEmptyState(
-                        title: String(localized: "Nenhum ambiente ainda"),
-                        message: String(localized: "Crie um ambiente para organizar suas coisas."),
+                        title: CubbiLocalization.text("Nenhum ambiente ainda"),
+                        message: CubbiLocalization.text("Crie um ambiente para organizar suas coisas."),
                         systemImage: "shippingbox",
-                        actionTitle: String(localized: "Criar ambiente"),
+                        actionTitle: CubbiLocalization.text("Criar ambiente"),
                         action: { showEnvironmentEditor = true }
                     )
                 } else {
@@ -132,6 +184,7 @@ struct InventoryHomeView: View {
                                 EnvironmentTile(item: item)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("inventory.root.\(item.id)")
                             .contextMenu { menu(for: item.node) }
                         }
                     }
@@ -139,7 +192,7 @@ struct InventoryHomeView: View {
             } else if let error = model.rootsError {
                 CubbiErrorState(message: error, retry: { Task { await model.loadRoots() } })
             } else {
-                CubbiLoadingState(title: String(localized: "Carregando ambientes…"))
+                CubbiLoadingState(title: CubbiLocalization.text("Carregando ambientes…"))
             }
             if model.roots != nil, let error = model.rootsError {
                 CubbiOfflineBanner(message: error)
@@ -182,7 +235,7 @@ struct InventoryHomeView: View {
             } else if let error = model.recentError {
                 CubbiErrorState(message: error, retry: { Task { await model.loadRecent() } })
             } else {
-                CubbiLoadingState(title: String(localized: "Carregando itens…"))
+                CubbiLoadingState(title: CubbiLocalization.text("Carregando itens…"))
             }
             if model.recent != nil, let error = model.recentError {
                 CubbiOfflineBanner(message: error)
@@ -197,7 +250,13 @@ struct InventoryHomeView: View {
     }
 
     private func refreshAfterEdit() {
-        Task { await model.load() }
+        Task { await reload() }
+    }
+
+    private func reload() async {
+        extrasRevision &+= 1
+        await model.load()
+        await session.refreshSummary()
     }
 
     private func delete(_ node: Node) async {
@@ -205,9 +264,9 @@ struct InventoryHomeView: View {
         do {
             try await repository.delete(id: node.id)
             CubbiHaptics.success()
-            await model.load()
+            await reload()
         } catch {
-            alertMessage = String(localized: "Não foi possível excluir o item.")
+            alertMessage = CubbiLocalization.text("Não foi possível excluir o item.")
         }
     }
 }
@@ -250,8 +309,9 @@ private final class InventoryHomeModel: ObservableObject {
             roots = refreshed
         } catch {
             guard rootRequest == request, !Task.isCancelled else { return }
+            if isAccessFailure(error) { revokeDisplay(); return }
             roots = try? await repository.localRoots()
-            rootsError = String(localized: "Não foi possível atualizar os ambientes.")
+            rootsError = CubbiLocalization.text("Não foi possível atualizar os ambientes.")
         }
     }
 
@@ -272,9 +332,25 @@ private final class InventoryHomeModel: ObservableObject {
             recent = refreshed
         } catch {
             guard recentRequest == request, !Task.isCancelled else { return }
+            if isAccessFailure(error) { revokeDisplay(); return }
             recent = try? await repository.localRecent(limit: 100).filter { $0.parentId != nil }
-            recentError = String(localized: "Não foi possível atualizar os itens recentes.")
+            recentError = CubbiLocalization.text("Não foi possível atualizar os itens recentes.")
         }
+    }
+
+    private func isAccessFailure(_ error: Error) -> Bool {
+        if let api = error as? APIError, [401, 403, 404].contains(api.statusCode) { return true }
+        if let repository = error as? NodeRepositoryError, [.closed, .accountChanged, .accessDenied].contains(repository) { return true }
+        return false
+    }
+
+    private func revokeDisplay() {
+        rootRequest = UUID()
+        recentRequest = UUID()
+        roots = nil
+        recent = nil
+        rootsError = CubbiLocalization.text("Seu inventário não está disponível.")
+        recentError = rootsError
     }
 }
 
