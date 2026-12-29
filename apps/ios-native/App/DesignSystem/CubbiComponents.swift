@@ -241,8 +241,8 @@ struct CubbiOfflineBanner: View {
 }
 
 enum CubbiDesignStrings {
-    static var loading: String { NSLocalizedString("design.loading", tableName: "DesignSystem", value: "Carregando", comment: "") }
-    static var offline: String { NSLocalizedString("design.offline", tableName: "DesignSystem", value: "Sem conexão. Exibindo dados salvos.", comment: "") }
-    static var error: String { NSLocalizedString("design.error", tableName: "DesignSystem", value: "Algo deu errado", comment: "") }
-    static var retry: String { NSLocalizedString("design.retry", tableName: "DesignSystem", value: "Tentar novamente", comment: "") }
+    static var loading: String { CubbiLocalization.table("design.loading", table: "DesignSystem", fallback: "Carregando") }
+    static var offline: String { CubbiLocalization.table("design.offline", table: "DesignSystem", fallback: "Sem conexão. Exibindo dados salvos.") }
+    static var error: String { CubbiLocalization.table("design.error", table: "DesignSystem", fallback: "Algo deu errado") }
+    static var retry: String { CubbiLocalization.table("design.retry", table: "DesignSystem", fallback: "Tentar novamente") }
 }

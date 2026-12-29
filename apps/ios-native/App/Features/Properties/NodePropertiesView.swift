@@ -120,7 +120,7 @@ struct NodePropertiesView: View {
         accessDenied = true
         properties = []
         sheet = nil
-        errorMessage = String(localized: "Este item não está mais disponível.")
+        errorMessage = CubbiLocalization.text("Este item não está mais disponível.")
         if firstDenial { onChanged() }
     }
 
@@ -145,7 +145,7 @@ struct NodePropertiesView: View {
             guard !Task.isCancelled else { return }
             if isDenied(error) { revoke(); return }
             guard requestID == id else { return }
-            errorMessage = String(localized: "Não foi possível atualizar os detalhes.")
+            errorMessage = CubbiLocalization.text("Não foi possível atualizar os detalhes.")
         }
     }
 }

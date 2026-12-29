@@ -146,8 +146,8 @@ struct LendItemView: View {
 
     private func lendMessage(_ loan: Loan) -> String {
         if let due = loan.dueOn {
-            return String(localized: "Olá, \(loan.borrower.name)! Emprestei \(loan.node.title) para você até \(loanDate(due)).")
+            return CubbiLocalization.text("Olá, \(loan.borrower.name)! Emprestei \(loan.node.title) para você até \(loanDate(due)).")
         }
-        return String(localized: "Olá, \(loan.borrower.name)! Emprestei \(loan.node.title) para você.")
+        return CubbiLocalization.text("Olá, \(loan.borrower.name)! Emprestei \(loan.node.title) para você.")
     }
 }

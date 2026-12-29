@@ -137,9 +137,9 @@ struct LoansHomeView: View {
 
     private func reminderMessage(_ loan: Loan) -> String {
         if let due = loan.dueOn {
-            return String(localized: "Olá, \(loan.borrower.name)! Lembrando o empréstimo de \(loan.node.title), com devolução em \(loanDate(due)).")
+            return CubbiLocalization.text("Olá, \(loan.borrower.name)! Lembrando o empréstimo de \(loan.node.title), com devolução em \(loanDate(due)).")
         }
-        return String(localized: "Olá, \(loan.borrower.name)! Lembrando o empréstimo de \(loan.node.title).")
+        return CubbiLocalization.text("Olá, \(loan.borrower.name)! Lembrando o empréstimo de \(loan.node.title).")
     }
 }
 

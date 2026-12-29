@@ -21,11 +21,11 @@ struct InventoryInsightsView: View {
                     if insights.hasInsights {
                         deadlines(insights)
                         valueSection(insights.value)
-                        nodeSection(title: String(localized: "Sem estoque"), nodes: insights.outOfStock, systemImage: "tray")
-                        nodeSection(title: String(localized: "Danificados"), nodes: insights.damaged, systemImage: "exclamationmark.triangle")
+                        nodeSection(title: CubbiLocalization.text("Sem estoque"), nodes: insights.outOfStock, systemImage: "tray")
+                        nodeSection(title: CubbiLocalization.text("Danificados"), nodes: insights.damaged, systemImage: "exclamationmark.triangle")
                     } else {
-                        CubbiEmptyState(title: String(localized: "Nenhum resumo ainda"),
-                                        message: String(localized: "Adicione quantidades, valores, condições e datas aos seus itens para acompanhar sua casa."),
+                        CubbiEmptyState(title: CubbiLocalization.text("Nenhum resumo ainda"),
+                                        message: CubbiLocalization.text("Adicione quantidades, valores, condições e datas aos seus itens para acompanhar sua casa."),
                                         systemImage: "chart.bar")
                     }
                 } else if errorMessage == nil {
@@ -50,8 +50,8 @@ struct InventoryInsightsView: View {
             let groups = insights.groupedDeadlines(today: today)
             VStack(alignment: .leading, spacing: 10) {
                 Text("Prazos").font(.title2.weight(.bold))
-                deadlineGroup(String(localized: "Vencidos"), deadlines: groups.overdue, today: today, overdue: true)
-                deadlineGroup(String(localized: "Próximos"), deadlines: groups.upcoming, today: today, overdue: false)
+                deadlineGroup(CubbiLocalization.text("Vencidos"), deadlines: groups.overdue, today: today, overdue: true)
+                deadlineGroup(CubbiLocalization.text("Próximos"), deadlines: groups.upcoming, today: today, overdue: false)
             }
         }
     }
@@ -135,11 +135,11 @@ struct InventoryInsightsView: View {
     }
 
     private func deadlineLabel(_ deadline: InventoryDeadline, today: String) -> String {
-        let kind = deadline.kind == .expiry ? String(localized: "Validade") : String(localized: "Garantia")
+        let kind = deadline.kind == .expiry ? CubbiLocalization.text("Validade") : CubbiLocalization.text("Garantia")
         guard let days = deadline.days(from: today) else { return kind + " · " + deadline.date }
-        if days == 0 { return kind + " · " + String(localized: "Hoje") }
-        if days < 0 { return kind + " · " + String(localized: "Há \(-days) dias") }
-        return kind + " · " + String(localized: "Em \(days) dias")
+        if days == 0 { return kind + " · " + CubbiLocalization.text("Hoje") }
+        if days < 0 { return kind + " · " + CubbiLocalization.text("Há \(-days) dias") }
+        return kind + " · " + CubbiLocalization.text("Em \(days) dias")
     }
 
     private func load() async {
@@ -164,7 +164,7 @@ struct InventoryInsightsView: View {
         } catch {
             guard !Task.isCancelled, requestID == ticket else { return }
             if ExtrasAccessFailure.isDenied(error) { revoke(); return }
-            errorMessage = String(localized: "Não foi possível atualizar o resumo.")
+            errorMessage = CubbiLocalization.text("Não foi possível atualizar o resumo.")
         }
     }
 
@@ -172,7 +172,7 @@ struct InventoryInsightsView: View {
         requestID = UUID()
         accessDenied = true
         insights = nil
-        errorMessage = String(localized: "O resumo da casa não está disponível.")
+        errorMessage = CubbiLocalization.text("O resumo da casa não está disponível.")
     }
 }
 

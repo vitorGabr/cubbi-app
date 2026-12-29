@@ -3,7 +3,7 @@ import CubbiCore
 
 enum MediaText {
     static func text(_ key: String, _ values: [String: String] = [:]) -> String {
-        var value = NSLocalizedString(key, tableName: "Media", value: portuguese[key] ?? key, comment: "")
+        var value = CubbiLocalization.table(key, table: "Media", fallback: portuguese[key] ?? key)
         for (name, replacement) in values {
             value = value.replacingOccurrences(of: "{{" + name + "}}", with: replacement)
         }
