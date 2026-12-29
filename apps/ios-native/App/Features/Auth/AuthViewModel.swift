@@ -63,6 +63,15 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
         } catch is CancellationError {
             phase = .unavailable
         } catch {
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["CUBBI_API_URL"] == "https://127.0.0.1:9" {
+                if let keychainError = error as? KeychainStoreError {
+                    print("CUBBI_RESTORE_DIAGNOSTIC: Keychain status \(keychainError.status)")
+                } else {
+                    print("CUBBI_RESTORE_DIAGNOSTIC: " + String(reflecting: type(of: error)))
+                }
+            }
+            #endif
             errorMessage = CubbiLocalization.text("Não foi possível restaurar sua sessão.")
             phase = .unavailable
         }

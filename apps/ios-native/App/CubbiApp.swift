@@ -34,8 +34,14 @@ struct CubbiApp: App {
 private enum AppConfiguration {
     static var baseURL: URL? {
         #if DEBUG
-        if let override = ProcessInfo.processInfo.environment["CUBBI_API_URL"],
-           let url = validated(override) { return url }
+        let environment = ProcessInfo.processInfo.environment
+        if environment["CUBBI_UI_TEST_SCENARIO"] != nil {
+            // A requested test scenario must never fall back to the production URL.
+            guard let override = environment["CUBBI_API_URL"], let url = validated(override),
+                  UITestHarness.isEnabled(config: APIConfiguration(baseURL: url)) else { return nil }
+            return url
+        }
+        if let override = environment["CUBBI_API_URL"], let url = validated(override) { return url }
         #endif
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "CubbiAPIURL") as? String else { return nil }
         return validated(raw)
