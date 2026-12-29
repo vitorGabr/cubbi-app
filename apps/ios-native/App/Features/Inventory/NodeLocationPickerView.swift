@@ -68,7 +68,7 @@ private struct LocationLevelView: View {
                             CubbiPrimaryButton(title: String(localized: "Guardar em \(parent.title)"), systemImage: "checkmark") {
                                 Task {
                                     if (try? await repository.ownsLocalNode(parent.id)) == true { select(parent) }
-                                    else { rows = nil; errorMessage = String(localized: "Este local não está mais disponível.") }
+                                    else { self.rows = nil; errorMessage = String(localized: "Este local não está mais disponível.") }
                                 }
                             }
                             .disabled(!allowingCurrent && currentID == parent.id)
