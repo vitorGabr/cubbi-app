@@ -29,9 +29,13 @@ public actor NodeRepository {
     }
 
     public func localRoots() async throws -> [NodeListItem] {
+        let interval = CubbiPerformance.begin(.localRoots)
+        var outcome: CubbiPerformance.Outcome = .failed
+        defer { CubbiPerformance.end(interval, outcome: Task.isCancelled ? .cancelled : outcome) }
         let revision = try await beginLocalRead()
         let result = try await store.roots()
         try await verifyLocalRead(revision)
+        outcome = .completed
         return result
     }
 
@@ -163,9 +167,13 @@ public actor NodeRepository {
     }
 
     public func localChildren(of parentId: String) async throws -> [NodeListItem] {
+        let interval = CubbiPerformance.begin(.cachedFolder)
+        var outcome: CubbiPerformance.Outcome = .failed
+        defer { CubbiPerformance.end(interval, outcome: Task.isCancelled ? .cancelled : outcome) }
         let revision = try await beginLocalRead()
         let result = try await store.children(of: parentId)
         try await verifyLocalRead(revision)
+        outcome = .completed
         return result
     }
 
@@ -177,16 +185,24 @@ public actor NodeRepository {
     }
 
     public func localDetails(for id: String) async throws -> NodeDetails? {
+        let interval = CubbiPerformance.begin(.cachedDetail)
+        var outcome: CubbiPerformance.Outcome = .failed
+        defer { CubbiPerformance.end(interval, outcome: Task.isCancelled ? .cancelled : outcome) }
         let revision = try await beginLocalRead()
         let result = try await store.details(for: id)
         try await verifyLocalRead(revision)
+        outcome = result == nil ? .cacheMiss : .completed
         return result
     }
 
     public func localSearch(_ query: String, rootId: String? = nil, limit: Int = 50, offset: Int = 0) async throws -> NodeSearchResult {
+        let interval = CubbiPerformance.begin(.localSearch)
+        var outcome: CubbiPerformance.Outcome = .failed
+        defer { CubbiPerformance.end(interval, outcome: Task.isCancelled ? .cancelled : outcome) }
         let revision = try await beginLocalRead()
         let result = try await store.search(query, rootId: rootId, limit: limit, offset: offset)
         try await verifyLocalRead(revision)
+        outcome = .completed
         return result
     }
 

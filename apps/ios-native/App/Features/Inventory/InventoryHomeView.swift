@@ -299,9 +299,17 @@ private final class InventoryHomeModel: ObservableObject {
             let local = try await repository.localRoots()
             let status = try await repository.scopeStatus(parentId: nil)
             guard rootRequest == request, !Task.isCancelled else { return }
-            if !local.isEmpty || status != nil { roots = local } else { roots = nil }
+            if !local.isEmpty || status != nil {
+                roots = local
+                CubbiPerformance.mark(.homeLocalDataReady)
+                CubbiLaunchPerformance.finish(.completed)
+            } else {
+                roots = nil
+                CubbiLaunchPerformance.finish(.cacheMiss)
+            }
         } catch {
             guard rootRequest == request, !Task.isCancelled else { return }
+            CubbiLaunchPerformance.finish(.failed)
         }
         do {
             let refreshed = try await repository.refreshRoots()

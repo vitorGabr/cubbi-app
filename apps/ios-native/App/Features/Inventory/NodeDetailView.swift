@@ -401,6 +401,7 @@ private final class NodeDetailModel: ObservableObject {
             let cached = try await repository.localDetails(for: id)
             guard !Task.isCancelled, request == detailsRequest else { return }
             details = cached
+            if cached != nil { CubbiPerformance.mark(.detailLocalDataReady) }
         } catch {
             guard !Task.isCancelled, request == detailsRequest else { return }
         }
@@ -428,7 +429,10 @@ private final class NodeDetailModel: ObservableObject {
             let local = try await repository.localChildren(of: id)
             let status = try await repository.scopeStatus(parentId: id)
             guard !Task.isCancelled, request == childrenRequest else { return }
-            if !local.isEmpty || status != nil { children = local } else { children = nil }
+            if !local.isEmpty || status != nil {
+                children = local
+                CubbiPerformance.mark(.folderLocalDataReady)
+            } else { children = nil }
         } catch {
             guard !Task.isCancelled, request == childrenRequest else { return }
         }

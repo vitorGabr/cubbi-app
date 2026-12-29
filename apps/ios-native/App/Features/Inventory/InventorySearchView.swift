@@ -198,6 +198,7 @@ struct InventorySearchView: View {
             searchPartial = confirmed.partial
             source = "device"
             nextOffset = local.meta.total > local.data.count ? local.data.count : nil
+            CubbiPerformance.mark(.searchLocalDataReady)
         } catch {
             guard !Task.isCancelled, request == requestID, key == searchKey else { return }
             if ExtrasAccessFailure.isDenied(error) {

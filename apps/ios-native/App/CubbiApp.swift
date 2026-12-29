@@ -5,6 +5,11 @@ import SwiftUI
 struct CubbiApp: App {
     @UIApplicationDelegateAdaptor(CubbiNotificationDelegate.self) private var notifications
 
+    @MainActor init() {
+        CubbiLaunchPerformance.startOnce()
+        CubbiMetricCapture.startIfEnabled()
+    }
+
     var body: some Scene {
         WindowGroup {
             if let url = AppConfiguration.baseURL {
@@ -19,6 +24,7 @@ struct CubbiApp: App {
                         .foregroundStyle(.secondary)
                 }
                 .padding()
+                .onAppear { CubbiLaunchPerformance.finish(.failed) }
             }
         }
     }
@@ -102,6 +108,7 @@ private struct CubbiRoot: View {
                             .disabled(auth.pending)
                     }
                     .padding()
+                    .onAppear { CubbiLaunchPerformance.finish(.failed) }
                 } else {
                     ProgressView("Abrindo seus dados…")
                 }
@@ -126,13 +133,22 @@ private struct CubbiRoot: View {
             if let url = activity.webpageURL { handle(url) }
         }
         .task(id: auth.phase) {
+            switch auth.phase {
+            case .signedOut, .onboarding: CubbiLaunchPerformance.finish(.notApplicable)
+            case .unavailable: CubbiLaunchPerformance.finish(.failed)
+            case .signedIn, .booting: break
+            }
             if auth.phase == .signedIn || auth.phase == .onboarding { pendingVerification = nil }
             await verifyPendingLink()
+        }
+        .onChange(of: selectedTab) { tab in
+            if tab != .home { CubbiLaunchPerformance.finish(.notApplicable) }
         }
         .onChange(of: auth.pending) { pending in
             if !pending { Task { await verifyPendingLink() } }
         }
         .onChange(of: scenePhase) { phase in
+            if phase == .background { CubbiLaunchPerformance.finish(.cancelled) }
             if phase == .active { Task {
                 await preferences.applyAPIContext()
                 if auth.phase == .signedIn { await auth.refreshSession() }
