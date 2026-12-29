@@ -94,6 +94,110 @@ public actor NodeStore {
         }
     }
 
+    public static let extrasCacheMaximumAge: TimeInterval = 7 * 24 * 60 * 60
+
+    public func cacheUpcomingReminders(_ reminders: [NodeReminder], limit: Int, revision incomingRevision: Int64? = nil, now: Date = .now) throws {
+        let database = try activeDatabase()
+        let revision = try incomingRevision ?? reserveRevision()
+        let limit = Self.pageLimit(limit)
+        try database.write { db in
+            let valid = reminders.count <= limit && Set(reminders.map(\.id)).count == reminders.count
+            let owned = try Self.allOwned(Set(reminders.map(\.nodeId)), db: db)
+            let bytes = valid && owned ? try JSONEncoder().encode(reminders) : nil
+            try Self.writeExtra("reminders:" + String(limit), bytes: bytes, revision: revision, now: now, db: db)
+        }
+    }
+
+    public func cachedUpcomingReminders(limit: Int, now: Date = .now) throws -> [NodeReminder]? {
+        let database = try activeDatabase()
+        let key = "reminders:" + String(Self.pageLimit(limit))
+        return try database.write { db in
+            guard let bytes = try Self.extraPayload(key, now: now, db: db) else { return nil }
+            let values = try JSONDecoder().decode([NodeReminder].self, from: bytes)
+            guard try Self.allOwned(Set(values.map(\.nodeId)), db: db) else {
+                try Self.discardExtraPayload(key, db: db)
+                return nil
+            }
+            return values
+        }
+    }
+
+    public func cacheInsights(_ insights: InventoryInsights, revision incomingRevision: Int64? = nil, now: Date = .now) throws {
+        let database = try activeDatabase()
+        let revision = try incomingRevision ?? reserveRevision()
+        try database.write { db in
+            let owned = try Self.ownsInsights(insights, db: db)
+            let bytes = owned ? try JSONEncoder().encode(insights) : nil
+            try Self.writeExtra("insights", bytes: bytes, revision: revision, now: now, db: db)
+        }
+    }
+
+    public func cachedInsights(now: Date = .now) throws -> InventoryInsights? {
+        let database = try activeDatabase()
+        return try database.write { db in
+            guard let bytes = try Self.extraPayload("insights", now: now, db: db) else { return nil }
+            let value = try JSONDecoder().decode(InventoryInsights.self, from: bytes)
+            guard try Self.ownsInsights(value, db: db) else {
+                try Self.discardExtraPayload("insights", db: db)
+                return nil
+            }
+            return value
+        }
+    }
+
+    public func invalidateInventoryExtras(nodeID: String? = nil) throws {
+        let database = try activeDatabase()
+        let revision = try reserveRevision()
+        try database.write { db in
+            try Self.invalidateExtras(revision: revision, db: db)
+            if let nodeID {
+                try Self.invalidateDetails(nodeID, revision: revision, db: db)
+            }
+        }
+    }
+
+    public func recentSearchTerms() throws -> [String] {
+        let database = try activeDatabase()
+        return try database.read { db in try Self.searchTerms(db) }
+    }
+
+    public func rememberSearchTerm(_ input: String) throws -> [String] {
+        let database = try activeDatabase()
+        let revision = try reserveRevision()
+        let term = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalized = Self.normalize(term)
+        return try database.write { db in
+            guard !normalized.isEmpty, term.utf8.count <= 4_096 else { return try Self.searchTerms(db) }
+            try db.execute(sql: """
+                INSERT INTO recent_search_terms(normalized,term,remembered_revision) VALUES (?,?,?)
+                ON CONFLICT(normalized) DO UPDATE SET term=excluded.term, remembered_revision=excluded.remembered_revision
+                """, arguments: [normalized,term,revision])
+            try db.execute(sql: """
+                DELETE FROM recent_search_terms WHERE normalized NOT IN (
+                    SELECT normalized FROM recent_search_terms ORDER BY remembered_revision DESC LIMIT 10
+                )
+                """)
+            return try Self.searchTerms(db)
+        }
+    }
+
+    public func removeSearchTerm(_ input: String) throws -> [String] {
+        let database = try activeDatabase()
+        let normalized = Self.normalize(input)
+        return try database.write { db in
+            try db.execute(sql: "DELETE FROM recent_search_terms WHERE normalized=?", arguments: [normalized])
+            return try Self.searchTerms(db)
+        }
+    }
+
+    public func clearSearchTerms() throws -> [String] {
+        let database = try activeDatabase()
+        return try database.write { db in
+            try db.execute(sql: "DELETE FROM recent_search_terms")
+            return []
+        }
+    }
+
     public func roots() throws -> [NodeListItem] {
         try readList(scope: .roots)
     }
@@ -209,6 +313,11 @@ public actor NodeStore {
                 try Self.pruneUnreachable(db)
                 return .accessChanged
             }
+            let oldDetailsBytes = try Data.fetchOne(db, sql: "SELECT payload FROM node_details WHERE node_id=?", arguments: [expectedID])
+            let oldDetails = try oldDetailsBytes.map { try JSONDecoder().decode(NodeDetails.self, from: $0) }
+            if existing.node != details.node || oldDetails.map({ $0.properties != details.properties || $0.reminders != details.reminders }) == true {
+                try Self.invalidateExtras(revision: revision, db: db)
+            }
             let item = NodeListItem(
                 node: details.node,
                 thumbnailUrl: details.images.first?.url,
@@ -228,6 +337,7 @@ public actor NodeStore {
         let database = try activeDatabase()
         let revision = try reserveRevision()
         try database.write { db in
+            try Self.invalidateExtras(revision: revision, db: db)
             if let parentId = node.parentId, try !Self.isReachable(parentId, db: db) { return }
             let ancestors = try node.parentId.map { try Self.currentPath($0, db: db) } ?? []
             guard try Self.upsert(NodeListItem(node: node, thumbnailUrl: nil, ancestors: ancestors), properties: nil, revision: revision, db: db) else { return }
@@ -239,6 +349,7 @@ public actor NodeStore {
         let database = try activeDatabase()
         let revision = try reserveRevision()
         try database.write { db in
+            try Self.invalidateExtras(revision: revision, db: db)
             guard try Self.isReachable(node.id, db: db), let old = try Self.item(id: node.id, db: db),
                   try !Self.wouldReject(node, revision: revision, db: db) else { return }
             if old.parentId != node.parentId {
@@ -255,6 +366,7 @@ public actor NodeStore {
         let database = try activeDatabase()
         let revision = try reserveRevision()
         try database.write { db in
+            try Self.invalidateExtras(revision: revision, db: db)
             guard try Self.isReachable(node.id, db: db), let old = try Self.item(id: node.id, db: db),
                   try !Self.wouldReject(node, revision: revision, db: db) else { return }
             if old.parentId == node.parentId {
@@ -278,16 +390,18 @@ public actor NodeStore {
         let database = try activeDatabase()
         let revision = try reserveRevision()
         try database.write { db in
+            try Self.invalidateExtras(revision: revision, db: db)
             try Self.purgeSubtree(id, revision: revision, db: db)
         }
     }
 
     public func purgeAccess() throws {
         let database = try activeDatabase()
-        _ = try reserveRevision()
+        let revision = try reserveRevision()
         try database.write { db in
+            try Self.invalidateExtras(revision: revision, db: db)
             if try Self.hasFTS(db) { try db.execute(sql: "DELETE FROM node_search") }
-            try db.execute(sql: "DELETE FROM node_details; DELETE FROM scope_membership; DELETE FROM scope_state; DELETE FROM nodes;")
+            try db.execute(sql: "DELETE FROM node_details; DELETE FROM scope_membership; DELETE FROM scope_state; DELETE FROM nodes; DELETE FROM recent_search_terms;")
         }
     }
 
@@ -374,6 +488,16 @@ public actor NodeStore {
                     return true
                 }
             }
+            var extrasChanged = false
+            if case .recent = scope {} else { extrasChanged = Set(previousIDs) != incomingIDs }
+            for item in accepted {
+                if let current = try Self.item(id: item.id, db: db),
+                   current.node != item.node,
+                   try !Self.wouldReject(item.node, revision: revision, db: db) {
+                    extrasChanged = true
+                }
+            }
+            if extrasChanged { try Self.invalidateExtras(revision: revision, db: db) }
             try db.execute(sql: "DELETE FROM scope_membership WHERE scope_key = ?", arguments: [scope.key])
             for (index, item) in accepted.enumerated() {
                 _ = try Self.upsert(item, properties: nil, revision: revision, db: db)
@@ -427,6 +551,30 @@ public actor NodeStore {
                 ALTER TABLE scope_state ADD COLUMN response_revision INTEGER NOT NULL DEFAULT 0;
                 """)
         }
+        migrator.registerMigration("inventory-v3") { db in
+            try db.execute(sql: """
+                CREATE TABLE inventory_extra_snapshots (
+                    snapshot_key TEXT PRIMARY KEY NOT NULL,
+                    payload BLOB,
+                    fetched_at DOUBLE NOT NULL,
+                    response_revision INTEGER NOT NULL
+                );
+                CREATE TABLE inventory_extra_state (
+                    id INTEGER PRIMARY KEY CHECK(id=1),
+                    invalidated_revision INTEGER NOT NULL
+                );
+                INSERT INTO inventory_extra_state(id, invalidated_revision) VALUES (1, 0);
+                """)
+        }
+        migrator.registerMigration("inventory-v4") { db in
+            try db.execute(sql: """
+                CREATE TABLE recent_search_terms (
+                    normalized TEXT PRIMARY KEY NOT NULL,
+                    term TEXT NOT NULL,
+                    remembered_revision INTEGER NOT NULL
+                );
+                """)
+        }
         try migrator.migrate(database)
         return try database.write { db in
             let existing = try String.fetchAll(db, sql: "SELECT account_id FROM cache_identity")
@@ -437,7 +585,10 @@ public actor NodeStore {
             }
             let nodeRevision = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(response_revision), 0) FROM nodes") ?? 0
             let scopeRevision = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(response_revision), 0) FROM scope_state") ?? 0
-            return max(nodeRevision, scopeRevision)
+            let extraRevision = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(response_revision), 0) FROM inventory_extra_snapshots") ?? 0
+            let barrier = try Int64.fetchOne(db, sql: "SELECT invalidated_revision FROM inventory_extra_state WHERE id=1") ?? 0
+            let searchRevision = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(remembered_revision), 0) FROM recent_search_terms") ?? 0
+            return max(searchRevision, max(max(nodeRevision, scopeRevision), max(extraRevision, barrier)))
         }
     }
 
@@ -523,6 +674,7 @@ public actor NodeStore {
     }
 
     private static func removeMemberships(_ id: String, revision: Int64, db: Database) throws {
+        try invalidateExtras(revision: revision, db: db)
         try db.execute(sql: "UPDATE scope_state SET is_complete = 0, response_revision = MAX(response_revision, ?) WHERE scope_key IN (SELECT scope_key FROM scope_membership WHERE node_id = ?)", arguments: [revision, id])
         try db.execute(sql: "DELETE FROM scope_membership WHERE node_id = ?", arguments: [id])
         try db.execute(sql: "DELETE FROM node_details WHERE node_id = ?", arguments: [id])
@@ -562,6 +714,90 @@ public actor NodeStore {
             try db.execute(sql: descendants + " DELETE FROM node_search WHERE rowid IN (SELECT rowid FROM nodes WHERE id IN (SELECT id FROM denied))", arguments: args)
         }
         try db.execute(sql: descendants + " DELETE FROM nodes WHERE id IN (SELECT id FROM denied)", arguments: args)
+    }
+
+    private static func searchTerms(_ db: Database) throws -> [String] {
+        try String.fetchAll(db, sql: "SELECT term FROM recent_search_terms ORDER BY remembered_revision DESC LIMIT 10")
+    }
+
+    private static func allOwned(_ ids: Set<String>, db: Database) throws -> Bool {
+        let values = Array(ids)
+        for start in stride(from: 0, to: values.count, by: 250) {
+            let chunk = values[start..<min(start + 250, values.count)]
+            let placeholders = Array(repeating: "?", count: chunk.count).joined(separator: ",")
+            var arguments: StatementArguments = []
+            for id in chunk { arguments += [id] }
+            let count = try Int.fetchOne(db, sql: reachableCTE + " SELECT COUNT(*) FROM reachable WHERE id IN (" + placeholders + ")", arguments: arguments) ?? 0
+            if count != chunk.count { return false }
+        }
+        return true
+    }
+
+    private static func ownsInsights(_ insights: InventoryInsights, db: Database) throws -> Bool {
+        let environments = insights.value.environments
+        let rootIDs = Set(try String.fetchAll(db, sql: """
+            SELECT n.id FROM nodes n JOIN scope_membership m ON n.id=m.node_id
+            WHERE m.scope_key='roots' AND n.parent_id IS NULL
+            """))
+        let environmentIDs = Set(environments.map(\.id))
+        guard environmentIDs.count == environments.count,
+              environmentIDs.isSubset(of: rootIDs),
+              environments.allSatisfy({ $0.environment.parentId == nil && $0.pricedItems >= 0 && $0.totalCents >= 0 }),
+              insights.value.totalCents >= 0, insights.value.pricedItems >= 0
+        else { return false }
+        var total: Int64 = 0
+        var priced = 0
+        for environment in environments {
+            let (amount, amountOverflow) = total.addingReportingOverflow(environment.totalCents)
+            let (count, countOverflow) = priced.addingReportingOverflow(environment.pricedItems)
+            guard !amountOverflow, !countOverflow else { return false }
+            total = amount
+            priced = count
+        }
+        guard total == insights.value.totalCents, priced == insights.value.pricedItems else { return false }
+        let referenced = Set(insights.deadlines.map { $0.node.id } + insights.outOfStock.map(\.id) + insights.damaged.map(\.id))
+        return try allOwned(referenced, db: db)
+    }
+
+    private static func writeExtra(_ key: String, bytes: Data?, revision: Int64, now: Date, db: Database) throws {
+        let barrier = try Int64.fetchOne(db, sql: "SELECT invalidated_revision FROM inventory_extra_state WHERE id=1") ?? 0
+        guard revision > barrier else { return }
+        try db.execute(sql: """
+            INSERT INTO inventory_extra_snapshots(snapshot_key,payload,fetched_at,response_revision)
+            VALUES (?,?,?,?)
+            ON CONFLICT(snapshot_key) DO UPDATE SET payload=excluded.payload,fetched_at=excluded.fetched_at,
+                response_revision=excluded.response_revision
+            WHERE excluded.response_revision >= inventory_extra_snapshots.response_revision
+            """, arguments: [key, bytes, now.timeIntervalSince1970, revision])
+    }
+
+    private static func extraPayload(_ key: String, now: Date, db: Database) throws -> Data? {
+        guard let row = try Row.fetchOne(db, sql: "SELECT payload,fetched_at FROM inventory_extra_snapshots WHERE snapshot_key=?", arguments: [key]) else { return nil }
+        let payload: Data? = row["payload"]
+        let fetchedAt: Double = row["fetched_at"]
+        let age = now.timeIntervalSince1970 - fetchedAt
+        guard age >= 0, age <= extrasCacheMaximumAge else {
+            try discardExtraPayload(key, db: db)
+            return nil
+        }
+        return payload
+    }
+
+    private static func discardExtraPayload(_ key: String, db: Database) throws {
+        try db.execute(sql: "UPDATE inventory_extra_snapshots SET payload=NULL WHERE snapshot_key=?", arguments: [key])
+    }
+
+    private static func invalidateExtras(revision: Int64, db: Database) throws {
+        try db.execute(sql: "UPDATE inventory_extra_state SET invalidated_revision=MAX(invalidated_revision,?) WHERE id=1", arguments: [revision])
+        try db.execute(sql: "DELETE FROM inventory_extra_snapshots WHERE response_revision<=?", arguments: [revision])
+    }
+
+    private static func invalidateDetails(_ nodeID: String, revision: Int64, db: Database) throws {
+        try db.execute(sql: "DELETE FROM node_details WHERE node_id=?", arguments: [nodeID])
+        try db.execute(sql: "UPDATE nodes SET normalized_properties='', response_revision=MAX(response_revision,?) WHERE id=?", arguments: [revision,nodeID])
+        if try hasFTS(db), let rowID = try Int64.fetchOne(db, sql: "SELECT rowid FROM nodes WHERE id=?", arguments: [nodeID]) {
+            try db.execute(sql: "UPDATE node_search SET properties='' WHERE rowid=?", arguments: [rowID])
+        }
     }
 
     private static func scopeRevision(_ scope: Scope, db: Database) throws -> Int64 {

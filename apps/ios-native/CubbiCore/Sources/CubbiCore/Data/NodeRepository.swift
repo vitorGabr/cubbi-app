@@ -1,5 +1,18 @@
 import Foundation
 
+public struct PersonalSearchPage: Sendable {
+    public let result: NodeSearchResult
+    public let nextOffset: Int?
+    public let isFiltered: Bool
+}
+
+struct InventoryExtrasTicket: Sendable {
+    let accountID: String
+    let accessRevision: UInt64
+    let mutationRevision: UInt64
+    let storeRevision: Int64
+}
+
 public actor NodeRepository {
     private let store: NodeStore
     private let remote: any NodeRemoteService
@@ -20,6 +33,126 @@ public actor NodeRepository {
         let result = try await store.roots()
         try await verifyLocalRead(revision)
         return result
+    }
+
+    public func ownsLocalNode(_ id: String) async throws -> Bool {
+        let revision = try await beginLocalRead()
+        let result = try await store.containsOwnedNode(id)
+        try await verifyLocalRead(revision)
+        return result
+    }
+
+    public func invalidateInventoryExtras(nodeID: String? = nil) async throws {
+        try await verifyAccount()
+        mutationRevision &+= 1
+        try await store.invalidateInventoryExtras(nodeID: nodeID)
+        try await verifyAccount()
+    }
+
+    func beginExtrasRequest(accountID: String, nodeID: String? = nil) async throws -> InventoryExtrasTicket {
+        try await verifyAccount()
+        guard accountID == store.accountID else { throw NodeRepositoryError.accountChanged }
+        let access = accessRevision
+        let mutation = mutationRevision
+        if let nodeID {
+            guard try await store.containsOwnedNode(nodeID) else { throw NodeRepositoryError.accessDenied }
+        }
+        let revision = try await store.reserveRevision()
+        let ticket = InventoryExtrasTicket(accountID: accountID, accessRevision: access, mutationRevision: mutation, storeRevision: revision)
+        try await verifyExtras(ticket)
+        return ticket
+    }
+
+    func verifyExtras(_ ticket: InventoryExtrasTicket) async throws {
+        try await verifyAccount()
+        guard ticket.accountID == store.accountID else { throw NodeRepositoryError.accountChanged }
+        guard ticket.accessRevision == accessRevision, ticket.mutationRevision == mutationRevision else {
+            throw NodeRepositoryError.superseded
+        }
+    }
+
+    func cachedUpcomingReminders(limit: Int, ticket: InventoryExtrasTicket) async throws -> [NodeReminder]? {
+        try await verifyExtras(ticket)
+        let result = try await store.cachedUpcomingReminders(limit: limit)
+        try await verifyExtras(ticket)
+        return result
+    }
+
+    func cachedInsights(ticket: InventoryExtrasTicket) async throws -> InventoryInsights? {
+        try await verifyExtras(ticket)
+        let result = try await store.cachedInsights()
+        try await verifyExtras(ticket)
+        return result
+    }
+
+    func cacheUpcomingReminders(_ reminders: [NodeReminder], limit: Int, ticket: InventoryExtrasTicket) async throws {
+        try await verifyExtras(ticket)
+        try? await store.cacheUpcomingReminders(reminders, limit: limit, revision: ticket.storeRevision)
+        try await verifyExtras(ticket)
+    }
+
+    func cacheInsights(_ insights: InventoryInsights, ticket: InventoryExtrasTicket) async throws {
+        try await verifyExtras(ticket)
+        try? await store.cacheInsights(insights, revision: ticket.storeRevision)
+        try await verifyExtras(ticket)
+    }
+
+    func completeExtrasMutation(ticket: InventoryExtrasTicket, nodeID: String?) async throws {
+        try await verifyAccount()
+        guard ticket.accountID == store.accountID, ticket.accessRevision == accessRevision else {
+            throw NodeRepositoryError.accountChanged
+        }
+        mutationRevision &+= 1
+        try await store.invalidateInventoryExtras(nodeID: nodeID)
+        try await verifyAccount()
+        guard ticket.accessRevision == accessRevision else { throw NodeRepositoryError.superseded }
+    }
+
+    func extrasAccessDenied(ticket: InventoryExtrasTicket, nodeID: String?, revokeNodeAccess: Bool) async throws {
+        try await verifyAccount(allowRevocation: true)
+        guard ticket.accountID == store.accountID else { throw NodeRepositoryError.accountChanged }
+        if let nodeID, revokeNodeAccess {
+            try await revoke(nodeID)
+        } else {
+            accessRevision &+= 1
+            mutationRevision &+= 1
+            revocationsInProgress += 1
+            defer { revocationsInProgress -= 1 }
+            do {
+                try await store.invalidateInventoryExtras(nodeID: nodeID)
+            } catch {
+                try? await invalidate()
+                throw error
+            }
+        }
+    }
+
+    public func recentSearchTerms() async throws -> [String] {
+        let revision = try await beginLocalRead()
+        let terms = try await store.recentSearchTerms()
+        try await verifyLocalRead(revision)
+        return terms
+    }
+
+    public func rememberSearchTerm(_ term: String) async throws -> [String] {
+        let revision = try await beginLocalRead()
+        let terms = try await store.rememberSearchTerm(term)
+        try await verifyLocalRead(revision)
+        return terms
+    }
+
+    public func removeSearchTerm(_ term: String) async throws -> [String] {
+        let revision = try await beginLocalRead()
+        let terms = try await store.removeSearchTerm(term)
+        try await verifyLocalRead(revision)
+        return terms
+    }
+
+    public func clearSearchTerms() async throws -> [String] {
+        let revision = try await beginLocalRead()
+        let terms = try await store.clearSearchTerms()
+        try await verifyLocalRead(revision)
+        return terms
     }
 
     public func localChildren(of parentId: String) async throws -> [NodeListItem] {
@@ -138,10 +271,18 @@ public actor NodeRepository {
     }
 
     public func remoteSearch(_ query: String, rootId: String? = nil, limit: Int = 50, offset: Int = 0) async throws -> NodeSearchResult {
+        try await remoteSearchPage(query, rootId: rootId, limit: limit, offset: offset).result
+    }
+
+    public func remoteSearchPage(_ query: String, rootId: String? = nil, limit: Int = 50, offset: Int = 0) async throws -> PersonalSearchPage {
         let ticket = try await beginRefresh("search")
+        let offset = max(0, offset)
+        let limit = min(max(1, limit), 100)
         do {
-            let result = try await remote.search(query, rootId: rootId, limit: min(max(1, limit), 100), offset: max(0, offset))
+            let result = try await remote.search(query, rootId: rootId, limit: limit, offset: offset)
             try await verify(ticket)
+            guard result.meta.offset == offset, result.meta.total >= 0,
+                  result.data.count <= limit else { throw NodeRepositoryError.invalidResponse }
             try await ensureRoots(ticket)
             let validated = try await store.validatedRemoteItems(result.data)
             let visible = validated.filter { item in
@@ -149,7 +290,10 @@ public actor NodeRepository {
                 return item.id != rootId && item.ancestors.contains { $0.id == rootId }
             }
             try await verify(ticket)
-            return NodeSearchResult(data: visible, meta: .init(total: visible.count == result.data.count ? result.meta.total : visible.count, limit: result.meta.limit, offset: result.meta.offset), source: result.source)
+            let (consumed, overflow) = offset.addingReportingOverflow(result.data.count)
+            let nextOffset = !overflow && !result.data.isEmpty && consumed < result.meta.total ? consumed : nil
+            let page = NodeSearchResult(data: visible, meta: .init(total: visible.count, limit: limit, offset: offset), source: result.source)
+            return PersonalSearchPage(result: page, nextOffset: nextOffset, isFiltered: visible.count != result.data.count)
         } catch let error as APIError where error.statusCode == 403 || error.statusCode == 404 {
             if let rootId { try await revoke(rootId) } else { try await revokeAll() }
             throw error
