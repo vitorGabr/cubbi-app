@@ -1,0 +1,36 @@
+{
+  "sourceRoot": "../../../..",
+  "resourceBundle": "Assets.xcassets",
+  "imageSets": [
+    {
+      "source": "assets/icons-3d/{96,256,384,768}/*.webp",
+      "name": "icon-3d-{basename}-{parentDirectory}",
+      "preserve": "alpha"
+    },
+    { "source": "assets/mascot/bibi/*.webp", "name": "bibi-{basename}", "preserve": "alpha" },
+    { "source": "assets/onboarding/*.webp", "name": "onboarding-{basename}" },
+    {
+      "source": "assets/nav/{128,256}/*.webp",
+      "name": "nav-{basename}-{parentDirectory}",
+      "preserve": "alpha"
+    },
+    {
+      "source": "assets/images/app-icon-mark-light-512.webp",
+      "name": "brand-mark",
+      "preserve": "alpha"
+    }
+  ],
+  "imageConversion": "Convert existing WebP images to PNG for universal asset catalog compatibility without altering the source or alpha.",
+  "fonts": {
+    "package": "@expo-google-fonts/plus-jakarta-sans",
+    "source": "Verify source license and PostScript names before packaging font files.",
+    "postScriptNames": [
+      "PlusJakartaSans-Regular",
+      "PlusJakartaSans-Medium",
+      "PlusJakartaSans-SemiBold",
+      "PlusJakartaSans-Bold",
+      "PlusJakartaSans-ExtraBold"
+    ],
+    "fallback": "Native adaptive system font"
+  }
+}

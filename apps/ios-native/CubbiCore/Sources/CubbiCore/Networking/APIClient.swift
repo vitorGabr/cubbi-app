@@ -1,0 +1,450 @@
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+public actor APIClient {
+    public nonisolated let config: APIConfiguration
+    private let transport: any HTTPTransport
+    private let sessionStore: any SessionStore
+    private var locale: String
+    private var timeZone: String
+    private var jar = CookieJar()
+    private var activeSession: AuthSession?
+    private var sessionDeadline: Date?
+    private var expiryTask: Task<Void, Never>?
+    private var restored = false
+    private var sessionObservers: [UUID: AsyncStream<AuthSession?>.Continuation] = [:]
+    private var recovery: (generation: UInt64, task: Task<AuthSession?, Error>)?
+    public private(set) var sessionGeneration: UInt64 = 0
+    public var sessionUserID: String? { currentSession()?.user.id }
+
+    public init(
+        config: APIConfiguration,
+        transport: any HTTPTransport = URLSessionTransport(),
+        sessionStore: any SessionStore = KeychainSessionStore()
+    ) {
+        self.config = config
+        self.transport = transport
+        self.sessionStore = sessionStore
+        locale = config.locale
+        timeZone = config.timeZone
+    }
+
+    public func setLocale(_ value: String) { locale = value }
+    public func setTimeZone(_ value: String) { timeZone = value }
+
+    public func request<T: Decodable & Sendable>(
+        _ method: HTTPMethod, path: String, query: [URLQueryItem] = [],
+        body: (any Encodable & Sendable)? = nil, as type: T.Type = T.self,
+        authentication: APIAuthentication = .required, expectedGeneration: UInt64? = nil,
+        timeout: TimeInterval = 15
+    ) async throws -> T {
+        try await requestEncoded(method, path: path, query: query, body: try encode(body),
+                                 as: type, authentication: authentication,
+                                 expectedGeneration: expectedGeneration, timeout: timeout)
+    }
+
+    public func requestEncoded<T: Decodable & Sendable>(
+        _ method: HTTPMethod, path: String, query: [URLQueryItem] = [],
+        body: Data? = nil, as type: T.Type = T.self,
+        authentication: APIAuthentication = .required, expectedGeneration: UInt64? = nil,
+        timeout: TimeInterval = 15
+    ) async throws -> T {
+        let result = try await dataRequest(method, path: path, query: query, body: body,
+                                           authentication: authentication,
+                                           expectedGeneration: expectedGeneration, timeout: timeout)
+        return try decode(type, from: result)
+    }
+
+    public func requestVoid(
+        _ method: HTTPMethod, path: String, query: [URLQueryItem] = [],
+        body: (any Encodable & Sendable)? = nil,
+        authentication: APIAuthentication = .required, expectedGeneration: UInt64? = nil,
+        timeout: TimeInterval = 15
+    ) async throws {
+        try await requestVoidEncoded(method, path: path, query: query, body: try encode(body),
+                                     authentication: authentication,
+                                     expectedGeneration: expectedGeneration, timeout: timeout)
+    }
+
+    public func requestVoidEncoded(
+        _ method: HTTPMethod, path: String, query: [URLQueryItem] = [],
+        body: Data? = nil, authentication: APIAuthentication = .required,
+        expectedGeneration: UInt64? = nil, timeout: TimeInterval = 15
+    ) async throws {
+        _ = try await dataRequest(method, path: path, query: query, body: body,
+                                  authentication: authentication,
+                                  expectedGeneration: expectedGeneration, timeout: timeout)
+    }
+
+    public func currentSession() -> AuthSession? {
+        guard let activeSession else { return nil }
+        guard let sessionDeadline, sessionDeadline > Date() else {
+            _ = try? clearSession()
+            return nil
+        }
+        return activeSession
+    }
+
+    private func installSession(_ session: AuthSession, using candidate: CookieJar, tokenURL: URL) {
+        activeSession = session
+        jar = candidate
+        sessionDeadline = [session.expirationDate, candidate.sessionTokenExpiration(for: tokenURL)].compactMap { $0 }.min()
+        scheduleExpiry()
+    }
+
+    private func scheduleExpiry() {
+        expiryTask?.cancel()
+        guard let deadline = sessionDeadline, activeSession != nil else {
+            expiryTask = nil
+            return
+        }
+        let generation = sessionGeneration
+        let delay = min(max(0, deadline.timeIntervalSinceNow), 86_400)
+        expiryTask = Task { [weak self] in
+            do {
+                try await Task.sleep(for: .seconds(delay))
+            } catch {
+                return
+            }
+            await self?.expireIfNecessary(generation: generation, deadline: deadline)
+        }
+    }
+
+    private func expireIfNecessary(generation: UInt64, deadline: Date) {
+        guard generation == sessionGeneration, deadline == sessionDeadline else { return }
+        if currentSession() != nil { scheduleExpiry() }
+    }
+
+    public func sessionChanges() -> AsyncStream<AuthSession?> {
+        let id = UUID()
+        let (stream, continuation) = AsyncStream<AuthSession?>.makeStream()
+        let initial = currentSession()
+        sessionObservers[id] = continuation
+        continuation.yield(initial)
+        continuation.onTermination = { @Sendable [weak self] _ in
+            Task { await self?.removeSessionObserver(id) }
+        }
+        return stream
+    }
+
+    private func removeSessionObserver(_ id: UUID) {
+        sessionObservers.removeValue(forKey: id)
+    }
+
+    private func publishSession() {
+        let session = currentSession()
+        for observer in sessionObservers.values { observer.yield(session) }
+    }
+
+    public func sessionContext() -> (userID: String?, generation: UInt64) {
+        let userID = currentSession()?.user.id
+        return (userID, sessionGeneration)
+    }
+
+    public func validateSession(accountID: String, generation: UInt64) throws {
+        guard let session = currentSession() else { throw APIError.noSession }
+        guard session.user.id == accountID, sessionGeneration == generation else {
+            throw APIError.sessionChanged
+        }
+    }
+
+    func clearSession(ifGeneration generation: UInt64) throws {
+        try ensureGeneration(generation)
+        _ = try clearSession()
+    }
+
+    func restoreStoredSession() throws -> AuthSession? {
+        guard !restored else { return currentSession() }
+        let stored = try sessionStore.load()
+        restored = true
+        guard let stored else { return nil }
+        let candidate = CookieJar(cookies: stored.cookies)
+        let url = try makeURL(path: "/api/auth/get-session")
+        guard stored.origin == origin, stored.session.isValid(),
+              candidate.hasSessionToken(for: url) else {
+            try sessionStore.clear()
+            return nil
+        }
+        sessionGeneration &+= 1
+        installSession(stored.session, using: candidate, tokenURL: url)
+        publishSession()
+        return activeSession
+    }
+
+    func beginSignIn() throws -> UInt64 {
+        try clearSession()
+        return sessionGeneration
+    }
+
+    func cancelSignIn(generation: UInt64) throws {
+        guard sessionGeneration == generation, activeSession == nil else { return }
+        try clearSession()
+    }
+
+    @discardableResult
+    func clearSession() throws -> UInt64 {
+        sessionGeneration &+= 1
+        activeSession = nil
+        sessionDeadline = nil
+        expiryTask?.cancel()
+        expiryTask = nil
+        jar = CookieJar()
+        recovery?.task.cancel()
+        recovery = nil
+        restored = true
+        defer { publishSession() }
+        try sessionStore.clear()
+        return sessionGeneration
+    }
+
+    func sendAuth(
+        _ method: HTTPMethod, path: String, query: [URLQueryItem] = [],
+        body: (any Encodable & Sendable)? = nil,
+        generation: UInt64, appleIDToken: Bool = false
+    ) async throws -> Data {
+        try ensureGeneration(generation)
+        let url = try makeURL(path: path, query: query)
+        let response = try await send(
+            method, url: url, body: try encode(body),
+            cookie: appleIDToken ? nil : jar.header(for: url), timeout: 15,
+            authHeaders: appleIDToken ? ["x-skip-oauth-proxy": "true"] : [
+                "expo-origin": "ondetaapp://", "x-skip-oauth-proxy": "true"
+            ]
+        )
+        try ensureGeneration(generation)
+        guard (200..<300).contains(response.statusCode) else { throw APIError.from(response) }
+        var candidate = jar
+        candidate.merge(response.header("Set-Cookie"), url: url)
+        if let activeSession {
+            let tokenURL = try makeURL(path: "/api/auth/get-session")
+            guard candidate.hasSessionToken(for: tokenURL) else {
+                _ = try clearSession()
+                throw APIError.noSession
+            }
+            try persist(activeSession, using: candidate)
+            installSession(activeSession, using: candidate, tokenURL: tokenURL)
+        } else {
+            jar = candidate
+        }
+        return response.data
+    }
+
+    func oauthProxyURL(authorizationURL: URL, generation: UInt64) throws -> URL {
+        try ensureGeneration(generation)
+        guard authorizationURL.scheme == "https", authorizationURL.host != nil,
+              authorizationURL.user == nil, authorizationURL.password == nil,
+              authorizationURL.fragment == nil else {
+            throw APIError(statusCode: 0, code: "invalid-oauth-url", message: "Invalid sign-in URL")
+        }
+        let url = try makeURL(path: "/api/auth/expo-authorization-proxy")
+        var query = [URLQueryItem(name: "authorizationURL", value: authorizationURL.absoluteString)]
+        if let value = jar.oauthState(for: url) {
+            query.append(URLQueryItem(name: "oauthState", value: value))
+        }
+        return try makeURL(path: "/api/auth/expo-authorization-proxy", query: query)
+    }
+
+    func acceptGoogleCookie(_ header: String, generation: UInt64) throws {
+        try ensureGeneration(generation)
+        guard activeSession == nil else { throw APIError.sessionChanged }
+        jar.merge(header, url: try makeURL(path: "/api/auth/callback/google"))
+        guard jar.hasSessionToken(for: try makeURL(path: "/api/auth/get-session")) else {
+            throw APIError.noSession
+        }
+    }
+
+    func completeSignIn(generation: UInt64) async throws -> AuthSession {
+        try ensureGeneration(generation)
+        guard activeSession == nil else { throw APIError.sessionChanged }
+        let result = try await fetchSession(generation: generation, bypassCache: true, expectedUser: nil)
+        guard let result else { throw APIError.noSession }
+        return result
+    }
+
+    public func refreshSession() async throws -> AuthSession? {
+        guard let expected = currentSession()?.user.id else { return nil }
+        let generation = sessionGeneration
+        if let recovery, recovery.generation == generation {
+            let result = try await recovery.task.value
+            if result != nil { try ensureGeneration(generation) }
+            return result
+        }
+        let task = Task { try await self.fetchSession(generation: generation, bypassCache: true, expectedUser: expected) }
+        recovery = (generation, task)
+        do {
+            let result = try await task.value
+            if recovery?.generation == generation { recovery = nil }
+            if result != nil { try ensureGeneration(generation) }
+            return result
+        } catch {
+            if recovery?.generation == generation { recovery = nil }
+            throw error
+        }
+    }
+
+    func signOut() async throws {
+        let url = try makeURL(path: "/api/auth/sign-out")
+        let cookie = jar.header(for: url)
+        var storageError: (any Error)?
+        do {
+            _ = try clearSession()
+        } catch {
+            storageError = error
+        }
+        if let cookie {
+            do {
+                let response = try await send(.post, url: url, body: Data("{}".utf8), cookie: cookie, timeout: 15,
+                                              authHeaders: ["expo-origin": "ondetaapp://", "x-skip-oauth-proxy": "true"])
+                guard (200..<300).contains(response.statusCode) else { throw APIError.from(response) }
+            } catch {
+                if let storageError { throw storageError }
+                throw error
+            }
+        }
+        if let storageError { throw storageError }
+    }
+
+    private func fetchSession(generation: UInt64, bypassCache: Bool, expectedUser: String?) async throws -> AuthSession? {
+        try ensureGeneration(generation)
+        let query = bypassCache ? [URLQueryItem(name: "disableCookieCache", value: "true")] : []
+        let url = try makeURL(path: "/api/auth/get-session", query: query)
+        let response = try await send(.get, url: url, body: nil, cookie: jar.header(for: url), timeout: 15,
+                                      authHeaders: ["expo-origin": "ondetaapp://", "x-skip-oauth-proxy": "true"])
+        try ensureGeneration(generation)
+        if response.statusCode == 401 {
+            _ = try clearSession()
+            return nil
+        }
+        guard (200..<300).contains(response.statusCode) else { throw APIError.from(response) }
+        let result = try decode(AuthSession?.self, from: response.data)
+        var candidate = jar
+        candidate.merge(response.header("Set-Cookie"), url: url)
+        guard let result, result.isValid(),
+              expectedUser.map({ result.user.id == $0 }) ?? true,
+              candidate.hasSessionToken(for: url) else {
+            _ = try clearSession()
+            return nil
+        }
+        try persist(result, using: candidate)
+        installSession(result, using: candidate, tokenURL: url)
+        publishSession()
+        return result
+    }
+
+    private func persist(_ session: AuthSession, using jar: CookieJar) throws {
+        try sessionStore.save(.init(session: session, cookies: jar.cookies, origin: origin))
+    }
+
+    private var origin: String {
+        let scheme = config.baseURL.scheme?.lowercased() ?? ""
+        let host = config.baseURL.host?.lowercased() ?? ""
+        let port = config.baseURL.port.map { ":\($0)" } ?? ""
+        return "\(scheme)://\(host)\(port)"
+    }
+
+    private func dataRequest(
+        _ method: HTTPMethod, path: String, query: [URLQueryItem], body: Data?,
+        authentication: APIAuthentication, expectedGeneration: UInt64?, timeout: TimeInterval
+    ) async throws -> Data {
+        let session = currentSession()
+        let generation = sessionGeneration
+        if let expectedGeneration { try ensureGeneration(expectedGeneration) }
+        let user = session?.user.id
+        if authentication == .required, session == nil { throw APIError.noSession }
+        let url = try makeURL(path: path, query: query)
+        let cookie = authentication == .none || session == nil
+            ? nil : jar.header(for: url)
+        if authentication == .required, cookie == nil { throw APIError.noSession }
+        let response = try await send(method, url: url, body: body, cookie: cookie, timeout: timeout)
+        try ensureGeneration(generation)
+        guard response.statusCode == 401, authentication == .required, let user else {
+            guard (200..<300).contains(response.statusCode) else { throw APIError.from(response) }
+            return response.data
+        }
+        guard let recovered = try await refreshSession(), recovered.user.id == user else {
+            throw APIError.noSession
+        }
+        try ensureGeneration(generation)
+        guard method == .get else { throw APIError.from(response) }
+        guard let newCookie = jar.header(for: url) else { throw APIError.noSession }
+        let retry = try await send(method, url: url, body: body, cookie: newCookie, timeout: timeout)
+        try ensureGeneration(generation)
+        if retry.statusCode == 401 { _ = try clearSession() }
+        guard (200..<300).contains(retry.statusCode) else { throw APIError.from(retry) }
+        return retry.data
+    }
+
+    func ensureGeneration(_ generation: UInt64) throws {
+        _ = currentSession()
+        guard sessionGeneration == generation else { throw APIError.sessionChanged }
+    }
+
+    private func makeURL(path: String, query: [URLQueryItem] = []) throws -> URL {
+        guard var components = URLComponents(url: config.baseURL, resolvingAgainstBaseURL: false),
+              let scheme = components.scheme, Self.allowedScheme(scheme),
+              components.host != nil, components.user == nil, components.password == nil,
+              components.query == nil, components.fragment == nil,
+              path.hasPrefix("/"), !path.hasPrefix("//"), !path.contains("?"), !path.contains("#"),
+              !path.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }) else {
+            throw APIError(statusCode: 0, code: "invalid-url", message: "Invalid API URL")
+        }
+        components.path = components.path.hasSuffix("/") ? String(components.path.dropLast()) + path : components.path + path
+        components.queryItems = query.isEmpty ? nil : query
+        guard let url = components.url else {
+            throw APIError(statusCode: 0, code: "invalid-url", message: "Invalid API URL")
+        }
+        return url
+    }
+
+    private static func allowedScheme(_ scheme: String) -> Bool {
+        if scheme == "https" { return true }
+        #if DEBUG
+        return scheme == "http"
+        #else
+        return false
+        #endif
+    }
+
+    private func send(
+        _ method: HTTPMethod, url: URL, body: Data?, cookie: String?, timeout: TimeInterval,
+        authHeaders: [String: String] = [:]
+    ) async throws -> HTTPResponse {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        request.httpMethod = method.rawValue
+        request.httpShouldHandleCookies = false
+        request.httpBody = body
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(locale, forHTTPHeaderField: "Accept-Language")
+        request.setValue(timeZone, forHTTPHeaderField: "X-Timezone")
+        if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        if let cookie { request.setValue(cookie, forHTTPHeaderField: "Cookie") }
+        for (key, value) in authHeaders { request.setValue(value, forHTTPHeaderField: key) }
+        do {
+            let response = try await transport.send(request)
+            try Task.checkCancellation()
+            return response
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch let error as APIError {
+            throw error
+        } catch {
+            if Task.isCancelled || (error as? URLError)?.code == .cancelled { throw CancellationError() }
+            throw APIError(statusCode: 0, code: "network-error", message: "Unable to connect")
+        }
+    }
+
+    private func encode(_ body: (any Encodable & Sendable)?) throws -> Data? {
+        guard let body else { return nil }
+        return try JSONEncoder().encode(body)
+    }
+
+    private func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+        do {
+            return try JSONDecoder().decode(type, from: data)
+        } catch {
+            throw APIError(statusCode: 0, code: "invalid-response", message: "Invalid response from service")
+        }
+    }
+}

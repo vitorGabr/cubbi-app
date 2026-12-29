@@ -1,0 +1,12 @@
+"design.loading" = "Carregando";
+"design.offline" = "Sem conexão. Exibindo dados salvos.";
+"design.error" = "Algo deu errado";
+"design.retry" = "Tentar novamente";
+"media.invalidImage" = "Não foi possível abrir a imagem.";
+"media.imageTooLarge" = "A imagem ultrapassa o limite de tamanho.";
+"media.invalidRemoteResponse" = "Não foi possível carregar a imagem.";
+"media.cameraUnavailable" = "A câmera não está disponível.";
+"media.cameraPermissionDenied" = "Permita o acesso à câmera nos Ajustes.";
+"media.cameraNotReady" = "A câmera ainda não está pronta.";
+"media.captureInProgress" = "Aguarde a captura atual.";
+"media.photoUnavailable" = "Não foi possível obter a foto.";

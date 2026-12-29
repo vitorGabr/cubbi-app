@@ -1,0 +1,360 @@
+import CubbiCore
+import SwiftUI
+
+enum InventoryRoute: Hashable {
+    case node(String)
+    case environments
+    case allItems
+    case search(String?)
+}
+
+struct InventoryHomeView: View {
+    let repository: NodeRepository
+    @StateObject private var model: InventoryHomeModel
+    @State private var path: [InventoryRoute] = []
+    @State private var showEnvironmentEditor = false
+    @State private var showItemEditor = false
+    @State private var editingNode: Node?
+    @State private var deletingNode: Node?
+    @State private var alertMessage: String?
+
+    init(repository: NodeRepository) {
+        self.repository = repository
+        _model = StateObject(wrappedValue: InventoryHomeModel(repository: repository))
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    searchLink
+                    environmentsSection
+                    recentSection
+                }
+                .padding(20)
+            }
+            .background(CubbiColors.background)
+            .navigationTitle("Cubbi")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showItemEditor = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Adicionar item")
+                    .accessibilityIdentifier("inventory.addItem")
+                }
+            }
+            .navigationDestination(for: InventoryRoute.self) { route in
+                switch route {
+                case .node(let id):
+                    NodeDetailView(id: id, repository: repository)
+                case .environments:
+                    InventoryCollectionView(repository: repository, kind: .environments)
+                case .allItems:
+                    InventoryCollectionView(repository: repository, kind: .items)
+                case .search(let rootID):
+                    InventorySearchView(repository: repository, initialRootID: rootID)
+                }
+            }
+            .refreshable { await model.load() }
+            .task { await model.load() }
+            .onChange(of: path) { value in
+                if value.isEmpty { Task { await model.load() } }
+            }
+            .sheet(isPresented: $showEnvironmentEditor, onDismiss: refreshAfterEdit) {
+                NodeEditorView(repository: repository, kind: .environment)
+            }
+            .fullScreenCover(isPresented: $showItemEditor, onDismiss: refreshAfterEdit) {
+                NodeEditorView(repository: repository, kind: .item)
+            }
+            .sheet(isPresented: Binding(get: { editingNode != nil }, set: { if !$0 { editingNode = nil } }), onDismiss: refreshAfterEdit) {
+                if let node = editingNode {
+                    NodeEditorView(repository: repository, kind: node.parentId == nil ? .environment : .item, existing: node)
+                }
+            }
+            .confirmationDialog("Excluir?", isPresented: Binding(
+                get: { deletingNode != nil }, set: { if !$0 { deletingNode = nil } }
+            ), titleVisibility: .visible, presenting: deletingNode) { node in
+                Button("Excluir", role: .destructive) { Task { await delete(node) } }
+                Button("Cancelar", role: .cancel) {}
+            } message: { node in
+                Text("Isso exclui \(node.title). Os objetos guardados nele também podem ser afetados.")
+            }
+            .alert("Não foi possível concluir", isPresented: Binding(
+                get: { alertMessage != nil }, set: { if !$0 { alertMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(alertMessage ?? "") }
+        }
+    }
+
+    private var searchLink: some View {
+        NavigationLink(value: InventoryRoute.search(nil)) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").font(.body.weight(.semibold))
+                Text("Onde você guardou?")
+                    .font(.body.weight(.medium))
+                Spacer()
+            }
+            .foregroundStyle(CubbiColors.secondaryForeground)
+            .padding(15)
+            .background(CubbiColors.inset, in: RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("inventory.search")
+    }
+
+    private var environmentsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Meus ambientes").font(.title2.weight(.bold))
+                Spacer()
+                if let roots = model.roots, !roots.isEmpty {
+                    NavigationLink("Ver todos", value: InventoryRoute.environments)
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
+            if let roots = model.roots {
+                if roots.isEmpty {
+                    CubbiEmptyState(
+                        title: String(localized: "Nenhum ambiente ainda"),
+                        message: String(localized: "Crie um ambiente para organizar suas coisas."),
+                        systemImage: "shippingbox",
+                        actionTitle: String(localized: "Criar ambiente"),
+                        action: { showEnvironmentEditor = true }
+                    )
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12)], spacing: 12) {
+                        ForEach(Array(roots.prefix(4)), id: \.id) { item in
+                            NavigationLink(value: InventoryRoute.node(item.id)) {
+                                EnvironmentTile(item: item)
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu { menu(for: item.node) }
+                        }
+                    }
+                }
+            } else if let error = model.rootsError {
+                CubbiErrorState(message: error, retry: { Task { await model.loadRoots() } })
+            } else {
+                CubbiLoadingState(title: String(localized: "Carregando ambientes…"))
+            }
+            if model.roots != nil, let error = model.rootsError {
+                CubbiOfflineBanner(message: error)
+            }
+        }
+        .foregroundStyle(CubbiColors.foreground)
+    }
+
+    private var recentSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Itens recentes").font(.title2.weight(.bold))
+                Spacer()
+                if let recent = model.recent, !recent.isEmpty {
+                    NavigationLink("Ver todos", value: InventoryRoute.allItems)
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
+            if let recent = model.recent {
+                if recent.isEmpty {
+                    CubbiCard {
+                        Text("Você ainda não guardou nenhum item.")
+                            .font(.subheadline)
+                            .foregroundStyle(CubbiColors.secondaryForeground)
+                    }
+                } else {
+                    CubbiCard {
+                        VStack(spacing: 10) {
+                            ForEach(Array(recent.prefix(5)), id: \.id) { item in
+                                NavigationLink(value: InventoryRoute.node(item.id)) {
+                                    InventoryNodeRow(item: item)
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu { menu(for: item.node) }
+                                if item.id != recent.prefix(5).last?.id { Divider() }
+                            }
+                        }
+                    }
+                }
+            } else if let error = model.recentError {
+                CubbiErrorState(message: error, retry: { Task { await model.loadRecent() } })
+            } else {
+                CubbiLoadingState(title: String(localized: "Carregando itens…"))
+            }
+            if model.recent != nil, let error = model.recentError {
+                CubbiOfflineBanner(message: error)
+            }
+        }
+        .foregroundStyle(CubbiColors.foreground)
+    }
+
+    @ViewBuilder private func menu(for node: Node) -> some View {
+        Button { editingNode = node } label: { Label("Editar", systemImage: "pencil") }
+        Button(role: .destructive) { deletingNode = node } label: { Label("Excluir", systemImage: "trash") }
+    }
+
+    private func refreshAfterEdit() {
+        Task { await model.load() }
+    }
+
+    private func delete(_ node: Node) async {
+        deletingNode = nil
+        do {
+            try await repository.delete(id: node.id)
+            CubbiHaptics.success()
+            await model.load()
+        } catch {
+            alertMessage = String(localized: "Não foi possível excluir o item.")
+        }
+    }
+}
+
+@MainActor
+private final class InventoryHomeModel: ObservableObject {
+    @Published private(set) var roots: [NodeListItem]?
+    @Published private(set) var recent: [NodeListItem]?
+    @Published private(set) var rootsError: String?
+    @Published private(set) var recentError: String?
+    private let repository: NodeRepository
+    private var rootRequest = UUID()
+    private var recentRequest = UUID()
+
+    init(repository: NodeRepository) {
+        self.repository = repository
+    }
+
+    func load() async {
+        async let roots: Void = loadRoots()
+        async let recent: Void = loadRecent()
+        _ = await (roots, recent)
+    }
+
+    func loadRoots() async {
+        let request = UUID()
+        rootRequest = request
+        rootsError = nil
+        do {
+            let local = try await repository.localRoots()
+            let status = try await repository.scopeStatus(parentId: nil)
+            guard rootRequest == request, !Task.isCancelled else { return }
+            if !local.isEmpty || status != nil { roots = local } else { roots = nil }
+        } catch {
+            guard rootRequest == request, !Task.isCancelled else { return }
+        }
+        do {
+            let refreshed = try await repository.refreshRoots()
+            guard rootRequest == request, !Task.isCancelled else { return }
+            roots = refreshed
+        } catch {
+            guard rootRequest == request, !Task.isCancelled else { return }
+            if isAccessFailure(error) { revokeDisplay(); return }
+            roots = try? await repository.localRoots()
+            rootsError = String(localized: "Não foi possível atualizar os ambientes.")
+        }
+    }
+
+    func loadRecent() async {
+        let request = UUID()
+        recentRequest = request
+        recentError = nil
+        do {
+            let local = try await repository.localRecent(limit: 100).filter { $0.parentId != nil }
+            guard recentRequest == request, !Task.isCancelled else { return }
+            recent = local
+        } catch {
+            guard recentRequest == request, !Task.isCancelled else { return }
+        }
+        do {
+            let refreshed = try await repository.refreshRecent(limit: 100).filter { $0.parentId != nil }
+            guard recentRequest == request, !Task.isCancelled else { return }
+            recent = refreshed
+        } catch {
+            guard recentRequest == request, !Task.isCancelled else { return }
+            if isAccessFailure(error) { revokeDisplay(); return }
+            recent = try? await repository.localRecent(limit: 100).filter { $0.parentId != nil }
+            recentError = String(localized: "Não foi possível atualizar os itens recentes.")
+        }
+    }
+
+    private func isAccessFailure(_ error: Error) -> Bool {
+        if let api = error as? APIError, [401, 403, 404].contains(api.statusCode) { return true }
+        if let repository = error as? NodeRepositoryError, [.closed, .accountChanged, .accessDenied].contains(repository) { return true }
+        return false
+    }
+
+    private func revokeDisplay() {
+        rootRequest = UUID()
+        recentRequest = UUID()
+        roots = nil
+        recent = nil
+        rootsError = String(localized: "Seu inventário não está disponível.")
+        recentError = rootsError
+    }
+}
+
+struct EnvironmentTile: View {
+    let item: NodeListItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Cubbi3DIcon(name: item.metadata["icon"]?.stringValue ?? "caixa-aberta", size: 56)
+                .accessibilityHidden(true)
+            Text(item.title)
+                .font(.headline)
+                .foregroundStyle(CubbiColors.foreground)
+            Text("\(item.childrenCount) itens")
+                .font(.footnote)
+                .foregroundStyle(CubbiColors.secondaryForeground)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(CubbiColors.accent, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+struct InventoryNodeRow: View {
+    let item: NodeListItem
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let url = item.thumbnailUrl.flatMap(URL.init(string:)) {
+                CubbiRemoteImage(url: url, maxPixelSize: 160)
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
+            } else {
+                Cubbi3DIcon(name: item.metadata["icon"]?.stringValue ?? "caixa-aberta", size: 44)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(CubbiColors.foreground)
+                let subtitle = item.ancestors.map(\.title).joined(separator: " · ")
+                if !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(CubbiColors.secondaryForeground)
+                        .lineLimit(2)
+                } else if let description = item.description, !description.isEmpty {
+                    Text(description)
+                        .font(.caption)
+                        .foregroundStyle(CubbiColors.secondaryForeground)
+                        .lineLimit(2)
+                }
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(CubbiColors.secondaryForeground)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+        .frame(minHeight: 48)
+    }
+}
+
+
