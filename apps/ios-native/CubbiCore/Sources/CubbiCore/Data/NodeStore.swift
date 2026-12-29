@@ -7,6 +7,18 @@ public struct NodeScopeState: Sendable, Equatable {
     public let isComplete: Bool
 }
 
+public struct InventoryReadCoverage: Equatable, Sendable {
+    public let rootsCurrent: Bool
+    public let reachableNodes: Int
+    public let knownContainerScopes: Int
+    public let pendingContainerScopes: Int
+    public let oversizedContainerScopes: Int
+    public let cachedDetailNodes: Int
+
+    public var isCurrentForKnownTree: Bool { rootsCurrent && pendingContainerScopes == 0 }
+    public var isSearchPartial: Bool { !isCurrentForKnownTree || cachedDetailNodes < reachableNodes }
+}
+
 public enum NodeStoreError: Error, Equatable, Sendable {
     case invalidAccount
     case accountMismatch
@@ -119,15 +131,30 @@ public actor NodeStore {
         }
     }
 
+    func cacheOwnedUpcomingReminders(_ reminders: [NodeReminder], limit: Int, revision: Int64, now: Date = .now) throws {
+        let database = try activeDatabase()
+        let limit = Self.pageLimit(limit)
+        try database.write { db in
+            let valid = reminders.count <= limit && Set(reminders.map(\.id)).count == reminders.count
+                && reminders.allSatisfy { !$0.id.isEmpty && !$0.nodeId.isEmpty }
+            let bytes = valid ? try JSONEncoder().encode(reminders) : nil
+            try Self.writeExtra("reminders:" + String(limit), bytes: bytes, revision: revision, now: now,
+                                provenance: Self.ownedEndpointProvenance, db: db)
+        }
+    }
+
     public func cachedUpcomingReminders(limit: Int, now: Date = .now) throws -> [NodeReminder]? {
         let database = try activeDatabase()
         let key = "reminders:" + String(Self.pageLimit(limit))
         return try database.write { db in
             guard let bytes = try Self.extraPayload(key, now: now, db: db) else { return nil }
             let values = try JSONDecoder().decode([NodeReminder].self, from: bytes)
-            guard try Self.allOwned(Set(values.map(\.nodeId)), db: db) else {
-                try Self.discardExtraPayload(key, db: db)
-                return nil
+            let provenance = try Self.extraProvenance(key, db: db)
+            if provenance != Self.ownedEndpointProvenance {
+                guard try Self.allOwned(Set(values.map(\.nodeId)), db: db) else {
+                    try Self.discardExtraPayload(key, db: db)
+                    return nil
+                }
             }
             return values
         }
@@ -143,12 +170,29 @@ public actor NodeStore {
         }
     }
 
+    func cacheOwnedInsights(_ insights: InventoryInsights, revision: Int64, now: Date = .now) throws {
+        let database = try activeDatabase()
+        try database.write { db in
+            let valid = Self.isValidOwnedInsights(insights)
+            let bytes = valid ? try JSONEncoder().encode(insights) : nil
+            try Self.writeExtra("insights", bytes: bytes, revision: revision, now: now,
+                                provenance: Self.ownedEndpointProvenance, db: db)
+        }
+    }
+
     public func cachedInsights(now: Date = .now) throws -> InventoryInsights? {
         let database = try activeDatabase()
         return try database.write { db in
             guard let bytes = try Self.extraPayload("insights", now: now, db: db) else { return nil }
             let value = try JSONDecoder().decode(InventoryInsights.self, from: bytes)
-            guard try Self.ownsInsights(value, db: db) else {
+            let provenance = try Self.extraProvenance("insights", db: db)
+            let valid: Bool
+            if provenance == Self.ownedEndpointProvenance {
+                valid = Self.isValidOwnedInsights(value)
+            } else {
+                valid = try Self.ownsInsights(value, db: db)
+            }
+            guard valid else {
                 try Self.discardExtraPayload("insights", db: db)
                 return nil
             }
@@ -221,8 +265,84 @@ public actor NodeStore {
         }
     }
 
-    public func recent(limit: Int) throws -> [NodeListItem] {
-        try readList(scope: .recent(Self.pageLimit(limit)))
+    public func recent(limit: Int, now: Date = .now) throws -> [NodeListItem] {
+        let database = try activeDatabase()
+        let limit = Self.pageLimit(limit)
+        return try database.write { db in
+            let key = "owned-recent:" + String(limit)
+            if try Self.extraProvenance(key, db: db) == Self.ownedEndpointProvenance {
+                guard let bytes = try Self.extraPayload(key, now: now, db: db) else { return [] }
+                let items = try JSONDecoder().decode([NodeListItem].self, from: bytes)
+                return try Self.canonicalRecent(items, db: db)
+            }
+            let scope = Scope.recent(limit)
+            guard let fetchedAt = try Double.fetchOne(db, sql: "SELECT fetched_at FROM scope_state WHERE scope_key=?", arguments: [scope.key]) else {
+                return []
+            }
+            let age = now.timeIntervalSince1970 - fetchedAt
+            guard age >= 0, age <= Self.extrasCacheMaximumAge else { return [] }
+            return try Self.list(scope, db: db)
+        }
+    }
+
+    func reconcileOwnedRecent(_ items: [NodeListItem], limit: Int, revision: Int64, now: Date = .now) throws {
+        let limit = Self.pageLimit(limit)
+        guard items.count <= limit, Set(items.map(\.id)).count == items.count,
+              items.allSatisfy(Self.hasValidPath) else { throw NodeStoreError.invalidScope }
+        _ = try reconcile(items, scope: .recent(limit), incomingRevision: revision)
+        let database = try activeDatabase()
+        try database.write { db in
+            try Self.writeExtra("owned-recent:" + String(limit), bytes: try JSONEncoder().encode(items),
+                                revision: revision, now: now, provenance: Self.ownedEndpointProvenance,
+                                acceptsSameInvalidationRevision: true, db: db)
+        }
+    }
+
+    public func readCoverage(staleBefore: Date, maximumChildrenPerScope: Int = 500) throws -> InventoryReadCoverage {
+        let database = try activeDatabase()
+        return try database.read { db in
+            let cutoff = staleBefore.timeIntervalSince1970
+            let rootCurrent = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM scope_state WHERE scope_key='roots' AND is_complete=1 AND fetched_at>=?", arguments: [cutoff]) == 1
+            let counts = try Row.fetchOne(db, sql: Self.syncContainersCTE + """
+             SELECT
+               (SELECT COUNT(*) FROM reachable) AS reachable_count,
+               COUNT(*) AS container_count,
+               COALESCE(SUM(CASE WHEN is_complete IS NULL OR is_complete=0 OR fetched_at<? THEN 1 ELSE 0 END),0) AS pending_count,
+               COALESCE(SUM(CASE WHEN (is_complete IS NULL OR is_complete=0 OR fetched_at<?) AND children_count>? THEN 1 ELSE 0 END),0) AS oversized_count,
+               (SELECT COUNT(*) FROM node_details d JOIN reachable r ON d.node_id=r.id) AS detail_count
+             FROM containers
+             """, arguments: [cutoff,cutoff,maximumChildrenPerScope])
+            return InventoryReadCoverage(
+                rootsCurrent: rootCurrent,
+                reachableNodes: counts?["reachable_count"] ?? 0,
+                knownContainerScopes: counts?["container_count"] ?? 0,
+                pendingContainerScopes: counts?["pending_count"] ?? 0,
+                oversizedContainerScopes: counts?["oversized_count"] ?? 0,
+                cachedDetailNodes: counts?["detail_count"] ?? 0
+            )
+        }
+    }
+
+    public func nextReadSyncScopeIDs(limit: Int, excluding: Set<String>, staleBefore: Date,
+                                     maximumChildrenPerScope: Int = 500) throws -> [String] {
+        let database = try activeDatabase()
+        guard limit > 0 else { return [] }
+        return try database.read { db in
+            var arguments: StatementArguments = [staleBefore.timeIntervalSince1970, maximumChildrenPerScope]
+            var excluded = ""
+            if !excluding.isEmpty {
+                excluded = " AND id NOT IN (" + Array(repeating: "?", count: excluding.count).joined(separator: ",") + ")"
+                for id in excluding { arguments += [id] }
+            }
+            arguments += [min(limit, 8)]
+            return try String.fetchAll(db, sql: Self.syncContainersCTE + """
+             SELECT id FROM containers
+             WHERE (is_complete IS NULL OR is_complete=0 OR fetched_at<?) AND children_count<=?
+             \(excluded)
+             ORDER BY CASE WHEN fetched_at IS NULL THEN 0 WHEN is_complete=0 THEN 1 ELSE 2 END,
+                      fetched_at ASC, id ASC LIMIT ?
+             """, arguments: arguments)
+        }
     }
 
     public func scopeStatus(parentId: String?) throws -> NodeScopeState? {
@@ -458,12 +578,14 @@ public actor NodeStore {
     }
 
     private func reconcile(_ items: [NodeListItem], scope: Scope, incomingRevision: Int64?) throws -> Bool {
+        try Task.checkCancellation()
         guard Set(items.map(\.id)).count == items.count else { throw NodeStoreError.invalidScope }
         let database = try activeDatabase()
         let revision = try incomingRevision ?? reserveRevision()
         return try database.write { db in
             let previousRevision = try Self.scopeRevision(scope, db: db)
             guard revision >= previousRevision else { return true }
+            let hadScope = try Int.fetchOne(db, sql: "SELECT 1 FROM scope_state WHERE scope_key=?", arguments: [scope.key]) != nil
             let accepted: [NodeListItem]
             switch scope {
             case .roots:
@@ -500,7 +622,7 @@ public actor NodeStore {
                 }
             }
             var extrasChanged = false
-            if case .recent = scope {} else { extrasChanged = Set(previousIDs) != incomingIDs }
+            if case .recent = scope {} else { extrasChanged = hadScope && Set(previousIDs) != incomingIDs }
             for item in accepted {
                 if let current = try Self.item(id: item.id, db: db),
                    current.node != item.node,
@@ -586,6 +708,28 @@ public actor NodeStore {
                 );
                 """)
         }
+        migrator.registerMigration("inventory-v5") { db in
+            try db.execute(sql: """
+                ALTER TABLE nodes ADD COLUMN children_count INTEGER NOT NULL DEFAULT 0;
+                ALTER TABLE inventory_extra_snapshots ADD COLUMN provenance TEXT NOT NULL DEFAULT 'local-tree';
+                """)
+            var after: String?
+            while true {
+                let rows: [Row]
+                if let after {
+                    rows = try Row.fetchAll(db, sql: "SELECT id,payload FROM nodes WHERE id>? ORDER BY id LIMIT 200", arguments: [after])
+                } else {
+                    rows = try Row.fetchAll(db, sql: "SELECT id,payload FROM nodes ORDER BY id LIMIT 200")
+                }
+                guard !rows.isEmpty else { break }
+                for row in rows {
+                    let id: String = row["id"]
+                    let item = try JSONDecoder().decode(NodeListItem.self, from: row["payload"])
+                    try db.execute(sql: "UPDATE nodes SET children_count=? WHERE id=?", arguments: [max(0,item.childrenCount),id])
+                    after = id
+                }
+            }
+        }
         try migrator.migrate(database)
         return try database.write { db in
             let existing = try String.fetchAll(db, sql: "SELECT account_id FROM cache_identity")
@@ -614,6 +758,35 @@ public actor NodeStore {
             JOIN nodes n ON n.id = m.node_id AND n.parent_id = r.id
         )
         """
+
+    private static let syncContainersCTE = reachableCTE + """
+        , containers AS (
+            SELECT n.id,n.children_count,s.fetched_at,s.is_complete
+            FROM reachable r JOIN nodes n ON n.id=r.id
+            LEFT JOIN scope_state s ON s.scope_key='children:'||n.id
+            WHERE n.children_count>0 OR EXISTS(
+                SELECT 1 FROM scope_membership m WHERE m.scope_key='children:'||n.id
+            )
+        )
+        """
+
+    private static func hasValidPath(_ item: NodeListItem) -> Bool {
+        guard !item.id.isEmpty else { return false }
+        let path = item.ancestors.map(\.id)
+        if item.parentId == nil { return path.isEmpty }
+        return !path.isEmpty && path.last == item.parentId && Set(path).count == path.count
+            && !path.contains(item.id) && path.allSatisfy { !$0.isEmpty }
+    }
+
+    private static func canonicalRecent(_ items: [NodeListItem], db: Database) throws -> [NodeListItem] {
+        try items.map { item in
+            guard let current = try Self.item(id: item.id, db: db),
+                  try Self.isReachable(item.id, db: db),
+                  !Self.isOlder(current.updatedAt, than: item.updatedAt) else { return item }
+            let ancestry = try Self.currentPath(item.id, db: db).dropLast()
+            return NodeListItem(node: current.node, thumbnailUrl: current.thumbnailUrl, ancestors: Array(ancestry))
+        }
+    }
 
     private static func isReachable(_ id: String, db: Database) throws -> Bool {
         (try Int.fetchOne(db, sql: reachableCTE + " SELECT 1 FROM reachable WHERE id = ?", arguments: [id])) != nil
@@ -744,6 +917,30 @@ public actor NodeStore {
         return true
     }
 
+    private static func isValidOwnedInsights(_ insights: InventoryInsights) -> Bool {
+        let environments = insights.value.environments
+        let ids = Set(environments.map(\.id))
+        guard ids.count == environments.count,
+              insights.value.totalCents >= 0, insights.value.pricedItems >= 0,
+              environments.allSatisfy({
+                  $0.environment.parentId == nil && hasValidPath($0.environment)
+                      && $0.totalCents >= 0 && $0.pricedItems >= 0
+              }),
+              insights.deadlines.allSatisfy({ hasValidPath($0.node) }),
+              insights.outOfStock.allSatisfy(hasValidPath),
+              insights.damaged.allSatisfy(hasValidPath) else { return false }
+        var amount: Int64 = 0
+        var priced = 0
+        for environment in environments {
+            let (nextAmount, amountOverflow) = amount.addingReportingOverflow(environment.totalCents)
+            let (nextCount, countOverflow) = priced.addingReportingOverflow(environment.pricedItems)
+            guard !amountOverflow, !countOverflow else { return false }
+            amount = nextAmount
+            priced = nextCount
+        }
+        return amount == insights.value.totalCents && priced == insights.value.pricedItems
+    }
+
     private static func ownsInsights(_ insights: InventoryInsights, db: Database) throws -> Bool {
         let environments = insights.value.environments
         let rootIDs = Set(try String.fetchAll(db, sql: """
@@ -770,16 +967,24 @@ public actor NodeStore {
         return try allOwned(referenced, db: db)
     }
 
-    private static func writeExtra(_ key: String, bytes: Data?, revision: Int64, now: Date, db: Database) throws {
+    private static let ownedEndpointProvenance = "owned-endpoint-v1"
+
+    private static func writeExtra(_ key: String, bytes: Data?, revision: Int64, now: Date,
+                                   provenance: String = "local-tree", acceptsSameInvalidationRevision: Bool = false,
+                                   db: Database) throws {
         let barrier = try Int64.fetchOne(db, sql: "SELECT invalidated_revision FROM inventory_extra_state WHERE id=1") ?? 0
-        guard revision > barrier else { return }
+        guard revision > barrier || (acceptsSameInvalidationRevision && revision == barrier) else { return }
         try db.execute(sql: """
-            INSERT INTO inventory_extra_snapshots(snapshot_key,payload,fetched_at,response_revision)
-            VALUES (?,?,?,?)
+            INSERT INTO inventory_extra_snapshots(snapshot_key,payload,fetched_at,response_revision,provenance)
+            VALUES (?,?,?,?,?)
             ON CONFLICT(snapshot_key) DO UPDATE SET payload=excluded.payload,fetched_at=excluded.fetched_at,
-                response_revision=excluded.response_revision
+                response_revision=excluded.response_revision,provenance=excluded.provenance
             WHERE excluded.response_revision >= inventory_extra_snapshots.response_revision
-            """, arguments: [key, bytes, now.timeIntervalSince1970, revision])
+            """, arguments: [key, bytes, now.timeIntervalSince1970, revision,provenance])
+    }
+
+    private static func extraProvenance(_ key: String, db: Database) throws -> String? {
+        try String.fetchOne(db, sql: "SELECT provenance FROM inventory_extra_snapshots WHERE snapshot_key=?", arguments: [key])
     }
 
     private static func extraPayload(_ key: String, now: Date, db: Database) throws -> Data? {
@@ -858,13 +1063,13 @@ public actor NodeStore {
         let description = normalize(item.description ?? "")
         try db.execute(
             sql: """
-            INSERT INTO nodes(id,parent_id,updated_at,payload,normalized_title,normalized_description,normalized_properties,response_revision)
-            VALUES (?,?,?,?,?,?,?,?)
+            INSERT INTO nodes(id,parent_id,updated_at,payload,normalized_title,normalized_description,normalized_properties,response_revision,children_count)
+            VALUES (?,?,?,?,?,?,?,?,?)
             ON CONFLICT(id) DO UPDATE SET parent_id=excluded.parent_id,updated_at=excluded.updated_at,
                 payload=excluded.payload,normalized_title=excluded.normalized_title,
-                normalized_description=excluded.normalized_description,normalized_properties=excluded.normalized_properties,response_revision=MAX(response_revision,excluded.response_revision)
+                normalized_description=excluded.normalized_description,normalized_properties=excluded.normalized_properties,response_revision=MAX(response_revision,excluded.response_revision),children_count=excluded.children_count
             """,
-            arguments: [item.id, item.parentId, item.updatedAt, try JSONEncoder().encode(item), title, description, retainedProperties, revision]
+            arguments: [item.id, item.parentId, item.updatedAt, try JSONEncoder().encode(item), title, description, retainedProperties, revision, max(0,item.childrenCount)]
         )
         if try hasFTS(db),
            let rowID = try Int64.fetchOne(db, sql: "SELECT rowid FROM nodes WHERE id = ?", arguments: [item.id]) {
