@@ -5,6 +5,12 @@ struct NodeDetailView: View {
     let id: String
     let repository: NodeRepository
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var session: NativeSessionFeatures
+    @State private var showPhotos = false
+    @State private var showCatalog = false
+    @State private var showLend = false
+    @State private var showShareLocation = false
+    @State private var extrasRevision = 0
     @StateObject private var model: NodeDetailModel
     @State private var showEdit = false
     @State private var showMove = false
@@ -33,17 +39,24 @@ struct NodeDetailView: View {
                         }
                         header(details)
                         childrenSection
-                        propertiesSection(details)
-                        remindersSection(details)
+                        if details.node.parentId != nil {
+                            NodePropertiesView(service: session.extras, nodeID: id, initial: details.properties, onChanged: refreshDetails)
+                                .id("properties-\(extrasRevision)")
+                            NodeRemindersView(service: session.extras, nodeID: id, nodeTitle: details.node.title,
+                                              initial: details.reminders, onChanged: refreshDetails)
+                                .id("reminders-\(extrasRevision)")
+                            InventoryLoanStatusView(node: details.node, onLend: { showLend = true }, onChanged: refreshDetails)
+                                .id("loan-\(extrasRevision)")
+                        }
                         historySection(details)
                     }
                     .padding(20)
                 }
-                .refreshable { await model.load() }
+                .refreshable { await reload() }
                 .safeAreaInset(edge: .bottom) {
                     if details.node.parentId != nil {
                         HStack {
-                            CubbiPrimaryButton(title: String(localized: "Mover"), systemImage: "mappin.and.ellipse", isLoading: pending) {
+                            CubbiPrimaryButton(title: CubbiLocalization.text("Mover"), systemImage: "mappin.and.ellipse", isLoading: pending) {
                                 showMove = true
                             }
                             Button { showEdit = true } label: {
@@ -62,7 +75,7 @@ struct NodeDetailView: View {
             } else if let error = model.detailsError {
                 CubbiErrorState(message: error, retry: { Task { await model.load() } })
             } else {
-                CubbiLoadingState(title: String(localized: "Abrindo…"))
+                CubbiLoadingState(title: CubbiLocalization.text("Abrindo…"))
             }
         }
         .background(CubbiColors.background)
@@ -74,8 +87,12 @@ struct NodeDetailView: View {
                     Menu {
                         Button { showEdit = true } label: { Label("Editar", systemImage: "pencil") }
                         Button { showCreate = true } label: { Label("Adicionar item", systemImage: "plus") }
+                        Button { showCatalog = true } label: { Label("Catalogar por foto", systemImage: "camera") }
                         if model.details?.node.parentId != nil {
                             Button { showMove = true } label: { Label("Mover", systemImage: "mappin") }
+                            Button { showPhotos = true } label: { Label("Gerenciar fotos", systemImage: "photo.on.rectangle") }
+                            Button { showLend = true } label: { Label("Emprestar", systemImage: "person.crop.circle.badge.checkmark") }
+                            Button { showShareLocation = true } label: { Label("Compartilhar local", systemImage: "paperplane") }
                         }
                         Button(role: .destructive) { confirmDelete = true } label: { Label("Excluir", systemImage: "trash") }
                     } label: {
@@ -87,6 +104,9 @@ struct NodeDetailView: View {
             }
         }
         .task { await model.load() }
+        .onChange(of: model.details?.images.count) { count in
+            selection = min(selection, max(0, (count ?? 0) - 1))
+        }
         .sheet(isPresented: $showEdit, onDismiss: refresh) {
             if let node = model.details?.node {
                 NodeEditorView(repository: repository, kind: node.parentId == nil ? .environment : .item, existing: node)
@@ -105,6 +125,40 @@ struct NodeDetailView: View {
                 Task { await move(to: parent.id) }
             }
         }
+        .fullScreenCover(isPresented: $showPhotos, onDismiss: refresh) {
+            if let details = model.details {
+                InventoryMediaPaywallHost(reason: .photos) { paywall in
+                    NodePhotoManagerView(nodeID: id, title: details.node.title, media: session.media,
+                                         imagesPerNode: session.planAccess.imagesPerNode, isPremium: session.planAccess.isPremium,
+                                         onChanged: { Task { try? await repository.invalidateInventoryExtras(nodeID: id); await session.refreshPlan() } },
+                                         onPaywall: { paywall.wrappedValue = true })
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showCatalog, onDismiss: refresh) {
+            if let details = model.details {
+                InventoryMediaPaywallHost(reason: .items) { paywall in
+                    PhotoCatalogView(placeID: id, placeTitle: details.node.title, placeParentID: details.node.parentId,
+                                     media: session.media, remainingNodeSlots: session.planAccess.isPremium ? nil : session.remainingNodes,
+                                     onChanged: { Task { try? await repository.invalidateInventoryExtras(nodeID: id); await session.refreshPlan() } },
+                                     onPaywall: { paywall.wrappedValue = true })
+                }
+            }
+        }
+        .sheet(isPresented: $showLend, onDismiss: {
+            Task { try? await repository.invalidateInventoryExtras(nodeID: id); await reload() }
+        }) {
+            if let node = model.details?.node {
+                NavigationStack {
+                    LendItemView(api: session.api, generation: session.generation, node: node)
+                }
+            }
+        }
+        .sheet(isPresented: $showShareLocation, onDismiss: refresh) {
+            if let details = model.details {
+                ShareLocationView(api: session.api, generation: session.generation, details: details)
+            }
+        }
         .confirmationDialog("Excluir?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Excluir", role: .destructive) { Task { await delete() } }
             Button("Cancelar", role: .cancel) {}
@@ -119,7 +173,7 @@ struct NodeDetailView: View {
     }
 
     private func photoHero(_ details: NodeDetails) -> some View {
-        Group {
+        VStack(spacing: 12) {
             if details.images.isEmpty {
                 Cubbi3DIcon(name: details.node.metadata["icon"]?.stringValue ?? "caixa-aberta", size: 112)
                     .frame(maxWidth: .infinity)
@@ -138,6 +192,14 @@ struct NodeDetailView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16))
                 .accessibilityLabel("Fotos do item")
             }
+            Button {
+                showPhotos = true
+            } label: {
+                Label("Gerenciar fotos", systemImage: "photo.on.rectangle")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
         }
     }
 
@@ -192,6 +254,19 @@ struct NodeDetailView: View {
                 Button("Adicionar") { showCreate = true }
                     .font(.subheadline.weight(.semibold))
             }
+            if let details = model.details {
+                HStack(spacing: 12) {
+                    NavigationLink(value: InventoryRoute.search(details.node.id)) {
+                        Label("Buscar aqui", systemImage: "magnifyingglass")
+                    }.buttonStyle(.bordered)
+                    Button {
+                        showCatalog = true
+                    } label: {
+                        Label("Por foto", systemImage: "camera")
+                    }.buttonStyle(.bordered)
+                }
+                .font(.subheadline.weight(.medium))
+            }
             if let children = model.children {
                 if children.isEmpty {
                     Text("Nenhum item guardado aqui.")
@@ -211,51 +286,10 @@ struct NodeDetailView: View {
             } else if let error = model.childrenError {
                 CubbiErrorState(message: error, retry: { Task { await model.loadChildren() } })
             } else {
-                CubbiLoadingState(title: String(localized: "Carregando itens…"))
+                CubbiLoadingState(title: CubbiLocalization.text("Carregando itens…"))
             }
             if model.children != nil, let error = model.childrenError {
                 CubbiOfflineBanner(message: error)
-            }
-        }
-    }
-
-    @ViewBuilder private func propertiesSection(_ details: NodeDetails) -> some View {
-        let properties = details.properties.compactMap(DisplayedProperty.init)
-        if !properties.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Detalhes").font(.title2.weight(.bold))
-                CubbiCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(properties, id: \.id) { property in
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(property.label).font(.caption)
-                                    .foregroundStyle(CubbiColors.secondaryForeground)
-                                Text(property.value).font(.body.weight(.semibold))
-                            }
-                            if property.id != properties.last?.id { Divider() }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private func remindersSection(_ details: NodeDetails) -> some View {
-        let reminders = details.reminders.filter { $0["status"]?.stringValue == "active" }
-        if !reminders.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Lembretes").font(.title2.weight(.bold))
-                ForEach(reminders.compactMap(DisplayedReminder.init), id: \.id) { reminder in
-                    CubbiCard {
-                        HStack {
-                            Image(systemName: "bell")
-                            VStack(alignment: .leading) {
-                                Text(reminder.label).font(.body.weight(.semibold))
-                                Text(reminder.date).font(.caption).foregroundStyle(CubbiColors.secondaryForeground)
-                            }
-                        }
-                    }
-                }
             }
         }
     }
@@ -267,7 +301,7 @@ struct NodeDetailView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(details.history, id: \.id) { move in
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Movido para \(move.toParent?.title ?? String(localized: "fora do ambiente"))")
+                            Text("Movido para \(move.toParent?.title ?? CubbiLocalization.text("fora do ambiente"))")
                                 .font(.body)
                             Text(InventoryDates.display(move.movedAt))
                                 .font(.caption)
@@ -277,7 +311,7 @@ struct NodeDetailView: View {
                     }
                     let origin = details.history.isEmpty ? details.path.last(where: { $0.id == details.node.parentId })?.title : details.history.last?.fromParent?.title
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Criado em \(origin ?? String(localized: "fora do ambiente"))")
+                        Text("Criado em \(origin ?? CubbiLocalization.text("fora do ambiente"))")
                         Text(InventoryDates.display(details.node.createdAt))
                             .font(.caption)
                             .foregroundStyle(CubbiColors.secondaryForeground)
@@ -288,7 +322,20 @@ struct NodeDetailView: View {
     }
 
     private func refresh() {
-        Task { await model.load() }
+        Task { await reload() }
+    }
+
+    private func refreshDetails() {
+        Task {
+            try? await repository.invalidateInventoryExtras(nodeID: id)
+            await model.loadDetails()
+        }
+    }
+
+    private func reload() async {
+        extrasRevision &+= 1
+        await model.load()
+        await session.refreshSummary()
     }
 
     private func move(to parentID: String) async {
@@ -300,7 +347,7 @@ struct NodeDetailView: View {
             CubbiHaptics.success()
             await model.load()
         } catch {
-            mutationError = String(localized: "Não foi possível mover. Confira a conexão e o destino.")
+            mutationError = CubbiLocalization.text("Não foi possível mover. Confira a conexão e o destino.")
         }
     }
 
@@ -313,7 +360,7 @@ struct NodeDetailView: View {
             CubbiHaptics.success()
             dismiss()
         } catch {
-            mutationError = String(localized: "Não foi possível excluir.")
+            mutationError = CubbiLocalization.text("Não foi possível excluir.")
         }
     }
 }
@@ -335,9 +382,15 @@ private final class NodeDetailModel: ObservableObject {
     }
 
     func load() async {
-        async let details: Void = loadDetails()
-        async let children: Void = loadChildren()
-        _ = await (details, children)
+        if (try? await repository.ownsLocalNode(id)) == true {
+            async let details: Void = loadDetails()
+            async let children: Void = loadChildren()
+            _ = await (details, children)
+        } else {
+            await loadDetails()
+            guard details != nil, !Task.isCancelled else { return }
+            await loadChildren()
+        }
     }
 
     func loadDetails() async {
@@ -363,7 +416,7 @@ private final class NodeDetailModel: ObservableObject {
             } else {
                 details = nil
             }
-            detailsError = String(localized: "Não foi possível atualizar este item.")
+            detailsError = CubbiLocalization.text("Não foi possível atualizar este item.")
         }
     }
 
@@ -387,7 +440,7 @@ private final class NodeDetailModel: ObservableObject {
             guard !Task.isCancelled, request == childrenRequest else { return }
             if isAccessFailure(error) { revokeDisplay(); return }
             children = try? await repository.localChildren(of: id)
-            childrenError = String(localized: "Não foi possível atualizar os itens guardados.")
+            childrenError = CubbiLocalization.text("Não foi possível atualizar os itens guardados.")
         }
     }
 
@@ -402,7 +455,7 @@ private final class NodeDetailModel: ObservableObject {
         childrenRequest = UUID()
         details = nil
         children = nil
-        detailsError = String(localized: "Este item não está mais disponível.")
+        detailsError = CubbiLocalization.text("Este item não está mais disponível.")
         childrenError = detailsError
     }
 }
@@ -425,98 +478,3 @@ enum InventoryDates {
     }
 }
 
-private struct DisplayedProperty {
-    let id: String
-    let label: String
-    let value: String
-
-    init?(_ json: JSONValue) {
-        guard let id = json["id"]?.stringValue,
-              let kind = json["kind"]?.stringValue,
-              let raw = json["value"],
-              let type = raw["type"]?.stringValue else { return nil }
-        self.id = id
-        self.label = json["label"]?.stringValue ?? Self.kindLabel(kind)
-        switch type {
-        case "text": value = raw["text"]?.stringValue ?? ""
-        case "list": value = raw["selected"]?.stringValue ?? "—"
-        case "boolean":
-            if raw["checked"] == .bool(true) { value = String(localized: "Sim") }
-            else { value = String(localized: "Não") }
-        case "date": value = InventoryDates.display(raw["date"]?.stringValue ?? "")
-        case "number": value = Self.number(raw["number"])
-        case "money":
-            if let amount = Self.numeric(raw["amountCents"]) {
-                value = (amount / 100).formatted(.currency(code: "BRL"))
-            } else { value = "—" }
-        case "quantity", "weight":
-            value = Self.number(raw["amount"]) + " " + (raw["unit"]?.stringValue ?? "")
-        case "dimensions":
-            value = ["width", "height", "depth"].map { Self.number(raw[$0]) }.joined(separator: " × ") + " " + (raw["unit"]?.stringValue ?? "")
-        case "condition":
-            value = Self.conditionLabel(raw["condition"]?.stringValue)
-        default: return nil
-        }
-    }
-
-    private static func numeric(_ value: JSONValue?) -> Double? {
-        switch value {
-        case .integer(let number): return Double(number)
-        case .number(let number): return number
-        default: return nil
-        }
-    }
-
-    private static func number(_ value: JSONValue?) -> String {
-        numeric(value)?.formatted(.number.precision(.fractionLength(0...3))) ?? "—"
-    }
-
-    private static func conditionLabel(_ value: String?) -> String {
-        switch value {
-        case "new": return String(localized: "Novo")
-        case "excellent": return String(localized: "Excelente")
-        case "good": return String(localized: "Bom")
-        case "used": return String(localized: "Usado")
-        case "damaged": return String(localized: "Danificado")
-        default: return "—"
-        }
-    }
-
-    private static func kindLabel(_ kind: String) -> String {
-        switch kind {
-        case "quantity": return String(localized: "Quantidade")
-        case "dimensions": return String(localized: "Dimensões")
-        case "weight": return String(localized: "Peso")
-        case "price": return String(localized: "Preço")
-        case "brand": return String(localized: "Marca")
-        case "model": return String(localized: "Modelo")
-        case "purchase-date": return String(localized: "Data da compra")
-        case "warranty": return String(localized: "Garantia")
-        case "expiry": return String(localized: "Validade")
-        case "color": return String(localized: "Cor")
-        case "condition": return String(localized: "Condição")
-        default: return kind
-        }
-    }
-}
-
-private struct DisplayedReminder {
-    let id: String
-    let label: String
-    let date: String
-
-    init?(_ json: JSONValue) {
-        guard let id = json["id"]?.stringValue,
-              let kind = json["kind"]?.stringValue,
-              let time = json["nextTriggerAt"]?.stringValue ?? json["scheduledAt"]?.stringValue else { return nil }
-        self.id = id
-        self.date = InventoryDates.display(time)
-        switch kind {
-        case "confirm": label = String(localized: "Confirmar localização")
-        case "return": label = String(localized: "Devolver item")
-        case "expiry": label = String(localized: "Validade")
-        case "warranty": label = String(localized: "Garantia")
-        default: label = kind
-        }
-    }
-}
