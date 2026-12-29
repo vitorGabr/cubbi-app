@@ -142,6 +142,25 @@ final class DataExtrasCacheTests: XCTestCase {
         try await other.invalidate()
     }
 
+    func testOwnedNodeRebuildsCanonicalAncestryAndRejectsUnownedOrRevoked() async throws {
+        let store = try NodeStore(accountID: "owner")
+        let root = cacheNode("root")
+        let folder = cacheNode("folder", parent: root.id)
+        let child = cacheNode("child", parent: folder.id)
+        try await store.reconcileRoots([root])
+        try await store.reconcileChildren([folder], parentId: root.id)
+        try await store.reconcileChildren([child], parentId: folder.id)
+
+        let known = try await store.ownedNode(child.id)
+        XCTAssertEqual(known?.ancestors.map(\.id), [root.id, folder.id])
+        try await store.reconcileChildren([cacheNode("foreign", parent: "shared")], parentId: "shared")
+        let unowned = try await store.ownedNode("foreign")
+        XCTAssertNil(unowned)
+        try await store.removeDeniedOrDeleted(folder.id)
+        let revoked = try await store.ownedNode(child.id)
+        XCTAssertNil(revoked)
+    }
+
     private func cacheNode(_ id: String, parent: String? = nil, title: String? = nil) -> NodeListItem {
         NodeListItem(node: .init(id: id, parentId: parent, title: title ?? id, description: nil,
             metadata: [:], childrenCount: 0, sortKey: id, createdAt: "2026-12-01", updatedAt: "2026-12-01"),
