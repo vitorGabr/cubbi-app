@@ -34,7 +34,7 @@ final class InventoryDraftPhotos: ObservableObject {
                 batch.add([MediaFile(url: prepared.fileURL, sizeBytes: prepared.sizeBytes)], limit: limit)
             } catch {
                 guard !Task.isCancelled else { return }
-                error = CubbiLocalization.text("Uma das fotos não pôde ser preparada.")
+                self.error = CubbiLocalization.text("Uma das fotos não pôde ser preparada.")
             }
         }
     }
@@ -49,7 +49,7 @@ final class InventoryDraftPhotos: ObservableObject {
             await add(files, limit: limit)
         } catch {
             preparing = false
-            if !Task.isCancelled { error = CubbiLocalization.text("Não foi possível abrir as fotos.") }
+            if !Task.isCancelled { self.error = CubbiLocalization.text("Não foi possível abrir as fotos.") }
         }
     }
 

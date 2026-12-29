@@ -39,7 +39,7 @@ final class SubscriptionViewModel: ObservableObject {
         async let backend = service.current()
         async let native = purchaseService.snapshot(api: api, accountID: accountID, expectedGeneration: generation)
         do { let result = try await backend; try await ensureCurrent(); subscription = result }
-        catch { if !Task.isCancelled { error = "Não foi possível carregar seu plano. Tente novamente." } }
+        catch { if !Task.isCancelled { self.error = "Não foi possível carregar seu plano. Tente novamente." } }
         do {
             let result = try await native
             try await ensureCurrent()
@@ -64,7 +64,7 @@ final class SubscriptionViewModel: ObservableObject {
             await settleStoreChange()
         } catch {
             needsSync = true
-            if !Task.isCancelled { error = "Não foi possível concluir a operação. Confira sua assinatura na App Store e sincronize antes de tentar novamente." }
+            if !Task.isCancelled { self.error = "Não foi possível concluir a operação. Confira sua assinatura na App Store e sincronize antes de tentar novamente." }
             await inspectStoreAfterFailure()
         }
         await clearIfInvalid()
@@ -81,7 +81,7 @@ final class SubscriptionViewModel: ObservableObject {
             needsSync = true
             await settleStoreChange()
         } catch {
-            if !Task.isCancelled { error = "Não foi possível restaurar as compras. Tente novamente." }
+            if !Task.isCancelled { self.error = "Não foi possível restaurar as compras. Tente novamente." }
             await inspectStoreAfterFailure()
         }
         await clearIfInvalid()
@@ -103,7 +103,7 @@ final class SubscriptionViewModel: ObservableObject {
             needsSync = false
         } catch {
             needsSync = true
-            if !Task.isCancelled { error = "Sua compra na App Store não precisa ser repetida. Sincronize o plano para atualizar o Cubbi." }
+            if !Task.isCancelled { self.error = "Sua compra na App Store não precisa ser repetida. Sincronize o plano para atualizar o Cubbi." }
         }
         await inspectStoreAfterFailure()
         if store?.entitlement != nil && subscription?.plan != .pro { needsSync = true }
