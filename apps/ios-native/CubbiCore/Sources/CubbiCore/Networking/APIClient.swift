@@ -150,6 +150,22 @@ public actor APIClient {
         }
     }
 
+    public func assistantRequest(body: Data, accountID: String, expectedGeneration: UInt64) throws -> URLRequest {
+        try validateSession(accountID: accountID, generation: expectedGeneration)
+        let url = try makeURL(path: "/assistant/chat")
+        guard let cookie = jar.header(for: url) else { throw APIError.noSession }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
+        request.httpMethod = "POST"
+        request.httpShouldHandleCookies = false
+        request.httpBody = body
+        request.setValue(cookie, forHTTPHeaderField: "Cookie")
+        request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(locale, forHTTPHeaderField: "Accept-Language")
+        request.setValue(timeZone, forHTTPHeaderField: "X-Timezone")
+        return request
+    }
+
     func clearSession(ifGeneration generation: UInt64) throws {
         try ensureGeneration(generation)
         _ = try clearSession()
