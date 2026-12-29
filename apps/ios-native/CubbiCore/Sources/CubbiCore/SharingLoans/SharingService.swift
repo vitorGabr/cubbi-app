@@ -270,6 +270,14 @@ public struct SharingService: Sendable {
         return try await guardedPost(path: requestPath(shareId, requestId) + "/found", body: encoded(body))
     }
 
+    public func houseLoanSummary(shareId: String) async throws -> HouseLoanSummary {
+        let access = try await scope(shareId)
+        let loans: LoanList = try await api.request(.get, path: "/loans", expectedGeneration: generation)
+        let final = try await scope(shareId)
+        guard Self.sameScopeGrants(access, final), !Task.isCancelled else { throw SharingLoanError.forbidden }
+        return HouseLoanSummary.calculate(loans, share: final.share, rooms: final.rooms, userID: try await userID())
+    }
+
     public func activity(shareId: String, limit: Int = 50) async throws -> [ShareActivity] {
         guard (1...100).contains(limit) else { throw SharingLoanError.invalidInput }
         let access = try await scope(shareId)

@@ -15,15 +15,20 @@ struct LoansHomeView: View {
     @State private var toDelete: Loan?
     @State private var toReturn: Loan?
     @State private var revision: UInt64 = 0
+    @State private var itemDestination: LoanItemDestination?
+    @State private var opening = false
+    @State private var openFailed = false
+    @State private var openTask: Task<Void, Never>?
 
     var body: some View {
         List {
             Picker("Empréstimos", selection: $lent) {
-                Text("Emprestei").tag(true)
-                Text("Recebi").tag(false)
+                Text(loans.map { SharingLoansText.text("loans.lentCount", ["count": String($0.lent.filter { $0.status != .returned }.count)]) } ?? CubbiLocalization.text("Emprestei")).tag(true)
+                Text(loans.map { SharingLoansText.text("loans.borrowedCount", ["count": String($0.borrowed.filter { $0.status != .returned }.count)]) } ?? CubbiLocalization.text("Recebi")).tag(false)
             }
             .pickerStyle(.segmented)
-            if busy { ProgressView() }
+            if busy || opening { ProgressView() }
+            if openFailed { Text(SharingLoansText.text("loans.openFailed")).foregroundStyle(.secondary) }
             if failed { Button("Não foi possível carregar. Tentar novamente") { Task { await load() } } }
             if let loans {
                 let active = lent ? loans.lent : loans.borrowed
@@ -34,11 +39,26 @@ struct LoansHomeView: View {
             }
         }
         .navigationTitle("Empréstimos")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { choosing = true } label: { Image(systemName: "plus") }
-                    .disabled(busy)
-                    .accessibilityLabel("Emprestar item")
+        .safeAreaInset(edge: .bottom) {
+            CubbiPrimaryButton(title: SharingLoansText.text("loans.lend"), systemImage: "plus") {
+                choosing = true
+            }
+            .disabled(busy || opening)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(.regularMaterial)
+        }
+        .navigationDestination(isPresented: Binding(
+            get: { itemDestination != nil },
+            set: { if !$0 { itemDestination = nil } }
+        )) {
+            if let itemDestination {
+                switch itemDestination {
+                case let .personal(nodeID, _):
+                    NodeDetailView(id: nodeID, repository: repository)
+                case let .shared(shareID, nodeID):
+                    SharedNodeView(service: SharingService(api: api, generation: generation), shareID: shareID, nodeID: nodeID)
+                }
             }
         }
         .sheet(isPresented: $choosing) {
@@ -59,7 +79,14 @@ struct LoansHomeView: View {
         .task { await load() }
         .refreshable { await load() }
         .onChange(of: scenePhase) { phase in
-            if phase == .background { revision &+= 1; loans = nil }
+            if phase == .background {
+                revision &+= 1
+                loans = nil
+                openTask?.cancel()
+                openTask = nil
+                opening = false
+                itemDestination = nil
+            }
             if phase == .active { Task { await load() } }
         }
     }
@@ -70,9 +97,24 @@ struct LoansHomeView: View {
             Section(title) {
                 ForEach(loans) { loan in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(loan.node.title).font(.headline)
-                        Text(loan.node.path.map(\.title).joined(separator: " · "))
-                            .font(.caption).foregroundStyle(.secondary)
+                        Button {
+                            openTask?.cancel()
+                            openTask = Task { await open(loan) }
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(loan.node.title).font(.headline).foregroundStyle(CubbiColors.foreground)
+                                    Text(loan.node.path.map(\.title).joined(separator: " · "))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(SharingLoansText.text("loans.openItem"))
+                        .disabled(busy || opening)
                         Text(lent ? "Para: \(loan.borrower.name)" : "De: \(loan.lentBy.name)")
                             .font(.subheadline)
                         if let dueOn = loan.dueOn {
@@ -89,13 +131,17 @@ struct LoansHomeView: View {
                                     ShareLink("Lembrar", item: reminderMessage(loan))
                                 }
                                 Menu {
+                                    Button(SharingLoansText.text("loans.openItem")) {
+                                        openTask?.cancel()
+                                        openTask = Task { await open(loan) }
+                                    }
                                     Button("Desfazer", role: .destructive) { toDelete = loan }
                                 } label: {
                                     Image(systemName: "ellipsis.circle")
                                         .accessibilityLabel("Opções de empréstimo")
                                 }
                             }
-                            .disabled(busy)
+                            .disabled(busy || opening)
                         }
                     }
                     .padding(.vertical, 4)
@@ -118,6 +164,27 @@ struct LoansHomeView: View {
             loans = fresh
         } catch {
             if revision == ticket { loans = nil; failed = true }
+        }
+    }
+
+    private func open(_ loan: Loan) async {
+        guard !opening, !busy else { return }
+        opening = true
+        openFailed = false
+        defer { opening = false }
+        do {
+            let target = try await service.navigationTarget(loanID: loan.id)
+            try Task.checkCancellation()
+            if case let .personal(nodeID, rootID) = target {
+                // Personal repository is reached only after an online ownership proof, and revalidates before writing.
+                let verified = try await repository.refreshDetails(for: nodeID)
+                guard verified.node.id == nodeID,
+                      verified.path.first?.id == rootID else { throw SharingLoanError.forbidden }
+            }
+            guard !Task.isCancelled, scenePhase != .background else { return }
+            itemDestination = target
+        } catch {
+            if !Task.isCancelled { openFailed = true }
         }
     }
 
@@ -147,49 +214,146 @@ private struct LoanItemPicker: View {
     let repository: NodeRepository
     let select: (Node) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var trail: [Node] = []
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var search = ""
     @State private var items: [NodeListItem] = []
+    @State private var nextOffset: Int?
     @State private var busy = false
+    @State private var selecting = false
     @State private var failed = false
+    @State private var selectFailed = false
+    @State private var local = false
+    @State private var revision: UInt64 = 0
+    @State private var selectionTask: Task<Void, Never>?
+
+    private var term: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         NavigationStack {
             List {
-                if busy { ProgressView() }
-                if failed { Button("Tentar novamente") { Task { await load() } } }
-                if let parent = trail.last {
-                    if parent.parentId != nil {
-                        Button("Emprestar \(parent.title)") { select(parent) }
+                if busy || selecting { ProgressView() }
+                if local { Text(SharingLoansText.text("picker.local")).font(.caption).foregroundStyle(.secondary) }
+                if failed { Button(SharingLoansText.text("picker.retry")) { Task { await load() } } }
+                if selectFailed { Text(SharingLoansText.text("picker.selectFailed")).foregroundStyle(.secondary) }
+                Section(term.isEmpty ? SharingLoansText.text("picker.recent") : SharingLoansText.text("picker.search")) {
+                    if !busy && items.isEmpty {
+                        Text(SharingLoansText.text("picker.none")).foregroundStyle(.secondary)
                     }
-                    Button("Voltar") { Task { _ = trail.popLast(); await load() } }
-                }
-                ForEach(items) { item in
-                    HStack {
-                        Button(item.title) { Task { trail.append(item.node); await load() } }.buttonStyle(.plain)
-                        Spacer()
-                        if item.parentId != nil {
-                            Button { select(item.node) } label: { Image(systemName: "checkmark.circle") }
-                                .buttonStyle(.borderless)
-                                .accessibilityLabel("Selecionar \(item.title)")
+                    ForEach(items) { item in
+                        Button {
+                            selectionTask?.cancel()
+                            selectionTask = Task { await choose(item) }
+                        } label: {
+                            HStack(spacing: 12) {
+                                Cubbi3DIcon(name: item.metadata["icon"]?.stringValue ?? "caixa-aberta", size: 36)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(item.title).font(.headline).foregroundStyle(CubbiColors.foreground)
+                                    Text(item.ancestors.map(\.title).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                            }
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .disabled(selecting)
+                    }
+                    if let offset = nextOffset, !term.isEmpty {
+                        Button(SharingLoansText.text("picker.more")) { Task { await more(offset: offset) } }
+                            .disabled(busy || selecting)
                     }
                 }
             }
-            .disabled(busy)
-            .navigationTitle("Escolher item")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } } }
-            .task { await load() }
+            .searchable(text: $search, prompt: Text(SharingLoansText.text("picker.search")))
+            .navigationTitle(SharingLoansText.text("picker.title"))
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(SharingLoansText.text("close")) { dismiss() } } }
+            .task(id: term) { await load() }
+            .refreshable { await load() }
+            .onDisappear { selectionTask?.cancel() }
+            .onChange(of: scenePhase) { phase in
+                if phase == .background {
+                    revision &+= 1
+                    selectionTask?.cancel()
+                    items = []
+                    busy = false
+                    selecting = false
+                }
+                if phase == .active { Task { await load() } }
+            }
         }
     }
+
+    private func filtered(_ values: [NodeListItem]) -> [NodeListItem] {
+        var seen = Set<String>()
+        return values.filter { $0.parentId != nil && seen.insert($0.id).inserted }
+    }
+
     private func load() async {
-        guard !busy else { return }
+        revision &+= 1
+        let ticket = revision
+        let query = term
         busy = true
         failed = false
-        defer { busy = false }
+        local = false
+        items = []
+        nextOffset = nil
+        defer { if revision == ticket { busy = false } }
         do {
-            if let parent = trail.last { items = try await repository.refreshChildren(of: parent.id) }
-            else { items = try await repository.refreshRoots() }
-        } catch { items = []; failed = true }
+            let cached: [NodeListItem]
+            if query.isEmpty { cached = (try? await repository.localRecent(limit: 20)) ?? [] }
+            else { cached = (try? await repository.localSearch(query, limit: 50, offset: 0))?.data ?? [] }
+            guard revision == ticket, !Task.isCancelled, scenePhase != .background else { return }
+            items = filtered(cached)
+            local = !items.isEmpty
+            if !query.isEmpty { try await Task.sleep(for: .milliseconds(300)) }
+            let fresh: [NodeListItem]
+            var next: Int?
+            if query.isEmpty {
+                fresh = try await repository.refreshRecent(limit: 20)
+            } else {
+                let page = try await repository.remoteSearchPage(query, limit: 50, offset: 0)
+                fresh = page.result.data
+                next = page.nextOffset
+            }
+            guard revision == ticket, !Task.isCancelled, scenePhase != .background else { return }
+            items = filtered(fresh)
+            nextOffset = next
+            local = false
+        } catch {
+            guard revision == ticket, !Task.isCancelled else { return }
+            failed = true
+        }
+    }
+
+    private func more(offset: Int) async {
+        guard !busy, !selecting, !term.isEmpty else { return }
+        let ticket = revision
+        let query = term
+        busy = true
+        defer { if ticket == revision { busy = false } }
+        do {
+            let page = try await repository.remoteSearchPage(query, limit: 50, offset: offset)
+            guard ticket == revision, !Task.isCancelled, scenePhase != .background else { return }
+            items = filtered(items + page.result.data)
+            nextOffset = page.nextOffset
+        } catch {
+            if ticket == revision, !Task.isCancelled { failed = true }
+        }
+    }
+
+    private func choose(_ item: NodeListItem) async {
+        guard !selecting else { return }
+        selecting = true
+        selectFailed = false
+        defer { selecting = false }
+        do {
+            let verified = try await repository.refreshDetails(for: item.id)
+            guard verified.node.id == item.id, verified.node.parentId != nil,
+                  !Task.isCancelled, scenePhase != .background else { return }
+            select(verified.node)
+        } catch {
+            if !Task.isCancelled { selectFailed = true }
+        }
     }
 }
 

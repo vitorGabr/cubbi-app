@@ -139,6 +139,45 @@ public struct LoansService: Sendable {
         return try await api.request(.get, path: "/loans", expectedGeneration: generation)
     }
 
+    public func navigationTarget(loanID: String) async throws -> LoanItemDestination {
+        guard authorization == nil else { throw SharingLoanError.forbidden }
+        _ = try SharingLoanPath.segment(loanID)
+        let current = try await loans()
+        let matching = (current.lent + current.borrowed).filter { $0.id == loanID }
+        let ids = Set(matching.map { $0.node.id })
+        guard ids.count == 1, let nodeID = ids.first else { throw SharingLoanError.forbidden }
+        let details: NodeDetails = try await api.request(.get,
+            path: "/nodes/" + SharingLoanPath.segment(nodeID) + "/details",
+            expectedGeneration: generation)
+        guard details.node.id == nodeID, details.path.last?.id == nodeID,
+              details.path.dropLast().last?.id == details.node.parentId,
+              Set(details.path.map(\.id)).count == details.path.count,
+              let first = details.path.first else { throw SharingLoanError.invalidResponse }
+
+        // /nodes/roots contains only owned roots on the backend; no shared data is written to personal storage here.
+        let roots: [NodeListItem] = try await api.request(.get, path: "/nodes/roots", expectedGeneration: generation)
+        if roots.contains(where: { $0.id == first.id && $0.parentId == nil }) {
+            try Task.checkCancellation()
+            return .personal(nodeID: nodeID, rootID: first.id)
+        }
+
+        let sharing = SharingService(api: api, generation: generation)
+        let shares = try await sharing.shares()
+        let indexed = (shares.owned + shares.joined).compactMap { share -> (Share, Int)? in
+            guard let index = details.path.firstIndex(where: { $0.id == share.nodeId }) else { return nil }
+            return (share, index)
+        }.sorted { $0.1 > $1.1 }
+        for (share, _) in indexed {
+            try Task.checkCancellation()
+            if let verified = try? await sharing.sharedNodeAccess(shareId: share.id, nodeId: nodeID),
+               verified.details.node.id == nodeID {
+                try Task.checkCancellation()
+                return .shared(shareID: share.id, nodeID: nodeID)
+            }
+        }
+        throw SharingLoanError.forbidden
+    }
+
     public func contacts() async throws -> [LoanPerson] {
         if let authorization { try await authorization.validate(nodeID: authorization.nodeID, editing: true) }
         let values: [LoanPerson] = try await api.request(.get, path: "/loans/contacts", expectedGeneration: generation)

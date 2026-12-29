@@ -7,11 +7,13 @@ struct ShareDetailView: View {
     let userID: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject private var session: NativeSessionFeatures
     @State private var share: Share?
     @State private var rooms: [ShareRoom] = []
     @State private var invites: [ShareInvite] = []
     @State private var requests: [ShareRequest] = []
     @State private var activity: [ShareActivity] = []
+    @State private var houseLoans: HouseLoanSummary?
     @State private var loading = false
     @State private var failed = false
     @State private var confirmExit = false
@@ -31,6 +33,10 @@ struct ShareDetailView: View {
                 Section {
                     Label(shareRoleTitle(share.role), systemImage: "person.crop.circle")
                     Text("\(share.roomsCount) ambientes · \(share.itemsCount) itens")
+                    if share.kind == .home {
+                        Text(SharingLoansText.text("overview.rooms", ["shared": String(rooms.filter(\.shared).count), "total": String(rooms.count)]))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 Section("Pessoas") {
                     VStack(alignment: .leading) {
@@ -77,8 +83,27 @@ struct ShareDetailView: View {
                     }
                 }
                 Section("Perguntas") {
-                    Button("Onde está um item?") { requestComposer = true }
-                    ForEach(requests) { request in
+                    if let latest = ShareOverview.latestOpenRequest(requests) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(SharingLoansText.text("requests.latest")).font(.caption.weight(.semibold)).foregroundStyle(CubbiColors.primary)
+                            Text(latest.question).font(.headline)
+                            Text(SharingLoansText.text("requests.askedBy", ["name": latest.askedBy.name, "date": shareDate(latest.createdAt)]))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        NavigationLink {
+                            ShareRequestDetailView(service: service, shareID: shareID, requestID: latest.id, focusReply: true)
+                        } label: {
+                            Label(SharingLoansText.text("requests.iKnow"), systemImage: "bubble.left.fill")
+                                .foregroundStyle(CubbiColors.primary)
+                        }
+                        NavigationLink {
+                            ShareRequestDetailView(service: service, shareID: shareID, requestID: latest.id)
+                        } label: {
+                            Text(SharingLoansText.text(latest.suggestion != nil ? "requests.seeAnswer" : "requests.seeRequest"))
+                        }
+                    }
+                    Button(SharingLoansText.text("requests.ask")) { requestComposer = true }
+                    ForEach(requests.filter { $0.id != ShareOverview.latestOpenRequest(requests)?.id }) { request in
                         NavigationLink {
                             ShareRequestDetailView(service: service, shareID: shareID, requestID: request.id)
                         } label: {
@@ -89,12 +114,30 @@ struct ShareDetailView: View {
                         }
                     }
                 }
-                Section("Atividade recente") {
-                    ForEach(Array(activity.enumerated()), id: \.offset) { _, entry in
-                        VStack(alignment: .leading) {
-                            Text(activityTitle(entry))
-                            Text(shareDate(entry.at)).font(.caption).foregroundStyle(.secondary)
+                Section(SharingLoansText.text("overview.loans")) {
+                    NavigationLink {
+                        LoansHomeView(api: session.api, generation: session.generation, repository: session.repository)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(SharingLoansText.text("overview.loanOpen")).font(.headline)
+                            if let houseLoans {
+                                Text(SharingLoansText.text("overview.loanCounts", ["out": String(houseLoans.out), "overdue": String(houseLoans.overdue)]))
+                                    .font(.caption).foregroundStyle(houseLoans.overdue > 0 ? CubbiColors.warning : CubbiColors.secondaryForeground)
+                            } else {
+                                Text(SharingLoansText.text("overview.loanUnavailable")).font(.caption).foregroundStyle(.secondary)
+                            }
                         }
+                    }
+                }
+                Section(SharingLoansText.text("activity.recent")) {
+                    if activity.isEmpty {
+                        Text(SharingLoansText.text("activity.none")).foregroundStyle(.secondary)
+                    }
+                    ForEach(Array(activity.enumerated()), id: \.offset) { _, entry in
+                        ShareActivityRow(entry: entry)
+                    }
+                    NavigationLink(SharingLoansText.text("activity.seeAll")) {
+                        ShareActivityFeedView(service: service, shareID: shareID)
                     }
                 }
                 Section {
@@ -104,7 +147,6 @@ struct ShareDetailView: View {
             }
         }
         .navigationTitle(share?.title ?? CubbiLocalization.text("Compartilhamento"))
-        .task { await load() }
         .onAppear { Task { await load() } }
         .refreshable { await load() }
         .onChange(of: scenePhase) { phase in
@@ -175,13 +217,15 @@ struct ShareDetailView: View {
         invites = []
         requests = []
         activity = []
+        houseLoans = nil
+        loading = false
         inviteComposer = false
         editingMember = nil
         requestComposer = false
     }
 
     private func load() async {
-        guard !changing else { return }
+        guard !changing, !loading else { return }
         revision &+= 1
         let ticket = revision
         loading = true
@@ -191,8 +235,10 @@ struct ShareDetailView: View {
             let fresh = try await service.share(shareID)
             async let roomResult = service.rooms(shareID)
             async let requestResult = service.requests(shareId: shareID)
-            async let activityResult = service.activity(shareId: shareID, limit: 20)
+            async let activityResult = service.activity(shareId: shareID, limit: ShareOverview.activityPreviewLimit)
+            async let loanResult: HouseLoanSummary? = try? await service.houseLoanSummary(shareId: shareID)
             let (r, q, a) = try await (roomResult, requestResult, activityResult)
+            let loanSummary = await loanResult
             let freshInvites = fresh.role == .owner ? try await service.invites(shareID) : []
             let finalShare = try await service.share(shareID)
             guard finalShare.role == fresh.role, finalShare.members == fresh.members else { throw SharingLoanError.forbidden }
@@ -201,6 +247,7 @@ struct ShareDetailView: View {
             rooms = r
             requests = q
             activity = a
+            houseLoans = loanSummary
             invites = freshInvites
         } catch {
             guard revision == ticket else { return }

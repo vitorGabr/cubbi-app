@@ -49,6 +49,17 @@ struct ShareRequestDetailView: View {
     let service: SharingService
     let shareID: String
     let requestID: String
+    let focusReply: Bool
+
+    init(service: SharingService, shareID: String, requestID: String, focusReply: Bool = false) {
+        self.service = service
+        self.shareID = shareID
+        self.requestID = requestID
+        self.focusReply = focusReply
+    }
+
+    @FocusState private var replyFocused: Bool
+    @State private var focusApplied = false
     @Environment(\.scenePhase) private var scenePhase
     @State private var request: ShareRequest?
     @State private var reply = ""
@@ -89,6 +100,7 @@ struct ShareRequestDetailView: View {
                     }
                     if request.status == .open {
                         TextField("Escreva uma resposta", text: $reply, axis: .vertical)
+                            .focused($replyFocused)
                             .disabled(uncertainReply)
                         Text("\(reply.utf16.count)/1000").font(.caption).foregroundStyle(.secondary)
                         Button("Enviar resposta") { Task { await send() } }
@@ -108,9 +120,17 @@ struct ShareRequestDetailView: View {
         }
         .navigationTitle("Pergunta")
         .task { await load() }
+        .task(id: request?.id) {
+            if focusReply && !focusApplied && request?.status == .open && !uncertainReply {
+                await Task.yield()
+                guard !Task.isCancelled, request?.status == .open else { return }
+                focusApplied = true
+                replyFocused = true
+            }
+        }
         .refreshable { await load() }
         .onChange(of: scenePhase) { phase in
-            if phase == .background { revision &+= 1; request = nil; selectLocation = false }
+            if phase == .background { revision &+= 1; request = nil; selectLocation = false; replyFocused = false }
             if phase == .active { Task { await load() } }
         }
         .sheet(isPresented: $selectLocation) {
