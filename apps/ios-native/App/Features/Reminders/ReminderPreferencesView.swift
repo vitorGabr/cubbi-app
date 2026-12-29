@@ -31,7 +31,7 @@ struct ReminderPreferencesView: View {
                         Section { Text(errorMessage).font(.footnote).foregroundStyle(CubbiColors.destructive) }
                     }
                     Section {
-                        CubbiPrimaryButton(title: String(localized: "Salvar"), isLoading: saving) {
+                        CubbiPrimaryButton(title: CubbiLocalization.text("Salvar"), isLoading: saving) {
                             Task { await save() }
                         }
                         .disabled(saving || !hasChanges)
@@ -67,7 +67,7 @@ struct ReminderPreferencesView: View {
         } catch {
             guard !Task.isCancelled, requestID == ticket else { return }
             if ExtrasAccessFailure.isDenied(error) { preferences = nil }
-            errorMessage = String(localized: "Não foi possível carregar suas preferências.")
+            errorMessage = CubbiLocalization.text("Não foi possível carregar suas preferências.")
         }
     }
 
@@ -87,7 +87,7 @@ struct ReminderPreferencesView: View {
             dismiss()
         } catch {
             if ExtrasAccessFailure.isDenied(error) { preferences = nil; requestID = UUID() }
-            errorMessage = String(localized: "Não foi possível salvar suas preferências.")
+            errorMessage = CubbiLocalization.text("Não foi possível salvar suas preferências.")
         }
     }
 }
@@ -178,7 +178,7 @@ struct UpcomingRemindersView: View {
         } catch {
             guard !Task.isCancelled, requestID == ticket else { return }
             if ExtrasAccessFailure.isDenied(error) { revoke(); return }
-            errorMessage = String(localized: "Não foi possível atualizar os lembretes.")
+            errorMessage = CubbiLocalization.text("Não foi possível atualizar os lembretes.")
         }
     }
 
@@ -186,7 +186,7 @@ struct UpcomingRemindersView: View {
         requestID = UUID()
         accessDenied = true
         reminders = nil
-        errorMessage = String(localized: "Os lembretes não estão disponíveis.")
+        errorMessage = CubbiLocalization.text("Os lembretes não estão disponíveis.")
     }
 }
 

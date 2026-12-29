@@ -103,7 +103,7 @@ struct ShareDetailView: View {
                 }
             }
         }
-        .navigationTitle(share?.title ?? String(localized: "Compartilhamento"))
+        .navigationTitle(share?.title ?? CubbiLocalization.text("Compartilhamento"))
         .task { await load() }
         .onAppear { Task { await load() } }
         .refreshable { await load() }
@@ -344,7 +344,7 @@ struct SharedNodeView: View {
                 }
             }
         }
-        .navigationTitle(detail?.node.title ?? String(localized: "Item compartilhado"))
+        .navigationTitle(detail?.node.title ?? CubbiLocalization.text("Item compartilhado"))
         .task { await load() }
         .refreshable { await load() }
         .onChange(of: scenePhase) { phase in
@@ -385,10 +385,10 @@ func shareDate(_ raw: String) -> String {
 }
 
 func activityTitle(_ value: ShareActivity) -> String {
-    let person = value.actor?.name ?? String(localized: "Alguém")
+    let person = value.actor?.name ?? CubbiLocalization.text("Alguém")
     switch value.kind {
-    case .created: return String(localized: "\(person) adicionou \(value.node.title)")
-    case .moved: return String(localized: "\(person) moveu \(value.node.title) para \(value.place?.title ?? "—")")
-    case .lent: return String(localized: "\(person) emprestou \(value.node.title) para \(value.borrowerName ?? "—")")
+    case .created: return CubbiLocalization.text("\(person) adicionou \(value.node.title)")
+    case .moved: return CubbiLocalization.text("\(person) moveu \(value.node.title) para \(value.place?.title ?? "—")")
+    case .lent: return CubbiLocalization.text("\(person) emprestou \(value.node.title) para \(value.borrowerName ?? "—")")
     }
 }

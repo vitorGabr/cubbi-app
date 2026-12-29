@@ -105,7 +105,7 @@ struct ReminderEditorView: View {
                     Section { Text(errorMessage).foregroundStyle(CubbiColors.destructive).font(.footnote) }
                 }
                 Section {
-                    CubbiPrimaryButton(title: reminder == nil ? String(localized: "Criar lembrete") : String(localized: "Salvar"), isLoading: pending) {
+                    CubbiPrimaryButton(title: reminder == nil ? CubbiLocalization.text("Criar lembrete") : CubbiLocalization.text("Salvar"), isLoading: pending) {
                         Task { await submit() }
                     }
                     .disabled(pending || uncertainCreate || scheduled(now: .now) == nil)
@@ -201,12 +201,12 @@ struct ReminderEditorView: View {
                 onDenied()
                 dismiss()
             } else if let api = error as? APIError, (400..<500).contains(api.statusCode), api.statusCode != 408 {
-                errorMessage = String(localized: "O servidor recusou o agendamento. Confira a data e sua conta.")
+                errorMessage = CubbiLocalization.text("O servidor recusou o agendamento. Confira a data e sua conta.")
             } else if reminder == nil {
                 uncertainCreate = true
-                errorMessage = String(localized: "Não foi possível confirmar a criação. Volte e atualize os lembretes antes de tentar novamente.")
+                errorMessage = CubbiLocalization.text("Não foi possível confirmar a criação. Volte e atualize os lembretes antes de tentar novamente.")
             } else {
-                errorMessage = String(localized: "Não foi possível salvar o lembrete.")
+                errorMessage = CubbiLocalization.text("Não foi possível salvar o lembrete.")
             }
         }
     }

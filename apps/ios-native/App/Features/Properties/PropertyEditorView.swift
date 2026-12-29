@@ -61,7 +61,7 @@ struct PropertyEditorView: View {
                 }
             }
             Section {
-                CubbiPrimaryButton(title: String(localized: "Salvar"), isLoading: pending) {
+                CubbiPrimaryButton(title: CubbiLocalization.text("Salvar"), isLoading: pending) {
                     Task { await submit() }
                 }
                 .disabled(pending || uncertainSave || (try? fields.draft(kind: kind, locale: locale)) == nil)
@@ -232,7 +232,7 @@ struct PropertyEditorView: View {
     private func submit() async {
         guard !pending, !uncertainSave else { return }
         guard let draft = try? fields.draft(kind: kind, locale: locale) else {
-            errorMessage = String(localized: "Confira os detalhes informados.")
+            errorMessage = CubbiLocalization.text("Confira os detalhes informados.")
             return
         }
         pending = true
@@ -245,12 +245,12 @@ struct PropertyEditorView: View {
         } catch {
             CubbiHaptics.error()
             if let apiError = error as? APIError, (400..<500).contains(apiError.statusCode), apiError.statusCode != 408 {
-                errorMessage = String(localized: "O servidor recusou o detalhe. Confira os campos.")
+                errorMessage = CubbiLocalization.text("O servidor recusou o detalhe. Confira os campos.")
             } else if !typeLocked {
                 uncertainSave = true
-                errorMessage = String(localized: "Não foi possível confirmar a criação. Volte e atualize os detalhes antes de tentar novamente.")
+                errorMessage = CubbiLocalization.text("Não foi possível confirmar a criação. Volte e atualize os detalhes antes de tentar novamente.")
             } else {
-                errorMessage = String(localized: "Não foi possível atualizar o detalhe. Tente novamente.")
+                errorMessage = CubbiLocalization.text("Não foi possível atualizar o detalhe. Tente novamente.")
             }
         }
     }
@@ -263,7 +263,7 @@ struct PropertyEditorView: View {
             try await remove()
             finish()
         } catch {
-            errorMessage = String(localized: "Não foi possível remover o detalhe.")
+            errorMessage = CubbiLocalization.text("Não foi possível remover o detalhe.")
         }
     }
 }

@@ -117,7 +117,7 @@ struct NodeRemindersView: View {
             guard !Task.isCancelled else { return }
             if isDenied(error) { revoke(); return }
             guard requestID == request else { return }
-            errorMessage = String(localized: "Não foi possível atualizar os lembretes.")
+            errorMessage = CubbiLocalization.text("Não foi possível atualizar os lembretes.")
         }
     }
 
@@ -141,7 +141,7 @@ struct NodeRemindersView: View {
             CubbiHaptics.success()
         } catch {
             if isDenied(error) { revoke() }
-            else { errorMessage = String(localized: "Não foi possível remover o lembrete.") }
+            else { errorMessage = CubbiLocalization.text("Não foi possível remover o lembrete.") }
         }
     }
 
@@ -159,7 +159,7 @@ struct NodeRemindersView: View {
         editor = nil
         selectedForCancellation = nil
         reminders = []
-        errorMessage = String(localized: "Este item não está mais disponível.")
+        errorMessage = CubbiLocalization.text("Este item não está mais disponível.")
         if firstDenial { onChanged() }
     }
 }

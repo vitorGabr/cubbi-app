@@ -4,18 +4,18 @@ import SwiftUI
 enum PropertyPresentation {
     static func label(_ kind: PropertyKind) -> String {
         switch kind {
-        case .quantity: String(localized: "Quantidade")
-        case .dimensions: String(localized: "Dimensões")
-        case .weight: String(localized: "Peso")
-        case .price: String(localized: "Preço")
-        case .brand: String(localized: "Marca")
-        case .model: String(localized: "Modelo")
-        case .purchaseDate: String(localized: "Data da compra")
-        case .warranty: String(localized: "Garantia")
-        case .expiry: String(localized: "Validade")
-        case .color: String(localized: "Cor")
-        case .condition: String(localized: "Condição")
-        case .custom: String(localized: "Personalizado")
+        case .quantity: CubbiLocalization.text("Quantidade")
+        case .dimensions: CubbiLocalization.text("Dimensões")
+        case .weight: CubbiLocalization.text("Peso")
+        case .price: CubbiLocalization.text("Preço")
+        case .brand: CubbiLocalization.text("Marca")
+        case .model: CubbiLocalization.text("Modelo")
+        case .purchaseDate: CubbiLocalization.text("Data da compra")
+        case .warranty: CubbiLocalization.text("Garantia")
+        case .expiry: CubbiLocalization.text("Validade")
+        case .color: CubbiLocalization.text("Cor")
+        case .condition: CubbiLocalization.text("Condição")
+        case .custom: CubbiLocalization.text("Personalizado")
         }
     }
 
@@ -25,31 +25,31 @@ enum PropertyPresentation {
         case .dimensions: label(PropertyKind.dimensions)
         case .weight: label(PropertyKind.weight)
         case .money: label(.price)
-        case .text: String(localized: "Texto")
-        case .number: String(localized: "Número")
-        case .date: String(localized: "Data")
-        case .boolean: String(localized: "Sim ou não")
+        case .text: CubbiLocalization.text("Texto")
+        case .number: CubbiLocalization.text("Número")
+        case .date: CubbiLocalization.text("Data")
+        case .boolean: CubbiLocalization.text("Sim ou não")
         case .condition: label(PropertyKind.condition)
-        case .list: String(localized: "Lista de opções")
+        case .list: CubbiLocalization.text("Lista de opções")
         }
     }
 
     static func label(_ condition: ItemCondition) -> String {
         switch condition {
-        case .new: String(localized: "Novo")
-        case .excellent: String(localized: "Excelente")
-        case .good: String(localized: "Bom")
-        case .used: String(localized: "Usado")
-        case .damaged: String(localized: "Danificado")
+        case .new: CubbiLocalization.text("Novo")
+        case .excellent: CubbiLocalization.text("Excelente")
+        case .good: CubbiLocalization.text("Bom")
+        case .used: CubbiLocalization.text("Usado")
+        case .damaged: CubbiLocalization.text("Danificado")
         }
     }
 
     static func group(_ group: PropertyGroup) -> String {
         switch group {
-        case .details: String(localized: "Detalhes")
-        case .measures: String(localized: "Medidas")
-        case .purchase: String(localized: "Compra e prazos")
-        case .custom: String(localized: "Personalizados")
+        case .details: CubbiLocalization.text("Detalhes")
+        case .measures: CubbiLocalization.text("Medidas")
+        case .purchase: CubbiLocalization.text("Compra e prazos")
+        case .custom: CubbiLocalization.text("Personalizados")
         }
     }
 
@@ -108,10 +108,10 @@ enum PropertyPresentation {
         case .date(let value):
             if let date = InventoryCalendar.dateOnly(value) {
                 let formatted = date.formatted(.dateTime.day().month().year().locale(locale))
-                return draft.kind == .warranty ? String(localized: "Até \(formatted)") : formatted
+                return draft.kind == .warranty ? CubbiLocalization.text("Até \(formatted)") : formatted
             }
             return value
-        case .boolean(let checked): return checked ? String(localized: "Sim") : String(localized: "Não")
+        case .boolean(let checked): return checked ? CubbiLocalization.text("Sim") : CubbiLocalization.text("Não")
         case .condition(let condition): return label(condition)
         case .list(_, let selected): return selected ?? "—"
         }
