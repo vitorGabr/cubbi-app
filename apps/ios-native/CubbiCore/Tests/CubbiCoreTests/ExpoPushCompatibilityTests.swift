@@ -222,7 +222,7 @@ final class ExpoPushCompatibilityTests: XCTestCase {
         let details = AuthSessionDetails(id: "session", userId: accountID, expiresAt: "2099-12-31T00:00:00Z",
                                          token: "fixture", createdAt: timestamp, updatedAt: timestamp)
         let stored = StoredAuthState(session: .init(user: user, session: details),
-                                     cookies: [.init(name: "better-auth.session_token", value: "fixture")],
+                                     cookies: [.init(name: "better-auth.session_token", value: fixtureSignedSessionCookie(details.token))],
                                      origin: "https://fixture.example")
         let api = APIClient(config: .init(baseURL: URL(string: "https://fixture.example")!), transport: transport,
                             sessionStore: PushWaveSession(stored))

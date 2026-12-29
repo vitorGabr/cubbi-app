@@ -62,7 +62,7 @@ final class ExtrasTransportTests: XCTestCase {
         XCTAssertEqual(value["amountCents"] as? Int, 49990)
         XCTAssertEqual(try object(requests[6])["repeatDays"] as? [Int], [0, 2])
         XCTAssertEqual(try object(requests[10])["reminderTime"] as? String, "09:30")
-        XCTAssertTrue(requests.allSatisfy { $0.value(forHTTPHeaderField: "Cookie") == "better-auth.session_token=fixture" })
+        XCTAssertTrue(requests.allSatisfy { $0.value(forHTTPHeaderField: "Cookie") == "better-auth.session_token=\(fixtureSignedSessionCookie("fixture"))" })
     }
 
     func testInvalidIdentifierAndChangedTypeNeverReachNetwork() async throws {
@@ -179,7 +179,7 @@ final class ExtrasTransportTests: XCTestCase {
                                   session: .init(id: "session", userId: "owner", expiresAt: "2099-12-31T00:00:00Z",
                                                  token: "fixture", createdAt: timestamp, updatedAt: timestamp))
         let stored = StoredAuthState(session: session,
-                                     cookies: [SessionCookie(name: "better-auth.session_token", value: "fixture")],
+                                     cookies: [SessionCookie(name: "better-auth.session_token", value: fixtureSignedSessionCookie(session.session.token))],
                                      origin: "https://fixture.example")
         return APIClient(config: .init(baseURL: try XCTUnwrap(URL(string: stored.origin))),
                          transport: transport, sessionStore: ExtrasFixtureStore(stored))

@@ -249,7 +249,7 @@ final class PrivateInventoryImageTests: XCTestCase {
                                         token: "fixture", createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-01T00:00:00Z")
         )
         let store = ImagePolicySessionStore(StoredAuthState(
-            session: session, cookies: [SessionCookie(name: "better-auth.session_token", value: "fixture")],
+            session: session, cookies: [SessionCookie(name: "better-auth.session_token", value: fixtureSignedSessionCookie(session.session.token))],
             origin: "https://fixture.example"
         ))
         let api = APIClient(config: APIConfiguration(baseURL: try XCTUnwrap(URL(string: "https://fixture.example"))),

@@ -16,7 +16,8 @@ public actor APIClient {
     private var expiryTask: Task<Void, Never>?
     private var restored = false
     private var sessionObservers: [UUID: AsyncStream<AuthSession?>.Continuation] = [:]
-    private var recovery: (generation: UInt64, task: Task<AuthSession?, Error>)?
+    private var recovery: (id: UUID, generation: UInt64, task: Task<AuthSession?, Error>)?
+    private var credentialRevision: UInt64 = 0
     public private(set) var sessionGeneration: UInt64 = 0
     public var sessionUserID: String? { currentSession()?.user.id }
 
@@ -91,6 +92,7 @@ public actor APIClient {
     }
 
     private func installSession(_ session: AuthSession, using candidate: CookieJar, tokenURL: URL) {
+        credentialRevision &+= 1
         activeSession = session
         jar = candidate
         sessionDeadline = [session.expirationDate, candidate.sessionTokenExpiration(for: tokenURL)].compactMap { $0 }.min()
@@ -156,7 +158,8 @@ public actor APIClient {
     public func assistantRequest(body: Data, accountID: String, expectedGeneration: UInt64) throws -> URLRequest {
         try validateSession(accountID: accountID, generation: expectedGeneration)
         let url = try makeURL(path: "/assistant/chat")
-        guard let cookie = jar.header(for: url) else { throw APIError.noSession }
+        guard let session = currentSession(), let cookie = jar.header(for: url),
+              matchingSessionCookie(session: session, in: jar, url: url) != nil else { throw APIError.noSession }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
         request.httpMethod = "POST"
         request.httpShouldHandleCookies = false
@@ -182,7 +185,7 @@ public actor APIClient {
         let candidate = CookieJar(cookies: stored.cookies)
         let url = try makeURL(path: "/api/auth/get-session")
         guard stored.origin == origin, stored.session.isValid(),
-              candidate.hasSessionToken(for: url) else {
+              matchingSessionCookie(session: stored.session, in: candidate, url: url) != nil else {
             try sessionStore.clear()
             return nil
         }
@@ -244,6 +247,7 @@ public actor APIClient {
     @discardableResult
     func clearSession() throws -> UInt64 {
         sessionGeneration &+= 1
+        credentialRevision &+= 1
         activeSession = nil
         sessionDeadline = nil
         expiryTask?.cancel()
@@ -263,27 +267,40 @@ public actor APIClient {
         generation: UInt64, appleIDToken: Bool = false
     ) async throws -> Data {
         try ensureGeneration(generation)
+        let requestJar = jar
+        let requestOwner = activeSession?.user.id
         let url = try makeURL(path: path, query: query)
+        if let current = activeSession {
+            guard matchingSessionCookie(session: current, in: requestJar, url: url) != nil else {
+                _ = try clearSession()
+                throw APIError.noSession
+            }
+        }
         let response = try await send(
             method, url: url, body: try encode(body),
-            cookie: appleIDToken ? nil : jar.header(for: url), timeout: 15,
+            cookie: appleIDToken ? nil : requestJar.header(for: url), timeout: 15,
             authHeaders: appleIDToken ? ["x-skip-oauth-proxy": "true"] : [
                 "expo-origin": "ondetaapp://", "x-skip-oauth-proxy": "true"
             ]
         )
         try ensureGeneration(generation)
         guard (200..<300).contains(response.statusCode) else { throw APIError.from(response) }
-        var candidate = jar
+        var candidate = requestJar
         candidate.merge(response.header("Set-Cookie"), url: url)
-        if let activeSession {
+        if let requestOwner {
+            try validateSession(accountID: requestOwner, generation: generation)
             let tokenURL = try makeURL(path: "/api/auth/get-session")
-            guard candidate.hasSessionToken(for: tokenURL) else {
+            guard activeSessionCookies(in: candidate, url: tokenURL).count == 1 else {
                 _ = try clearSession()
                 throw APIError.noSession
             }
-            try persist(activeSession, using: candidate)
-            installSession(activeSession, using: candidate, tokenURL: tokenURL)
+            guard let refreshed = try await startRecovery(
+                generation: generation, expectedUser: requestOwner,
+                using: candidate, superseding: true
+            ), refreshed.user.id == requestOwner else { throw APIError.noSession }
+            try ensureGeneration(generation)
         } else {
+            guard activeSession == nil else { throw APIError.sessionChanged }
             jar = candidate
         }
         return response.data
@@ -324,27 +341,39 @@ public actor APIClient {
     public func refreshSession() async throws -> AuthSession? {
         guard let expected = currentSession()?.user.id else { return nil }
         let generation = sessionGeneration
+        return try await startRecovery(generation: generation, expectedUser: expected)
+    }
+
+    private func startRecovery(
+        generation: UInt64, expectedUser: String,
+        using candidate: CookieJar? = nil, superseding: Bool = false
+    ) async throws -> AuthSession? {
+        try validateSession(accountID: expectedUser, generation: generation)
         if let recovery, recovery.generation == generation {
-            let result = try await recovery.task.value
-            if result != nil { try ensureGeneration(generation) }
-            return result
+            if !superseding {
+                let result = try await recovery.task.value
+                if result != nil { try ensureGeneration(generation) }
+                return result
+            }
+            recovery.task.cancel()
         }
-        let task = Task { try await self.fetchSession(generation: generation, bypassCache: true, expectedUser: expected) }
-        recovery = (generation, task)
-        do {
-            let result = try await task.value
-            if recovery?.generation == generation { recovery = nil }
-            if result != nil { try ensureGeneration(generation) }
-            return result
-        } catch {
-            if recovery?.generation == generation { recovery = nil }
-            throw error
+        let id = UUID()
+        let task = Task {
+            try await self.fetchSession(generation: generation, bypassCache: true,
+                                        expectedUser: expectedUser, using: candidate)
         }
+        recovery = (id, generation, task)
+        defer { if recovery?.id == id { recovery = nil } }
+        let result = try await task.value
+        if result != nil { try ensureGeneration(generation) }
+        return result
     }
 
     func signOut() async throws {
         let url = try makeURL(path: "/api/auth/sign-out")
-        let cookie = jar.header(for: url)
+        let cookie = currentSession().flatMap { session in
+            matchingSessionCookie(session: session, in: jar, url: url) == nil ? nil : jar.header(for: url)
+        }
         var storageError: (any Error)?
         do {
             _ = try clearSession()
@@ -364,24 +393,40 @@ public actor APIClient {
         if let storageError { throw storageError }
     }
 
-    private func fetchSession(generation: UInt64, bypassCache: Bool, expectedUser: String?) async throws -> AuthSession? {
+    private func fetchSession(
+        generation: UInt64, bypassCache: Bool, expectedUser: String?,
+        using suppliedJar: CookieJar? = nil, retryOnRevisionChange: Bool = true
+    ) async throws -> AuthSession? {
         try ensureGeneration(generation)
+        let requestJar = suppliedJar ?? jar
+        let revision = credentialRevision
         let query = bypassCache ? [URLQueryItem(name: "disableCookieCache", value: "true")] : []
         let url = try makeURL(path: "/api/auth/get-session", query: query)
-        let response = try await send(.get, url: url, body: nil, cookie: jar.header(for: url), timeout: 15,
+        let response = try await send(.get, url: url, body: nil, cookie: requestJar.header(for: url), timeout: 15,
                                       authHeaders: ["expo-origin": "ondetaapp://", "x-skip-oauth-proxy": "true"])
         try ensureGeneration(generation)
+        try Task.checkCancellation()
+        if revision != credentialRevision {
+            guard let expectedUser, let current = currentSession(), current.user.id == expectedUser else {
+                throw APIError.sessionChanged
+            }
+            if retryOnRevisionChange {
+                return try await fetchSession(generation: generation, bypassCache: bypassCache,
+                                              expectedUser: expectedUser, retryOnRevisionChange: false)
+            }
+            return current
+        }
         if response.statusCode == 401 {
             _ = try clearSession()
             return nil
         }
         guard (200..<300).contains(response.statusCode) else { throw APIError.from(response) }
         let result = try decode(AuthSession?.self, from: response.data)
-        var candidate = jar
+        var candidate = requestJar
         candidate.merge(response.header("Set-Cookie"), url: url)
         guard let result, result.isValid(),
               expectedUser.map({ result.user.id == $0 }) ?? true,
-              candidate.hasSessionToken(for: url) else {
+              matchingSessionCookie(session: result, in: candidate, url: url) != nil else {
             _ = try clearSession()
             return nil
         }
@@ -389,6 +434,22 @@ public actor APIClient {
         installSession(result, using: candidate, tokenURL: url)
         publishSession()
         return result
+    }
+
+    private func activeSessionCookies(in jar: CookieJar, url: URL) -> [SessionCookie] {
+        jar.cookies.filter {
+            ["__Secure-better-auth.session_token", "__Host-better-auth.session_token", "better-auth.session_token"].contains($0.name)
+                && !$0.value.isEmpty && ($0.expiresAt.map { $0 > Date() } ?? true)
+                && (!$0.secure || url.scheme == "https")
+        }
+    }
+
+    private func matchingSessionCookie(session: AuthSession, in jar: CookieJar, url: URL) -> SessionCookie? {
+        let cookies = activeSessionCookies(in: jar, url: url)
+        guard cookies.count == 1, let cookie = cookies.first, cookie.path == "/",
+              cookie.matches(path: url.path, secureConnection: url.scheme == "https"),
+              LegacyExpoSessionMigration.matchesSignedToken(cookie.value, session: session) else { return nil }
+        return cookie
     }
 
     private func persist(_ session: AuthSession, using jar: CookieJar) throws {
@@ -412,9 +473,14 @@ public actor APIClient {
         let user = session?.user.id
         if authentication == .required, session == nil { throw APIError.noSession }
         let url = try makeURL(path: path, query: query)
-        let cookie = authentication == .none || session == nil
-            ? nil : jar.header(for: url)
-        if authentication == .required, cookie == nil { throw APIError.noSession }
+        let cookie: String?
+        if authentication != .none, let session {
+            guard matchingSessionCookie(session: session, in: jar, url: url) != nil,
+                  let verifiedHeader = jar.header(for: url) else { throw APIError.noSession }
+            cookie = verifiedHeader
+        } else {
+            cookie = nil
+        }
         let response = try await send(method, url: url, body: body, cookie: cookie, timeout: timeout)
         try ensureGeneration(generation)
         guard response.statusCode == 401, authentication == .required, let user else {
@@ -426,10 +492,12 @@ public actor APIClient {
         }
         try ensureGeneration(generation)
         guard method == .get else { throw APIError.from(response) }
-        guard let newCookie = jar.header(for: url) else { throw APIError.noSession }
+        guard let current = currentSession(), let newCookie = jar.header(for: url),
+              matchingSessionCookie(session: current, in: jar, url: url) != nil else { throw APIError.noSession }
+        let retryRevision = credentialRevision
         let retry = try await send(method, url: url, body: body, cookie: newCookie, timeout: timeout)
         try ensureGeneration(generation)
-        if retry.statusCode == 401 { _ = try clearSession() }
+        if retry.statusCode == 401, retryRevision == credentialRevision { _ = try clearSession() }
         guard (200..<300).contains(retry.statusCode) else { throw APIError.from(retry) }
         return retry.data
     }

@@ -91,6 +91,7 @@ private actor UITestInventoryTransport: HTTPTransport {
     private static let otp = "123456"
     private static let owner = "ui-fixture-owner"
     private static let token = "ui-fixture-token"
+    private static let signedCookie = token + "." + Data(repeating: 1, count: 32).base64EncodedString()
     private static let rootID = "ui-fixture-room"
     private static let itemID = "ui-fixture-item"
     private static let seedDate = "2026-01-01T00:00:00.000Z"
@@ -168,7 +169,7 @@ private actor UITestInventoryTransport: HTTPTransport {
             authenticated = true
             otpRequested = false
             return literal("{}", headers: [
-                "Set-Cookie": "better-auth.session_token=\(Self.token); Path=/; Secure; HttpOnly; Max-Age=3600"
+                "Set-Cookie": "better-auth.session_token=\(Self.signedCookie); Path=/; Secure; HttpOnly; Max-Age=3600"
             ])
         }
 
@@ -231,7 +232,7 @@ private actor UITestInventoryTransport: HTTPTransport {
     private func authorized(_ request: URLRequest) -> Bool {
         guard authenticated, let header = request.value(forHTTPHeaderField: "Cookie") else { return false }
         return header.split(separator: ";").contains {
-            $0.trimmingCharacters(in: .whitespaces) == "better-auth.session_token=\(Self.token)"
+            $0.trimmingCharacters(in: .whitespaces) == "better-auth.session_token=\(Self.signedCookie)"
         }
     }
 

@@ -67,7 +67,7 @@ public actor AuthService {
         }
         _ = try await api.sendAuth(.post, path: "/api/auth/update-user",
                                    body: UpdateName(name: value), generation: generation)
-        guard let result = try await api.refreshSession(), result.user.id == user else {
+        guard let result = await api.currentSession(), result.user.id == user else {
             throw APIError.sessionChanged
         }
         try await api.ensureGeneration(generation)

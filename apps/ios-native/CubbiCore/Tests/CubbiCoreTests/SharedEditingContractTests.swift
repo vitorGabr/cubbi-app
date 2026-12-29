@@ -106,7 +106,7 @@ final class SharedEditingContractTests: XCTestCase {
         let date = "2026-12-01T00:00:00Z"
         let user = AuthUser(id: "member-user", name: "Member", email: "member@example.invalid", emailVerified: true, createdAt: date, updatedAt: date)
         let info = AuthSessionDetails(id: "fixture", userId: "member-user", expiresAt: "2099-01-01T00:00:00Z", token: "fixture-token", createdAt: date, updatedAt: date)
-        let saved = StoredAuthState(session: .init(user: user, session: info), cookies: [.init(name: "better-auth.session_token", value: "fixture")], origin: "https://fixture.invalid")
+        let saved = StoredAuthState(session: .init(user: user, session: info), cookies: [.init(name: "better-auth.session_token", value: fixtureSignedSessionCookie(info.token))], origin: "https://fixture.invalid")
         let api = APIClient(config: .init(baseURL: try XCTUnwrap(URL(string: "https://fixture.invalid"))), transport: transport, sessionStore: SharedEditStore(saved))
         _ = try await AuthService(api: api).restoreSession()
         return (SharingService(api: api, generation: await api.sessionGeneration), api)

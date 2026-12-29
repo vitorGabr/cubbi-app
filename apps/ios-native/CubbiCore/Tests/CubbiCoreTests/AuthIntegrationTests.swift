@@ -33,14 +33,14 @@ final class AuthIntegrationTests: XCTestCase {
         XCTAssertEqual(fields, ["email": "user@example.org", "type": "sign-in"])
         XCTAssertEqual(requests[1].url?.path, "/api/auth/sign-in/email-otp")
         XCTAssertEqual(requests[2].url?.query, "disableCookieCache=true")
-        XCTAssertEqual(requests[3].value(forHTTPHeaderField: "Cookie"), "better-auth.session_token=first")
-        XCTAssertEqual(requests[5].value(forHTTPHeaderField: "Cookie"), "better-auth.session_token=renewed")
+        XCTAssertEqual(requests[3].value(forHTTPHeaderField: "Cookie")?.removingPercentEncoding, "better-auth.session_token=\(signedCookie("first"))")
+        XCTAssertEqual(requests[5].value(forHTTPHeaderField: "Cookie")?.removingPercentEncoding, "better-auth.session_token=\(signedCookie("renewed"))")
         XCTAssertEqual(requests[5].value(forHTTPHeaderField: "Accept-Language"), "pt-BR")
         XCTAssertEqual(requests[5].value(forHTTPHeaderField: "X-Timezone"), "America/Sao_Paulo")
         XCTAssertEqual(requests[5].value(forHTTPHeaderField: "Authorization"), nil)
         let persisted = try store.load()
         XCTAssertEqual(persisted?.session.user.id, "owner")
-        XCTAssertEqual(persisted?.cookies.last?.value, "renewed")
+        XCTAssertEqual(persisted?.cookies.last?.value.removingPercentEncoding, signedCookie("renewed"))
         let finalGeneration = await api.sessionGeneration
         XCTAssertEqual(finalGeneration, generation)
     }
@@ -96,13 +96,13 @@ final class AuthIntegrationTests: XCTestCase {
         XCTAssertEqual(query?.first(where: { $0.name == "authorizationURL" })?.value,
                        "https://accounts.google.com/o/oauth2/auth?state=123")
         var callback = try XCTUnwrap(URLComponents(string: "ondetaapp://sign-in"))
-        callback.queryItems = [URLQueryItem(name: "cookie", value: "better-auth.session_token=google; Path=/; Secure")]
+        callback.queryItems = [URLQueryItem(name: "cookie", value: "better-auth.session_token=\(wireCookie(signedCookie("google"))); Path=/; Secure")]
         let result = try await auth.completeGoogleSignIn(callbackURL: try XCTUnwrap(callback.url), generation: request.generation)
         XCTAssertEqual(result, valid)
         let requests = await transport.requests
         XCTAssertEqual(requests[0].value(forHTTPHeaderField: "expo-origin"), "ondetaapp://")
         XCTAssertEqual(requests[0].value(forHTTPHeaderField: "x-skip-oauth-proxy"), "true")
-        XCTAssertTrue(requests[1].value(forHTTPHeaderField: "Cookie")?.contains("better-auth.session_token=google") == true)
+        XCTAssertTrue(requests[1].value(forHTTPHeaderField: "Cookie")?.removingPercentEncoding?.contains("better-auth.session_token=\(signedCookie("google"))") == true)
     }
 
     func testAppleUsesRawNonceAndAuthorizationCode() async throws {
@@ -196,7 +196,7 @@ final class AuthIntegrationTests: XCTestCase {
         } catch is FixtureStorageError {}
         let requests = await transport.requests
         XCTAssertEqual(requests.map { $0.url?.path }, ["/api/auth/sign-out"])
-        XCTAssertEqual(requests.first?.value(forHTTPHeaderField: "Cookie"), "better-auth.session_token=cached")
+        XCTAssertEqual(requests.first?.value(forHTTPHeaderField: "Cookie")?.removingPercentEncoding, "better-auth.session_token=\(signedCookie("cached"))")
         let current = await auth.session()
         XCTAssertNil(current)
         let restarted = AuthService(api: makeAPI(transport: transport, store: store))
@@ -282,21 +282,119 @@ final class AuthIntegrationTests: XCTestCase {
         XCTAssertNil(DeepLink.parse("https://cubbi.site/c/ab/extra"))
     }
 
-    private func makeAPI(transport: ScriptedAuthTransport, store: AuthFixtureStore = AuthFixtureStore()) -> APIClient {
+    func testRestoreRejectsMismatchedSignedCookie() async throws {
+        let state = StoredAuthState(session: makeSession(), cookies: [
+            SessionCookie(name: "better-auth.session_token", value: signedCookie("cached", sessionToken: "other-token"))
+        ], origin: "https://fixture.example")
+        let store = AuthFixtureStore(state: state)
+        let transport = ScriptedAuthTransport([])
+        let restored = try await AuthService(api: makeAPI(transport: transport, store: store)).restoreSession()
+        XCTAssertNil(restored)
+        XCTAssertNil(try store.load())
+        let requests = await transport.requests
+        XCTAssertTrue(requests.isEmpty)
+    }
+
+    func testProfileRotationRevalidatesSameUserBeforeCommit() async throws {
+        let valid = makeSession()
+        let rotated = makeSession(name: "Maria", token: "new-token")
+        let store = AuthFixtureStore(state: makeStored(valid))
+        let transport = ScriptedAuthTransport([
+            response(200, "{}", cookie: "rotated", sessionToken: "new-token"),
+            response(200, try payload(rotated)),
+            response(200, "[7]")
+        ])
+        let api = makeAPI(transport: transport, store: store)
+        let auth = AuthService(api: api)
+        _ = try await auth.restoreSession()
+        let generation = await api.sessionGeneration
+        let result = try await auth.updateName("Maria", accountID: "owner", expectedGeneration: generation)
+        XCTAssertEqual(result, rotated)
+        let roots: [Int] = try await api.request(.get, path: "/nodes/roots", expectedGeneration: generation)
+        XCTAssertEqual(roots, [7])
+        let requests = await transport.requests
+        XCTAssertEqual(requests.map { $0.url?.path }, ["/api/auth/update-user", "/api/auth/get-session", "/nodes/roots"])
+        XCTAssertEqual(requests[0].value(forHTTPHeaderField: "Cookie")?.removingPercentEncoding, "better-auth.session_token=\(signedCookie("cached"))")
+        for request in requests.dropFirst() {
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie")?.removingPercentEncoding, "better-auth.session_token=\(signedCookie("rotated", sessionToken: "new-token"))")
+        }
+        XCTAssertEqual(try store.load()?.session, rotated)
+        let finalGeneration = await api.sessionGeneration
+        XCTAssertEqual(finalGeneration, generation)
+    }
+
+    func testProfileCookieMismatchNeverExposedToConcurrentRequest() async throws {
+        let valid = makeSession()
+        let other = makeSession(user: "other", token: "other-token")
+        let store = AuthFixtureStore(state: makeStored(valid))
+        let transport = PausedCredentialTransport(
+            update: response(200, "{}", cookie: "other", sessionToken: "other-token"),
+            validation: response(200, try payload(other))
+        )
+        let api = makeAPI(transport: transport, store: store)
+        let auth = AuthService(api: api)
+        _ = try await auth.restoreSession()
+        let generation = await api.sessionGeneration
+        let update = Task { try await auth.updateName("Maria", accountID: "owner", expectedGeneration: generation) }
+        await transport.waitForValidation()
+        XCTAssertEqual(try store.load()?.session, valid)
+        let result: [Int] = try await api.request(.get, path: "/nodes/roots", expectedGeneration: generation)
+        XCTAssertEqual(result, [7])
+        let requests = await transport.requests
+        XCTAssertEqual(requests.last?.value(forHTTPHeaderField: "Cookie")?.removingPercentEncoding, "better-auth.session_token=\(signedCookie("cached"))")
+        await transport.finishValidation()
+        do {
+            _ = try await update.value
+            XCTFail("Different user must not be installed")
+        } catch {}
+        let current = await auth.session()
+        XCTAssertNil(current)
+        XCTAssertNil(try store.load())
+    }
+
+    func testLoginRejectsMismatchedResponseToken() async throws {
+        let valid = makeSession()
+        let store = AuthFixtureStore()
+        let transport = ScriptedAuthTransport([
+            response(200, "{}", cookie: "other", sessionToken: "other-token"),
+            response(200, try payload(valid))
+        ])
+        let auth = AuthService(api: makeAPI(transport: transport, store: store))
+        do {
+            _ = try await auth.verifyOTP(email: "user@example.org", code: "123456")
+            XCTFail("Mismatched token must never establish a session")
+        } catch {}
+        let current = await auth.session()
+        XCTAssertNil(current)
+        XCTAssertNil(try store.load())
+    }
+
+    // Well-formed synthetic signature bytes; not a server HMAC. No cryptographic
+    // verification bypass: injected transport alone represents fixture server validation.
+    private func signedCookie(_ marker: String, sessionToken: String = "fixture") -> String {
+        let byte = marker.utf8.reduce(UInt8(0)) { $0 &+ $1 }
+        return sessionToken + "." + Data(repeating: byte, count: 32).base64EncodedString()
+    }
+
+    private func wireCookie(_ signed: String) -> String {
+        signed.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"))!
+    }
+
+    private func makeAPI(transport: any HTTPTransport, store: AuthFixtureStore = AuthFixtureStore()) -> APIClient {
         APIClient(config: APIConfiguration(baseURL: URL(string: "https://fixture.example")!, timeZone: "America/Sao_Paulo"),
                   transport: transport, sessionStore: store)
     }
 
-    private func makeSession(user: String = "owner", expires: String = "2099-12-31T00:00:00.000Z") -> AuthSession {
+    private func makeSession(user: String = "owner", expires: String = "2099-12-31T00:00:00.000Z", name: String = "Ana", token: String = "fixture") -> AuthSession {
         let timestamp = "2026-01-01T00:00:00Z"
         return AuthSession(
-            user: AuthUser(id: user, name: "Ana", email: "user@example.org", emailVerified: true, createdAt: timestamp, updatedAt: timestamp),
-            session: AuthSessionDetails(id: "session-\(user)", userId: user, expiresAt: expires, token: "fixture", createdAt: timestamp, updatedAt: timestamp)
+            user: AuthUser(id: user, name: name, email: "user@example.org", emailVerified: true, createdAt: timestamp, updatedAt: timestamp),
+            session: AuthSessionDetails(id: "session-\(user)", userId: user, expiresAt: expires, token: token, createdAt: timestamp, updatedAt: timestamp)
         )
     }
 
     private func makeStored(_ session: AuthSession) -> StoredAuthState {
-        StoredAuthState(session: session, cookies: [SessionCookie(name: "better-auth.session_token", value: "cached")],
+        StoredAuthState(session: session, cookies: [SessionCookie(name: "better-auth.session_token", value: signedCookie("cached", sessionToken: session.session.token))],
                         origin: "https://fixture.example")
     }
 
@@ -304,9 +402,9 @@ final class AuthIntegrationTests: XCTestCase {
         String(decoding: try JSONEncoder().encode(session), as: UTF8.self)
     }
 
-    private func response(_ status: Int, _ body: String, cookie: String? = nil, headers: [String: String] = [:]) -> HTTPResponse {
+    private func response(_ status: Int, _ body: String, cookie: String? = nil, sessionToken: String = "fixture", headers: [String: String] = [:]) -> HTTPResponse {
         var fields = headers
-        if let cookie { fields["Set-Cookie"] = "better-auth.session_token=\(cookie); Path=/; Secure; HttpOnly" }
+        if let cookie { fields["Set-Cookie"] = "better-auth.session_token=\(wireCookie(signedCookie(cookie, sessionToken: sessionToken))); Path=/; Secure; HttpOnly" }
         return HTTPResponse(data: Data(body.utf8), statusCode: status, headers: fields)
     }
 }
@@ -352,3 +450,45 @@ private final class AuthFixtureStore: SessionStore, @unchecked Sendable {
 }
 
 private enum FixtureStorageError: Error { case failedKeychainDeletion }
+
+private actor PausedCredentialTransport: HTTPTransport {
+    let update: HTTPResponse
+    let validation: HTTPResponse
+    private(set) var requests: [URLRequest] = []
+    private var validationStarted = false
+    private var waiter: CheckedContinuation<Void, Never>?
+    private var release: CheckedContinuation<Void, Never>?
+
+    init(update: HTTPResponse, validation: HTTPResponse) {
+        self.update = update
+        self.validation = validation
+    }
+
+    func send(_ request: URLRequest) async throws -> HTTPResponse {
+        requests.append(request)
+        switch request.url?.path {
+        case "/api/auth/update-user": return update
+        case "/api/auth/get-session":
+            await withCheckedContinuation { continuation in
+                release = continuation
+                validationStarted = true
+                waiter?.resume()
+                waiter = nil
+            }
+            return validation
+        case "/nodes/roots":
+            return HTTPResponse(data: Data("[7]".utf8), statusCode: 200, headers: [:])
+        default: throw URLError(.badServerResponse)
+        }
+    }
+
+    func waitForValidation() async {
+        if validationStarted { return }
+        await withCheckedContinuation { waiter = $0 }
+    }
+
+    func finishValidation() {
+        release?.resume()
+        release = nil
+    }
+}

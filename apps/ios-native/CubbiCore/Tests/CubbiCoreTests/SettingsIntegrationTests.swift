@@ -127,7 +127,7 @@ final class SettingsIntegrationTests: XCTestCase {
         XCTAssertEqual(request.httpBody, body)
         XCTAssertEqual(request.value(forHTTPHeaderField: "Accept"), "text/event-stream")
         XCTAssertEqual(request.value(forHTTPHeaderField: "Accept-Language"), "es")
-        XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "better-auth.session_token=cached")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "better-auth.session_token=\(fixtureSignedSessionCookie("fixture"))")
         XCTAssertFalse(request.httpShouldHandleCookies)
         do {
             _ = try await api.assistantRequest(body: body, accountID: "other", expectedGeneration: context.generation)
@@ -152,7 +152,7 @@ final class SettingsIntegrationTests: XCTestCase {
         let details = AuthSessionDetails(id: "session", userId: "owner", expiresAt: "2099-12-31T00:00:00Z",
                                          token: "fixture", createdAt: timestamp, updatedAt: timestamp)
         let state = StoredAuthState(session: AuthSession(user: user, session: details),
-                                    cookies: [SessionCookie(name: "better-auth.session_token", value: "cached")],
+                                    cookies: [SessionCookie(name: "better-auth.session_token", value: fixtureSignedSessionCookie(details.token))],
                                     origin: "https://fixture.example")
         return APIClient(config: .init(baseURL: URL(string: "https://fixture.example")!),
                          transport: transport, sessionStore: SettingsFixtureSession(signedIn ? state : nil))

@@ -122,7 +122,7 @@ final class AssistantSubscriptionTests: XCTestCase {
             user: AuthUser(id: "fixture-owner", name: "Fixture", email: "owner@example.test", emailVerified: true, createdAt: timestamp, updatedAt: timestamp),
             session: AuthSessionDetails(id: "fixture-session", userId: "fixture-owner", expiresAt: "2099-01-01T00:00:00Z", token: "fixture-token", createdAt: timestamp, updatedAt: timestamp)
         )
-        let store = AssistantFixtureStore(.init(session: session, cookies: [.init(name: "better-auth.session_token", value: "fixture-cookie")], origin: "https://example.test"))
+        let store = AssistantFixtureStore(.init(session: session, cookies: [.init(name: "better-auth.session_token", value: fixtureSignedSessionCookie(session.session.token))], origin: "https://example.test"))
         let url = try XCTUnwrap(URL(string: "https://example.test"))
         let api = APIClient(config: .init(baseURL: url), transport: RejectAssistantFixtureTransport(), sessionStore: store)
         _ = try await api.restoreStoredSession()

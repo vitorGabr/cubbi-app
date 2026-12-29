@@ -278,7 +278,7 @@ final class MediaIntegrationTests: XCTestCase {
         )
         let store = MediaFixtureStore(StoredAuthState(
             session: session,
-            cookies: [SessionCookie(name: "better-auth.session_token", value: "fixture-cookie")],
+            cookies: [SessionCookie(name: "better-auth.session_token", value: fixtureSignedSessionCookie(session.session.token))],
             origin: "https://fixture.example"
         ))
         let api = APIClient(
