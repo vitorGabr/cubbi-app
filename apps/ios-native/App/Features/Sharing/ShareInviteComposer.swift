@@ -65,7 +65,8 @@ struct ShareInviteComposer: View {
                                 Text(invite.email ?? invite.code)
                                 Text(inviteStateTitle(invite.state)).font(.caption).foregroundStyle(.secondary)
                                 if invite.email == nil, let url = URL(string: invite.url), url.scheme == "https" {
-                                    ShareLink("Compartilhar convite existente", item: url)
+                                    ShareLink("Compartilhar convite existente", item: inviteMessage(url))
+                                    WhatsAppShareButton(message: inviteMessage(url))
                                 }
                             }
                         }
@@ -76,7 +77,8 @@ struct ShareInviteComposer: View {
                         Text(generated.url).textSelection(.enabled)
                         Button("Copiar link") { UIPasteboard.general.string = generated.url }
                         if let url = URL(string: generated.url), url.scheme == "https" {
-                            ShareLink("Compartilhar link", item: url)
+                            ShareLink("Compartilhar link", item: inviteMessage(url))
+                            WhatsAppShareButton(message: inviteMessage(url))
                         }
                         Button("Mostrar QR code") { showQR.toggle() }
                         if showQR, let image = inviteQR(generated.url) {
@@ -141,6 +143,10 @@ struct ShareInviteComposer: View {
             reviewedInvites = try await service.invites(share.id)
             failed = false
         } catch { failed = true }
+    }
+
+    private func inviteMessage(_ url: URL) -> String {
+        CubbiLocalization.text("Te convidei para \(share.title) no cubbi. Entre por aqui: \(url.absoluteString)")
     }
 
     private func resetLink() { generated = nil; showQR = false }

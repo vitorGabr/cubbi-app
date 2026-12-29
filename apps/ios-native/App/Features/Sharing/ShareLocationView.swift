@@ -65,6 +65,7 @@ struct ShareLocationView: View {
                         Toggle("Incluir link temporário da foto", isOn: $includePhoto)
                     }
                     Button("Copiar mensagem") { UIPasteboard.general.string = message }
+                    WhatsAppShareButton(message: message)
                     ShareLink("Compartilhar", item: message)
                 }
             }

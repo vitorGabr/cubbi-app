@@ -73,3 +73,10 @@ Baseline: Expo commit `3a6026e422b35d63a68b721da835755f186a8402`, app version 2.
 - F35–F42: SSE, insights, perfil, exclusão, assinatura/restore, tema/idioma, app update e persistência local-first implementados; desbloqueio de credenciais/contratos, experimento visual e caso de escrita offline não comprovado permanecem. Não chamar compra real ou delete de conta real para simular.
 - F43: design nativo, ativos/fontes originais, haptics e fallback de iOS mais antigo em código. Ainda verificar snapshots simulador claro/escuro, Dynamic Type, VoiceOver, Reduce Motion, paridade visual e medidas em iPhone.
 - Separar release: App Store 2.0.7 confirmada, código auditado no GitHub 2.0.6; sem SHA do build existente, não declarar paridade da versão distribuída.
+
+## Terceira onda (PR #20)
+
+- F01, F07–F18, F19–F25, F42–F43: refinamento do local-first, cache privado em memória, navegação e ação de adicionar nativas, temas, acessibilidade e identidade visual. Instrumentação local preparada.
+- F04/F06: importação opcional de sessão Expo antiga, desligada por padrão até validar origem e build distribuída. F26: ponte opcional APNs→Expo, desligada até validação física do contrato, assinatura, entrega e revogação. Não marcar esses fluxos completos.
+- F27–F34: edição compartilhada revalida escopo e permissões; movimentação entre ambientes compartilhados permanece conservadora até teste do contrato. Convites e localização agora também oferecem ação WhatsApp com fallback de share sheet e mensagem localizada; compartilhamento real não testado.
+- 42/43 fluxos com implementação inicial ou parcial; F26 possui código de integração condicional, não funcional por padrão. **0/43 aceitos end-to-end** até evidência individual dos critérios. 770 chaves × 3 idiomas verificadas estaticamente; execução do app e paridade visual ainda pendentes.
