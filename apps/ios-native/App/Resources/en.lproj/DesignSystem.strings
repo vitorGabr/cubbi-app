@@ -1,0 +1,12 @@
+"design.loading" = "Loading";
+"design.offline" = "Offline. Showing saved data.";
+"design.error" = "Something went wrong";
+"design.retry" = "Try again";
+"media.invalidImage" = "Couldn't open the image.";
+"media.imageTooLarge" = "The image exceeds the size limit.";
+"media.invalidRemoteResponse" = "Couldn't load the image.";
+"media.cameraUnavailable" = "The camera is unavailable.";
+"media.cameraPermissionDenied" = "Allow camera access in Settings.";
+"media.cameraNotReady" = "The camera isn't ready yet.";
+"media.captureInProgress" = "Wait for the current capture to finish.";
+"media.photoUnavailable" = "Couldn't get the photo.";
