@@ -45,6 +45,19 @@ EXPLAIN QUERY PLAN verificou FTS dirigindo busca pelo rowid, chave de escopo/ant
 
 **Não confundir com o benchmark Swift macOS nem com iPhone.** A comparação Linux indica redução do custo SQL isolado, não comprova metas de produto. A próxima execução Swift deve repetir o mesmo fixture/macOS e depois medir em dispositivo Release. Ingestão permanece um gargalo a investigar.
 
+## Segunda medição Swift após otimização — CI 52629071563
+
+Mesma classe de runner Intel/macOS 26.7.3, Swift 6.3.3, Debug, 10.000 registros sintéticos em SQLite disco aquecido, 30 amostras/3 warmups, actor hop e decode. 151 testes Core passaram sem falhas. Ingestão 34.476,645 ms (otimização da sexta onda ainda não incluída).
+
+| Operação | p50 (ms) | p95 (ms) | min (ms) | max (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Busca global | 20,075 | 27,306 | 15,587 | 31,345 |
+| Busca em escopo | 16,012 | 21,202 | 12,236 | 21,861 |
+| Pasta 110 filhos | 14,320 | 19,707 | 9,019 | 19,964 |
+| Detalhe | 2,451 | 3,023 | 1,697 | 3,134 |
+
+[Run oficial](https://github.com/vitorGabr/cubbi-app/actions/runs/52629071563). Busca/pasta/detalhe atingiram metas p95 no host Debug, comparado p95 original 371,386 / 448,448 / 142,769 ms. Não confundir com iPhone: sem métricas físicas de lançamento/frame/memória; medição Release em aparelhos permanece exigida.
+
 ### Ingestão e snapshots idênticos — sexta onda
 
 O benchmark isolado de investigação em SQLite 3.55/Linux, 10.000 registros sintéticos em disco e replay controlado de SQL + JSON, atribuiu a maior parte do custo a seis consultas de limpeza recursiva em cada um dos 101 escopos: carga inicial 6,985 s (6,415 s limpeza, 91,8%); atualização idêntica 13,432 s (12,674 s limpeza, 94,4%). A versão experimental com preflight em lotes, sem regravar associações/FTS idênticas e somente executando prune quando há omissão destrutiva, movimentação ou revogação, mediu 0,266 s inicial e 0,200 s repetida. O teste SQL de remoção verificou 10.000→9.000 nós e entradas FTS.

@@ -199,14 +199,22 @@ final class InventoryFlowTests: XCTestCase {
     private func signIn(_ app: XCUIApplication, address: String = "inventory-test@cubbi.invalid", rootID: String = "ui-fixture-room") throws {
         let email = app.textFields["auth.email"]
         let next = app.buttons["auth.welcome.next"]
-        if !email.exists && next.waitForExistence(timeout: 6) {
+        if !email.exists && next.waitForExistence(timeout: 20) {
             for _ in 0..<4 {
                 try waitFor(next, timeout: 5)
                 next.tap()
             }
         }
 
-        try waitFor(email, timeout: 15)
+        if !email.waitForExistence(timeout: 20) {
+            print("CUBBI_UI_DIAGNOSTIC: " + app.debugDescription)
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = "cubbi-preview-auth-error"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+            XCTFail("Expected auth.email after welcome")
+            throw InventoryFlowFailure.missingElement
+        }
         let send = app.buttons["auth.email.send"]
         XCTAssertFalse(send.isEnabled)
         email.tap()

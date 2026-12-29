@@ -68,6 +68,8 @@
 
 - CI 52627901690: Swift Core compile failed before running tests due duplicate `deviceID` declaration in `PushDeviceService.adoptLegacyRegistration` (guard binding + normalized variable). Renamed normalized value; no behavior change. Retry required. Meanwhile second wave app build succeeded (52626885446); UI tests pending.
 
+- Run 52629071563, quinta onda corrigida: **151 XCTest Core executados, 0 falhas**. Novo benchmark Swift macOS Intel Debug 10k: p95 busca global 27,306 ms, pasta 19,707 ms, detalhe 3,023 ms; metas de leitura demonstradas neste host (não físico). Build app falhou em NodeDetailView: expressão booleana/estrutura de body ultrapassou tempo de type-check. Refatoração sem mudar fluxo, com handler explícito e blocos opacos menores; reexecutar. #19 run 52626885446 executou 3 UI tests mas todos falharam na busca de elemento de onboarding/email; retirar identificador do container pai, capturar diagnóstico fixture e repetir com boot explícito.
+
 ## Sexta onda — regressões de segurança e custo de ingestão
 
 - Dois novos XCTest UI restritos a DEBUG e loopback: login A, logout confirmado, login B (inventário de A nunca aparece na Home/busca) e revogação de item aberto durante refresh (título, descrição e ações removidos). Contas e cookies sintéticos independentes, nenhuma chamada produtiva. Testes ainda não executados; câmera real exige iPhone.

@@ -12,7 +12,7 @@ if not manifest_path.exists():
     print('Preview manifest not available')
     raise SystemExit(0)
 
-names = ('cubbi-preview-home-light', 'cubbi-preview-home-dark')
+names = ('cubbi-preview-home-light', 'cubbi-preview-home-dark', 'cubbi-preview-auth-error')
 found = set()
 
 
