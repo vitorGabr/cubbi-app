@@ -19,3 +19,5 @@ O `CubbiCore` usa GRDB 7.12.1. Rode `swift test --package-path CubbiCore` no mac
 Os recursos gráficos são gerados a partir dos assets originais do monorepo; não os duplique manualmente. Não adicione chaves privadas, perfis de provisioning ou tokens no Git. A configuração Release precisa ser verificada contra o backend, TeamID e App Store Connect existentes antes de qualquer distribuição autorizada.
 
 Estado e critérios: [documentação da migração](../../docs/migration/PROGRESS.md), [paridade](../../docs/migration/FEATURE_PARITY.md). Não confundir o código em progresso com o aplicativo pronto para release.
+
+A versão 2.0.8 no projeto nativo é exclusivamente de desenvolvimento, superior à versão pública 2.0.7; número de build, TeamID, entitlements, chave pública iOS RevenueCat e produto App Store devem ser conferidos antes de qualquer publicação autorizada. `REVENUECAT_API_KEY` é configurável via Local.xcconfig (não há chave de produção em Git); a ausência dessa chave desabilita operações da loja de forma explícita, sem simular compras.

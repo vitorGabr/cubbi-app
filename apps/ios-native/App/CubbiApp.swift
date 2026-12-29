@@ -3,10 +3,12 @@ import SwiftUI
 
 @main
 struct CubbiApp: App {
+    @UIApplicationDelegateAdaptor(CubbiNotificationDelegate.self) private var notifications
+
     var body: some Scene {
         WindowGroup {
             if let url = AppConfiguration.baseURL {
-                CubbiRoot(baseURL: url)
+                CubbiRoot(baseURL: url, notifications: notifications)
             } else {
                 VStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle")
@@ -45,28 +47,51 @@ private struct CubbiRoot: View {
     @State private var api: APIClient
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var auth: AuthViewModel
+    @StateObject private var preferences: SettingsPreferencesModel
+    @StateObject private var appUpdate: AppUpdateViewModel
+    @ObservedObject private var notifications: CubbiNotificationDelegate
+    @State private var inviteStore = PendingInviteStore()
+    @State private var pendingInviteCode: String?
+    @State private var selectedTab: NativeTab = .home
+    @State private var externalNodeID: String?
     @StateObject private var scope = InventoryScope()
     @State private var didRestore = false
     @State private var pendingVerification: DeepLink?
     @State private var confirmingSignOut = false
     @State private var signOutFailed = false
 
-    init(baseURL: URL) {
-        let api = APIClient(config: APIConfiguration(baseURL: baseURL))
+    init(baseURL: URL, notifications: CubbiNotificationDelegate) {
+        let config = APIConfiguration(baseURL: baseURL)
+        #if DEBUG
+        let api = UITestHarness.makeAPI(config: config) ?? APIClient(config: config)
+        let defaults = UITestHarness.makePreferences(config: config) ?? .standard
+        let invites = UITestHarness.makeInviteStore(config: config) ?? PendingInviteStore()
+        #else
+        let api = APIClient(config: config)
+        let defaults = UserDefaults.standard
+        let invites = PendingInviteStore()
+        #endif
         _api = State(initialValue: api)
-        _auth = StateObject(wrappedValue: AuthViewModel(service: AuthService(api: api)))
+        _auth = StateObject(wrappedValue: AuthViewModel(service: AuthService(api: api), preferences: defaults))
+        _preferences = StateObject(wrappedValue: SettingsPreferencesModel(api: api, preferences: defaults))
+        _appUpdate = StateObject(wrappedValue: AppUpdateViewModel(api: api, defaults: defaults))
+        _notifications = ObservedObject(wrappedValue: notifications)
+        _inviteStore = State(initialValue: invites)
     }
 
     var body: some View {
         Group {
             if auth.phase == .signedIn, let userID = auth.userID {
-                if let repository = scope.repository, scope.owner == userID {
-                    TabView {
-                        InventoryHomeView(repository: repository)
-                            .tabItem { Label("Início", systemImage: "house") }
-                        settings
-                            .tabItem { Label("Mais", systemImage: "ellipsis") }
-                    }
+                if let features = scope.features, scope.owner == userID {
+                    SignedInTabs(features: features, preferences: preferences,
+                                 selectedTab: $selectedTab, pendingInviteCode: pendingInviteCode,
+                                 externalNodeID: $externalNodeID,
+                                 consumeInvite: consumeInvite,
+                                 signOut: { confirmingSignOut = true },
+                                 accountDeleted: { Task { await scope.purge() } })
+                    .id(userID)
+                    .environmentObject(features)
+                    .task { await features.refreshSummary() }
                 } else if let error = scope.error {
                     VStack(spacing: 12) {
                         Text("Não foi possível abrir seu inventário")
@@ -84,11 +109,17 @@ private struct CubbiRoot: View {
                 AuthFlowView(model: auth)
             }
         }
-        .tint(Color(red: 10.0 / 255, green: 74.0 / 255, blue: 68.0 / 255))
+        .tint(CubbiColors.primary)
+        .preferredColorScheme(preferences.colorScheme)
+        .environment(\.locale, preferences.locale)
+        .modifier(CubbiAppUpdateGate(model: appUpdate, language: preferences.resolvedLanguage))
         .task {
             guard !didRestore else { return }
             didRestore = true
+            await preferences.applyAPIContext()
             await auth.restore()
+            pendingInviteCode = try? await inviteStore.peek()
+            if auth.phase == .signedIn, pendingInviteCode != nil { selectedTab = .sharing }
         }
         .onOpenURL { url in handle(url) }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
@@ -102,27 +133,71 @@ private struct CubbiRoot: View {
             if !pending { Task { await verifyPendingLink() } }
         }
         .onChange(of: scenePhase) { phase in
-            if phase == .active && auth.phase == .signedIn { Task { await auth.refreshSession() } }
+            if phase == .active { Task {
+                await preferences.applyAPIContext()
+                if auth.phase == .signedIn { await auth.refreshSession() }
+            } }
         }
         .confirmationDialog("Sair da conta?", isPresented: $confirmingSignOut, titleVisibility: .visible) {
             Button("Sair", role: .destructive) { Task { await signOut() } }
             Button("Cancelar", role: .cancel) {}
         }
         .alert("Não foi possível sair", isPresented: $signOutFailed) { Button("OK", role: .cancel) {} }
+        .onChange(of: notifications.pendingNodeID) { _ in Task { await routeNotification() } }
         .task(id: auth.phase == .signedIn ? auth.userID : nil) {
             if auth.phase == .signedIn, let userID = auth.userID {
                 await scope.open(userID: userID, api: api)
+                if pendingInviteCode != nil { selectedTab = .sharing }
+                await routeNotification()
             } else {
+                externalNodeID = nil
+                selectedTab = .home
+                if auth.phase == .signedOut { notifications.discardPendingNotification() }
                 await scope.purge()
             }
         }
     }
 
     private func handle(_ url: URL) {
-        guard auth.phase == .signedOut || auth.phase == .booting,
-              case let .emailVerification(email, code)? = DeepLink.parse(url) else { return }
-        pendingVerification = .emailVerification(email: email, code: code)
-        Task { await verifyPendingLink() }
+        guard let link = DeepLink.parse(url) else { return }
+        switch link {
+        case let .emailVerification(email, code):
+            guard auth.phase == .signedOut || auth.phase == .booting else { return }
+            pendingVerification = .emailVerification(email: email, code: code)
+            Task { await verifyPendingLink() }
+        case let .invite(code):
+            Task {
+                do {
+                    try await inviteStore.save(code: code)
+                    pendingInviteCode = code
+                    if auth.phase == .signedIn { selectedTab = .sharing }
+                } catch {
+                    return
+                }
+            }
+        }
+    }
+
+    private func consumeInvite(_ code: String) {
+        Task {
+            if (try? await inviteStore.consume(expected: code)) == true, pendingInviteCode == code {
+                pendingInviteCode = nil
+            }
+        }
+    }
+
+    private func routeNotification() async {
+        guard let id = notifications.pendingNodeID, let features = scope.features,
+              auth.phase == .signedIn, auth.userID == features.accountID else { return }
+        do {
+            _ = try await features.repository.refreshDetails(for: id)
+            try await api.validateSession(accountID: features.accountID, generation: features.generation)
+            guard auth.userID == features.accountID, notifications.consumeNodeID(expected: id) else { return }
+            selectedTab = .home
+            externalNodeID = id
+        } catch {
+            _ = notifications.consumeNodeID(expected: id)
+        }
     }
 
     private func verifyPendingLink() async {
@@ -132,22 +207,14 @@ private struct CubbiRoot: View {
         await auth.handleEmailLink(email: email, code: code)
     }
 
-    private var settings: some View {
-        NavigationStack {
-            List {
-                Section("Conta") {
-                    Button("Sair da conta", role: .destructive) { confirmingSignOut = true }
-                        .disabled(auth.pending)
-                }
-            }
-            .navigationTitle("Mais")
-        }
-    }
-
     private func signOut() async {
         guard !auth.pending else { return }
         await auth.signOut()
-        if auth.userID == nil { await scope.purge() }
+        if auth.userID == nil {
+            notifications.discardPendingNotification()
+            await scope.purge()
+            if auth.errorMessage != nil { signOutFailed = true }
+        }
         else { signOutFailed = true }
     }
 }
@@ -155,23 +222,19 @@ private struct CubbiRoot: View {
 @MainActor
 private final class InventoryScope: ObservableObject {
     @Published private(set) var repository: NodeRepository?
+    @Published private(set) var features: NativeSessionFeatures?
     @Published private(set) var owner: String?
     @Published private(set) var error: String?
     private var revision: UInt64 = 0
     private var openingStore: Task<NodeStore, Error>?
+    private var cleanupTask: Task<Void, Never>?
 
     func open(userID: String, api: APIClient) async {
         if owner == userID, repository != nil { return }
         revision &+= 1
         let opening = revision
-        let previous = repository
-        let previousOpening = openingStore
-        openingStore = nil
-        repository = nil
-        owner = nil
-        error = nil
-        if let previous { try? await previous.invalidate() }
-        if let previousOpening, let stale = try? await previousOpening.value { try? await stale.invalidate() }
+        let cleanup = beginCleanup()
+        await cleanup.value
         guard opening == revision, !Task.isCancelled else { return }
         do {
             let directory = try FileManager.default.url(for: .applicationSupportDirectory,
@@ -180,8 +243,14 @@ private final class InventoryScope: ObservableObject {
             let generation = await api.sessionGeneration
             try await api.validateSession(accountID: userID, generation: generation)
             guard opening == revision, !Task.isCancelled else { return }
+            #if DEBUG
+            let inMemory = UITestHarness.isEnabled(config: api.config)
+            #else
+            let inMemory = false
+            #endif
             let creation = Task.detached(priority: .userInitiated) {
-                try NodeStore(accountID: userID, directory: directory)
+                if inMemory { return try NodeStore(accountID: userID) }
+                return try NodeStore(accountID: userID, directory: directory)
             }
             openingStore = creation
             let store = try await creation.value
@@ -194,7 +263,9 @@ private final class InventoryScope: ObservableObject {
                 return
             }
             let remote = NodeRemote(api: api, expectedGeneration: generation)
-            repository = NodeRepository(store: store, remote: remote)
+            let repository = NodeRepository(store: store, remote: remote)
+            self.repository = repository
+            features = NativeSessionFeatures(api: api, accountID: userID, generation: generation, repository: repository)
             owner = userID
         } catch {
             if opening == revision {
@@ -206,13 +277,26 @@ private final class InventoryScope: ObservableObject {
 
     func purge() async {
         revision &+= 1
+        await beginCleanup().value
+    }
+
+    private func beginCleanup() -> Task<Void, Never> {
+        let previousCleanup = cleanupTask
         let old = repository
+        let oldFeatures = features
         let pending = openingStore
         openingStore = nil
         repository = nil
+        features = nil
         owner = nil
         error = nil
-        if let old { try? await old.invalidate() }
-        if let pending, let store = try? await pending.value { try? await store.invalidate() }
+        let cleanup = Task {
+            await previousCleanup?.value
+            await oldFeatures?.close()
+            if let old { try? await old.invalidate() }
+            if let pending, let store = try? await pending.value { try? await store.invalidate() }
+        }
+        cleanupTask = cleanup
+        return cleanup
     }
 }

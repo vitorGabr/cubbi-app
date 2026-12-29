@@ -21,3 +21,7 @@
 - Contratos Swagger desatualizados: obter backend/revisão real se houver necessidade de delta/offline writes, push ou ajustes OAuth.
 - Produção/licenciamento: signing, Associated Domains/AASA, Apple Sign-In, Google browser OAuth, RevenueCat iOS public SDK key e sandbox. Nenhuma credencial secreta no repositório.
 - Performance física e comparação visual requerem iPhone real e build autorizado fora desta CI.
+
+### Privacidade e release
+
+Manifesto nativo de APIs de motivo obrigatório inclui UserDefaults por preferências exclusivamente do app (CA92.1) e metadados de arquivos em armazenamento privado do app (C617.1), conforme [Apple](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons). A declaração de coleta e o relatório combinado dos SDKs precisam de revisão antes de release; não presumir que a auditoria local prova práticas do backend ou da loja.
