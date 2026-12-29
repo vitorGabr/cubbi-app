@@ -42,6 +42,13 @@ public actor NodeRepository {
         return result
     }
 
+    public func ownedNode(_ id: String) async throws -> NodeListItem? {
+        let revision = try await beginLocalRead()
+        let result = try await store.ownedNode(id)
+        try await verifyLocalRead(revision)
+        return result
+    }
+
     public func invalidateInventoryExtras(nodeID: String? = nil) async throws {
         try await verifyAccount()
         mutationRevision &+= 1

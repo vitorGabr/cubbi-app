@@ -68,6 +68,17 @@ public actor NodeStore {
         return try database.read { db in try Self.isReachable(id, db: db) }
     }
 
+    public func ownedNode(_ id: String) throws -> NodeListItem? {
+        let database = try activeDatabase()
+        return try database.read { db in
+            guard try Self.isReachable(id, db: db), let current = try Self.item(id: id, db: db) else {
+                return nil
+            }
+            let ancestors = try Self.currentPath(id, db: db).dropLast()
+            return NodeListItem(node: current.node, thumbnailUrl: current.thumbnailUrl, ancestors: Array(ancestors))
+        }
+    }
+
     public func validatedRemoteItems(_ items: [NodeListItem]) throws -> [NodeListItem] {
         guard Set(items.map(\.id)).count == items.count else { throw NodeStoreError.invalidScope }
         let database = try activeDatabase()
