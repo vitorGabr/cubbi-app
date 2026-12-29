@@ -104,7 +104,6 @@ private struct WelcomeFlowView: View {
             .accessibilityIdentifier("auth.welcome.next")
         }
         .padding(20)
-        .accessibilityIdentifier("auth.welcome")
     }
 
     private func changeIndex(_ next: Int) {
