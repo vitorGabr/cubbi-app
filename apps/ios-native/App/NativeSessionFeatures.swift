@@ -16,6 +16,8 @@ final class NativeSessionFeatures: ObservableObject {
     let privateImages: CubbiPrivateInventoryImages
 
     @Published private(set) var imageEpoch = InventoryImageEpoch.initial
+    @Published private(set) var revocationEpoch: UInt64 = 0
+    @Published private(set) var revocationInProgress = false
     @Published private(set) var inventoryCoverage: InventoryReadCoverage?
     private var readSyncTask: Task<Void, Never>?
     private var summaryTask: Task<Void, Never>?
@@ -46,7 +48,15 @@ final class NativeSessionFeatures: ObservableObject {
             let events = await repository.imageAccessChanges()
             for await epoch in events {
                 guard let self, self.active, !Task.isCancelled else { return }
-                if self.imageEpoch != epoch { self.imageEpoch = epoch }
+                let previous = self.imageEpoch
+                let revoked = previous.revocations != epoch.revocations
+                    || previous.revocationInProgress != epoch.revocationInProgress
+                    || previous.active != epoch.active
+                self.imageEpoch = epoch
+                if revoked {
+                    self.revocationInProgress = epoch.revocationInProgress || !epoch.active
+                    self.revocationEpoch &+= 1
+                }
                 await self.privateImages.observe(epoch)
             }
         }
@@ -131,6 +141,8 @@ final class NativeSessionFeatures: ObservableObject {
         readSyncTask?.cancel()
         summaryTask?.cancel()
         inventoryCoverage = nil
+        revocationInProgress = true
+        revocationEpoch &+= 1
         imageEpoch = .closed
         imageObservation?.cancel()
         imageObservation = nil

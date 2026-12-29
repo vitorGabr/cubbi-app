@@ -10,6 +10,9 @@ public struct InventorySyncProgress: Sendable, Equatable {
     public let attemptedScopes: Int
     public let refreshedScopes: Int
     public let failedScopes: Int
+    public let attemptedDetails: Int
+    public let refreshedDetails: Int
+    public let failedDetails: Int
     public let alreadyRunning: Bool
     public let coverage: InventoryReadCoverage
 }
@@ -46,7 +49,7 @@ public actor NodeRepository {
 
     public func imageAccessChanges() -> AsyncStream<InventoryImageEpoch> {
         let id = UUID()
-        let (stream, continuation) = AsyncStream<InventoryImageEpoch>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let (stream, continuation) = AsyncStream<InventoryImageEpoch>.makeStream(bufferingPolicy: .bufferingNewest(16))
         continuation.yield(imageEpoch)
         guard active else {
             continuation.finish()
@@ -67,7 +70,8 @@ public actor NodeRepository {
         imageEpoch = InventoryImageEpoch(
             revision: imageEpoch.revision &+ 1,
             revocations: revoked ? imageEpoch.revocations &+ 1 : imageEpoch.revocations,
-            active: active
+            active: active,
+            revocationInProgress: revocationsInProgress > 0
         )
         for observer in imageObservers.values {
             observer.yield(imageEpoch)
@@ -285,12 +289,13 @@ public actor NodeRepository {
     }
 
     public func synchronizeOwnedScopes(maxScopes: Int = 8, concurrency: Int = 2,
-                                       staleAfter: TimeInterval = 300) async throws -> InventorySyncProgress {
+                                       staleAfter: TimeInterval = 300, maxDetails: Int = 2) async throws -> InventorySyncProgress {
         try Task.checkCancellation()
         try await verifyAccount()
         if readSyncInProgress {
             let coverage = try await inventoryReadCoverage(staleAfter: staleAfter)
             return InventorySyncProgress(attemptedScopes: 0, refreshedScopes: 0, failedScopes: 0,
+                                         attemptedDetails: 0, refreshedDetails: 0, failedDetails: 0,
                                          alreadyRunning: true, coverage: coverage)
         }
         readSyncInProgress = true
@@ -304,6 +309,8 @@ public actor NodeRepository {
         var attempted = Set<String>()
         var refreshed = 0
         var failed = 0
+        try await store.evictExpiredDetails()
+        try await verifyReadSync(access: access, mutation: mutation)
 
         while attempted.count < budget {
             try Task.checkCancellation()
@@ -337,9 +344,42 @@ public actor NodeRepository {
             failed += results.filter { !$0 }.count
         }
 
+        let detailBudget = min(max(0,maxDetails),2)
+        var attemptedDetails = Set<String>()
+        var refreshedDetails = 0
+        var failedDetails = 0
+        while attemptedDetails.count < detailBudget {
+            try await verifyReadSync(access: access, mutation: mutation)
+            let ids = try await store.nextReadSyncDetailIDs(
+                limit: min(batchSize,detailBudget-attemptedDetails.count),
+                excluding: attemptedDetails, staleBefore: cutoff
+            )
+            try await verifyReadSync(access: access, mutation: mutation)
+            guard !ids.isEmpty else { break }
+            attemptedDetails.formUnion(ids)
+            let results = await withTaskGroup(of: Bool.self, returning: [Bool].self) { group in
+                for id in ids {
+                    group.addTask {
+                        do {
+                            try Task.checkCancellation()
+                            _ = try await self.refreshDetails(for: id)
+                            let fetchedAt = try await self.store.detailFetchedAt(id)
+                            return fetchedAt.map { $0 >= cutoff && $0 <= Date() } ?? false
+                        } catch { return false }
+                    }
+                }
+                var outcomes: [Bool] = []
+                for await result in group { outcomes.append(result) }
+                return outcomes
+            }
+            try await verifyReadSync(access: access, mutation: mutation)
+            refreshedDetails += results.filter { $0 }.count
+            failedDetails += results.filter { !$0 }.count
+        }
         let coverage = try await store.readCoverage(staleBefore: cutoff)
         try await verifyReadSync(access: access, mutation: mutation)
         return InventorySyncProgress(attemptedScopes: attempted.count, refreshedScopes: refreshed, failedScopes: failed,
+                                     attemptedDetails: attemptedDetails.count, refreshedDetails: refreshedDetails, failedDetails: failedDetails,
                                      alreadyRunning: false, coverage: coverage)
     }
 
@@ -347,13 +387,7 @@ public actor NodeRepository {
         let ticket = try await beginRefresh("roots")
         do {
             let items = try await remote.roots()
-            try await verify(ticket)
-            let before = try await store.roots()
-            try await store.reconcileRoots(items, revision: ticket.storeRevision)
-            let result = try await store.roots()
-            reconcileImageMembership(before: before, after: result)
-            try await verify(ticket)
-            return result
+            return try await replaceOwnedScope(.roots, items: items, ticket: ticket)
         } catch let error as APIError where error.statusCode == 403 || error.statusCode == 404 {
             try await revokeAll()
             throw error
@@ -365,19 +399,79 @@ public actor NodeRepository {
         do {
             guard try await store.containsOwnedNode(parentId) else { throw NodeRepositoryError.accessDenied }
             let items = try await remote.children(of: parentId)
-            try await verify(ticket)
-            let before = try await store.children(of: parentId)
-            guard try await store.reconcileChildren(items, parentId: parentId, revision: ticket.storeRevision) else {
-                throw NodeRepositoryError.accessDenied
-            }
-            let result = try await store.children(of: parentId)
-            reconcileImageMembership(before: before, after: result)
-            try await verify(ticket)
-            return result
+            return try await replaceOwnedScope(.children(parentId), items: items, ticket: ticket)
         } catch let error as APIError where error.statusCode == 403 || error.statusCode == 404 {
             try await revoke(parentId)
             throw error
         }
+    }
+
+    private enum AuthoritativeScope: Sendable {
+        case roots
+        case children(String)
+    }
+
+    private func readScope(_ scope: AuthoritativeScope) async throws -> [NodeListItem] {
+        switch scope {
+        case .roots: try await store.roots()
+        case .children(let parent): try await store.children(of: parent)
+        }
+    }
+
+    private func scopeSnapshot(_ scope: AuthoritativeScope) async throws -> OwnedScopeSnapshot {
+        switch scope {
+        case .roots: try await store.authoritativeScopeSnapshot(parentID: nil)
+        case .children(let parent): try await store.authoritativeScopeSnapshot(parentID: parent)
+        }
+    }
+
+    private func saveScope(_ scope: AuthoritativeScope, items: [NodeListItem], revision: Int64, revokesMembership: Bool, expectedScopeRevision: Int64) async throws -> Bool {
+        switch scope {
+        case .roots: try await store.reconcileRoots(items, revision: revision, revokesMembership: revokesMembership, expectedScopeRevision: expectedScopeRevision)
+        case .children(let parent): try await store.reconcileChildren(items, parentId: parent, revision: revision, revokesMembership: revokesMembership, expectedScopeRevision: expectedScopeRevision)
+        }
+    }
+
+    private func replaceOwnedScope(_ scope: AuthoritativeScope, items: [NodeListItem], ticket: RefreshTicket) async throws -> [NodeListItem] {
+        try await verify(ticket)
+        let snapshot = try await scopeSnapshot(scope)
+        let before = snapshot.items
+        try await verify(ticket)
+        let removes = !Set(before.map(\.id)).isSubset(of: Set(items.map(\.id)))
+        if removes {
+            accessRevision &+= 1
+            let currentAccess = accessRevision
+            revocationsInProgress += 1
+            publishImageChange(revoked: true)
+            defer {
+                revocationsInProgress -= 1
+                if revocationsInProgress == 0, active { publishImageChange() }
+            }
+            let revision = try await store.reserveRevision()
+            try await verifyRemoval(ticket, currentAccess: currentAccess)
+            guard try await saveScope(scope, items: items, revision: revision, revokesMembership: true, expectedScopeRevision: snapshot.revision) else {
+                throw NodeRepositoryError.superseded
+            }
+            let after = try await readScope(scope)
+            try await verifyRemoval(ticket, currentAccess: currentAccess)
+            return after
+        }
+
+        guard try await saveScope(scope, items: items, revision: ticket.storeRevision, revokesMembership: false, expectedScopeRevision: snapshot.revision) else {
+            try await verify(ticket)
+            throw NodeRepositoryError.superseded
+        }
+        let after = try await readScope(scope)
+        reconcileImageMembership(before: before, after: after)
+        try await verify(ticket)
+        return after
+    }
+
+    private func verifyRemoval(_ ticket: RefreshTicket, currentAccess: UInt64) async throws {
+        try Task.checkCancellation()
+        try await verifyAccount(allowRevocation: true)
+        guard accessRevision == currentAccess, mutationRevision == ticket.mutationRevision,
+              scopeVersions[ticket.key] == ticket.version else { throw NodeRepositoryError.superseded }
     }
 
     public func refreshRecent(limit: Int = 100) async throws -> [NodeListItem] {
@@ -463,50 +557,67 @@ public actor NodeRepository {
     }
 
     public func create(_ input: CreateNodeInput) async throws -> Node {
-        let access = try await beginMutation()
+        let ticket = try await beginMutation()
         defer { finishMutation() }
+        if let parentId = input.parentId { try await requirePersonalOwnership(parentId) }
+        try await verifyLocalRead(ticket.access)
         let node = try await remote.create(input)
-        try await verifyLocalRead(access)
+        try await verifyLocalRead(ticket.access)
         guard node.parentId == input.parentId else { throw NodeRepositoryError.invalidResponse }
-        try await store.applyCreated(node)
-        try await verifyLocalRead(access)
+        try await store.applyCreated(node, accessTicket: ticket.storeRevision)
+        try await verifyLocalRead(ticket.access)
         return node
     }
 
     public func update(id: String, input: UpdateNodeInput) async throws -> Node {
-        let access = try await beginMutation()
+        let ticket = try await beginMutation()
         defer { finishMutation() }
+        try await requirePersonalOwnership(id)
+        try await verifyLocalRead(ticket.access)
         let node = try await remote.update(id: id, input: input)
-        try await verifyLocalRead(access)
+        try await verifyLocalRead(ticket.access)
         guard node.id == id else { throw NodeRepositoryError.invalidResponse }
-        try await store.applyUpdated(node)
-        try await verifyLocalRead(access)
+        try await store.applyUpdated(node, accessTicket: ticket.storeRevision)
+        try await verifyLocalRead(ticket.access)
         return node
     }
 
     public func move(id: String, input: MoveNodeInput) async throws -> Node {
-        let access = try await beginMutation()
+        let ticket = try await beginMutation()
         defer { finishMutation() }
+        try await requirePersonalOwnership(id)
+        if let parentId = input.parentId { try await requirePersonalOwnership(parentId) }
+        if let afterId = input.afterId { try await requirePersonalOwnership(afterId) }
+        try await verifyLocalRead(ticket.access)
         let node = try await remote.move(id: id, input: input)
-        try await verifyLocalRead(access)
+        try await verifyLocalRead(ticket.access)
         guard node.id == id, node.parentId == input.parentId else { throw NodeRepositoryError.invalidResponse }
-        try await store.applyMoved(node)
-        try await verifyLocalRead(access)
+        try await store.applyMoved(node, accessTicket: ticket.storeRevision)
+        try await verifyLocalRead(ticket.access)
         if let parentId = node.parentId {
             _ = try? await refreshChildren(of: parentId)
         } else {
             _ = try? await refreshRoots()
         }
-        try await verifyLocalRead(access)
+        try await verifyLocalRead(ticket.access)
         return node
     }
 
     public func delete(id: String) async throws {
-        let access = try await beginMutation()
+        let ticket = try await beginMutation()
         defer { finishMutation() }
+        try await requirePersonalOwnership(id)
+        try await verifyLocalRead(ticket.access)
         try await remote.delete(id: id)
-        try await verifyLocalRead(access)
+        try await verifyLocalRead(ticket.access)
         try await revoke(id)
+    }
+
+    private func requirePersonalOwnership(_ id: String) async throws {
+        try await verifyAccount()
+        if try await store.containsOwnedNode(id) { return }
+        _ = try await refreshDetails(for: id)
+        guard try await store.containsOwnedNode(id) else { throw NodeRepositoryError.accessDenied }
     }
 
     public func invalidate() async throws {
@@ -620,10 +731,7 @@ public actor NodeRepository {
     private func ensureRoots(_ ticket: RefreshTicket) async throws {
         if try await store.scopeStatus(parentId: nil) != nil { return }
         let roots = try await remote.roots()
-        try await verify(ticket)
-        let before = try await store.roots()
-        try await store.reconcileRoots(roots, revision: ticket.storeRevision)
-        reconcileImageMembership(before: before, after: try await store.roots())
+        _ = try await replaceOwnedScope(.roots, items: roots, ticket: ticket)
         try await verify(ticket)
     }
 
@@ -633,11 +741,8 @@ public actor NodeRepository {
         var roots = try await store.roots()
         if !roots.contains(where: { $0.id == root.id }) {
             let refreshed = try await remote.roots()
+            roots = try await replaceOwnedScope(.roots, items: refreshed, ticket: ticket)
             try await verify(ticket)
-            let before = roots
-            try await store.reconcileRoots(refreshed, revision: ticket.storeRevision)
-            roots = try await store.roots()
-            reconcileImageMembership(before: before, after: roots)
         }
         guard roots.contains(where: { $0.id == root.id }) else { throw NodeRepositoryError.accessDenied }
         for (parent, child) in zip(path, path.dropFirst()) {
@@ -645,13 +750,8 @@ public actor NodeRepository {
             if !known.contains(where: { $0.id == child.id }) {
                 do {
                     let refreshed = try await remote.children(of: parent.id)
+                    known = try await replaceOwnedScope(.children(parent.id), items: refreshed, ticket: ticket)
                     try await verify(ticket)
-                    let before = known
-                    guard try await store.reconcileChildren(refreshed, parentId: parent.id, revision: ticket.storeRevision) else {
-                        throw NodeRepositoryError.accessDenied
-                    }
-                    known = try await store.children(of: parent.id)
-                    reconcileImageMembership(before: before, after: known)
                 } catch let error as APIError where error.statusCode == 403 || error.statusCode == 404 {
                     try await revoke(parent.id)
                     throw NodeRepositoryError.accessDenied
@@ -662,12 +762,25 @@ public actor NodeRepository {
         try await verify(ticket)
     }
 
-    private func beginMutation() async throws -> UInt64 {
+    private struct MutationTicket {
+        let access: UInt64
+        let storeRevision: Int64
+    }
+
+    private func beginMutation() async throws -> MutationTicket {
         try await verifyAccount()
         guard !mutationInProgress else { throw NodeRepositoryError.mutationInProgress }
         mutationInProgress = true
         mutationRevision &+= 1
-        return accessRevision
+        let access = accessRevision
+        do {
+            let revision = try await store.reserveRevision()
+            try await verifyLocalRead(access)
+            return .init(access: access, storeRevision: revision)
+        } catch {
+            finishMutation()
+            throw error
+        }
     }
 
     private func finishMutation() {

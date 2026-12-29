@@ -14,9 +14,15 @@ public struct InventoryReadCoverage: Equatable, Sendable {
     public let pendingContainerScopes: Int
     public let oversizedContainerScopes: Int
     public let cachedDetailNodes: Int
+    public let freshDetailNodes: Int
 
     public var isCurrentForKnownTree: Bool { rootsCurrent && pendingContainerScopes == 0 }
-    public var isSearchPartial: Bool { !isCurrentForKnownTree || cachedDetailNodes < reachableNodes }
+    public var isSearchPartial: Bool { !isCurrentForKnownTree || freshDetailNodes < reachableNodes }
+}
+
+struct OwnedScopeSnapshot: Sendable {
+    let items: [NodeListItem]
+    let revision: Int64
 }
 
 public enum NodeStoreError: Error, Equatable, Sendable {
@@ -118,6 +124,7 @@ public actor NodeStore {
     }
 
     public static let extrasCacheMaximumAge: TimeInterval = 7 * 24 * 60 * 60
+    public static let detailsCacheMaximumAge: TimeInterval = 7 * 24 * 60 * 60
 
     public func cacheUpcomingReminders(_ reminders: [NodeReminder], limit: Int, revision incomingRevision: Int64? = nil, now: Date = .now) throws {
         let database = try activeDatabase()
@@ -253,6 +260,18 @@ public actor NodeStore {
         }
     }
 
+    func authoritativeScopeSnapshot(parentID: String?) throws -> OwnedScopeSnapshot {
+        let database = try activeDatabase()
+        let scope = Scope.parent(parentID)
+        return try database.read { db in
+            let revision = try Self.scopeRevision(scope, db: db)
+            if let parentID, try !Self.isReachable(parentID, db: db) {
+                return .init(items: [], revision: revision)
+            }
+            return .init(items: try Self.list(scope, db: db), revision: revision)
+        }
+    }
+
     public func roots() throws -> [NodeListItem] {
         try readList(scope: .roots)
     }
@@ -298,37 +317,41 @@ public actor NodeStore {
         }
     }
 
-    public func readCoverage(staleBefore: Date, maximumChildrenPerScope: Int = 500) throws -> InventoryReadCoverage {
+    public func readCoverage(staleBefore: Date, maximumChildrenPerScope: Int = 500, now: Date = .now) throws -> InventoryReadCoverage {
         let database = try activeDatabase()
         return try database.read { db in
+            let current = now.timeIntervalSince1970
             let cutoff = staleBefore.timeIntervalSince1970
-            let rootCurrent = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM scope_state WHERE scope_key='roots' AND is_complete=1 AND fetched_at>=?", arguments: [cutoff]) == 1
+            let retained = current - Self.detailsCacheMaximumAge
+            let rootCurrent = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM scope_state WHERE scope_key='roots' AND is_complete=1 AND fetched_at BETWEEN ? AND ?", arguments: [cutoff,current]) == 1
             let counts = try Row.fetchOne(db, sql: Self.syncContainersCTE + """
              SELECT
                (SELECT COUNT(*) FROM reachable) AS reachable_count,
                COUNT(*) AS container_count,
-               COALESCE(SUM(CASE WHEN is_complete IS NULL OR is_complete=0 OR fetched_at<? THEN 1 ELSE 0 END),0) AS pending_count,
-               COALESCE(SUM(CASE WHEN (is_complete IS NULL OR is_complete=0 OR fetched_at<?) AND children_count>? THEN 1 ELSE 0 END),0) AS oversized_count,
-               (SELECT COUNT(*) FROM node_details d JOIN reachable r ON d.node_id=r.id) AS detail_count
+               COALESCE(SUM(CASE WHEN is_complete IS NULL OR is_complete=0 OR fetched_at<? OR fetched_at>? THEN 1 ELSE 0 END),0) AS pending_count,
+               COALESCE(SUM(CASE WHEN (is_complete IS NULL OR is_complete=0 OR fetched_at<? OR fetched_at>?) AND children_count>? THEN 1 ELSE 0 END),0) AS oversized_count,
+               (SELECT COUNT(*) FROM node_details d JOIN reachable r ON d.node_id=r.id WHERE d.fetched_at BETWEEN ? AND ?) AS detail_count,
+               (SELECT COUNT(*) FROM node_details d JOIN reachable r ON d.node_id=r.id WHERE d.fetched_at BETWEEN ? AND ?) AS fresh_detail_count
              FROM containers
-             """, arguments: [cutoff,cutoff,maximumChildrenPerScope])
+             """, arguments: [cutoff,current,cutoff,current,maximumChildrenPerScope,retained,current,cutoff,current])
             return InventoryReadCoverage(
                 rootsCurrent: rootCurrent,
                 reachableNodes: counts?["reachable_count"] ?? 0,
                 knownContainerScopes: counts?["container_count"] ?? 0,
                 pendingContainerScopes: counts?["pending_count"] ?? 0,
                 oversizedContainerScopes: counts?["oversized_count"] ?? 0,
-                cachedDetailNodes: counts?["detail_count"] ?? 0
+                cachedDetailNodes: counts?["detail_count"] ?? 0,
+                freshDetailNodes: counts?["fresh_detail_count"] ?? 0
             )
         }
     }
 
     public func nextReadSyncScopeIDs(limit: Int, excluding: Set<String>, staleBefore: Date,
-                                     maximumChildrenPerScope: Int = 500) throws -> [String] {
+                                     maximumChildrenPerScope: Int = 500, now: Date = .now) throws -> [String] {
         let database = try activeDatabase()
         guard limit > 0 else { return [] }
         return try database.read { db in
-            var arguments: StatementArguments = [staleBefore.timeIntervalSince1970, maximumChildrenPerScope]
+            var arguments: StatementArguments = [staleBefore.timeIntervalSince1970, now.timeIntervalSince1970, maximumChildrenPerScope]
             var excluded = ""
             if !excluding.isEmpty {
                 excluded = " AND id NOT IN (" + Array(repeating: "?", count: excluding.count).joined(separator: ",") + ")"
@@ -337,11 +360,54 @@ public actor NodeStore {
             arguments += [min(limit, 8)]
             return try String.fetchAll(db, sql: Self.syncContainersCTE + """
              SELECT id FROM containers
-             WHERE (is_complete IS NULL OR is_complete=0 OR fetched_at<?) AND children_count<=?
+             WHERE (is_complete IS NULL OR is_complete=0 OR fetched_at<? OR fetched_at>?) AND children_count<=?
              \(excluded)
              ORDER BY CASE WHEN fetched_at IS NULL THEN 0 WHEN is_complete=0 THEN 1 ELSE 2 END,
                       fetched_at ASC, id ASC LIMIT ?
              """, arguments: arguments)
+        }
+    }
+
+    public func nextReadSyncDetailIDs(limit: Int, excluding: Set<String>, staleBefore: Date, now: Date = .now) throws -> [String] {
+        let database = try activeDatabase()
+        guard limit > 0 else { return [] }
+        return try database.read { db in
+            var arguments: StatementArguments = [staleBefore.timeIntervalSince1970, now.timeIntervalSince1970]
+            var excluded = ""
+            if !excluding.isEmpty {
+                excluded = " AND r.id NOT IN (" + Array(repeating: "?", count: excluding.count).joined(separator: ",") + ")"
+                for id in excluding { arguments += [id] }
+            }
+            arguments += [min(limit, 2)]
+            return try String.fetchAll(db, sql: Self.reachableCTE + """
+             SELECT r.id FROM reachable r
+             LEFT JOIN node_details d ON d.node_id=r.id
+             WHERE (d.fetched_at IS NULL OR d.fetched_at<? OR d.fetched_at>?)
+             \(excluded)
+             ORDER BY CASE WHEN d.fetched_at IS NULL THEN 1 ELSE 0 END, d.fetched_at ASC, r.id ASC LIMIT ?
+             """, arguments: arguments)
+        }
+    }
+
+    public func detailFetchedAt(_ id: String) throws -> Date? {
+        let database = try activeDatabase()
+        return try database.read { db in
+            guard try Self.isReachable(id, db: db),
+                  let value = try Double.fetchOne(db, sql: "SELECT fetched_at FROM node_details WHERE node_id=?", arguments: [id]) else { return nil }
+            return Date(timeIntervalSince1970: value)
+        }
+    }
+
+    public func evictExpiredDetails(now: Date = .now, limit: Int = 128) throws {
+        let database = try activeDatabase()
+        let revision = try reserveRevision()
+        let current = now.timeIntervalSince1970
+        try database.write { db in
+            let ids = try String.fetchAll(db, sql: """
+                SELECT node_id FROM node_details WHERE fetched_at<? OR fetched_at>?
+                ORDER BY fetched_at ASC, node_id ASC LIMIT ?
+                """, arguments: [current-Self.detailsCacheMaximumAge,current,min(max(0,limit),128)])
+            for id in ids { try Self.invalidateDetails(id, revision: revision, db: db) }
         }
     }
 
@@ -360,11 +426,11 @@ public actor NodeStore {
         }
     }
 
-    public func details(for id: String) throws -> NodeDetails? {
+    public func details(for id: String, now: Date = .now) throws -> NodeDetails? {
         let database = try activeDatabase()
         return try database.read { db in
             guard try Self.isReachable(id, db: db),
-                  let bytes = try Data.fetchOne(db, sql: "SELECT payload FROM node_details WHERE node_id = ?", arguments: [id]) else {
+                  let bytes = try Data.fetchOne(db, sql: "SELECT payload FROM node_details WHERE node_id = ? AND fetched_at BETWEEN ? AND ?", arguments: [id,now.timeIntervalSince1970-Self.detailsCacheMaximumAge,now.timeIntervalSince1970]) else {
                 return nil
             }
             let details = try JSONDecoder().decode(NodeDetails.self, from: bytes)
@@ -380,7 +446,7 @@ public actor NodeStore {
         }
     }
 
-    public func search(_ query: String, rootId: String? = nil, limit: Int = 50, offset: Int = 0) throws -> NodeSearchResult {
+    public func search(_ query: String, rootId: String? = nil, limit: Int = 50, offset: Int = 0, now: Date = .now) throws -> NodeSearchResult {
         let database = try activeDatabase()
         let term = Self.normalize(query)
         let limit = Self.pageLimit(limit)
@@ -389,7 +455,7 @@ public actor NodeStore {
             return NodeSearchResult(data: [], meta: .init(total: 0, limit: limit, offset: offset), source: "device")
         }
         return try database.read { db in
-            let filter = try Self.searchFilter(term: term, rootId: rootId, db: db)
+            let filter = try Self.searchFilter(term: term, rootId: rootId, now: now, db: db)
             let total = try Int.fetchOne(db, sql: filter.sql + " SELECT COUNT(*) FROM matches", arguments: filter.arguments) ?? 0
             var arguments = filter.arguments
             arguments += [limit, offset]
@@ -408,13 +474,13 @@ public actor NodeStore {
     }
 
     @discardableResult
-    public func reconcileRoots(_ items: [NodeListItem], revision: Int64? = nil) throws -> Bool {
-        try reconcile(items, scope: .roots, incomingRevision: revision)
+    public func reconcileRoots(_ items: [NodeListItem], revision: Int64? = nil, revokesMembership: Bool = false, expectedScopeRevision: Int64? = nil) throws -> Bool {
+        try reconcile(items, scope: .roots, incomingRevision: revision, revokesMembership: revokesMembership, expectedScopeRevision: expectedScopeRevision)
     }
 
     @discardableResult
-    public func reconcileChildren(_ items: [NodeListItem], parentId: String, revision: Int64? = nil) throws -> Bool {
-        try reconcile(items, scope: .children(parentId), incomingRevision: revision)
+    public func reconcileChildren(_ items: [NodeListItem], parentId: String, revision: Int64? = nil, revokesMembership: Bool = false, expectedScopeRevision: Int64? = nil) throws -> Bool {
+        try reconcile(items, scope: .children(parentId), incomingRevision: revision, revokesMembership: revokesMembership, expectedScopeRevision: expectedScopeRevision)
     }
 
     @discardableResult
@@ -423,13 +489,15 @@ public actor NodeStore {
     }
 
     @discardableResult
-    public func saveDetails(_ details: NodeDetails, expectedID: String, revision incomingRevision: Int64? = nil) throws -> NodeDetailsWriteResult {
+    public func saveDetails(_ details: NodeDetails, expectedID: String, revision incomingRevision: Int64? = nil, now: Date = .now) throws -> NodeDetailsWriteResult {
+        try Task.checkCancellation()
         guard details.node.id == expectedID, details.path.last?.id == expectedID else {
             throw NodeStoreError.invalidDetails
         }
         let database = try activeDatabase()
         let revision = try incomingRevision ?? reserveRevision()
         return try database.write { db in
+            guard revision >= (try Self.accessBarrier(db)) else { return .stale }
             guard try Self.isReachable(expectedID, db: db), let existing = try Self.item(id: expectedID, db: db) else {
                 return .unavailable
             }
@@ -440,8 +508,6 @@ public actor NodeStore {
                 if try currentPath.contains(where: { try Self.nodeRevision($0.id, db: db) > revision }) {
                     return .stale
                 }
-                try Self.removeMemberships(expectedID, revision: revision, db: db)
-                try Self.pruneUnreachable(db)
                 return .accessChanged
             }
             let oldDetailsBytes = try Data.fetchOne(db, sql: "SELECT payload FROM node_details WHERE node_id=?", arguments: [expectedID])
@@ -457,17 +523,18 @@ public actor NodeStore {
             let properties = Self.searchableProperties(details.properties)
             guard try Self.upsert(item, properties: properties, revision: revision, db: db) else { return .stale }
             try db.execute(
-                sql: "INSERT INTO node_details(node_id, payload) VALUES (?, ?) ON CONFLICT(node_id) DO UPDATE SET payload=excluded.payload",
-                arguments: [expectedID, try JSONEncoder().encode(details)]
+                sql: "INSERT INTO node_details(node_id, payload, fetched_at) VALUES (?, ?, ?) ON CONFLICT(node_id) DO UPDATE SET payload=excluded.payload,fetched_at=excluded.fetched_at",
+                arguments: [expectedID, try JSONEncoder().encode(details),now.timeIntervalSince1970]
             )
             return .saved
         }
     }
 
-    public func applyCreated(_ node: Node) throws {
+    public func applyCreated(_ node: Node, accessTicket: Int64? = nil) throws {
         let database = try activeDatabase()
         let revision = try reserveRevision()
         try database.write { db in
+            if let accessTicket, accessTicket < (try Self.accessBarrier(db)) { return }
             try Self.invalidateExtras(revision: revision, db: db)
             if let parentId = node.parentId, try !Self.isReachable(parentId, db: db) { return }
             let ancestors = try node.parentId.map { try Self.currentPath($0, db: db) } ?? []
@@ -476,10 +543,11 @@ public actor NodeStore {
         }
     }
 
-    public func applyUpdated(_ node: Node) throws {
+    public func applyUpdated(_ node: Node, accessTicket: Int64? = nil) throws {
         let database = try activeDatabase()
         let revision = try reserveRevision()
         try database.write { db in
+            if let accessTicket, accessTicket < (try Self.accessBarrier(db)) { return }
             try Self.invalidateExtras(revision: revision, db: db)
             guard try Self.isReachable(node.id, db: db), let old = try Self.item(id: node.id, db: db),
                   try !Self.wouldReject(node, revision: revision, db: db) else { return }
@@ -493,10 +561,11 @@ public actor NodeStore {
         }
     }
 
-    public func applyMoved(_ node: Node) throws {
+    public func applyMoved(_ node: Node, accessTicket: Int64? = nil) throws {
         let database = try activeDatabase()
         let revision = try reserveRevision()
         try database.write { db in
+            if let accessTicket, accessTicket < (try Self.accessBarrier(db)) { return }
             try Self.invalidateExtras(revision: revision, db: db)
             guard try Self.isReachable(node.id, db: db), let old = try Self.item(id: node.id, db: db),
                   try !Self.wouldReject(node, revision: revision, db: db) else { return }
@@ -521,6 +590,7 @@ public actor NodeStore {
         let database = try activeDatabase()
         let revision = try reserveRevision()
         try database.write { db in
+            try Self.markAccessBarrier(revision, db: db)
             try Self.invalidateExtras(revision: revision, db: db)
             try Self.purgeSubtree(id, revision: revision, db: db)
         }
@@ -530,6 +600,7 @@ public actor NodeStore {
         let database = try activeDatabase()
         let revision = try reserveRevision()
         try database.write { db in
+            try Self.markAccessBarrier(revision, db: db)
             try Self.invalidateExtras(revision: revision, db: db)
             if try Self.hasFTS(db) { try db.execute(sql: "DELETE FROM node_search") }
             try db.execute(sql: "DELETE FROM node_details; DELETE FROM scope_membership; DELETE FROM scope_state; DELETE FROM nodes; DELETE FROM recent_search_terms;")
@@ -577,14 +648,20 @@ public actor NodeStore {
         return try database.read { db in try Self.list(scope, db: db) }
     }
 
-    private func reconcile(_ items: [NodeListItem], scope: Scope, incomingRevision: Int64?) throws -> Bool {
+    private func reconcile(_ items: [NodeListItem], scope: Scope, incomingRevision: Int64?, revokesMembership: Bool = false, expectedScopeRevision: Int64? = nil) throws -> Bool {
         try Task.checkCancellation()
         guard Set(items.map(\.id)).count == items.count else { throw NodeStoreError.invalidScope }
         let database = try activeDatabase()
         let revision = try incomingRevision ?? reserveRevision()
         return try database.write { db in
+            guard revision >= (try Self.accessBarrier(db)) else { return false }
             let previousRevision = try Self.scopeRevision(scope, db: db)
+            if let expectedScopeRevision, previousRevision != expectedScopeRevision { return false }
             guard revision >= previousRevision else { return true }
+            if revokesMembership {
+                try Self.markAccessBarrier(revision, db: db)
+                try Self.invalidateExtras(revision: revision, db: db)
+            }
             let hadScope = try Int.fetchOne(db, sql: "SELECT 1 FROM scope_state WHERE scope_key=?", arguments: [scope.key]) != nil
             let accepted: [NodeListItem]
             switch scope {
@@ -730,6 +807,13 @@ public actor NodeStore {
                 }
             }
         }
+        migrator.registerMigration("inventory-v6") { db in
+            try db.execute(sql: """
+                ALTER TABLE node_details ADD COLUMN fetched_at DOUBLE NOT NULL DEFAULT 0;
+                ALTER TABLE inventory_extra_state ADD COLUMN access_revision INTEGER NOT NULL DEFAULT 0;
+                CREATE INDEX node_details_fetched_idx ON node_details(fetched_at);
+                """)
+        }
         try migrator.migrate(database)
         return try database.write { db in
             let existing = try String.fetchAll(db, sql: "SELECT account_id FROM cache_identity")
@@ -743,7 +827,7 @@ public actor NodeStore {
             let extraRevision = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(response_revision), 0) FROM inventory_extra_snapshots") ?? 0
             let barrier = try Int64.fetchOne(db, sql: "SELECT invalidated_revision FROM inventory_extra_state WHERE id=1") ?? 0
             let searchRevision = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(remembered_revision), 0) FROM recent_search_terms") ?? 0
-            return max(searchRevision, max(max(nodeRevision, scopeRevision), max(extraRevision, barrier)))
+            return max(try accessBarrier(db), max(searchRevision, max(max(nodeRevision, scopeRevision), max(extraRevision, barrier))))
         }
     }
 
@@ -867,18 +951,30 @@ public actor NodeStore {
     private static func pruneUnreachable(_ db: Database) throws {
         try db.execute(sql: reachableCTE + """
          UPDATE scope_state SET is_complete=0
-         WHERE scope_key LIKE 'recent:%'
-           AND scope_key IN (SELECT scope_key FROM scope_membership WHERE node_id NOT IN (SELECT id FROM reachable))
+         WHERE scope_key IN (
+             SELECT m.scope_key FROM scope_membership m
+             LEFT JOIN nodes n ON n.id=m.node_id
+             WHERE m.node_id NOT IN (SELECT id FROM reachable)
+                OR (m.scope_key LIKE 'children:%' AND (n.parent_id IS NULL OR n.parent_id <> substr(m.scope_key,10)))
+                OR (m.scope_key='roots' AND n.parent_id IS NOT NULL)
+         )
          """)
         try db.execute(sql: reachableCTE + """
          DELETE FROM scope_membership
-         WHERE (scope_key LIKE 'children:%' AND substr(scope_key, 10) NOT IN (SELECT id FROM reachable))
-            OR (scope_key LIKE 'recent:%' AND node_id NOT IN (SELECT id FROM reachable))
+         WHERE (scope_key LIKE 'children:%' AND substr(scope_key,10) NOT IN (SELECT id FROM reachable))
+            OR node_id NOT IN (SELECT id FROM reachable)
+            OR (scope_key LIKE 'children:%' AND NOT EXISTS (
+                SELECT 1 FROM nodes n WHERE n.id=node_id AND n.parent_id=substr(scope_key,10)))
+            OR (scope_key='roots' AND EXISTS (SELECT 1 FROM nodes n WHERE n.id=node_id AND n.parent_id IS NOT NULL))
          """)
         try db.execute(sql: reachableCTE + """
-         DELETE FROM scope_state WHERE scope_key LIKE 'children:%' AND substr(scope_key, 10) NOT IN (SELECT id FROM reachable)
+         DELETE FROM scope_state WHERE scope_key LIKE 'children:%' AND substr(scope_key,10) NOT IN (SELECT id FROM reachable)
          """)
         try db.execute(sql: reachableCTE + " DELETE FROM node_details WHERE node_id NOT IN (SELECT id FROM reachable)")
+        if try hasFTS(db) {
+            try db.execute(sql: reachableCTE + " DELETE FROM node_search WHERE rowid IN (SELECT rowid FROM nodes WHERE id NOT IN (SELECT id FROM reachable))")
+        }
+        try db.execute(sql: reachableCTE + " DELETE FROM nodes WHERE id NOT IN (SELECT id FROM reachable)")
     }
 
     private static func purgeSubtree(_ id: String, revision: Int64, db: Database) throws {
@@ -1003,6 +1099,14 @@ public actor NodeStore {
         try db.execute(sql: "UPDATE inventory_extra_snapshots SET payload=NULL WHERE snapshot_key=?", arguments: [key])
     }
 
+    private static func accessBarrier(_ db: Database) throws -> Int64 {
+        try Int64.fetchOne(db, sql: "SELECT access_revision FROM inventory_extra_state WHERE id=1") ?? 0
+    }
+
+    private static func markAccessBarrier(_ revision: Int64, db: Database) throws {
+        try db.execute(sql: "UPDATE inventory_extra_state SET access_revision=MAX(access_revision,?) WHERE id=1", arguments: [revision])
+    }
+
     private static func invalidateExtras(revision: Int64, db: Database) throws {
         try db.execute(sql: "UPDATE inventory_extra_state SET invalidated_revision=MAX(invalidated_revision,?) WHERE id=1", arguments: [revision])
         try db.execute(sql: "DELETE FROM inventory_extra_snapshots WHERE response_revision<=?", arguments: [revision])
@@ -1083,7 +1187,7 @@ public actor NodeStore {
         (try Int.fetchOne(db, sql: "SELECT 1 FROM sqlite_master WHERE type='table' AND name='node_search'")) != nil
     }
 
-    private static func searchFilter(term: String, rootId: String?, db: Database) throws -> (sql: String, arguments: StatementArguments) {
+    private static func searchFilter(term: String, rootId: String?, now: Date, db: Database) throws -> (sql: String, arguments: StatementArguments) {
         var sql = reachableCTE
         var args: StatementArguments = []
         var rootFilter = ""
@@ -1108,15 +1212,18 @@ public actor NodeStore {
             SELECT n.id,n.payload,n.updated_at,
                 CASE WHEN instr(n.normalized_title, ?) > 0 THEN 3
                      WHEN instr(n.normalized_description, ?) > 0 THEN 2
-                     WHEN instr(n.normalized_properties, ?) > 0 THEN 1
+                     WHEN d.fetched_at BETWEEN ? AND ? AND instr(n.normalized_properties, ?) > 0 THEN 1
                      ELSE 0 END AS rank
             FROM nodes n JOIN reachable r ON r.id=n.id
+            LEFT JOIN node_details d ON d.node_id=n.id
             \(ftsJoin)
-            WHERE (instr(n.normalized_title, ?) > 0 OR instr(n.normalized_description, ?) > 0 OR instr(n.normalized_properties, ?) > 0)
+            WHERE (instr(n.normalized_title, ?) > 0 OR instr(n.normalized_description, ?) > 0 OR (d.fetched_at BETWEEN ? AND ? AND instr(n.normalized_properties, ?) > 0))
             \(rootFilter)\(ftsFilter)
         )
         """
-        args += [term, term, term, term, term, term]
+        let current = now.timeIntervalSince1970
+        let earliest = current - detailsCacheMaximumAge
+        args += [term,term,earliest,current,term,term,term,earliest,current,term]
         if let rootId { args += [rootId] }
         if fts { args += ["\"" + term.replacingOccurrences(of: "\"", with: "\"\"") + "\""] }
         return (sql, args)

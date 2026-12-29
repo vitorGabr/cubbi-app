@@ -58,12 +58,17 @@ struct ReminderEditorView: View {
                     Text(ReminderPresentation.repeatLabel(Array(repeatDays), locale: locale))
                         .font(.footnote)
                         .foregroundStyle(CubbiColors.secondaryForeground)
-                    HStack {
-                        Button("Dias úteis") { repeatDays = Set(1...5) }.buttonStyle(.borderless)
-                        Spacer()
-                        Button("Todos") { repeatDays = Set(0...6) }.buttonStyle(.borderless)
-                        Spacer()
-                        Button("Limpar") { repeatDays = [] }.buttonStyle(.borderless)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Button("Dias úteis") { repeatDays = Set(1...5) }.buttonStyle(.borderless)
+                            Spacer()
+                            Button("Fim de semana") { repeatDays = [0, 6] }.buttonStyle(.borderless)
+                        }
+                        HStack {
+                            Button("Todos") { repeatDays = Set(0...6) }.buttonStyle(.borderless)
+                            Spacer()
+                            Button("Limpar") { repeatDays = [] }.buttonStyle(.borderless)
+                        }
                     }
                     if !repeatDays.isEmpty, let date = scheduled(now: .now) {
                         Text("Próximo: \(date.formatted(.dateTime.day().month().hour().minute().locale(locale)))")

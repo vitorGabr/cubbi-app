@@ -16,3 +16,16 @@ Protocolo: XCTest/XCTestMetrics e Swift Testing para regressão; fixtures sinté
 ## Onda 3
 
 Cache privado em memória limitado a 16 MiB e 64 entradas com downsampling e invalidação de sessão/propriedade. Sincronização em background limitada a oito escopos e duas chamadas simultâneas, sem writes offline. Consulte [procedimento físico](PHYSICAL_PERFORMANCE.md) para Instruments/MetricKit e 30 observações, e o teste Core com 10 mil nós para tendência no host macOS. Nenhum tempo físico ou resultado de benchmark foi registrado ainda.
+
+## Primeira medição real — CI 52624511951 (29/12/2026 UTC)
+
+Swift 6.3.3, Xcode 26.6, macOS 26.7.3, runner Intel x86_64 (4 CPUs lógicas/15.03 GB), **Debug em host macOS, não iPhone nem simulador**. Banco SQLite em disco aquecido com índices FTS trigram; fixture sintética de 10.000 nós, 10 ambientes, 90 pastas, 110 filhos por pasta, profundidade 3, 30 detalhes em cache. Ingestão inicial: 23.971,475 ms. 3 aquecimentos, 30 amostras, ContinuousClock, inclui actor hop e decode; não inclui ingestão, rede ou UI.
+
+| Operação                       | p50 (ms) | p95 (ms) | Min (ms) | Máx. (ms) |
+| ------------------------------ | -------: | -------: | -------: | --------: |
+| Busca global, 20 resultados    |  153,300 |  371,386 |   93,278 |   400,134 |
+| Busca em escopo, 19 resultados |  175,624 |  306,392 |  111,309 |   329,951 |
+| Pasta em cache, 110 filhos     |  187,875 |  448,448 |  101,878 |   666,678 |
+| Detalhe em cache               |   47,407 |  142,769 |   23,677 |   223,068 |
+
+[Logs oficiais](https://github.com/vitorGabr/cubbi-app/actions/runs/52624511951). **As metas não estão demonstradas:** busca e pasta ficaram acima dos alvos até neste cenário host/Debug; detalhe p95 também. Revisar custo de CTE recursiva, N+1 de caminho e FTS, aplicar otimizações sem reduzir prova de acesso, repetir o mesmo fixture e executar Release em aparelhos físicos conforme roteiro. Não extrapolar FPS, memória ou inicialização; nenhum dado físico coletado.

@@ -4,6 +4,11 @@ import SwiftUI
 struct InventorySearchView: View {
     let repository: NodeRepository
     @EnvironmentObject private var session: NativeSessionFeatures
+    @State private var visibleEpoch: UInt64?
+    @State private var revocationReload: Task<Void, Never>?
+    @State private var searchTask: Task<Void, Never>?
+    @State private var rootsTask: Task<Void, Never>?
+    @State private var suppressDismissRefresh = false
     @State private var scopeID: String?
     @State private var query = ""
     @State private var roots: [NodeListItem] = []
@@ -121,7 +126,7 @@ struct InventorySearchView: View {
                 Section {
                     ForEach(results, id: \.id) { item in
                         NavigationLink(value: InventoryRoute.node(item.id)) {
-                            InventoryNodeRow(item: item)
+                            InventoryHighlightedSearchRow(item: item, query: trimmedQuery)
                         }
                         .accessibilityIdentifier("inventory.result.\(item.id)")
                         .simultaneousGesture(TapGesture().onEnded {
@@ -158,6 +163,29 @@ struct InventorySearchView: View {
         .navigationTitle("Buscar")
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Onde você guardou?")
         .scrollDismissesKeyboard(.interactively)
+        .opacity(visibleEpoch == session.revocationEpoch && !session.revocationInProgress ? 1 : 0)
+        .accessibilityHidden(visibleEpoch != session.revocationEpoch || session.revocationInProgress)
+        .allowsHitTesting(visibleEpoch == session.revocationEpoch && !session.revocationInProgress)
+        .onChange(of: session.revocationEpoch) { epoch in
+            revocationReload?.cancel()
+            searchTask?.cancel()
+            rootsTask?.cancel()
+            clearSearch()
+            rootsTicket = UUID()
+            historyTicket = UUID()
+            roots = []
+            recent = []
+            historyBusy = false
+            historyError = nil
+            errorMessage = nil
+            suppressDismissRefresh = showCreate
+            showCreate = false
+            visibleEpoch = epoch
+            if !session.revocationInProgress {
+                revocationReload = Task { await reloadAuthorizedLocal() }
+            }
+        }
+        .onDisappear { revocationReload?.cancel(); searchTask?.cancel(); rootsTask?.cancel() }
         .task(id: searchKey) {
             await search(searchKey)
         }
@@ -167,7 +195,11 @@ struct InventorySearchView: View {
             if trimmedQuery.isEmpty { await loadHistory() }
             else { await search(searchKey) }
         }
-        .fullScreenCover(isPresented: $showCreate, onDismiss: { Task { await search(searchKey) } }) {
+        .fullScreenCover(isPresented: $showCreate, onDismiss: {
+            if suppressDismissRefresh { suppressDismissRefresh = false; return }
+            guard visibleEpoch == session.revocationEpoch, !session.revocationInProgress else { return }
+            Task { await search(searchKey) }
+        }) {
             NodeEditorView(
                 repository: repository,
                 kind: .item,
@@ -178,7 +210,39 @@ struct InventorySearchView: View {
         }
     }
 
+    private func reloadAuthorizedLocal() async {
+        let epoch = session.revocationEpoch
+        guard !session.revocationInProgress else { return }
+        let rootsID = UUID()
+        rootsTicket = rootsID
+        let localRoots = try? await repository.localRoots()
+        guard !Task.isCancelled, epoch == session.revocationEpoch, rootsTicket == rootsID else { return }
+        roots = localRoots ?? []
+        await loadHistory()
+        guard !Task.isCancelled, epoch == session.revocationEpoch else { return }
+        let key = searchKey
+        guard !key.query.isEmpty else { return }
+        if let scopeID = key.scopeID, (try? await repository.ownedNode(scopeID)) == nil {
+            guard !Task.isCancelled, epoch == session.revocationEpoch, key == searchKey else { return }
+            errorMessage = CubbiLocalization.text("A busca não está disponível para esta conta ou local.")
+            return
+        }
+        guard !Task.isCancelled, epoch == session.revocationEpoch, key == searchKey else { return }
+        let request = UUID()
+        requestID = request
+        await recoverLocal(key: key, request: request)
+    }
+
     private func search(_ key: SearchKey) async {
+        searchTask?.cancel()
+        let next = Task { await performSearch(key) }
+        searchTask = next
+        await withTaskCancellationHandler(operation: { await next.value }, onCancel: { next.cancel() })
+    }
+
+    private func performSearch(_ key: SearchKey) async {
+        guard !Task.isCancelled, !session.revocationInProgress else { return }
+        visibleEpoch = session.revocationEpoch
         let request = UUID()
         requestID = request
         errorMessage = nil
@@ -240,7 +304,16 @@ struct InventorySearchView: View {
     }
 
     private func loadMore() async {
-        guard let offset = nextOffset, !busy else { return }
+        guard !busy else { return }
+        searchTask?.cancel()
+        let next = Task { await performLoadMore() }
+        searchTask = next
+        await withTaskCancellationHandler(operation: { await next.value }, onCancel: { next.cancel() })
+    }
+
+    private func performLoadMore() async {
+        guard !Task.isCancelled, visibleEpoch == session.revocationEpoch, !session.revocationInProgress,
+              let offset = nextOffset, !busy else { return }
         let key = searchKey
         let request = requestID
         busy = true
@@ -322,6 +395,14 @@ struct InventorySearchView: View {
     }
 
     private func loadRoots() async {
+        rootsTask?.cancel()
+        let next = Task { await performLoadRoots() }
+        rootsTask = next
+        await withTaskCancellationHandler(operation: { await next.value }, onCancel: { next.cancel() })
+    }
+
+    private func performLoadRoots() async {
+        guard !Task.isCancelled, !session.revocationInProgress else { return }
         let ticket = UUID()
         rootsTicket = ticket
         do {
@@ -354,7 +435,7 @@ struct InventorySearchView: View {
     }
 
     private func loadHistory() async {
-        guard !historyBusy else { return }
+        guard !session.revocationInProgress, !historyBusy else { return }
         let ticket = UUID()
         historyTicket = ticket
         historyBusy = true
@@ -387,6 +468,7 @@ struct InventorySearchView: View {
     }
 
     private func updateHistory(_ operation: () async throws -> [String]) async {
+        guard !session.revocationInProgress else { return }
         let ticket = UUID()
         historyTicket = ticket
         historyBusy = true
@@ -408,4 +490,67 @@ struct InventorySearchView: View {
 private struct SearchKey: Equatable {
     let query: String
     let scopeID: String?
+}
+
+private struct InventoryHighlightedSearchRow: View {
+    let item: NodeListItem
+    let query: String
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.locale) private var locale
+
+    private var location: String {
+        item.ancestors.map(\.title).joined(separator: " · ")
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let url = item.thumbnailUrl.flatMap({ URL(string: $0) }) {
+                CubbiPrivateInventoryImage(reference: .thumbnail(nodeID: item.id, url: url, nodeRevision: item.updatedAt),
+                                           maxPixelSize: 160)
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
+            } else {
+                Cubbi3DIcon(name: item.metadata["icon"]?.stringValue ?? "caixa-aberta", size: 40)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(highlight(item.title))
+                    .font(CubbiTypography.subheadlineStrong)
+                    .foregroundStyle(CubbiColors.foreground)
+                if !location.isEmpty {
+                    Text(highlight(location))
+                        .font(CubbiTypography.caption)
+                        .foregroundStyle(CubbiColors.secondaryForeground)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                }
+                if let description = item.description, !description.isEmpty,
+                   location.isEmpty || description.range(of: query, options: [.caseInsensitive, .diacriticInsensitive], locale: locale) != nil {
+                    Text(highlight(description))
+                        .font(CubbiTypography.caption)
+                        .foregroundStyle(CubbiColors.secondaryForeground)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                }
+            }
+            Spacer(minLength: 4)
+        }
+        .padding(.vertical, 6)
+        .frame(minHeight: 58)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func highlight(_ original: String) -> AttributedString {
+        var result = AttributedString(original)
+        guard !query.isEmpty else { return result }
+        var start = original.startIndex
+        while start < original.endIndex,
+              let matched = original.range(of: query, options: [.caseInsensitive, .diacriticInsensitive],
+                                           range: start..<original.endIndex, locale: locale),
+              !matched.isEmpty {
+            if let range = Range(matched, in: result) {
+                result[range].foregroundColor = CubbiColors.primary
+            }
+            start = matched.upperBound
+        }
+        return result
+    }
 }

@@ -4,6 +4,7 @@ import SwiftUI
 struct InventoryInsightsView: View {
     let service: InventoryExtrasService
     let onOpenNode: (String) -> Void
+    @EnvironmentObject private var session: NativeSessionFeatures
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
     @State private var insights: InventoryInsights?
@@ -38,6 +39,9 @@ struct InventoryInsightsView: View {
         .background(CubbiColors.background)
         .refreshable { await load() }
         .task { await load() }
+        .onChange(of: session.revocationEpoch) { _ in
+            revoke()
+        }
         .onChange(of: scenePhase) { phase in
             if phase == .background { requestID = UUID(); insights = nil }
             if phase == .active { Task { await load() } }
@@ -143,6 +147,7 @@ struct InventoryInsightsView: View {
     }
 
     private func load() async {
+        guard !session.revocationInProgress else { return }
         let ticket = UUID()
         requestID = ticket
         errorMessage = nil

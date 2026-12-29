@@ -14,13 +14,15 @@ public struct InventoryImageEpoch: Hashable, Sendable {
     public let revision: UInt64
     public let revocations: UInt64
     public let active: Bool
+    public let revocationInProgress: Bool
     public static let initial = Self(revision: 0, revocations: 0, active: true)
     public static let closed = Self(revision: 0, revocations: 0, active: false)
 
-    public init(revision: UInt64, revocations: UInt64, active: Bool) {
+    public init(revision: UInt64, revocations: UInt64, active: Bool, revocationInProgress: Bool = false) {
         self.revision = revision
         self.revocations = revocations
         self.active = active
+        self.revocationInProgress = revocationInProgress
     }
 }
 

@@ -31,7 +31,12 @@ struct CubbiStoreSnapshot: Sendable {
     let plans: [CubbiStorePlan]
 }
 
-enum CubbiStoreError: Error, Sendable { case unconfigured, unavailable, sessionChanged }
+enum CubbiStoreError: Error, Sendable { case unconfigured, unavailable, sessionChanged, alreadySubscribed, reconciliationRequired }
+
+struct CubbiStoreReconciliation: Sendable {
+    let subscription: CubbiSubscription
+    let stillPending: Bool
+}
 
 actor RevenueCatSession {
     static let shared = RevenueCatSession()
@@ -110,18 +115,73 @@ actor RevenueCatSession {
         return .init(entitlement: entitlement, managementURL: info.managementURL, plans: plans)
     }
 
+    func reconciliationNeeded(api: APIClient, accountID: String, expectedGeneration: UInt64) async throws -> Bool {
+        await acquire()
+        defer { release() }
+        try Task.checkCancellation()
+        try await api.validateSession(accountID: accountID, generation: expectedGeneration)
+        let marker = try reconciliationStore(api: api, accountID: accountID)
+        let pending = try marker.pending() != nil
+        try await api.validateSession(accountID: accountID, generation: expectedGeneration)
+        return pending
+    }
+
+    func observeEntitlementReconciliation(api: APIClient, accountID: String, expectedGeneration: UInt64) async throws {
+        await acquire()
+        defer { release() }
+        try Task.checkCancellation()
+        let scope = StoreSessionScope(accountID: accountID, generation: expectedGeneration)
+        let sdk = try await bind(api: api, scope: scope)
+        let info = try await sdk.customerInfo(fetchPolicy: .fetchCurrent)
+        try await assertCurrent(api, scope: scope)
+        if info.entitlements.active[Self.entitlementID] != nil {
+            try reconciliationStore(api: api, accountID: accountID).recordObservedEntitlement()
+        }
+    }
+
+    func reconcile(api: APIClient, accountID: String, expectedGeneration: UInt64) async throws -> CubbiStoreReconciliation {
+        await acquire()
+        defer { release() }
+        try Task.checkCancellation()
+        let scope = StoreSessionScope(accountID: accountID, generation: expectedGeneration)
+        let sdk = try await bind(api: api, scope: scope)
+        let marker = try reconciliationStore(api: api, accountID: accountID)
+        let service = SubscriptionService(api: api, accountID: accountID, expectedGeneration: expectedGeneration)
+        let confirmed = try await service.sync()
+        let info = try await sdk.customerInfo(fetchPolicy: .fetchCurrent)
+        try await assertCurrent(api, scope: scope)
+        let resolved = try marker.reconcile(backendPlan: confirmed.plan, storeHasActiveEntitlement: info.entitlements.active[Self.entitlementID] != nil)
+        return .init(subscription: confirmed, stillPending: !resolved)
+    }
+
     func purchase(packageID: String, api: APIClient, accountID: String, expectedGeneration: UInt64) async throws -> Bool {
         await acquire()
         defer { release() }
         try Task.checkCancellation()
         let scope = StoreSessionScope(accountID: accountID, generation: expectedGeneration)
         let sdk = try await bind(api: api, scope: scope)
+        let marker = try reconciliationStore(api: api, accountID: accountID)
+        guard try marker.pending() == nil else { throw CubbiStoreError.reconciliationRequired }
         let offerings = try await sdk.offerings()
         guard let package = offerings.current?.availablePackages.first(where: { $0.identifier == packageID && ($0.packageType == .monthly || $0.packageType == .annual) }) else { throw CubbiStoreError.unavailable }
+        let service = SubscriptionService(api: api, accountID: accountID, expectedGeneration: expectedGeneration)
+        let backend = try await service.current()
+        let info = try await sdk.customerInfo(fetchPolicy: .fetchCurrent)
         try await assertCurrent(api, scope: scope)
+        let storeActive = info.entitlements.active[Self.entitlementID] != nil
+        if storeActive && backend.plan != .pro {
+            try marker.recordObservedEntitlement()
+            throw CubbiStoreError.reconciliationRequired
+        }
+        guard !storeActive, backend.plan == .free else { throw CubbiStoreError.alreadySubscribed }
+        try marker.beginPurchase()
         let result = try await sdk.purchase(package: package)
         try await assertCurrent(api, scope: scope)
-        return !result.userCancelled
+        if result.userCancelled {
+            try marker.clearCancelledPurchase()
+            return false
+        }
+        return true
     }
 
     func restore(api: APIClient, accountID: String, expectedGeneration: UInt64) async throws {
@@ -130,8 +190,15 @@ actor RevenueCatSession {
         try Task.checkCancellation()
         let scope = StoreSessionScope(accountID: accountID, generation: expectedGeneration)
         let sdk = try await bind(api: api, scope: scope)
+        let marker = try reconciliationStore(api: api, accountID: accountID)
+        try await assertCurrent(api, scope: scope)
+        try marker.beginRestore()
         _ = try await sdk.restorePurchases()
         try await assertCurrent(api, scope: scope)
+    }
+
+    private func reconciliationStore(api: APIClient, accountID: String) throws -> SubscriptionReconciliationStore {
+        try SubscriptionReconciliationStore(accountID: accountID, baseURL: api.config.baseURL)
     }
 
     private func bind(api: APIClient, scope: StoreSessionScope) async throws -> Purchases {

@@ -6,6 +6,14 @@ struct NodeDetailView: View {
     let repository: NodeRepository
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var session: NativeSessionFeatures
+    @State private var visibleEpoch: UInt64?
+    @State private var revocationReload: Task<Void, Never>?
+    @State private var suppressDismissRefresh = false
+    @State private var selectedChildForEdit: Node?
+    @State private var selectedChildForDelete: Node?
+    @State private var selectedChildToOpen: String?
+    @State private var showingChild = false
+    @State private var showReminder = false
     @State private var showPhotos = false
     @State private var showCatalog = false
     @State private var showLend = false
@@ -28,7 +36,7 @@ struct NodeDetailView: View {
 
     var body: some View {
         Group {
-            if let details = model.details {
+            if visibleEpoch == session.revocationEpoch, !session.revocationInProgress, let details = model.details {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         if let error = model.detailsError {
@@ -72,24 +80,25 @@ struct NodeDetailView: View {
                         .background(.regularMaterial)
                     }
                 }
-            } else if let error = model.detailsError {
+            } else if visibleEpoch == session.revocationEpoch, !session.revocationInProgress, let error = model.detailsError {
                 CubbiErrorState(message: error, retry: { Task { await model.load() } })
             } else {
                 CubbiLoadingState(title: CubbiLocalization.text("Abrindo…"))
             }
         }
         .background(CubbiColors.background)
-        .navigationTitle(model.details?.node.title ?? "")
+        .navigationTitle(visibleEpoch == session.revocationEpoch && !session.revocationInProgress ? model.details?.node.title ?? "" : "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                if model.details != nil {
+                if visibleEpoch == session.revocationEpoch, !session.revocationInProgress, model.details != nil {
                     Menu {
                         Button { showEdit = true } label: { Label("Editar", systemImage: "pencil") }
                         Button { showCreate = true } label: { Label("Adicionar item", systemImage: "plus") }
                         Button { showCatalog = true } label: { Label("Catalogar por foto", systemImage: "camera") }
                         if model.details?.node.parentId != nil {
                             Button { showMove = true } label: { Label("Mover", systemImage: "mappin") }
+                            Button { showReminder = true } label: { Label("Criar lembrete", systemImage: "bell") }
                             Button { showPhotos = true } label: { Label("Gerenciar fotos", systemImage: "photo.on.rectangle") }
                             Button { showLend = true } label: { Label("Emprestar", systemImage: "person.crop.circle.badge.checkmark") }
                             Button { showShareLocation = true } label: { Label("Compartilhar local", systemImage: "paperplane") }
@@ -103,12 +112,64 @@ struct NodeDetailView: View {
                 }
             }
         }
-        .task { await model.load() }
+        .task {
+            if visibleEpoch != session.revocationEpoch { model.invalidateSnapshot() }
+            visibleEpoch = session.revocationEpoch
+            if !session.revocationInProgress { await model.load() }
+        }
+        .onChange(of: session.revocationEpoch) { epoch in
+            revocationReload?.cancel()
+            model.invalidateSnapshot()
+            visibleEpoch = epoch
+            extrasRevision &+= 1
+            suppressDismissRefresh = showEdit || showCreate || showPhotos || showCatalog || showLend ||
+                showShareLocation || selectedChildForEdit != nil || showReminder
+            showEdit = false
+            showCreate = false
+            showMove = false
+            showPhotos = false
+            showCatalog = false
+            showLend = false
+            showShareLocation = false
+            showReminder = false
+            selectedChildForEdit = nil
+            selectedChildForDelete = nil
+            selectedChildToOpen = nil
+            showingChild = false
+            confirmDelete = false
+            mutationError = nil
+            if !session.revocationInProgress { revocationReload = Task { await model.loadAuthorizedLocal() } }
+        }
+        .onDisappear {
+            revocationReload?.cancel()
+            model.cancelLoads()
+        }
         .onChange(of: model.details?.images.count) { count in
             selection = min(selection, max(0, (count ?? 0) - 1))
         }
+        .navigationDestination(isPresented: $showingChild) {
+            if let childID = selectedChildToOpen { NodeDetailView(id: childID, repository: repository) }
+        }
+        .sheet(item: $selectedChildForEdit, onDismiss: refresh) { child in
+            NodeEditorView(repository: repository, kind: .item, existing: child)
+        }
+        .sheet(isPresented: $showReminder, onDismiss: refresh) {
+            if let node = model.details?.node, visibleEpoch == session.revocationEpoch {
+                ReminderEditorView(service: session.extras, nodeID: node.id, nodeTitle: node.title,
+                                   onDenied: { model.invalidateSnapshot() },
+                                   onSaved: { _ in refreshDetails() })
+            }
+        }
+        .confirmationDialog("Excluir?", isPresented: Binding(
+            get: { selectedChildForDelete != nil }, set: { if !$0 { selectedChildForDelete = nil } }
+        ), titleVisibility: .visible, presenting: selectedChildForDelete) { child in
+            Button("Excluir", role: .destructive) { Task { await deleteChild(child.id) } }
+            Button("Cancelar", role: .cancel) {}
+        } message: { child in
+            Text("Isso exclui \(child.title). Os objetos guardados nele também podem ser afetados.")
+        }
         .sheet(isPresented: $showEdit, onDismiss: refresh) {
-            if let node = model.details?.node {
+            if !session.revocationInProgress, visibleEpoch == session.revocationEpoch, let node = model.details?.node {
                 NodeEditorView(repository: repository, kind: node.parentId == nil ? .environment : .item, existing: node)
             }
         }
@@ -126,7 +187,7 @@ struct NodeDetailView: View {
             }
         }
         .fullScreenCover(isPresented: $showPhotos, onDismiss: refresh) {
-            if let details = model.details {
+            if !session.revocationInProgress, visibleEpoch == session.revocationEpoch, let details = model.details {
                 InventoryMediaPaywallHost(reason: .photos) { paywall in
                     NodePhotoManagerView(nodeID: id, title: details.node.title, media: session.media,
                                          imagesPerNode: session.planAccess.imagesPerNode, isPremium: session.planAccess.isPremium,
@@ -136,7 +197,7 @@ struct NodeDetailView: View {
             }
         }
         .fullScreenCover(isPresented: $showCatalog, onDismiss: refresh) {
-            if let details = model.details {
+            if !session.revocationInProgress, visibleEpoch == session.revocationEpoch, let details = model.details {
                 InventoryMediaPaywallHost(reason: .items) { paywall in
                     PhotoCatalogView(placeID: id, placeTitle: details.node.title, placeParentID: details.node.parentId,
                                      media: session.media, remainingNodeSlots: session.planAccess.isPremium ? nil : session.remainingNodes,
@@ -146,16 +207,18 @@ struct NodeDetailView: View {
             }
         }
         .sheet(isPresented: $showLend, onDismiss: {
+            if suppressDismissRefresh { suppressDismissRefresh = false; return }
+            guard visibleEpoch == session.revocationEpoch, !session.revocationInProgress else { return }
             Task { try? await repository.invalidateInventoryExtras(nodeID: id); await reload() }
         }) {
-            if let node = model.details?.node {
+            if !session.revocationInProgress, visibleEpoch == session.revocationEpoch, let node = model.details?.node {
                 NavigationStack {
                     LendItemView(api: session.api, generation: session.generation, node: node)
                 }
             }
         }
         .sheet(isPresented: $showShareLocation, onDismiss: refresh) {
-            if let details = model.details {
+            if !session.revocationInProgress, visibleEpoch == session.revocationEpoch, let details = model.details {
                 ShareLocationView(api: session.api, generation: session.generation, details: details)
             }
         }
@@ -242,11 +305,24 @@ struct NodeDetailView: View {
                 }
                 .buttonStyle(.plain)
             }
+            if details.node.parentId == nil {
+                if details.node.childrenCount == 0 {
+                    Text("Nenhum item").font(CubbiTypography.caption).foregroundStyle(CubbiColors.secondaryForeground)
+                } else if details.node.childrenCount == 1 {
+                    Text("1 item").font(CubbiTypography.caption).foregroundStyle(CubbiColors.secondaryForeground)
+                } else {
+                    Text("\(details.node.childrenCount) itens").font(CubbiTypography.caption).foregroundStyle(CubbiColors.secondaryForeground)
+                }
+            }
             if let note = details.node.description, !note.isEmpty {
-                CubbiCard {
-                    HStack(alignment: .top) {
-                        Cubbi3DIcon(name: "bloco-de-notas", size: 28)
-                        Text(note).font(.body)
+                if note.count <= 48 {
+                    Text(note).font(CubbiTypography.body).foregroundStyle(CubbiColors.secondaryForeground)
+                } else {
+                    CubbiCard {
+                        HStack(alignment: .top) {
+                            Cubbi3DIcon(name: "bloco-de-notas", size: 28)
+                            Text(note).font(CubbiTypography.body)
+                        }
                     }
                 }
             }
@@ -261,7 +337,7 @@ struct NodeDetailView: View {
                 Button("Adicionar") { showCreate = true }
                     .font(.subheadline.weight(.semibold))
             }
-            if let details = model.details {
+            if !session.revocationInProgress, visibleEpoch == session.revocationEpoch, let details = model.details {
                 HStack(spacing: 12) {
                     NavigationLink(value: InventoryRoute.search(details.node.id)) {
                         Label("Buscar aqui", systemImage: "magnifyingglass")
@@ -286,6 +362,14 @@ struct NodeDetailView: View {
                                 InventoryNodeRow(item: child)
                             }
                             .buttonStyle(.plain)
+                            .contextMenu {
+                                Button {
+                                    selectedChildToOpen = child.id
+                                    showingChild = true
+                                } label: { Label("Abrir", systemImage: "arrow.up.right.square") }
+                                Button { selectedChildForEdit = child.node } label: { Label("Editar", systemImage: "pencil") }
+                                Button(role: .destructive) { selectedChildForDelete = child.node } label: { Label("Excluir", systemImage: "trash") }
+                            }
                             Divider()
                         }
                     }
@@ -329,44 +413,77 @@ struct NodeDetailView: View {
     }
 
     private func refresh() {
+        if suppressDismissRefresh { suppressDismissRefresh = false; return }
+        guard visibleEpoch == session.revocationEpoch, !session.revocationInProgress else { return }
         Task { await reload() }
     }
 
+    private func deleteChild(_ childID: String) async {
+        guard !pending, visibleEpoch == session.revocationEpoch, !session.revocationInProgress else { return }
+        pending = true
+        let epoch = session.revocationEpoch
+        defer { pending = false }
+        do {
+            try await repository.delete(id: childID)
+            guard !Task.isCancelled, epoch == session.revocationEpoch else { return }
+            CubbiHaptics.success()
+            await reload()
+        } catch {
+            guard !Task.isCancelled, epoch == session.revocationEpoch else { return }
+            if ExtrasAccessFailure.isDenied(error) {
+                model.invalidateSnapshot()
+                await model.loadAuthorizedLocal()
+            }
+            mutationError = CubbiLocalization.text("Não foi possível excluir.")
+        }
+    }
+
     private func refreshDetails() {
+        guard visibleEpoch == session.revocationEpoch, !session.revocationInProgress else { return }
+        let epoch = session.revocationEpoch
         Task {
+            guard epoch == session.revocationEpoch, !Task.isCancelled else { return }
             try? await repository.invalidateInventoryExtras(nodeID: id)
+            guard epoch == session.revocationEpoch, !Task.isCancelled else { return }
             await model.loadDetails()
         }
     }
 
     private func reload() async {
+        guard visibleEpoch == session.revocationEpoch, !session.revocationInProgress else { return }
         extrasRevision &+= 1
         await model.load()
         await session.refreshSummary()
     }
 
     private func move(to parentID: String) async {
-        guard !pending else { return }
+        guard !pending, visibleEpoch == session.revocationEpoch, !session.revocationInProgress else { return }
         pending = true
+        let epoch = session.revocationEpoch
         defer { pending = false }
         do {
             _ = try await repository.move(id: id, input: MoveNodeInput(parentId: parentID))
+            guard !Task.isCancelled, epoch == session.revocationEpoch else { return }
             CubbiHaptics.success()
             await model.load()
         } catch {
+            guard !Task.isCancelled, epoch == session.revocationEpoch else { return }
             mutationError = CubbiLocalization.text("Não foi possível mover. Confira a conexão e o destino.")
         }
     }
 
     private func delete() async {
-        guard !pending else { return }
+        guard !pending, visibleEpoch == session.revocationEpoch, !session.revocationInProgress else { return }
         pending = true
+        let epoch = session.revocationEpoch
         defer { pending = false }
         do {
             try await repository.delete(id: id)
+            guard !Task.isCancelled, epoch == session.revocationEpoch else { return }
             CubbiHaptics.success()
             dismiss()
         } catch {
+            guard !Task.isCancelled, epoch == session.revocationEpoch else { return }
             mutationError = CubbiLocalization.text("Não foi possível excluir.")
         }
     }
@@ -380,6 +497,10 @@ private final class NodeDetailModel: ObservableObject {
     @Published private(set) var childrenError: String?
     private let id: String
     private let repository: NodeRepository
+    private var loadRevision = UUID()
+    private var loadTask: Task<Void, Never>?
+    private var detailTask: Task<Void, Never>?
+    private var childTask: Task<Void, Never>?
     private var detailsRequest = UUID()
     private var childrenRequest = UUID()
 
@@ -388,19 +509,73 @@ private final class NodeDetailModel: ObservableObject {
         self.repository = repository
     }
 
+    func cancelLoads() {
+        loadTask?.cancel()
+        detailTask?.cancel()
+        childTask?.cancel()
+        loadRevision = UUID()
+        detailsRequest = UUID()
+        childrenRequest = UUID()
+    }
+
+    func invalidateSnapshot() {
+        revokeDisplay()
+    }
+
+    func loadAuthorizedLocal() async {
+        let detailTicket = UUID()
+        let childTicket = UUID()
+        detailsRequest = detailTicket
+        childrenRequest = childTicket
+        do {
+            guard try await repository.ownsLocalNode(id) else { return }
+            let cached = try await repository.localDetails(for: id)
+            let cachedChildren = try await repository.localChildren(of: id)
+            let scope = try await repository.scopeStatus(parentId: id)
+            guard !Task.isCancelled, detailTicket == detailsRequest, childTicket == childrenRequest else { return }
+            details = cached
+            children = !cachedChildren.isEmpty || scope != nil ? cachedChildren : nil
+            detailsError = cached == nil ? CubbiLocalization.text("Não foi possível atualizar este item.") : nil
+            childrenError = children == nil ? CubbiLocalization.text("Não foi possível atualizar os itens guardados.") : nil
+        } catch {
+            guard !Task.isCancelled, detailTicket == detailsRequest, childTicket == childrenRequest else { return }
+            revokeDisplay()
+        }
+    }
+
     func load() async {
-        if (try? await repository.ownsLocalNode(id)) == true {
+        loadTask?.cancel()
+        let next = Task { await performLoad() }
+        loadTask = next
+        await withTaskCancellationHandler(operation: { await next.value }, onCancel: { next.cancel() })
+    }
+
+    private func performLoad() async {
+        guard !Task.isCancelled else { return }
+        let revision = UUID()
+        loadRevision = revision
+        let owns = (try? await repository.ownsLocalNode(id)) == true
+        guard revision == loadRevision, !Task.isCancelled else { return }
+        if owns {
             async let details: Void = loadDetails()
             async let children: Void = loadChildren()
             _ = await (details, children)
         } else {
             await loadDetails()
-            guard details != nil, !Task.isCancelled else { return }
+            guard revision == loadRevision, details != nil, !Task.isCancelled else { return }
             await loadChildren()
         }
     }
 
     func loadDetails() async {
+        detailTask?.cancel()
+        let next = Task { await performLoadDetails() }
+        detailTask = next
+        await withTaskCancellationHandler(operation: { await next.value }, onCancel: { next.cancel() })
+    }
+
+    private func performLoadDetails() async {
+        guard !Task.isCancelled else { return }
         let request = UUID()
         detailsRequest = request
         detailsError = nil
@@ -419,16 +594,22 @@ private final class NodeDetailModel: ObservableObject {
         } catch {
             guard !Task.isCancelled, request == detailsRequest else { return }
             if isAccessFailure(error) { revokeDisplay(); return }
-            if let refreshedCache = try? await repository.localDetails(for: id) {
-                details = refreshedCache
-            } else {
-                details = nil
-            }
+            let refreshedCache = try? await repository.localDetails(for: id)
+            guard !Task.isCancelled, request == detailsRequest else { return }
+            details = refreshedCache
             detailsError = CubbiLocalization.text("Não foi possível atualizar este item.")
         }
     }
 
     func loadChildren() async {
+        childTask?.cancel()
+        let next = Task { await performLoadChildren() }
+        childTask = next
+        await withTaskCancellationHandler(operation: { await next.value }, onCancel: { next.cancel() })
+    }
+
+    private func performLoadChildren() async {
+        guard !Task.isCancelled else { return }
         let request = UUID()
         childrenRequest = request
         childrenError = nil
@@ -450,7 +631,9 @@ private final class NodeDetailModel: ObservableObject {
         } catch {
             guard !Task.isCancelled, request == childrenRequest else { return }
             if isAccessFailure(error) { revokeDisplay(); return }
-            children = try? await repository.localChildren(of: id)
+            let fallback = try? await repository.localChildren(of: id)
+            guard !Task.isCancelled, request == childrenRequest else { return }
+            children = fallback
             childrenError = CubbiLocalization.text("Não foi possível atualizar os itens guardados.")
         }
     }
@@ -462,6 +645,10 @@ private final class NodeDetailModel: ObservableObject {
     }
 
     private func revokeDisplay() {
+        loadTask?.cancel()
+        detailTask?.cancel()
+        childTask?.cancel()
+        loadRevision = UUID()
         detailsRequest = UUID()
         childrenRequest = UUID()
         details = nil

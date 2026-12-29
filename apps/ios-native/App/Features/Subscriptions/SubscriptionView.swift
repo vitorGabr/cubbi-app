@@ -10,6 +10,7 @@ final class SubscriptionViewModel: ObservableObject {
     @Published private(set) var error: String?
     @Published private(set) var storeError: String?
     @Published private(set) var needsSync = false
+    @Published private(set) var purchaseVerified = false
     @Published var selectedID: String?
 
     private let api: APIClient
@@ -27,8 +28,8 @@ final class SubscriptionViewModel: ObservableObject {
 
     var access: CubbiPlanAccess { .resolve(hasActiveEntitlement: store?.entitlement != nil, server: subscription) }
     var selectedPlan: CubbiStorePlan? { store?.plans.first(where: { $0.id == selectedID }) }
-    var canPurchase: Bool { selectedPlan != nil && !access.isPremium && !busy && !needsSync }
-    var canRestore: Bool { RevenueCatSession.hasAPIKey && !busy && !needsSync }
+    var canPurchase: Bool { purchaseVerified && subscription?.plan == .free && selectedPlan != nil && !access.isPremium && !loading && !busy && !needsSync }
+    var canRestore: Bool { RevenueCatSession.hasAPIKey && !busy && !loading }
 
     func load() async {
         guard !loading, !busy else { return }
@@ -36,18 +37,7 @@ final class SubscriptionViewModel: ObservableObject {
         defer { loading = false }
         error = nil
         storeError = nil
-        async let backend = service.current()
-        async let native = purchaseService.snapshot(api: api, accountID: accountID, expectedGeneration: generation)
-        do { let result = try await backend; try await ensureCurrent(); subscription = result }
-        catch { if !Task.isCancelled { error = "Não foi possível carregar seu plano. Tente novamente." } }
-        do {
-            let result = try await native
-            try await ensureCurrent()
-            apply(result)
-            if result.entitlement != nil && subscription?.plan != .pro { needsSync = true }
-        } catch {
-            if !Task.isCancelled { storeError = "As opções da App Store estão indisponíveis no momento." }
-        }
+        await refreshPurchaseState()
         await clearIfInvalid()
     }
 
@@ -57,15 +47,19 @@ final class SubscriptionViewModel: ObservableObject {
         defer { busy = false }
         error = nil
         do {
-            guard try await purchaseService.purchase(packageID: id, api: api, accountID: accountID, expectedGeneration: generation) else { return }
+            guard try await purchaseService.purchase(packageID: id, api: api, accountID: accountID, expectedGeneration: generation) else {
+                await refreshPurchaseState()
+                return
+            }
             try await ensureCurrent()
             needsSync = true
             CubbiHaptics.success()
             await settleStoreChange()
         } catch {
-            needsSync = true
-            if !Task.isCancelled { error = "Não foi possível concluir a operação. Confira sua assinatura na App Store e sincronize antes de tentar novamente." }
-            await inspectStoreAfterFailure()
+            await refreshPurchaseState()
+            if !Task.isCancelled {
+                self.error = needsSync ? reconciliationMessage : "Não foi possível concluir a operação. Confira as informações da assinatura e tente novamente."
+            }
         }
         await clearIfInvalid()
     }
@@ -81,41 +75,90 @@ final class SubscriptionViewModel: ObservableObject {
             needsSync = true
             await settleStoreChange()
         } catch {
-            if !Task.isCancelled { error = "Não foi possível restaurar as compras. Tente novamente." }
-            await inspectStoreAfterFailure()
+            await refreshPurchaseState()
+            if !Task.isCancelled {
+                self.error = needsSync ? reconciliationMessage : "Não foi possível restaurar as compras. Tente novamente."
+            }
         }
         await clearIfInvalid()
     }
 
     func retrySync() async {
-        guard needsSync, !busy else { return }
+        guard needsSync, !busy, !loading else { return }
         busy = true
         defer { busy = false }
         await settleStoreChange()
         await clearIfInvalid()
     }
 
+    private var reconciliationMessage: String {
+        CubbiLocalization.text("Existe uma operação de assinatura ainda não confirmada. Não repita a compra. Confira a App Store, restaure ou sincronize o plano. Se continuar pendente, entre em contato com o suporte.")
+    }
+
     private func settleStoreChange() async {
         error = nil
         do {
-            subscription = try await service.sync()
+            let result = try await purchaseService.reconcile(api: api, accountID: accountID, expectedGeneration: generation)
             try await ensureCurrent()
-            needsSync = false
+            subscription = result.subscription
+            needsSync = result.stillPending
         } catch {
             needsSync = true
-            if !Task.isCancelled { error = "Sua compra na App Store não precisa ser repetida. Sincronize o plano para atualizar o Cubbi." }
+            if !Task.isCancelled { self.error = reconciliationMessage }
         }
-        await inspectStoreAfterFailure()
-        if store?.entitlement != nil && subscription?.plan != .pro { needsSync = true }
+        await refreshPurchaseState()
+        if needsSync && !Task.isCancelled { self.error = reconciliationMessage }
     }
 
-    private func inspectStoreAfterFailure() async {
+    private func refreshPurchaseState() async {
+        purchaseVerified = false
+        let markerWasReadable = await refreshPendingMarker()
+        async let backend = service.current()
+        async let native = purchaseService.snapshot(api: api, accountID: accountID, expectedGeneration: generation)
+        var backendRead = false
+        var nativeRead = false
+        var observed = true
         do {
-            let value = try await purchaseService.snapshot(api: api, accountID: accountID, expectedGeneration: generation)
+            let result = try await backend
             try await ensureCurrent()
-            apply(value)
-            if value.entitlement != nil && subscription?.plan != .pro { needsSync = true }
-        } catch { }
+            subscription = result
+            backendRead = true
+        } catch {
+            if !Task.isCancelled { self.error = "Não foi possível carregar seu plano. Tente novamente." }
+        }
+        do {
+            let result = try await native
+            try await ensureCurrent()
+            apply(result)
+            storeError = nil
+            nativeRead = true
+            if result.entitlement != nil && (!backendRead || subscription?.plan != .pro) {
+                do {
+                    try await purchaseService.observeEntitlementReconciliation(api: api, accountID: accountID, expectedGeneration: generation)
+                } catch {
+                    observed = false
+                }
+            }
+        } catch {
+            if !Task.isCancelled { storeError = "As opções da App Store estão indisponíveis no momento." }
+        }
+        let markerStillReadable = await refreshPendingMarker()
+        if !observed { needsSync = true }
+        purchaseVerified = markerWasReadable && markerStillReadable && observed && backendRead && nativeRead
+    }
+
+    @discardableResult
+    private func refreshPendingMarker() async -> Bool {
+        do {
+            let pending = try await purchaseService.reconciliationNeeded(api: api, accountID: accountID, expectedGeneration: generation)
+            try await ensureCurrent()
+            needsSync = pending
+            return true
+        } catch {
+            needsSync = true
+            purchaseVerified = false
+            return false
+        }
     }
 
     private func apply(_ value: CubbiStoreSnapshot) {
@@ -129,7 +172,7 @@ final class SubscriptionViewModel: ObservableObject {
     }
 
     private func clearIfInvalid() async {
-        if (try? await api.validateSession(accountID: accountID, generation: generation)) == nil { subscription = nil; store = nil; selectedID = nil; needsSync = false }
+        if (try? await api.validateSession(accountID: accountID, generation: generation)) == nil { subscription = nil; store = nil; selectedID = nil; needsSync = false; purchaseVerified = false }
     }
 }
 
@@ -152,6 +195,7 @@ struct SubscriptionView: View {
                 if let error = model.error { Text(error).foregroundStyle(CubbiColors.destructive).font(.footnote) }
                 if let error = model.storeError, !model.access.isPremium { Text(error).foregroundStyle(CubbiColors.secondaryForeground).font(.footnote) }
                 if model.needsSync {
+                    Text("Uma assinatura pode estar pendente. Não faça outra compra antes de confirmar.").font(.footnote).foregroundStyle(CubbiColors.secondaryForeground)
                     CubbiPrimaryButton(title: "Sincronizar assinatura", isLoading: model.busy) { Task { await model.retrySync() } }
                 }
                 Button("Restaurar compra") { Task { await model.restore() } }.buttonStyle(.bordered).frame(maxWidth: .infinity).disabled(!model.canRestore)

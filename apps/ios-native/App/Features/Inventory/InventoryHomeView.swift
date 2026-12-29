@@ -20,9 +20,11 @@ struct InventoryHomeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @EnvironmentObject private var session: NativeSessionFeatures
     @State private var extrasRevision = 0
+    @State private var extrasSuspended = false
     @StateObject private var model: InventoryHomeModel
     @State private var path: [InventoryRoute] = []
     @State private var showEnvironmentEditor = false
+    @State private var createdEnvironmentID: String?
     @State private var showItemEditor = false
     @State private var editingNode: Node?
     @State private var deletingNode: Node?
@@ -52,11 +54,13 @@ struct InventoryHomeView: View {
                         searchLink
                         assistantLink
                         environmentsSection
-                        InventoryInsightsSummaryView(service: session.extras, onOpen: { path.append(.insights) })
-                            .id("insights-\(extrasRevision)")
-                        if model.recent?.isEmpty == false {
-                            UpcomingRemindersView(service: session.extras, onOpenNode: { path.append(.node($0)) })
-                                .id("reminders-\(extrasRevision)")
+                        if !extrasSuspended && !session.revocationInProgress {
+                            InventoryInsightsSummaryView(service: session.extras, onOpen: { path.append(.insights) })
+                                .id("insights-\(extrasRevision)")
+                            if model.recent?.isEmpty == false {
+                                UpcomingRemindersView(service: session.extras, onOpenNode: { path.append(.node($0)) })
+                                    .id("reminders-\(extrasRevision)")
+                            }
                         }
                         recentSection
                     }
@@ -119,8 +123,24 @@ struct InventoryHomeView: View {
                 if value.isEmpty { Task { await reload() } }
             }
             .onChange(of: refreshRevision) { _ in Task { await reload() } }
-            .sheet(isPresented: $showEnvironmentEditor, onDismiss: refreshAfterEdit) {
-                NodeEditorView(repository: repository, kind: .environment)
+            .onChange(of: session.revocationEpoch) { _ in
+                editingNode = nil
+                deletingNode = nil
+                createdEnvironmentID = nil
+                showEnvironmentEditor = false
+                showItemEditor = false
+                extrasSuspended = true
+                model.invalidateVisibleData()
+                guard !session.revocationInProgress else { return }
+                Task { await model.reloadLocalAfterRevocation() }
+            }
+            .sheet(isPresented: $showEnvironmentEditor, onDismiss: {
+                let created = createdEnvironmentID
+                createdEnvironmentID = nil
+                if let created, !session.revocationInProgress { path.append(.node(created)) }
+                refreshAfterEdit()
+            }) {
+                NodeEditorView(repository: repository, kind: .environment, onEnvironmentCreated: { createdEnvironmentID = $0.id })
             }
             .fullScreenCover(isPresented: $showItemEditor, onDismiss: refreshAfterEdit) {
                 NodeEditorView(repository: repository, kind: .item)
@@ -336,6 +356,8 @@ struct InventoryHomeView: View {
     }
 
     private func reload() async {
+        guard !session.revocationInProgress else { return }
+        extrasSuspended = false
         extrasRevision &+= 1
         await model.load()
         session.requestInventorySync()
@@ -401,7 +423,9 @@ private final class InventoryHomeModel: ObservableObject {
         } catch {
             guard rootRequest == request, !Task.isCancelled else { return }
             if isAccessFailure(error) { revokeDisplay(); return }
-            roots = try? await repository.localRoots()
+            let fallback = try? await repository.localRoots()
+            guard rootRequest == request, !Task.isCancelled else { return }
+            roots = fallback
             rootsError = CubbiLocalization.text("Não foi possível atualizar os ambientes.")
         }
     }
@@ -424,7 +448,9 @@ private final class InventoryHomeModel: ObservableObject {
         } catch {
             guard recentRequest == request, !Task.isCancelled else { return }
             if isAccessFailure(error) { revokeDisplay(); return }
-            recent = try? await repository.localRecent(limit: 100).filter { $0.parentId != nil }
+            let fallback = try? await repository.localRecent(limit: 100).filter { $0.parentId != nil }
+            guard recentRequest == request, !Task.isCancelled else { return }
+            recent = fallback
             recentError = CubbiLocalization.text("Não foi possível atualizar os itens recentes.")
         }
     }
@@ -433,6 +459,25 @@ private final class InventoryHomeModel: ObservableObject {
         if let api = error as? APIError, [401, 403, 404].contains(api.statusCode) { return true }
         if let repository = error as? NodeRepositoryError, [.closed, .accountChanged, .accessDenied].contains(repository) { return true }
         return false
+    }
+
+    func invalidateVisibleData() {
+        revokeDisplay()
+    }
+
+    func reloadLocalAfterRevocation() async {
+        let rootTicket = UUID()
+        let recentTicket = UUID()
+        rootRequest = rootTicket
+        recentRequest = recentTicket
+        async let authorizedRoots = try? repository.localRoots()
+        async let authorizedRecent = try? repository.localRecent(limit: 100)
+        let (rootRows, recentRows) = await (authorizedRoots, authorizedRecent)
+        guard !Task.isCancelled, rootRequest == rootTicket, recentRequest == recentTicket else { return }
+        roots = rootRows
+        recent = recentRows?.filter { $0.parentId != nil }
+        if rootRows != nil { rootsError = nil }
+        if recentRows != nil { recentError = nil }
     }
 
     private func revokeDisplay() {

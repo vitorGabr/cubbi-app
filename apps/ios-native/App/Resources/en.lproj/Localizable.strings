@@ -768,3 +768,10 @@
 "Mover para %@" = "Move to %@";
 "Te convidei para %@ no cubbi. Entre por aqui: %@" = "I invited you to %@ on cubbi. Join here: %@";
 "WhatsApp" = "WhatsApp";
+"Abrir" = "Open";
+"O item foi movido, mas não foi possível confirmar as outras alterações. Confira o item antes de continuar." = "The item was moved, but the other changes could not be confirmed. Check the item before continuing.";
+"Fim de semana" = "Weekend";
+"Mover foto para a esquerda" = "Move photo left";
+"Mover foto para a direita" = "Move photo right";
+"Uma assinatura pode estar pendente. Não faça outra compra antes de confirmar." = "A subscription may be pending. Do not make another purchase before confirming it.";
+"Existe uma operação de assinatura ainda não confirmada. Não repita a compra. Confira a App Store, restaure ou sincronize o plano. Se continuar pendente, entre em contato com o suporte." = "A subscription operation is still unconfirmed. Do not repeat the purchase. Check the App Store, restore or sync your plan. If it remains pending, contact support.";

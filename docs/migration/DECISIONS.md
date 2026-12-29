@@ -30,3 +30,10 @@ Manifesto nativo de APIs de motivo obrigatório inclui UserDefaults por preferê
 
 - O código contém um broker compatível com o fluxo usado pelo SDK Expo existente e registro APNs nativo, porém desabilitado por padrão. Exige validar assinatura/ambiente/projeto, a entrega física real e remoção do token anterior, sem raw APNs no backend. O serviço externo não foi chamado nesta migração.
 - A sessão Expo legada não contém origem verificável no cookie armazenado. A importação nativa é opt-in controlada, desabilitada até provar origem anterior e assinatura/TeamID, exige confirmação online do mesmo usuário/sessão antes de expor dados; caso contrário, reautenticação. Jamais restaurar sessão antiga após logout; não apagar credenciais legadas na tentativa.
+
+### Revisão quatro: segurança antes de otimização
+
+- Preferir negar mutação ou esconder temporariamente uma tela à possibilidade de mostrar dados após revogação ou operar fora do escopo. Provas de autorização e tickets não podem ser removidos para melhorar benchmark.
+- Imagens efêmeras devem respeitar o menor deadline explícito/assinado, falhar fechadas com validade inválida e limpar preview no background/deadline. Temporários de mídia isolados por processo, protegidos completamente e expurgados no startup sem apagar arquivos da execução atual.
+- O CI Intel compilou, mas não conseguiu inicializar XCTest em um caso. Tentar runner standard ARM com boot explícito e limites; não alterar status da suíte para sucesso sem execução dos testes. Acompanhamento GitHub Actions somente repositório público sem custos.
+- Paginação não inventada: atividade suporta limite máximo 50, recentes limite máximo 100; prefixos de atividade são reobtidos com revalidação. A busca local utiliza paginação própria.
