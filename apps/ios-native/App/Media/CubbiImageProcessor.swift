@@ -14,14 +14,14 @@ enum CubbiMediaError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidImage: NSLocalizedString("media.invalidImage", tableName: "DesignSystem", value: "Não foi possível abrir a imagem.", comment: "")
-        case .imageTooLarge: NSLocalizedString("media.imageTooLarge", tableName: "DesignSystem", value: "A imagem ultrapassa o limite de tamanho.", comment: "")
-        case .invalidRemoteResponse: NSLocalizedString("media.invalidRemoteResponse", tableName: "DesignSystem", value: "Não foi possível carregar a imagem.", comment: "")
-        case .cameraUnavailable: NSLocalizedString("media.cameraUnavailable", tableName: "DesignSystem", value: "A câmera não está disponível.", comment: "")
-        case .cameraPermissionDenied: NSLocalizedString("media.cameraPermissionDenied", tableName: "DesignSystem", value: "Permita o acesso à câmera nos Ajustes.", comment: "")
-        case .cameraNotReady: NSLocalizedString("media.cameraNotReady", tableName: "DesignSystem", value: "A câmera ainda não está pronta.", comment: "")
-        case .captureInProgress: NSLocalizedString("media.captureInProgress", tableName: "DesignSystem", value: "Aguarde a captura atual.", comment: "")
-        case .photoUnavailable: NSLocalizedString("media.photoUnavailable", tableName: "DesignSystem", value: "Não foi possível obter a foto.", comment: "")
+        case .invalidImage: CubbiLocalization.table("media.invalidImage", table: "DesignSystem", fallback: "Não foi possível abrir a imagem.")
+        case .imageTooLarge: CubbiLocalization.table("media.imageTooLarge", table: "DesignSystem", fallback: "A imagem ultrapassa o limite de tamanho.")
+        case .invalidRemoteResponse: CubbiLocalization.table("media.invalidRemoteResponse", table: "DesignSystem", fallback: "Não foi possível carregar a imagem.")
+        case .cameraUnavailable: CubbiLocalization.table("media.cameraUnavailable", table: "DesignSystem", fallback: "A câmera não está disponível.")
+        case .cameraPermissionDenied: CubbiLocalization.table("media.cameraPermissionDenied", table: "DesignSystem", fallback: "Permita o acesso à câmera nos Ajustes.")
+        case .cameraNotReady: CubbiLocalization.table("media.cameraNotReady", table: "DesignSystem", fallback: "A câmera ainda não está pronta.")
+        case .captureInProgress: CubbiLocalization.table("media.captureInProgress", table: "DesignSystem", fallback: "Aguarde a captura atual.")
+        case .photoUnavailable: CubbiLocalization.table("media.photoUnavailable", table: "DesignSystem", fallback: "Não foi possível obter a foto.")
         }
     }
 }

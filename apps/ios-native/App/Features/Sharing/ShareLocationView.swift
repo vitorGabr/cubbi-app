@@ -21,12 +21,12 @@ struct ShareLocationView: View {
     private var place: String { details.path.dropLast().map(\.title).joined(separator: " · ") }
     private var message: String {
         var result = place.isEmpty
-            ? String(localized: "Encontrei \(details.node.title)!")
-            : String(localized: "\(details.node.title) está em \(place).")
+            ? CubbiLocalization.text("Encontrei \(details.node.title)!")
+            : CubbiLocalization.text("\(details.node.title) está em \(place).")
         if includePhoto, let first = details.images.first, let url = URL(string: first.url), url.scheme == "https" {
-            result += "\n" + String(localized: "Foto: \(url.absoluteString)")
+            result += "\n" + CubbiLocalization.text("Foto: \(url.absoluteString)")
         }
-        return result + "\n" + String(localized: "Enviado pelo Cubbi")
+        return result + "\n" + CubbiLocalization.text("Enviado pelo Cubbi")
     }
 
     var body: some View {

@@ -326,18 +326,18 @@ struct InvitePreviewView: View {
 
 func inviteStateTitle(_ state: ShareInviteState) -> String {
     switch state {
-    case .pending: return String(localized: "Pendente")
-    case .accepted: return String(localized: "Aceito")
-    case .declined: return String(localized: "Recusado")
-    case .revoked: return String(localized: "Revogado")
-    case .expired: return String(localized: "Expirado")
+    case .pending: return CubbiLocalization.text("Pendente")
+    case .accepted: return CubbiLocalization.text("Aceito")
+    case .declined: return CubbiLocalization.text("Recusado")
+    case .revoked: return CubbiLocalization.text("Revogado")
+    case .expired: return CubbiLocalization.text("Expirado")
     }
 }
 
 func shareRoleTitle(_ role: ShareViewerRole) -> String {
     switch role {
-    case .owner: return String(localized: "Proprietário")
-    case .editor: return String(localized: "Editor")
-    case .viewer: return String(localized: "Visualizador")
+    case .owner: return CubbiLocalization.text("Proprietário")
+    case .editor: return CubbiLocalization.text("Editor")
+    case .viewer: return CubbiLocalization.text("Visualizador")
     }
 }
