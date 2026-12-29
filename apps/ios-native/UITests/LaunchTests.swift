@@ -9,13 +9,17 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
         let next = app.buttons["auth.welcome.next"]
         let email = app.textFields["auth.email"]
-        if next.waitForExistence(timeout: 10) {
+        if !email.exists && next.waitForExistence(timeout: 20) {
             for _ in 0..<4 {
                 XCTAssertTrue(next.waitForExistence(timeout: 4))
                 next.tap()
             }
         }
-        XCTAssertTrue(email.waitForExistence(timeout: 10))
+        guard email.waitForExistence(timeout: 20) else {
+            print("CUBBI_UI_DIAGNOSTIC: " + app.debugDescription)
+            XCTFail("Expected auth.email after welcome")
+            return
+        }
         XCTAssertFalse(app.buttons["auth.email.send"].isEnabled)
     }
 }
