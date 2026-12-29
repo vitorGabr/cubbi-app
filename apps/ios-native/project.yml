@@ -1,0 +1,64 @@
+name: Cubbi
+options:
+  minimumXcodeGenVersion: 2.49.1
+  deploymentTarget:
+    iOS: '16.4'
+  createIntermediateGroups: true
+packages:
+  CubbiCore:
+    path: CubbiCore
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: '16.4'
+    CURRENT_PROJECT_VERSION: '1'
+    MARKETING_VERSION: 2.0.6
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CUBBI_API_URL: 'https://api.cubbi.site'
+configs:
+  Debug: debug
+  Release: release
+targets:
+  Cubbi:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - Resources/asset-manifest.json
+    dependencies:
+      - package: CubbiCore
+    configFiles:
+      Debug: Config/Debug.xcconfig
+      Release: Config/Release.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ondeta
+        INFOPLIST_FILE: Config/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Config/Cubbi.entitlements
+        TARGETED_DEVICE_FAMILY: '1'
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MACCATALYST: NO
+  CubbiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Cubbi
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.ondeta.native-uitests
+schemes:
+  Cubbi:
+    build:
+      targets:
+        Cubbi: all
+        CubbiUITests: [test]
+    test:
+      targets:
+        - CubbiUITests
+      gatherCoverageData: true
