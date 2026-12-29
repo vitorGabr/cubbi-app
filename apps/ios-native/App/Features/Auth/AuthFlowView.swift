@@ -1,5 +1,6 @@
 import AuthenticationServices
 import SwiftUI
+import UIKit
 
 struct AuthFlowView: View {
     @ObservedObject var model: AuthViewModel
@@ -40,6 +41,8 @@ private struct WelcomeFlowView: View {
 
     let finish: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AccessibilityFocusState(for: .voiceOver) private var titleFocused: Bool
     @State private var index = 0
 
     private let slides = [
@@ -72,23 +75,24 @@ private struct WelcomeFlowView: View {
             }
             ProgressView(value: Double(index + 1), total: Double(slides.count))
                 .tint(CubbiColors.primary)
-                .accessibilityLabel("Progresso")
+                .accessibilityHidden(true)
             ScrollView {
                 VStack(spacing: 25) {
                     WelcomeIllustration(kind: slides[index].illustration)
                         .transition(reduceMotion ? .identity : .opacity)
                         .accessibilityHidden(true)
                     Text(CubbiLocalization.text(slides[index].title))
-                        .font(.largeTitle.weight(.heavy))
+                        .font(CubbiTypography.display)
                         .foregroundStyle(CubbiColors.foreground)
                         .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($titleFocused)
                     Text(CubbiLocalization.text(slides[index].description))
-                        .font(.body)
+                        .font(CubbiTypography.body)
                         .foregroundStyle(CubbiColors.secondaryForeground)
                 }
                 .id(index)
                 .multilineTextAlignment(.center)
-                .padding(.top, 36)
+                .padding(.top, dynamicTypeSize.isAccessibilitySize ? 8 : 36)
                 .frame(maxWidth: .infinity)
             }
             CubbiPrimaryButton(
@@ -105,6 +109,10 @@ private struct WelcomeFlowView: View {
         }
         .padding(20)
         .accessibilityIdentifier("auth.welcome")
+        .task(id: index) {
+            await Task.yield()
+            titleFocused = true
+        }
     }
 
     private func changeIndex(_ next: Int) {
@@ -121,18 +129,36 @@ private struct WelcomeFlowView: View {
 private struct WelcomeIllustration: View {
     enum Kind { case places, photo, rooms, search }
     let kind: Kind
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Group {
-            switch kind {
+            if dynamicTypeSize.isAccessibilitySize {
+                compactIllustration
+            } else {
+                switch kind {
             case .places: places
             case .photo: photo
             case .rooms: rooms
             case .search: search
+                }
             }
         }
         .frame(maxWidth: 380)
         .frame(maxWidth: .infinity)
+    }
+
+    private var compactIllustration: some View {
+        let image: (asset: String, fallback: String)
+        switch kind {
+        case .places: image = ("bibi-oi", "sparkles")
+        case .photo: image = ("onboarding-gaveta", "camera")
+        case .rooms: image = ("onboarding-quarto", "bed.double")
+        case .search: image = ("bibi-achou", "magnifyingglass")
+        }
+        return CubbiAssetImage(name: image.asset, fallbackSystemImage: image.fallback)
+            .frame(maxWidth: 180)
+            .frame(height: 132)
     }
 
     private var places: some View {
@@ -270,42 +296,49 @@ private struct WelcomeAssetPhoto: View {
 private struct SignInView: View {
     @ObservedObject var model: AuthViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var email = ""
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                CubbiAssetImage(name: "brand-mark", fallbackSystemImage: "shippingbox")
-                    .frame(width: 64, height: 64)
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                CubbiBrandMark(size: 64)
                     .accessibilityLabel("Cubbi")
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Tudo tem um lugar.")
-                        .font(.largeTitle.weight(.heavy))
+                        .font(CubbiTypography.display)
                         .accessibilityAddTraits(.isHeader)
                     Text("Guarde onde ficam suas coisas e encontre em segundos.")
-                        .font(.body)
+                        .font(CubbiTypography.body)
                         .foregroundStyle(CubbiColors.secondaryForeground)
                 }
-                .padding(.bottom, 22)
+                Spacer(minLength: 26)
 
                 Button {
                     Task { await model.signInWithGoogle() }
                 } label: {
                     HStack {
-                        Image(systemName: "globe")
+                        CubbiGoogleMark()
                         Text("Continuar com Google")
                     }
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .font(CubbiTypography.bodyStrong)
+                    .foregroundStyle(CubbiColors.foreground)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(CubbiColors.card, in: RoundedRectangle(cornerRadius: 13))
+                    .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(CubbiColors.border) }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(CubbiCardPressStyle())
                 .disabled(model.pending)
 
                 SignInWithAppleButton(.continue, onRequest: model.prepareApple) { result in
                     Task { await model.finishApple(result) }
                 }
                 .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                .frame(height: 48)
+                .frame(height: dynamicTypeSize.isAccessibilitySize ? 60 : 52)
                 .disabled(model.pending)
 
                 HStack {
@@ -322,6 +355,7 @@ private struct SignInView: View {
                     .submitLabel(.go)
                     .padding(14)
                     .background(CubbiColors.inset, in: RoundedRectangle(cornerRadius: 14))
+                    .accessibilityLabel("Seu e-mail")
                     .accessibilityIdentifier("auth.email")
                     .onSubmit(send)
                     .disabled(model.pending)
@@ -332,19 +366,22 @@ private struct SignInView: View {
                     .disabled(model.pending || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("auth.email.send")
 
-                HStack(spacing: 12) {
-                    if let privacy = URL(string: "https://cubbi.site/politica-de-privacidade") { Link("Privacidade", destination: privacy) }
-                    if let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") { Link("Termos", destination: terms) }
+                let legalLayout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+                legalLayout {
+                    if let privacy = URL(string: "https://cubbi.site/politica-de-privacidade") { Link("Privacidade", destination: privacy).frame(minHeight: 44) }
+                    if let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") { Link("Termos", destination: terms).frame(minHeight: 44) }
                 }
                 .font(.caption)
                 .foregroundStyle(CubbiColors.secondaryForeground)
                 .frame(maxWidth: .infinity)
             }
             .padding(20)
-            .frame(maxWidth: 500)
-            .frame(maxWidth: .infinity)
+                .frame(maxWidth: 500)
+                .frame(minHeight: max(0, geometry.size.height))
+                .frame(maxWidth: .infinity)
+            }
+            .scrollDismissesKeyboard(.interactively)
         }
-        .scrollDismissesKeyboard(.interactively)
     }
 
     private func send() {
@@ -370,10 +407,10 @@ private struct VerifyEmailView: View {
                 .accessibilityLabel("Voltar")
                 .disabled(model.pending)
                 Text("Verifique seu e-mail")
-                    .font(.largeTitle.weight(.heavy))
+                    .font(CubbiTypography.display)
                     .accessibilityAddTraits(.isHeader)
                 Text("Enviamos um link para \(model.email). Toque nele para entrar direto no app.")
-                    .font(.body)
+                    .font(CubbiTypography.body)
                     .foregroundStyle(CubbiColors.secondaryForeground)
                 Button {
                     if let url = URL(string: "message://") { openURL(url) }
@@ -386,7 +423,7 @@ private struct VerifyEmailView: View {
                 Text("Confira também a caixa de spam.")
                     .font(.footnote)
                     .foregroundStyle(CubbiColors.secondaryForeground)
-                Text("Ou digite o código do e-mail").font(.headline)
+                Text("Ou digite o código do e-mail").font(CubbiTypography.subheading)
                 TextField("Código de 6 dígitos", text: $code)
                     .font(.title2.monospacedDigit())
                     .keyboardType(.numberPad)
@@ -396,6 +433,7 @@ private struct VerifyEmailView: View {
                     .background(CubbiColors.inset, in: RoundedRectangle(cornerRadius: 14))
                     .focused($focused)
                     .disabled(model.pending)
+                    .accessibilityLabel("Código de 6 dígitos")
                     .accessibilityIdentifier("auth.otp")
                     .onChange(of: code) { value in
                         let filtered = String(value.filter { $0.isASCII && $0.isNumber }.prefix(6))
@@ -452,7 +490,7 @@ private struct ProfileNameView: View {
                     .font(.headline)
                     .foregroundStyle(CubbiColors.primary)
                 Text("Como podemos te chamar?")
-                    .font(.largeTitle.weight(.heavy))
+                    .font(CubbiTypography.display)
                     .accessibilityAddTraits(.isHeader)
                 Text("Você pode mudar isso depois no perfil.")
                     .foregroundStyle(CubbiColors.secondaryForeground)
@@ -492,5 +530,10 @@ private struct AuthInlineError: View {
             .font(.footnote)
             .foregroundStyle(CubbiColors.destructive)
             .accessibilityIdentifier("auth.error")
+            .task(id: message) {
+                if UIAccessibility.isVoiceOverRunning {
+                    UIAccessibility.post(notification: .announcement, argument: message)
+                }
+            }
     }
 }

@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-private enum CubbiSignedImageLoader {
+enum CubbiSignedImageLoader {
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpShouldSetCookies = false
@@ -13,6 +13,10 @@ private enum CubbiSignedImageLoader {
         configuration.timeoutIntervalForRequest = 30
         return URLSession(configuration: configuration)
     }()
+
+    enum Failure: Error, Sendable {
+        case accessRejected
+    }
 
     static func load(
         url: URL,
@@ -27,9 +31,9 @@ private enum CubbiSignedImageLoader {
         let (file, response) = try await session.download(for: request, delegate: RejectSignedImageRedirects())
         defer { CubbiMediaFiles.remove(file) }
 
-        guard let http = response as? HTTPURLResponse,
-              (200..<300).contains(http.statusCode),
-              http.url?.scheme?.lowercased() == "https" else {
+        guard let http = response as? HTTPURLResponse else { throw CubbiMediaError.invalidRemoteResponse }
+        if [401, 403, 404].contains(http.statusCode) { throw Failure.accessRejected }
+        guard (200..<300).contains(http.statusCode), http.url?.scheme?.lowercased() == "https" else {
             throw CubbiMediaError.invalidRemoteResponse
         }
 
@@ -58,31 +62,51 @@ struct CubbiRemoteImage: View {
     let url: URL?
     var contentMode: ContentMode = .fill
     var maxPixelSize = 512
-    var privateCache: CubbiPrivateImageCache?
-    var verifiedOwnImageKey: CubbiPrivateImageKey?
 
-    @State private var image: CubbiDecodedImage?
+    @State private var display: Display?
 
-    init(
-        url: URL?,
-        contentMode: ContentMode = .fill,
-        maxPixelSize: Int = 512,
-        privateCache: CubbiPrivateImageCache? = nil,
-        verifiedOwnImageKey: CubbiPrivateImageKey? = nil
-    ) {
+    init(url: URL?, contentMode: ContentMode = .fill, maxPixelSize: Int = 512) {
         self.url = url
         self.contentMode = contentMode
         self.maxPixelSize = maxPixelSize
-        self.privateCache = privateCache
-        self.verifiedOwnImageKey = verifiedOwnImageKey
     }
 
-    private struct Request: Equatable {
+    private struct Request: Equatable, Sendable {
         let url: URL?
         let maxPixelSize: Int
-        let verifiedOwnImageKey: CubbiPrivateImageKey?
-        let cacheIdentity: UUID?
     }
+
+    private struct Display {
+        let request: Request
+        let image: CubbiDecodedImage
+    }
+
+    private var requested: Request { Request(url: url, maxPixelSize: maxPixelSize) }
+
+    var body: some View {
+        let request = requested
+        CubbiDecodedImageSurface(
+            image: display?.request == request ? display?.image : nil,
+            contentMode: contentMode
+        )
+        .task(id: request) {
+            display = nil
+            guard let url, !Task.isCancelled else { return }
+            do {
+                let decoded = try await CubbiSignedImageLoader.load(url: url, maxPixelSize: maxPixelSize)
+                try Task.checkCancellation()
+                guard request == requested else { return }
+                display = Display(request: request, image: decoded)
+            } catch {
+                return
+            }
+        }
+    }
+}
+
+struct CubbiDecodedImageSurface: View {
+    let image: CubbiDecodedImage?
+    let contentMode: ContentMode
 
     var body: some View {
         GeometryReader { geometry in
@@ -102,41 +126,5 @@ struct CubbiRemoteImage: View {
             }
         }
         .accessibilityHidden(true)
-        .task(id: Request(
-            url: url,
-            maxPixelSize: maxPixelSize,
-            verifiedOwnImageKey: verifiedOwnImageKey,
-            cacheIdentity: privateCache?.identity
-        )) {
-            image = nil
-
-            var lease: CubbiPrivateImageLease?
-            if let privateCache, let verifiedOwnImageKey {
-                guard let activeLease = await privateCache.lease(for: verifiedOwnImageKey) else { return }
-                lease = activeLease
-
-                if let cached = await privateCache.image(for: activeLease),
-                   !Task.isCancelled,
-                   await privateCache.isCurrent(activeLease) {
-                    image = cached
-                    return
-                }
-            }
-
-            guard let url, !Task.isCancelled else { return }
-            do {
-                let decoded = try await CubbiSignedImageLoader.load(url: url, maxPixelSize: maxPixelSize)
-                try Task.checkCancellation()
-                if let privateCache, let lease {
-                    guard await privateCache.isCurrent(lease) else { return }
-                    try? await privateCache.store(decoded, for: lease)
-                    guard await privateCache.isCurrent(lease) else { return }
-                }
-                try Task.checkCancellation()
-                image = decoded
-            } catch {
-                return
-            }
-        }
     }
 }

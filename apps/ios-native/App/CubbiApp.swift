@@ -65,15 +65,16 @@ private struct CubbiRoot: View {
     @State private var pendingVerification: DeepLink?
     @State private var confirmingSignOut = false
     @State private var signOutFailed = false
+    @State private var signingOut = false
 
     init(baseURL: URL, notifications: CubbiNotificationDelegate) {
         let config = APIConfiguration(baseURL: baseURL)
         #if DEBUG
-        let api = UITestHarness.makeAPI(config: config) ?? APIClient(config: config)
+        let api = UITestHarness.makeAPI(config: config) ?? APIClient(config: config, legacyMigration: LegacyExpoMigrationAppConfiguration.verifiedMigration(baseURL: baseURL))
         let defaults = UITestHarness.makePreferences(config: config) ?? .standard
         let invites = UITestHarness.makeInviteStore(config: config) ?? PendingInviteStore()
         #else
-        let api = APIClient(config: config)
+        let api = APIClient(config: config, legacyMigration: LegacyExpoMigrationAppConfiguration.verifiedMigration(baseURL: baseURL))
         let defaults = UserDefaults.standard
         let invites = PendingInviteStore()
         #endif
@@ -93,7 +94,8 @@ private struct CubbiRoot: View {
                                  selectedTab: $selectedTab, pendingInviteCode: pendingInviteCode,
                                  externalNodeID: $externalNodeID,
                                  consumeInvite: consumeInvite,
-                                 signOut: { confirmingSignOut = true },
+                                 signOut: { if !signingOut { confirmingSignOut = true } },
+                                 beforeAccountDelete: { await revokeNotificationsBeforeExit() },
                                  accountDeleted: { Task { await scope.purge() } })
                     .id(userID)
                     .environmentObject(features)
@@ -148,27 +150,36 @@ private struct CubbiRoot: View {
             if !pending { Task { await verifyPendingLink() } }
         }
         .onChange(of: scenePhase) { phase in
-            if phase == .background { CubbiLaunchPerformance.finish(.cancelled) }
+            if phase == .background {
+                CubbiLaunchPerformance.finish(.cancelled)
+                scope.features?.cancelInventorySync()
+            }
             if phase == .active { Task {
                 await preferences.applyAPIContext()
-                if auth.phase == .signedIn { await auth.refreshSession() }
+                if auth.phase == .signedIn {
+                    await auth.refreshSession()
+                    scope.features?.requestInventorySync()
+                    await activateNotifications()
+                }
             } }
         }
+        .onChange(of: preferences.language) { _ in Task { await activateNotifications() } }
         .confirmationDialog("Sair da conta?", isPresented: $confirmingSignOut, titleVisibility: .visible) {
             Button("Sair", role: .destructive) { Task { await signOut() } }
             Button("Cancelar", role: .cancel) {}
         }
-        .alert("Não foi possível sair", isPresented: $signOutFailed) { Button("OK", role: .cancel) {} }
+        .alert("Não foi possível confirmar o encerramento completo", isPresented: $signOutFailed) { Button("OK", role: .cancel) {} }
         .onChange(of: notifications.pendingNodeID) { _ in Task { await routeNotification() } }
         .task(id: auth.phase == .signedIn ? auth.userID : nil) {
             if auth.phase == .signedIn, let userID = auth.userID {
                 await scope.open(userID: userID, api: api)
                 if pendingInviteCode != nil { selectedTab = .sharing }
+                await activateNotifications()
                 await routeNotification()
             } else {
                 externalNodeID = nil
                 selectedTab = .home
-                if auth.phase == .signedOut { notifications.discardPendingNotification() }
+                if auth.phase != .booting { notifications.deactivateWithoutRevocation() }
                 await scope.purge()
             }
         }
@@ -223,16 +234,39 @@ private struct CubbiRoot: View {
         await auth.handleEmailLink(email: email, code: code)
     }
 
+    private func activateNotifications() async {
+        guard auth.phase == .signedIn, !signingOut, let features = scope.features,
+              features.accountID == auth.userID else { return }
+        #if DEBUG
+        if UITestHarness.isEnabled(config: api.config) { return }
+        #endif
+        await notifications.activate(api: api, accountID: features.accountID,
+                                     generation: features.generation, language: preferences.resolvedLanguage)
+    }
+
+    private func revokeNotificationsBeforeExit() async {
+        guard let features = scope.features, features.accountID == auth.userID else { return }
+        do {
+            try await notifications.revokeBeforeSignOut(api: api, accountID: features.accountID,
+                                                        generation: features.generation)
+        } catch {
+            signOutFailed = true
+        }
+    }
+
     private func signOut() async {
-        guard !auth.pending else { return }
+        guard !auth.pending, !signingOut else { return }
+        signingOut = true
+        defer { signingOut = false }
+        await revokeNotificationsBeforeExit()
         await auth.signOut()
         if auth.userID == nil {
             notifications.discardPendingNotification()
             await scope.purge()
             if auth.errorMessage != nil { signOutFailed = true }
-        }
-        else { signOutFailed = true }
+        } else { signOutFailed = true }
     }
+
 }
 
 @MainActor

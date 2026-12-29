@@ -3,6 +3,7 @@ import SwiftUI
 
 struct InventorySearchView: View {
     let repository: NodeRepository
+    @EnvironmentObject private var session: NativeSessionFeatures
     @State private var scopeID: String?
     @State private var query = ""
     @State private var roots: [NodeListItem] = []
@@ -90,6 +91,11 @@ struct InventorySearchView: View {
                         Text("Resultados deste dispositivo")
                             .font(.footnote)
                             .foregroundStyle(CubbiColors.secondaryForeground)
+                        if session.inventoryCoverage?.isSearchPartial != false {
+                            Text("Inventário local ainda parcial.")
+                                .font(.footnote)
+                                .foregroundStyle(CubbiColors.secondaryForeground)
+                        }
                     }
                     if searchPartial && source != "device" {
                         Text("Mostrando somente resultados confirmados da sua conta.")

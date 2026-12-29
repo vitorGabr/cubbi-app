@@ -181,9 +181,21 @@ struct NodeDetailView: View {
             } else {
                 TabView(selection: $selection) {
                     ForEach(Array(details.images.sorted(by: { $0.position < $1.position }).enumerated()), id: \.element.id) { index, image in
-                        CubbiRemoteImage(url: validImageURL(image), contentMode: .fit, maxPixelSize: 1000)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .tag(index)
+                        Group {
+                            if abs(index - selection) <= 1, let url = URL(string: image.url) {
+                                CubbiPrivateInventoryImage(
+                                    reference: .photo(
+                                        nodeID: details.node.id, imageID: image.id, url: url,
+                                        expiresAt: image.urlExpiresAt, createdAt: image.createdAt
+                                    ),
+                                    contentMode: .fit, maxPixelSize: 1000
+                                )
+                            } else {
+                                CubbiDecodedImageSurface(image: nil, contentMode: .fit)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .tag(index)
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: details.images.count > 1 ? .automatic : .never))
@@ -201,11 +213,6 @@ struct NodeDetailView: View {
             }
             .buttonStyle(.bordered)
         }
-    }
-
-    private func validImageURL(_ image: NodeImage) -> URL? {
-        guard let expires = InventoryDates.parse(image.urlExpiresAt), expires > .now else { return nil }
-        return URL(string: image.url)
     }
 
     private func header(_ details: NodeDetails) -> some View {

@@ -25,3 +25,8 @@
 ### Privacidade e release
 
 Manifesto nativo de APIs de motivo obrigatório inclui UserDefaults por preferências exclusivamente do app (CA92.1) e metadados de arquivos em armazenamento privado do app (C617.1), conforme [Apple](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons). A declaração de coleta e o relatório combinado dos SDKs precisam de revisão antes de release; não presumir que a auditoria local prova práticas do backend ou da loja.
+
+### Compatibilidade opcional de push e sessão
+
+- O código contém um broker compatível com o fluxo usado pelo SDK Expo existente e registro APNs nativo, porém desabilitado por padrão. Exige validar assinatura/ambiente/projeto, a entrega física real e remoção do token anterior, sem raw APNs no backend. O serviço externo não foi chamado nesta migração.
+- A sessão Expo legada não contém origem verificável no cookie armazenado. A importação nativa é opt-in controlada, desabilitada até provar origem anterior e assinatura/TeamID, exige confirmação online do mesmo usuário/sessão antes de expor dados; caso contrário, reautenticação. Jamais restaurar sessão antiga após logout; não apagar credenciais legadas na tentativa.

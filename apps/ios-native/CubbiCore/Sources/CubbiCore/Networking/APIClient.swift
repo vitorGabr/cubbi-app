@@ -7,6 +7,7 @@ public actor APIClient {
     public nonisolated let config: APIConfiguration
     private let transport: any HTTPTransport
     private let sessionStore: any SessionStore
+    private let legacyMigration: LegacyExpoSessionMigration?
     private var locale: String
     private var timeZone: String
     private var jar = CookieJar()
@@ -22,11 +23,13 @@ public actor APIClient {
     public init(
         config: APIConfiguration,
         transport: any HTTPTransport = URLSessionTransport(),
-        sessionStore: any SessionStore = KeychainSessionStore()
+        sessionStore: any SessionStore = KeychainSessionStore(),
+        legacyMigration: LegacyExpoSessionMigration? = nil
     ) {
         self.config = config
         self.transport = transport
         self.sessionStore = sessionStore
+        self.legacyMigration = legacyMigration
         locale = config.locale
         timeZone = config.timeZone
     }
@@ -171,11 +174,11 @@ public actor APIClient {
         _ = try clearSession()
     }
 
-    func restoreStoredSession() throws -> AuthSession? {
+    func restoreStoredSession() async throws -> AuthSession? {
         guard !restored else { return currentSession() }
         let stored = try sessionStore.load()
         restored = true
-        guard let stored else { return nil }
+        guard let stored else { return try await restoreLegacySessionIfEligible() }
         let candidate = CookieJar(cookies: stored.cookies)
         let url = try makeURL(path: "/api/auth/get-session")
         guard stored.origin == origin, stored.session.isValid(),
@@ -187,6 +190,45 @@ public actor APIClient {
         installSession(stored.session, using: candidate, tokenURL: url)
         publishSession()
         return activeSession
+    }
+
+    private func restoreLegacySessionIfEligible() async throws -> AuthSession? {
+        guard let legacyMigration, let admission = sessionStore as? any LegacySessionImportAdmission,
+              activeSession == nil else { return nil }
+        let generation = sessionGeneration
+        do {
+            guard let claim = try admission.claimLegacySessionImport(),
+                  let candidate = try legacyMigration.candidate(baseURL: config.baseURL) else { return nil }
+            try ensureGeneration(generation)
+            let url = try makeURL(path: "/api/auth/get-session",
+                                  query: [.init(name: "disableCookieCache", value: "true")])
+            var candidateJar = CookieJar(cookies: candidate.cookies)
+            guard let cookie = candidateJar.header(for: url) else { return nil }
+            let response = try await send(.get, url: url, body: nil, cookie: cookie, timeout: 15,
+                                          authHeaders: ["expo-origin": "ondetaapp://", "x-skip-oauth-proxy": "true"])
+            try ensureGeneration(generation)
+            guard (200..<300).contains(response.statusCode),
+                  let result = try decode(AuthSession?.self, from: response.data), result.isValid(),
+                  result.user.id == candidate.session.user.id,
+                  result.session.id == candidate.session.session.id else { return nil }
+            candidateJar.merge(response.header("Set-Cookie"), url: url)
+            let sessionTokens = candidateJar.cookies.filter {
+                ["__Secure-better-auth.session_token", "__Host-better-auth.session_token", "better-auth.session_token"].contains($0.name)
+                    && $0.matches(path: url.path, secureConnection: true)
+            }
+            guard sessionTokens.count == 1, let validatedCookie = sessionTokens.first,
+                  validatedCookie.name == "__Secure-better-auth.session_token",
+                  LegacyExpoSessionMigration.matchesSignedToken(validatedCookie.value, session: result) else { return nil }
+            let state = StoredAuthState(session: result, cookies: candidateJar.cookies, origin: origin)
+            guard try admission.commitLegacySessionImport(state, claim: claim) else { return nil }
+            sessionGeneration &+= 1
+            installSession(result, using: candidateJar, tokenURL: url)
+            publishSession()
+            return currentSession()
+        } catch {
+            if generation != sessionGeneration { return currentSession() }
+            return nil
+        }
     }
 
     func beginSignIn() throws -> UInt64 {

@@ -15,6 +15,7 @@ struct SettingsActions {
     let insights: () -> Void
     let reminders: () -> Void
     let signOut: () -> Void
+    let beforeAccountDelete: () async -> Void
     let accountDeleted: () -> Void
 }
 
@@ -51,6 +52,7 @@ struct SettingsHomeView: View {
                             plan: plan,
                             openSubscription: actions.subscription,
                             signOut: actions.signOut,
+                            beforeAccountDelete: actions.beforeAccountDelete,
                             accountDeleted: actions.accountDeleted,
                             onUserUpdate: { self.user = $0 }
                         )

@@ -53,6 +53,7 @@ public actor PushDeviceService {
                existing.token == expoToken, existing.language == language {
                 let current = try await existing.task.value
                 try await api.validateSession(accountID: accountID, generation: generation)
+                guard !retiringScopes.contains(scope) else { throw PushCompatibilityError.accountRetiring }
                 return current
             }
             if existing.owner != accountID || existing.generation != generation { existing.task.cancel() }
@@ -69,21 +70,79 @@ public actor PushDeviceService {
         defer { if inFlight?.id == id { inFlight = nil } }
         let result = try await task.value
         try await api.validateSession(accountID: accountID, generation: generation)
+        guard !retiringScopes.contains(scope) else { throw PushCompatibilityError.accountRetiring }
         return result
+    }
+
+    func validateRegistrationState(accountID: String, generation: UInt64) async throws {
+        try await api.validateSession(accountID: accountID, generation: generation)
+        if let inFlight, inFlight.owner == accountID, inFlight.generation == generation { return }
+        guard try storage.read(key: uncertainKey(accountID)) == nil else {
+            throw PushCompatibilityError.registrationUncertain
+        }
+    }
+
+    public func adoptLegacyRegistration(deviceID: String?, accountID: String, generation: UInt64) async throws {
+        try await api.validateSession(accountID: accountID, generation: generation)
+        guard let deviceID else { return }
+        guard let uuid = UUID(uuidString: deviceID) else { throw PushCompatibilityError.unsafeRegistrationState }
+        let deviceID = uuid.uuidString.lowercased()
+        let importKey = "legacy-imported:" + accountID
+        if try storage.read(key: importKey) == deviceID { return }
+        var ids = try knownDeviceIDs(accountID: accountID)
+        ids.insert(deviceID)
+        try storeDeviceIDs(ids, accountID: accountID)
+        try storage.write(deviceID, key: importKey)
     }
 
     private func registerCurrent(expoToken: ExpoPushToken, language: AppLanguage, accountID: String,
                                  generation: UInt64) async throws -> RegisteredPushDevice {
-        let result: RegisteredPushDevice = try await api.request(
-            .post, path: "/me/push-devices",
-            body: Registration(token: expoToken.value, platform: "ios", locale: language.rawValue),
-            expectedGeneration: generation
-        )
         try await api.validateSession(accountID: accountID, generation: generation)
-        guard result.platform == "ios", result.active, UUID(uuidString: result.id) != nil, result.token == expoToken.value else {
-            throw APIError(statusCode: 0, code: "invalid-response", message: "Invalid notification registration")
+        guard !retiringScopes.contains(.init(owner: accountID, generation: generation)) else {
+            throw PushCompatibilityError.accountRetiring
         }
-        try storage.write(result.id, key: accountID)
+        let pendingKey = uncertainKey(accountID)
+        guard try storage.read(key: pendingKey) == nil else { throw PushCompatibilityError.registrationUncertain }
+        var known = try knownDeviceIDs(accountID: accountID)
+        try storage.write("pending", key: pendingKey)
+        let result: RegisteredPushDevice
+        do {
+            result = try await api.request(
+                .post, path: "/me/push-devices",
+                body: Registration(token: expoToken.value, platform: "ios", locale: language.rawValue),
+                expectedGeneration: generation
+            )
+        } catch let error as APIError where [400, 403, 404, 422, 429].contains(error.statusCode) {
+            try storage.remove(key: pendingKey)
+            throw error
+        } catch {
+            throw PushCompatibilityError.registrationUncertain
+        }
+        try await api.validateSession(accountID: accountID, generation: generation)
+        guard result.platform == "ios", result.active, let uuid = UUID(uuidString: result.id), result.token == expoToken.value else {
+            throw PushCompatibilityError.registrationUncertain
+        }
+        let currentID = uuid.uuidString.lowercased()
+        known.insert(currentID)
+        do {
+            try storeDeviceIDs(known, accountID: accountID)
+            try storage.remove(key: pendingKey)
+        } catch {
+            do {
+                try await deleteDevice(currentID, accountID: accountID, generation: generation)
+                known.remove(currentID)
+                try storeDeviceIDs(known, accountID: accountID)
+                try storage.remove(key: pendingKey)
+            } catch {
+                throw PushCompatibilityError.registrationUncertain
+            }
+            throw PushCompatibilityError.unsafeRegistrationState
+        }
+        for previous in known.sorted() where previous != currentID {
+            try await deleteDevice(previous, accountID: accountID, generation: generation)
+            known.remove(previous)
+            try storeDeviceIDs(known, accountID: accountID)
+        }
         return result
     }
 
@@ -94,16 +153,60 @@ public actor PushDeviceService {
             _ = try? await inFlight.task.value
         }
         try await api.validateSession(accountID: accountID, generation: generation)
-        guard let deviceID = try storage.read(key: accountID) else { return }
-        guard UUID(uuidString: deviceID) != nil else {
-            throw APIError(statusCode: 0, code: "invalid-push-device-id", message: "Invalid notification registration")
+        var remaining = try knownDeviceIDs(accountID: accountID)
+        var firstError: (any Error)?
+        for deviceID in remaining.sorted() {
+            do {
+                try await deleteDevice(deviceID, accountID: accountID, generation: generation)
+                remaining.remove(deviceID)
+                try storeDeviceIDs(remaining, accountID: accountID)
+            } catch {
+                if firstError == nil { firstError = error }
+            }
         }
+        if let firstError { throw firstError }
+        if try storage.read(key: uncertainKey(accountID)) != nil {
+            throw PushCompatibilityError.registrationUncertain
+        }
+    }
+
+    private func uncertainKey(_ accountID: String) -> String { "uncertain:" + accountID }
+
+    private func knownDeviceIDs(accountID: String) throws -> Set<String> {
+        guard let raw = try storage.read(key: accountID) else { return [] }
+        let ids: Set<String>
+        if UUID(uuidString: raw) != nil {
+            ids = [raw]
+        } else {
+            guard let values = try? JSONDecoder().decode([String].self, from: Data(raw.utf8)) else {
+                throw PushCompatibilityError.unsafeRegistrationState
+            }
+            ids = Set(values)
+        }
+        let normalized = ids.compactMap { UUID(uuidString: $0)?.uuidString.lowercased() }
+        guard normalized.count == ids.count else { throw PushCompatibilityError.unsafeRegistrationState }
+        return Set(normalized)
+    }
+
+    private func storeDeviceIDs(_ ids: Set<String>, accountID: String) throws {
+        if let single = ids.first, ids.count == 1 {
+            try storage.write(single, key: accountID)
+        } else if ids.isEmpty {
+            try storage.remove(key: accountID)
+        } else {
+            let raw = String(decoding: try JSONEncoder().encode(ids.sorted()), as: UTF8.self)
+            try storage.write(raw, key: accountID)
+        }
+    }
+
+    private func deleteDevice(_ deviceID: String, accountID: String, generation: UInt64) async throws {
+        guard UUID(uuidString: deviceID) != nil else { throw PushCompatibilityError.unsafeRegistrationState }
+        try await api.validateSession(accountID: accountID, generation: generation)
         do {
             try await api.requestVoid(.delete, path: "/me/push-devices/\(deviceID)", expectedGeneration: generation)
         } catch let error as APIError where error.statusCode == 404 {
         }
         try await api.validateSession(accountID: accountID, generation: generation)
-        try storage.remove(key: accountID)
     }
 
     private struct Registration: Encodable, Sendable {

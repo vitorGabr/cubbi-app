@@ -8,6 +8,7 @@ struct SharingHomeView: View {
     let repository: NodeRepository
     let pendingInviteCode: String?
     let onPreviewPresented: (String) -> Void
+    let onAddItem: (() -> Void)?
     @Environment(\.scenePhase) private var scenePhase
     @State private var shares: ShareList?
     @State private var invites: [ShareInvitePreview] = []
@@ -21,13 +22,14 @@ struct SharingHomeView: View {
     @State private var path: [String] = []
     @State private var consumedInvite: String?
 
-    init(api: APIClient, generation: UInt64, userID: String, repository: NodeRepository, pendingInviteCode: String? = nil, onPreviewPresented: @escaping (String) -> Void = { _ in }) {
+    init(api: APIClient, generation: UInt64, userID: String, repository: NodeRepository, pendingInviteCode: String? = nil, onPreviewPresented: @escaping (String) -> Void = { _ in }, onAddItem: (() -> Void)? = nil) {
         self.api = api
         self.generation = generation
         self.userID = userID
         self.repository = repository
         self.pendingInviteCode = pendingInviteCode
         self.onPreviewPresented = onPreviewPresented
+        self.onAddItem = onAddItem
     }
 
     private var service: SharingService { SharingService(api: api, generation: generation) }
@@ -88,9 +90,17 @@ struct SharingHomeView: View {
             .navigationTitle("Compartilhar")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button { create = true } label: { Image(systemName: "plus") }
-                        .disabled(shares == nil)
-                        .accessibilityLabel("Compartilhar ambiente")
+                    if let onAddItem {
+                        Menu {
+                            Button(action: onAddItem) { Label("Adicionar item", systemImage: "plus.circle") }
+                            Button { create = true } label: { Label("Compartilhar ambiente", systemImage: "person.2") }.disabled(shares == nil)
+                        } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Adicionar item ou compartilhar ambiente")
+                    } else {
+                        Button { create = true } label: { Image(systemName: "plus") }
+                            .disabled(shares == nil)
+                            .accessibilityLabel("Compartilhar ambiente")
+                    }
                 }
             }
             .navigationDestination(for: String.self) { id in

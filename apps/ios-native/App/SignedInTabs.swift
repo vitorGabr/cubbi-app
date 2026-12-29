@@ -18,48 +18,59 @@ struct SignedInTabs: View {
     @Binding var externalNodeID: String?
     let consumeInvite: (String) -> Void
     let signOut: () -> Void
+    let beforeAccountDelete: () async -> Void
     let accountDeleted: () -> Void
     @State private var showAddItem = false
     @State private var inventoryRefreshRevision = 0
-    @State private var settingsPath: [SettingsDestination] = []
+    @State private var settingsPath = NavigationPath()
 
     var body: some View {
+        tabShell
+            .fullScreenCover(isPresented: $showAddItem, onDismiss: {
+                inventoryRefreshRevision += 1
+                Task { await features.refreshSummary() }
+            }) {
+                NodeEditorView(repository: features.repository, kind: .item)
+                    .environmentObject(features)
+            }
+            .onChange(of: selectedTab) { value in
+                if value == .settings { Task { await features.refreshSummary() } }
+            }
+    }
+
+    private var usesNativeAccessory: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { return true }
+        #endif
+        return false
+    }
+
+    @ViewBuilder
+    private var tabShell: some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            tabs.tabViewBottomAccessory { CubbiNativeAddAccessory { showAddItem = true } }
+        } else {
+            tabs
+        }
+        #else
+        tabs
+        #endif
+    }
+
+    private var tabs: some View {
         TabView(selection: $selectedTab) {
             InventoryHomeView(repository: features.repository, refreshRevision: inventoryRefreshRevision,
                               externalNodeID: externalNodeID, onExternalNodeOpened: { id in
                 if externalNodeID == id { externalNodeID = nil }
-            })
+            }, onOpenSettings: { selectedTab = .settings }, showsToolbarAdd: !usesNativeAccessory)
                 .tabItem { Label("Início", systemImage: "house") }.tag(NativeTab.home)
             SharingHomeView(api: features.api, generation: features.generation, userID: features.accountID,
                             repository: features.repository, pendingInviteCode: pendingInviteCode,
-                            onPreviewPresented: consumeInvite)
+                            onPreviewPresented: consumeInvite, onAddItem: usesNativeAccessory ? nil : { showAddItem = true })
                 .tabItem { Label("Compartilhar", systemImage: "person.2") }.tag(NativeTab.sharing)
             settings
                 .tabItem { Label("Mais", systemImage: "ellipsis") }.tag(NativeTab.settings)
-        }
-        .overlay(alignment: .bottomTrailing) {
-            Button { showAddItem = true } label: {
-                Image(systemName: "plus")
-                    .font(.title2.weight(.semibold))
-                    .frame(width: 52, height: 52)
-            }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(CubbiColors.primary)
-            .accessibilityLabel("Adicionar item")
-            .accessibilityIdentifier("tabs.addItem")
-            .padding(.trailing, 18)
-            .padding(.bottom, 68)
-        }
-        .fullScreenCover(isPresented: $showAddItem, onDismiss: {
-            inventoryRefreshRevision += 1
-            Task { await features.refreshSummary() }
-        }) {
-            NodeEditorView(repository: features.repository, kind: .item)
-                .environmentObject(features)
-        }
-        .onChange(of: selectedTab) { value in
-            if value == .settings { Task { await features.refreshSummary() } }
         }
     }
 
@@ -80,12 +91,17 @@ struct SignedInTabs: View {
                              generation: features.generation, environmentCount: features.environmentCount,
                              itemCount: features.itemCount, reminderTime: features.reminderTime, plan: plan,
                              actions: SettingsActions(
-                                subscription: { settingsPath.append(.subscription) },
-                                environments: { settingsPath.append(.environments) },
-                                items: { settingsPath.append(.items) },
-                                insights: { settingsPath.append(.insights) },
-                                reminders: { settingsPath.append(.reminders) },
-                                signOut: signOut, accountDeleted: accountDeleted))
+                                subscription: { settingsPath.append(SettingsDestination.subscription) },
+                                environments: { settingsPath.append(SettingsDestination.environments) },
+                                items: { settingsPath.append(SettingsDestination.items) },
+                                insights: { settingsPath.append(SettingsDestination.insights) },
+                                reminders: { settingsPath.append(SettingsDestination.reminders) },
+                                signOut: signOut, beforeAccountDelete: beforeAccountDelete, accountDeleted: accountDeleted))
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        if !usesNativeAccessory { CubbiAddItemButton(compact: true) { showAddItem = true } }
+                    }
+                }
                 .navigationDestination(for: SettingsDestination.self) { destination in
                     switch destination {
                     case .subscription:
@@ -96,11 +112,21 @@ struct SignedInTabs: View {
                     case .items:
                         InventoryCollectionView(repository: features.repository, kind: .items)
                     case .insights:
-                        InventoryInsightsView(service: features.extras, onOpenNode: { settingsPath.append(.node($0)) })
+                        InventoryInsightsView(service: features.extras, onOpenNode: { settingsPath.append(SettingsDestination.node($0)) })
                     case .reminders:
                         ReminderPreferencesView(service: features.extras)
                     case .node(let id):
                         NodeDetailView(id: id, repository: features.repository)
+                    }
+                }
+                .navigationDestination(for: InventoryRoute.self) { destination in
+                    switch destination {
+                    case .node(let id): NodeDetailView(id: id, repository: features.repository)
+                    case .environments: InventoryCollectionView(repository: features.repository, kind: .environments)
+                    case .allItems: InventoryCollectionView(repository: features.repository, kind: .items)
+                    case .search(let rootID): InventorySearchView(repository: features.repository, initialRootID: rootID)
+                    case .assistant: AssistantView(api: features.api, accountID: features.accountID, expectedGeneration: features.generation, onOpenNode: { settingsPath.append(InventoryRoute.node($0)) })
+                    case .insights: InventoryInsightsView(service: features.extras, onOpenNode: { settingsPath.append(InventoryRoute.node($0)) })
                     }
                 }
         }

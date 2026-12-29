@@ -15,6 +15,16 @@
     <key>CFBundleLocalizations</key><array><string>pt-BR</string><string>en</string><string>es</string></array>
     <key>CFBundleAllowMixedLocalizations</key><true/>
     <key>CubbiAPIURL</key><string>$(CUBBI_API_URL)</string>
+    <key>CubbiPushCompatibilityVerified</key><string>$(CUBBI_PUSH_COMPATIBILITY_VERIFIED)</string>
+    <key>CubbiPushProjectID</key><string>$(CUBBI_PUSH_PROJECT_ID)</string>
+    <key>CubbiPushTeamID</key><string>$(CUBBI_PUSH_TEAM_ID)</string>
+    <key>CubbiPushAPNSEnvironment</key><string>$(CUBBI_PUSH_APNS_ENVIRONMENT)</string>
+    <key>CubbiPushStoreArchiveVerified</key><string>$(CUBBI_PUSH_STORE_ARCHIVE_VERIFIED)</string>
+    <key>CubbiLegacySessionMigrationVerified</key><string>$(CUBBI_LEGACY_SESSION_MIGRATION_VERIFIED)</string>
+    <key>CubbiLegacyPreviousOriginVerified</key><string>$(CUBBI_LEGACY_PREVIOUS_ORIGIN_VERIFIED)</string>
+    <key>CubbiLegacyPreviousAPIOrigin</key><string>$(CUBBI_LEGACY_PREVIOUS_API_ORIGIN)</string>
+    <key>CubbiLegacyMigrationTeamID</key><string>$(CUBBI_LEGACY_MIGRATION_TEAM_ID)</string>
+    <key>CubbiLegacyStoreArchiveVerified</key><string>$(CUBBI_LEGACY_STORE_ARCHIVE_VERIFIED)</string>
     <key>RevenueCatAPIKey</key><string>$(REVENUECAT_API_KEY)</string>
     <key>RevenueCatEntitlementID</key><string>$(REVENUECAT_ENTITLEMENT_ID)</string>
     <key>ITSAppUsesNonExemptEncryption</key><false/>

@@ -11,6 +11,7 @@ struct SettingsProfileView: View {
     let plan: SettingsPlanSummary?
     let openSubscription: () -> Void
     let signOut: () -> Void
+    let beforeAccountDelete: () async -> Void
     let accountDeleted: () -> Void
     let onUserUpdate: (AuthUser) -> Void
 
@@ -22,7 +23,7 @@ struct SettingsProfileView: View {
     init(user: AuthUser, auth: AuthService, accountID: String, generation: UInt64,
          preferences: SettingsPreferencesModel, plan: SettingsPlanSummary?,
          openSubscription: @escaping () -> Void, signOut: @escaping () -> Void,
-         accountDeleted: @escaping () -> Void, onUserUpdate: @escaping (AuthUser) -> Void) {
+         beforeAccountDelete: @escaping () async -> Void, accountDeleted: @escaping () -> Void, onUserUpdate: @escaping (AuthUser) -> Void) {
         _user = State(initialValue: user)
         _name = State(initialValue: user.name)
         self.auth = auth
@@ -32,6 +33,7 @@ struct SettingsProfileView: View {
         self.plan = plan
         self.openSubscription = openSubscription
         self.signOut = signOut
+        self.beforeAccountDelete = beforeAccountDelete
         self.accountDeleted = accountDeleted
         self.onUserUpdate = onUserUpdate
     }
@@ -98,7 +100,7 @@ struct SettingsProfileView: View {
                 NavigationLink {
                     SettingsDeleteAccountView(
                         auth: auth, accountID: accountID, generation: generation,
-                        preferences: preferences, onDeleted: accountDeleted
+                        preferences: preferences, beforeDelete: beforeAccountDelete, onDeleted: accountDeleted
                     )
                 } label: {
                     Text(text.choose("Excluir minha conta", "Delete my account", "Eliminar mi cuenta"))
@@ -168,6 +170,7 @@ private struct SettingsDeleteAccountView: View {
     let accountID: String
     let generation: UInt64
     @ObservedObject var preferences: SettingsPreferencesModel
+    let beforeDelete: () async -> Void
     let onDeleted: () -> Void
     @Environment(\.openURL) private var openURL
     @State private var confirmation = false
@@ -246,6 +249,8 @@ private struct SettingsDeleteAccountView: View {
         failure = nil
         defer { deleting = false }
         do {
+            await beforeDelete()
+            try Task.checkCancellation()
             try await auth.deleteAccount(confirmation: preferences.resolvedLanguage.accountDeletionWord,
                                          accountID: accountID, expectedGeneration: generation)
             onDeleted()
