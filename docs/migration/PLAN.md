@@ -18,3 +18,7 @@ Tech Lead mantém os contratos e integra; agentes de arquitetura, dados, design,
 ## Verificação
 
 Linux cloud não tem Xcode. Usar GitHub Actions macOS padrão apenas (repositório público), sem runners cobrados, secrets de produção, distribuição ou artefatos de dados pessoais. Testes simulador com fixtures de teste isoladas; nunca executar mutações em produção. Manter CI Expo e `bun run check`, não alterar seus arquivos. Verificar os runs e corrigir causas até verde. Acompanhar progresso em PROGRESS.md e a matriz em FEATURE_PARITY.md.
+
+## Paridade da versão distribuída
+
+A App Store brasileira confirma [Cubbi 2.0.7, 5 de dezembro](https://apps.apple.com/br/app/cubbi-organize-seus-itens/id6805230517), enquanto `master` e o código auditado são 2.0.6 (3a6026e, 23/out). A SHA exata usada no binário 2.0.7 não foi verificada; versões dos tips acessíveis não mostraram 2.0.7. É um gate separado de compatibilidade, não uma regressão da branch. Não afirmar paridade com release distribuído até comparar o código do build, validar instalação sobre versão anterior e restaurar assinatura. Versão de desenvolvimento iOS 2.0.8 é provisória, não publicação; confirmar versão e build no App Store Connect antes de release autorizada.
