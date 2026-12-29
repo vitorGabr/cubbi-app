@@ -71,10 +71,79 @@ final class InventoryFlowTests: XCTestCase {
     }
 
     @MainActor
-    private func fixtureApplication(appearance: String) -> XCUIApplication {
+    func testSignOutAndSecondAccountNeverShowFirstInventory() throws {
+        let app = fixtureApplication(appearance: "light", scenario: "inventory-account-switch")
+        defer { app.terminate() }
+        try signIn(app)
+        let settings = identified("inventory.settings", in: app)
+        try waitFor(settings, timeout: 10)
+        settings.tap()
+        let profile = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Conta de Teste")).firstMatch
+        let profileText = app.staticTexts["Conta de Teste"]
+        if profile.waitForExistence(timeout: 8) { profile.tap() }
+        else { try waitFor(profileText, timeout: 5); profileText.tap() }
+
+        let signOut = app.buttons["Sair da conta"]
+        for _ in 0..<3 where !signOut.isHittable { app.swipeUp() }
+        try waitFor(signOut, timeout: 8)
+        XCTAssertTrue(signOut.isHittable)
+        signOut.tap()
+        let confirm = app.buttons["Sair"]
+        try waitFor(confirm, timeout: 8)
+        confirm.tap()
+
+        try waitFor(app.textFields["auth.email"], timeout: 15)
+        XCTAssertFalse(identified("inventory.root.ui-fixture-room", in: app).exists)
+        XCTAssertFalse(app.staticTexts["Sala QA"].exists)
+        try signIn(app, address: "inventory-second@cubbi.invalid", rootID: "ui-fixture-room-second")
+        XCTAssertFalse(identified("inventory.root.ui-fixture-room", in: app).exists)
+        XCTAssertFalse(app.staticTexts["Controle QA"].exists)
+        try search(app, term: "Controle QA")
+        try waitFor(app.staticTexts["Nenhum resultado"], timeout: 12)
+        XCTAssertFalse(identified("inventory.result.ui-fixture-item", in: app).exists)
+    }
+
+    @MainActor
+    func testRevokedOpenItemLosesContentAndActions() throws {
+        let app = fixtureApplication(appearance: "light", scenario: "inventory-revoke-node")
+        defer { app.terminate() }
+        try signIn(app)
+        let room = identified("inventory.root.ui-fixture-room", in: app)
+        try waitFor(room, timeout: 10)
+        room.tap()
+
+        let item = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Controle QA")).firstMatch
+        try waitFor(item, timeout: 12)
+        item.tap()
+        let note = app.staticTexts["Na caixa de teste"]
+        try waitFor(note, timeout: 12)
+        try waitFor(app.buttons["Ações"], timeout: 5)
+
+        let scroll = app.scrollViews.firstMatch
+        try waitFor(scroll, timeout: 5)
+        let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        let denied = app.staticTexts["Este item não está mais disponível."]
+        for _ in 0..<3 {
+            if denied.exists { break }
+            guard scroll.exists else { break }
+            start.press(forDuration: 0.1, thenDragTo: end)
+            if denied.waitForExistence(timeout: 4) { break }
+        }
+        try waitFor(denied, timeout: 12)
+        XCTAssertFalse(note.exists)
+        XCTAssertFalse(app.navigationBars["Controle QA"].exists)
+        XCTAssertFalse(app.buttons["Ações"].exists)
+        XCTAssertFalse(app.buttons["Editar"].exists)
+        XCTAssertFalse(app.buttons["Mover"].exists)
+        XCTAssertFalse(app.buttons["Gerenciar fotos"].exists)
+    }
+
+    @MainActor
+    private func fixtureApplication(appearance: String, scenario: String = "inventory-smoke") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["CUBBI_API_URL"] = "https://127.0.0.1:9"
-        app.launchEnvironment["CUBBI_UI_TEST_SCENARIO"] = "inventory-smoke"
+        app.launchEnvironment["CUBBI_UI_TEST_SCENARIO"] = scenario
         app.launchEnvironment["CUBBI_UI_TEST_APPEARANCE"] = appearance
         app.launchArguments += ["-AppleLanguages", "(pt-BR)", "-AppleLocale", "pt_BR"]
         app.launch()
@@ -127,10 +196,10 @@ final class InventoryFlowTests: XCTestCase {
     }
 
     @MainActor
-    private func signIn(_ app: XCUIApplication) throws {
+    private func signIn(_ app: XCUIApplication, address: String = "inventory-test@cubbi.invalid", rootID: String = "ui-fixture-room") throws {
         let email = app.textFields["auth.email"]
         let next = app.buttons["auth.welcome.next"]
-        if next.waitForExistence(timeout: 6) {
+        if !email.exists && next.waitForExistence(timeout: 6) {
             for _ in 0..<4 {
                 try waitFor(next, timeout: 5)
                 next.tap()
@@ -141,7 +210,7 @@ final class InventoryFlowTests: XCTestCase {
         let send = app.buttons["auth.email.send"]
         XCTAssertFalse(send.isEnabled)
         email.tap()
-        email.typeText("inventory-test@cubbi.invalid")
+        email.typeText(address)
         try waitFor(send, timeout: 8)
         XCTAssertTrue(send.isEnabled)
         send.tap()
@@ -151,7 +220,7 @@ final class InventoryFlowTests: XCTestCase {
         otp.tap()
         otp.typeText("123456")
 
-        try waitFor(identified("inventory.root.ui-fixture-room", in: app), timeout: 25)
+        try waitFor(identified("inventory.root." + rootID, in: app), timeout: 25)
         XCTAssertTrue(app.buttons["inventory.search"].waitForExistence(timeout: 10))
     }
 

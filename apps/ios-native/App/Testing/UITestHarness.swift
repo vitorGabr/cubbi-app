@@ -3,11 +3,11 @@ import CubbiCore
 import Foundation
 
 enum UITestHarness {
-    static let scenario = "inventory-smoke"
+    private static let scenarios: Set<String> = ["inventory-smoke", "inventory-account-switch", "inventory-revoke-node"]
 
     static func isEnabled(config: APIConfiguration) -> Bool {
         let url = config.baseURL
-        return ProcessInfo.processInfo.environment["CUBBI_UI_TEST_SCENARIO"] == scenario
+        return scenarios.contains(ProcessInfo.processInfo.environment["CUBBI_UI_TEST_SCENARIO"] ?? "")
             && url.scheme == "https"
             && url.host == "127.0.0.1"
             && url.port == 9
@@ -87,25 +87,35 @@ private final class UITestSecureValues: SecureValueStore, @unchecked Sendable {
 }
 
 private actor UITestInventoryTransport: HTTPTransport {
-    private static let email = "inventory-test@cubbi.invalid"
+    private static let primaryEmail = "inventory-test@cubbi.invalid"
+    private static let secondaryEmail = "inventory-second@cubbi.invalid"
     private static let otp = "123456"
-    private static let owner = "ui-fixture-owner"
-    private static let token = "ui-fixture-token"
-    private static let signedCookie = token + "." + Data(repeating: 1, count: 32).base64EncodedString()
+    private var email = "inventory-test@cubbi.invalid"
+    private var secondary: Bool { email == Self.secondaryEmail }
+    private var owner: String { secondary ? "ui-fixture-owner-second" : "ui-fixture-owner" }
+    private var token: String { secondary ? "ui-fixture-token-second" : "ui-fixture-token" }
+    private var signedCookie: String { token + "." + Data(repeating: secondary ? 2 : 1, count: 32).base64EncodedString() }
+    private let scenario = ProcessInfo.processInfo.environment["CUBBI_UI_TEST_SCENARIO"]
+    private var detailReads = 0
+    private var revoked = false
     private static let rootID = "ui-fixture-room"
     private static let itemID = "ui-fixture-item"
     private static let seedDate = "2026-01-01T00:00:00.000Z"
 
-    private var otpRequested = false
+    private var requestedEmail: String?
     private var authenticated = false
     private var sequence = 2
     private var nodes: [String: Node]
 
-    init() {
+    init() { nodes = Self.inventory(secondary: false) }
+
+    private static func inventory(secondary: Bool) -> [String: Node] {
+        let rootID = secondary ? "ui-fixture-room-second" : Self.rootID
+        let itemID = secondary ? "ui-fixture-item-second" : Self.itemID
         let environment = Node(
-            id: Self.rootID,
+            id: rootID,
             parentId: nil,
-            title: "Sala QA",
+            title: secondary ? "Cozinha Segunda QA" : "Sala QA",
             description: nil,
             metadata: ["icon": .string("sofa")],
             childrenCount: 1,
@@ -114,17 +124,17 @@ private actor UITestInventoryTransport: HTTPTransport {
             updatedAt: Self.seedDate
         )
         let item = Node(
-            id: Self.itemID,
-            parentId: Self.rootID,
-            title: "Controle QA",
-            description: "Na caixa de teste",
+            id: itemID,
+            parentId: rootID,
+            title: secondary ? "Caneca Segunda QA" : "Controle QA",
+            description: secondary ? "Na cozinha da segunda conta" : "Na caixa de teste",
             metadata: ["icon": .string("controle-remoto")],
             childrenCount: 0,
             sortKey: "000001",
             createdAt: Self.seedDate,
             updatedAt: Self.seedDate
         )
-        nodes = [environment.id: environment, item.id: item]
+        return [environment.id: environment, item.id: item]
     }
 
     func send(_ request: URLRequest) async throws -> HTTPResponse {
@@ -149,27 +159,33 @@ private actor UITestInventoryTransport: HTTPTransport {
 
         if method == "POST", path == "/api/auth/email-otp/send-verification-otp" {
             guard let input = try? decode(RequestOTP.self, request: request),
-                  input.email == Self.email, input.type == "sign-in",
+                  (input.email == Self.primaryEmail || (scenario == "inventory-account-switch" && input.email == Self.secondaryEmail)),
+                  input.type == "sign-in",
                   request.value(forHTTPHeaderField: "expo-origin") == "ondetaapp://",
                   request.value(forHTTPHeaderField: "x-skip-oauth-proxy") == "true" else {
                 return rejection(400, code: "INVALID_EMAIL")
             }
-            otpRequested = true
+            requestedEmail = input.email
             return literal("{}")
         }
 
         if method == "POST", path == "/api/auth/sign-in/email-otp" {
-            guard otpRequested,
+            guard let requestedEmail,
                   let input = try? decode(VerifyOTP.self, request: request),
-                  input.email == Self.email, input.otp == Self.otp,
+                  input.email == requestedEmail, input.otp == Self.otp,
                   request.value(forHTTPHeaderField: "expo-origin") == "ondetaapp://" else {
                 return rejection(400, code: "INVALID_OTP")
             }
 
+            if email != requestedEmail {
+                email = requestedEmail
+                nodes = Self.inventory(secondary: secondary)
+                sequence = 2
+            }
             authenticated = true
-            otpRequested = false
+            self.requestedEmail = nil
             return literal("{}", headers: [
-                "Set-Cookie": "better-auth.session_token=\(Self.signedCookie); Path=/; Secure; HttpOnly; Max-Age=3600"
+                "Set-Cookie": "better-auth.session_token=\(signedCookie); Path=/; Secure; HttpOnly; Max-Age=3600"
             ])
         }
 
@@ -221,6 +237,7 @@ private actor UITestInventoryTransport: HTTPTransport {
 
         if method == "POST" && path == "/api/auth/sign-out" {
             authenticated = false
+            requestedEmail = nil
             return literal("{}", headers: [
                 "Set-Cookie": "better-auth.session_token=; Path=/; Secure; Max-Age=0"
             ])
@@ -232,25 +249,25 @@ private actor UITestInventoryTransport: HTTPTransport {
     private func authorized(_ request: URLRequest) -> Bool {
         guard authenticated, let header = request.value(forHTTPHeaderField: "Cookie") else { return false }
         return header.split(separator: ";").contains {
-            $0.trimmingCharacters(in: .whitespaces) == "better-auth.session_token=\(Self.signedCookie)"
+            $0.trimmingCharacters(in: .whitespaces) == "better-auth.session_token=\(signedCookie)"
         }
     }
 
     private func session() -> AuthSession {
         AuthSession(
             user: AuthUser(
-                id: Self.owner,
-                name: "Conta de Teste",
-                email: Self.email,
+                id: owner,
+                name: secondary ? "Segunda Conta QA" : "Conta de Teste",
+                email: email,
                 emailVerified: true,
                 createdAt: Self.seedDate,
                 updatedAt: Self.seedDate
             ),
             session: AuthSessionDetails(
-                id: "ui-fixture-session",
-                userId: Self.owner,
+                id: secondary ? "ui-fixture-session-second" : "ui-fixture-session",
+                userId: owner,
                 expiresAt: InventoryCalendar.isoInstant(Date().addingTimeInterval(3600)),
-                token: Self.token,
+                token: token,
                 createdAt: Self.seedDate,
                 updatedAt: Self.seedDate
             )
@@ -329,8 +346,21 @@ private actor UITestInventoryTransport: HTTPTransport {
 
     private func nodeRequest(path: String) throws -> HTTPResponse {
         let parts = path.split(separator: "/").map(String.init)
-        guard parts.count >= 3, parts[0] == "nodes",
-              let node = nodes[parts[1]] else {
+        guard parts.count >= 3, parts[0] == "nodes" else {
+            return rejection(404, code: "node-not-found")
+        }
+        if scenario == "inventory-revoke-node", parts[1] == Self.itemID {
+            if parts.count == 3, parts[2] == "details" {
+                detailReads += 1
+                // Background read-sync may warm this detail before navigation.
+                if detailReads > 2 {
+                    revoked = true
+                    nodes.removeValue(forKey: Self.itemID)
+                }
+            }
+            if revoked { return rejection(403, code: "access-denied") }
+        }
+        guard let node = nodes[parts[1]] else {
             return rejection(404, code: "node-not-found")
         }
 
