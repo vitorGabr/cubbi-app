@@ -25,7 +25,7 @@ concurrency:
 jobs:
   native:
     if: github.event.repository.private == false
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 35
     defaults:
       run:
@@ -79,10 +79,16 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project Cubbi.xcodeproj -scheme Cubbi -configuration Debug -destination 'platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}' -derivedDataPath "$RUNNER_TEMP/cubbi-dd" CODE_SIGNING_ALLOWED=NO CUBBI_API_URL=https://127.0.0.1:9 build-for-testing 2>&1 | tee "$RUNNER_TEMP/cubbi-build.log"
+      - name: Boot simulator before XCTest
+        timeout-minutes: 8
+        run: |
+          xcrun simctl boot '${{ steps.sim.outputs.udid }}' || true
+          xcrun simctl bootstatus '${{ steps.sim.outputs.udid }}' -b
       - name: Run UI tests
+        timeout-minutes: 12
         run: |
           set -o pipefail
-          xcodebuild -project Cubbi.xcodeproj -scheme Cubbi -configuration Debug -destination 'platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}' -derivedDataPath "$RUNNER_TEMP/cubbi-dd" -resultBundlePath "$RUNNER_TEMP/cubbi-ui.xcresult" CODE_SIGNING_ALLOWED=NO test-without-building 2>&1 | tee "$RUNNER_TEMP/cubbi-ui.log"
+          xcodebuild -project Cubbi.xcodeproj -scheme Cubbi -configuration Debug -destination 'platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}' -derivedDataPath "$RUNNER_TEMP/cubbi-dd" -resultBundlePath "$RUNNER_TEMP/cubbi-ui.xcresult" CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO test-without-building 2>&1 | tee "$RUNNER_TEMP/cubbi-ui.log"
       - name: Test summary
         if: always()
         run: |
