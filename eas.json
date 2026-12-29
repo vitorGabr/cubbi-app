@@ -1,58 +1,20 @@
 {
-  "cli": {
-    "version": ">= 21.0.0",
-    "appVersionSource": "remote"
-  },
+  "cli": { "version": ">= 25.2.0", "appVersionSource": "remote" },
   "build": {
-    "base": {
-      "bun": "1.4.0"
-    },
-    "development": {
-      "extends": "base",
-      "developmentClient": true,
-      "distribution": "internal",
-      "channel": "development",
-      "environment": "development",
-      "android": {
-        "buildType": "apk"
-      },
-      "ios": {}
-    },
+    "base": { "bun": "1.4.4", "ios": { "scheme": "NitroUI" } },
     "preview": {
       "extends": "base",
       "distribution": "internal",
-      "channel": "staging",
       "environment": "preview",
-      "android": {
-        "buildType": "apk"
-      }
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": true }
     },
     "production": {
       "extends": "base",
       "autoIncrement": true,
-      "channel": "production",
       "environment": "production",
-      "android": {
-        "buildType": "app-bundle"
-      }
-    }
-  },
-  "submit": {
-    "preview": {
-      "android": {
-        "track": "internal",
-        "releaseStatus": "draft"
-      }
-    },
-    "production": {
-      "android": {
-        "track": "internal",
-        "releaseStatus": "draft",
-        "changesNotSentForReview": false
-      },
-      "ios": {
-        "ascAppId": "6805230517"
-      }
+      "android": { "buildType": "app-bundle" },
+      "ios": { "distribution": "store" }
     }
   }
 }

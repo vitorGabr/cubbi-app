@@ -25,6 +25,6 @@ pre-push:
     - name: check
       run: bun run check
 
-    - name: expo-doctor
-      glob: '{package.json,bun.lock,app.config.ts,eas.json}'
-      run: bunx expo-doctor
+    - name: nitro-bundles
+      glob: '{package.json,bun.lock,app.json,eas.json}'
+      run: bun run bundle:check

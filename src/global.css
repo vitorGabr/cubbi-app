@@ -1,17 +1,6 @@
 @import 'tailwindcss';
 @import 'uniwind';
 @theme {
-  --font-normal: 'PlusJakartaSans_400Regular';
-  --font-medium: 'PlusJakartaSans_500Medium';
-  --font-semibold: 'PlusJakartaSans_600SemiBold';
-  --font-bold: 'PlusJakartaSans_700Bold';
-
-  --font-sans: 'PlusJakartaSans_400Regular';
-  --font-sans-medium: 'PlusJakartaSans_500Medium';
-  --font-sans-semibold: 'PlusJakartaSans_600SemiBold';
-  --font-sans-bold: 'PlusJakartaSans_700Bold';
-  --font-sans-extrabold: 'PlusJakartaSans_800ExtraBold';
-
   --radius-sheet: 28px;
   --radius-panel: 22px;
 
