@@ -4,11 +4,13 @@ public struct InventoryExtrasService: Sendable {
     private let api: APIClient
     private let expectedGeneration: UInt64
     private let repository: NodeRepository?
+    private let authorization: ScopedNodeAuthorization?
 
-    public init(api: APIClient, expectedGeneration: UInt64, repository: NodeRepository? = nil) {
+    public init(api: APIClient, expectedGeneration: UInt64, repository: NodeRepository? = nil, authorization: ScopedNodeAuthorization? = nil) {
         self.api = api
         self.expectedGeneration = expectedGeneration
-        self.repository = repository
+        self.repository = authorization == nil ? repository : nil
+        self.authorization = authorization
     }
 
     public func cachedUpcomingReminders(limit: Int = 5) async throws -> [NodeReminder]? {
@@ -34,7 +36,7 @@ public struct InventoryExtrasService: Sendable {
     public func createProperty(nodeID: String, draft: PropertyDraft) async throws -> NodeProperty {
         let normalized = try draft.validated()
         let path = try Self.nodePath(nodeID) + "/properties"
-        return try await mutation(nodeID: nodeID) {
+        return try await mutation(nodeID: nodeID, operationID: "create-property", body: try Self.encoded(normalized)) {
             let result: NodeProperty = try await api.request(.post, path: path, body: normalized, expectedGeneration: expectedGeneration)
             guard result.nodeId == nodeID, result.kind == normalized.kind else { throw InventoryExtraValidationError.invalidResponse }
             return result
@@ -47,7 +49,7 @@ public struct InventoryExtrasService: Sendable {
             throw InventoryExtraValidationError.propertyTypeChanged
         }
         let path = try Self.nodePath(nodeID) + "/properties/" + Self.validID(existing.id)
-        return try await mutation(nodeID: nodeID) {
+        return try await mutation(nodeID: nodeID, operationID: "update-property-" + existing.id, body: try Self.encoded(normalized)) {
             let result: NodeProperty = try await api.request(.patch, path: path,
                 body: PropertyInput(label: normalized.label, value: normalized.value), expectedGeneration: expectedGeneration)
             guard result.id == existing.id, result.nodeId == nodeID, result.kind == normalized.kind else {
@@ -59,7 +61,7 @@ public struct InventoryExtrasService: Sendable {
 
     public func deleteProperty(nodeID: String, propertyID: String) async throws {
         let path = try Self.nodePath(nodeID) + "/properties/" + Self.validID(propertyID)
-        try await mutation(nodeID: nodeID) {
+        try await mutation(nodeID: nodeID, operationID: "delete-property-" + propertyID) {
             try await api.requestVoid(.delete, path: path, expectedGeneration: expectedGeneration)
         }
     }
@@ -91,7 +93,7 @@ public struct InventoryExtrasService: Sendable {
         let validated = try input.validated()
         guard ReminderKind.manualKinds.contains(validated.kind) else { throw InventoryExtraValidationError.invalidReminderSchedule }
         let path = try Self.nodePath(nodeID) + "/reminders"
-        return try await mutation(nodeID: nodeID) {
+        return try await mutation(nodeID: nodeID, operationID: "create-reminder", body: try Self.encoded(validated)) {
             let result: NodeReminder = try await api.request(.post, path: path, body: validated, expectedGeneration: expectedGeneration)
             guard result.nodeId == nodeID else { throw InventoryExtraValidationError.invalidResponse }
             return result
@@ -101,7 +103,7 @@ public struct InventoryExtrasService: Sendable {
     public func updateReminder(nodeID: String, reminderID: String, input: ReminderInput) async throws -> NodeReminder {
         let path = try Self.nodePath(nodeID) + "/reminders/" + Self.validID(reminderID)
         let normalized = try input.validated()
-        return try await mutation(nodeID: nodeID) {
+        return try await mutation(nodeID: nodeID, operationID: "update-reminder-" + reminderID, body: try Self.encoded(normalized)) {
             let result: NodeReminder = try await api.request(.patch, path: path, body: normalized, expectedGeneration: expectedGeneration)
             guard result.id == reminderID, result.nodeId == nodeID else { throw InventoryExtraValidationError.invalidResponse }
             return result
@@ -110,12 +112,18 @@ public struct InventoryExtrasService: Sendable {
 
     public func cancelReminder(nodeID: String, reminderID: String) async throws {
         let path = try Self.nodePath(nodeID) + "/reminders/" + Self.validID(reminderID)
-        try await mutation(nodeID: nodeID) {
+        try await mutation(nodeID: nodeID, operationID: "cancel-reminder-" + reminderID) {
             try await api.requestVoid(.delete, path: path, expectedGeneration: expectedGeneration)
         }
     }
 
     public func reminderPreferences() async throws -> ReminderPreferences {
+        if let authorization {
+            try await authorization.validate(nodeID: authorization.nodeID, editing: false)
+            let preferences: ReminderPreferences = try await api.request(.get, path: "/me/reminder-preferences", expectedGeneration: expectedGeneration)
+            try await authorization.validate(nodeID: authorization.nodeID, editing: false)
+            return preferences
+        }
         let response = try await read {
             let result: ReminderPreferences = try await api.request(.get, path: "/me/reminder-preferences", expectedGeneration: expectedGeneration)
             return result
@@ -158,6 +166,13 @@ public struct InventoryExtrasService: Sendable {
     }
 
     private func read<T: Sendable>(nodeID: String? = nil, operation: @Sendable () async throws -> T) async throws -> (value: T, ticket: InventoryExtrasTicket?) {
+        if let authorization {
+            guard let nodeID else { throw SharingLoanError.forbidden }
+            try await authorization.validate(nodeID: nodeID, editing: false)
+            let value = try await operation()
+            try await authorization.validate(nodeID: nodeID, editing: false)
+            return (value, nil)
+        }
         let ticket = try await cacheTicket(nodeID: nodeID)
         do {
             let result = try await operation()
@@ -171,7 +186,11 @@ public struct InventoryExtrasService: Sendable {
         }
     }
 
-    private func mutation<T: Sendable>(nodeID: String? = nil, operation: @Sendable () async throws -> T) async throws -> T {
+    private func mutation<T: Sendable>(nodeID: String? = nil, operationID: String? = nil, body: Data? = nil, operation: @Sendable () async throws -> T) async throws -> T {
+        if let authorization {
+            guard let nodeID, let operationID else { throw SharingLoanError.forbidden }
+            return try await authorization.mutate(nodeID: nodeID, operationID: operationID, body: body, operation: operation)
+        }
         let ticket = try await cacheTicket(nodeID: nodeID)
         let value: T
         do {
@@ -193,6 +212,12 @@ public struct InventoryExtrasService: Sendable {
             try await api.validateSession(accountID: ticket.accountID, generation: expectedGeneration)
         }
         return value
+    }
+
+    private static func encoded(_ value: any Encodable & Sendable) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(value)
     }
 
     private static func mutationOutcomeUncertain(_ error: any Error) -> Bool {

@@ -5,6 +5,15 @@ struct LendItemView: View {
     let api: APIClient
     let generation: UInt64
     let node: Node
+    let scopedService: LoansService?
+
+    init(api: APIClient, generation: UInt64, node: Node, scopedService: LoansService? = nil) {
+        self.api = api
+        self.generation = generation
+        self.node = node
+        self.scopedService = scopedService
+    }
+
     @Environment(\.dismiss) private var dismiss
     @State private var contacts: [LoanPerson] = []
     @State private var selection = ""
@@ -24,7 +33,7 @@ struct LendItemView: View {
     private enum DueChoice: String, CaseIterable, Hashable {
         case week, month, custom, none
     }
-    private var service: LoansService { LoansService(api: api, generation: generation) }
+    private var service: LoansService { scopedService ?? LoansService(api: api, generation: generation) }
     private var borrower: (id: String?, name: String)? {
         if selection == "custom" {
             let value = customName.trimmingCharacters(in: .whitespacesAndNewlines)

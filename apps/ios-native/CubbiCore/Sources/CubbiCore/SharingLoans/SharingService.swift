@@ -1,6 +1,62 @@
 import Foundation
 import CryptoKit
 
+public struct SharedNodeAccess: Sendable {
+    public let details: NodeDetails
+    public let role: ShareViewerRole
+    public let shareID: String
+    fileprivate let scopeShare: Share
+    fileprivate let scopeRooms: [ShareRoom]
+    fileprivate let accountID: String
+    fileprivate let generation: UInt64
+
+    public var canEdit: Bool { role == .owner || role == .editor }
+    public var isShareRoot: Bool { details.node.id == scopeShare.nodeId }
+    public var isGrantedRoot: Bool {
+        if scopeShare.kind == .room { return isShareRoot }
+        return scopeRooms.contains { $0.nodeId == details.node.id }
+    }
+    public var canModify: Bool { role == .owner || (role == .editor && !isGrantedRoot && !isShareRoot) }
+    public var canDelete: Bool { canModify && !isShareRoot && (role == .owner || !isGrantedRoot) }
+    public var moveRootID: String? {
+        guard !isShareRoot, !isGrantedRoot else { return nil }
+        if scopeShare.kind == .room { return scopeShare.nodeId }
+        guard let index = details.path.firstIndex(where: { $0.id == scopeShare.nodeId }),
+              index + 1 < details.path.count else { return nil }
+        return details.path[index + 1].id
+    }
+}
+
+public struct ScopedNodeAuthorization: Sendable {
+    public let nodeID: String
+    public var visiblePath: [NodePathItem] { access.details.path }
+    fileprivate let sharing: SharingService
+    fileprivate let access: SharedNodeAccess
+
+    public func validate(nodeID: String, editing: Bool) async throws {
+        try Task.checkCancellation()
+        guard self.nodeID == nodeID else { throw Self.denied }
+        do {
+            try await sharing.validate(access, editing: editing, modifyingNode: editing)
+            try Task.checkCancellation()
+        } catch {
+            throw Self.denied
+        }
+    }
+
+    public func mutate<T: Sendable>(nodeID: String, operationID: String, body: Data?, operation: @Sendable () async throws -> T) async throws -> T {
+        try await validate(nodeID: nodeID, editing: true)
+        return try await sharing.guardedOperation(path: "scoped/" + nodeID + "/" + operationID, body: body, operation: operation) { result in
+            try await validate(nodeID: nodeID, editing: true)
+            return result
+        }
+    }
+
+    private static var denied: APIError {
+        .init(statusCode: 403, code: "share-access-denied", message: "Shared item access could not be confirmed")
+    }
+}
+
 public struct SharingService: Sendable {
     private let api: APIClient
     private let generation: UInt64
@@ -249,22 +305,147 @@ public struct SharingService: Sendable {
     }
 
     public func sharedNodeDetails(shareId: String, nodeId: String) async throws -> NodeDetails {
+        try await sharedNodeAccess(shareId: shareId, nodeId: nodeId).details
+    }
+
+    public func sharedNodeAccess(shareId: String, nodeId: String) async throws -> SharedNodeAccess {
         let access = try await scope(shareId)
         let details: NodeDetails = try await api.request(.get, path: "/nodes/" + SharingLoanPath.segment(nodeId) + "/details", expectedGeneration: generation)
         let final = try await scope(shareId)
+        let user = try await userID()
         guard Self.sameScopeGrants(access, final),
               details.node.id == nodeId,
+              details.images.allSatisfy({ $0.nodeId == nodeId }),
               Self.permits(nodeId: nodeId, path: details.path, share: final.share, rooms: final.rooms) else {
             throw SharingLoanError.forbidden
         }
-        if final.share.role == .owner { return details }
-        let clipped = Self.trimmed(details.path, access: final)
-        let visibleIDs = Set(clipped.map(\.id))
-        let history = details.history.filter { movement in
-            [movement.fromParent, movement.toParent].compactMap { $0 }.allSatisfy { visibleIDs.contains($0.id) }
+        let sanitized: NodeDetails
+        if final.share.role == .owner {
+            sanitized = details
+        } else {
+            let clipped = Self.trimmed(details.path, access: final)
+            let visibleIDs = Set(clipped.map(\.id))
+            let history = details.history.filter { movement in
+                [movement.fromParent, movement.toParent].compactMap { $0 }.allSatisfy { visibleIDs.contains($0.id) }
+            }
+            let noOutsideParent = Self.trimmedNode(details.node, visibleIDs: visibleIDs)
+            sanitized = NodeDetails(node: noOutsideParent, path: clipped, images: details.images, properties: details.properties, reminders: details.reminders, history: history)
         }
-        let noOutsideParent = Self.trimmedNode(details.node, visibleIDs: visibleIDs)
-        return NodeDetails(node: noOutsideParent, path: clipped, images: details.images, properties: details.properties, reminders: details.reminders, history: history)
+        return SharedNodeAccess(details: sanitized, role: final.share.role, shareID: shareId,
+                                scopeShare: final.share, scopeRooms: final.rooms, accountID: user, generation: generation)
+    }
+
+    private static func scopeOf(_ token: SharedNodeAccess) -> AccessScope {
+        AccessScope(share: token.scopeShare, rooms: token.scopeRooms)
+    }
+
+    public func validate(_ token: SharedNodeAccess, editing: Bool, modifyingNode: Bool = false) async throws {
+        try Task.checkCancellation()
+        guard token.generation == generation, token.accountID == (try await userID()),
+              !editing || token.canEdit, !modifyingNode || token.canModify else { throw SharingLoanError.forbidden }
+        let fresh = try await sharedNodeAccess(shareId: token.shareID, nodeId: token.details.node.id)
+        guard Self.sameScopeGrants(Self.scopeOf(token), Self.scopeOf(fresh)),
+              token.details.path.map(\.id) == fresh.details.path.map(\.id),
+              !editing || fresh.canEdit, !modifyingNode || fresh.canModify else { throw SharingLoanError.forbidden }
+    }
+
+    public func authorization(for token: SharedNodeAccess) -> ScopedNodeAuthorization {
+        .init(nodeID: token.details.node.id, sharing: self, access: token)
+    }
+
+    public func sharedExtras(for token: SharedNodeAccess) -> InventoryExtrasService {
+        .init(api: api, expectedGeneration: generation, repository: nil, authorization: authorization(for: token))
+    }
+
+    public func sharedMedia(for token: SharedNodeAccess) -> MediaClient {
+        .init(api: api, accountID: token.accountID, expectedGeneration: generation, authorization: authorization(for: token))
+    }
+
+    public func sharedLoans(for token: SharedNodeAccess) -> LoansService {
+        .init(api: api, generation: generation, authorization: authorization(for: token))
+    }
+
+    public func updateSharedNode(_ token: SharedNodeAccess, title: String, description: String?) async throws -> SharedNodeAccess {
+        let title = try Self.validTitle(title)
+        let note = try Self.validDescription(description)
+        try await validate(token, editing: true, modifyingNode: true)
+        guard token.canModify else { throw SharingLoanError.forbidden }
+        let target = "/nodes/" + (try SharingLoanPath.segment(token.details.node.id))
+        let body = try encoded(UpdateNodeInput(title: title, description: note, clearDescription: note == nil))
+        return try await guardedOperation(path: "PATCH:" + target, body: body, operation: {
+            try await api.requestEncoded(.patch, path: target, body: body, as: Node.self, expectedGeneration: generation)
+        }) { result in
+            guard result.id == token.details.node.id else { throw SharingLoanError.invalidResponse }
+            let fresh = try await sharedNodeAccess(shareId: token.shareID, nodeId: result.id)
+            guard Self.sameScopeGrants(Self.scopeOf(token), Self.scopeOf(fresh)), fresh.canModify,
+                  fresh.details.path.map(\.id) == token.details.path.map(\.id) else { throw SharingLoanError.forbidden }
+            return fresh
+        }
+    }
+
+    public func createSharedChild(parent token: SharedNodeAccess, title: String, description: String?, icon: String = "caixa-aberta") async throws -> SharedNodeAccess {
+        let title = try Self.validTitle(title)
+        let note = try Self.validDescription(description)
+        try await validate(token, editing: true)
+        let parentID = token.details.node.id
+        let body = try encoded(CreateNodeInput(parentId: parentID, title: title, description: note, metadata: ["icon": .string(icon)]))
+        return try await guardedOperation(path: "POST:/nodes", body: body, operation: {
+            try await api.requestEncoded(.post, path: "/nodes", body: body, as: Node.self, expectedGeneration: generation)
+        }) { created in
+            guard created.parentId == parentID else { throw SharingLoanError.invalidResponse }
+            try await validate(token, editing: true)
+            let fresh = try await sharedNodeAccess(shareId: token.shareID, nodeId: created.id)
+            guard Self.sameScopeGrants(Self.scopeOf(token), Self.scopeOf(fresh)), fresh.canEdit,
+                  fresh.details.node.parentId == parentID else { throw SharingLoanError.forbidden }
+            return fresh
+        }
+    }
+
+    public func moveSharedNode(_ token: SharedNodeAccess, to destinationID: String) async throws -> SharedNodeAccess {
+        try await validate(token, editing: true, modifyingNode: true)
+        guard let roomID = token.moveRootID, token.details.node.id != destinationID,
+              token.details.node.parentId != destinationID else { throw SharingLoanError.invalidInput }
+        let destination = try await sharedNodeAccess(shareId: token.shareID, nodeId: destinationID)
+        guard destination.canEdit, Self.sameScopeGrants(Self.scopeOf(token), Self.scopeOf(destination)),
+              (destination.details.node.id == roomID || destination.moveRootID == roomID),
+              !destination.details.path.contains(where: { $0.id == token.details.node.id }) else { throw SharingLoanError.forbidden }
+        let route = "/nodes/" + (try SharingLoanPath.segment(token.details.node.id)) + "/move"
+        let body = try encoded(MoveNodeInput(parentId: destinationID))
+        return try await guardedOperation(path: "PATCH:" + route, body: body, operation: {
+            try await api.requestEncoded(.patch, path: route, body: body, as: Node.self, expectedGeneration: generation)
+        }) { moved in
+            guard moved.id == token.details.node.id, moved.parentId == destinationID else { throw SharingLoanError.invalidResponse }
+            let fresh = try await sharedNodeAccess(shareId: token.shareID, nodeId: moved.id)
+            guard Self.sameScopeGrants(Self.scopeOf(token), Self.scopeOf(fresh)), fresh.canModify,
+                  fresh.moveRootID == roomID, fresh.details.node.parentId == destinationID else { throw SharingLoanError.forbidden }
+            return fresh
+        }
+    }
+
+    public func deleteSharedNode(_ token: SharedNodeAccess) async throws {
+        try await validate(token, editing: true, modifyingNode: true)
+        guard token.canDelete else { throw SharingLoanError.forbidden }
+        let target = "/nodes/" + (try SharingLoanPath.segment(token.details.node.id))
+        try await guardedOperation(path: "DELETE:" + target, body: nil, operation: {
+            try await api.requestVoid(.delete, path: target, expectedGeneration: generation)
+        }) { _ in
+            let final = try await scope(token.shareID)
+            guard Self.sameScopeGrants(Self.scopeOf(token), final), final.share.role == token.role else {
+                throw SharingLoanError.forbidden
+            }
+        }
+    }
+
+    private static func validTitle(_ title: String) throws -> String {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.utf16.count <= 200 else { throw SharingLoanError.invalidInput }
+        return trimmed
+    }
+
+    private static func validDescription(_ description: String?) throws -> String? {
+        let trimmed = description?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard trimmed.utf16.count <= 2_000 else { throw SharingLoanError.invalidInput }
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     public func sharedChildren(shareId: String, parent: NodeDetails) async throws -> [NodeListItem] {
@@ -321,6 +502,29 @@ public struct SharingService: Sendable {
             return result
         } catch {
             let uncertain = Self.isAmbiguous(error)
+            await Self.mutationLedger.finish(key, uncertain: uncertain)
+            if uncertain { throw SharingLoanError.reconciliationRequired }
+            throw error
+        }
+    }
+
+    fileprivate func guardedOperation<Input: Sendable, Output: Sendable>(
+        path: String,
+        body: Data?,
+        operation: @Sendable () async throws -> Input,
+        verify: @Sendable (Input) async throws -> Output
+    ) async throws -> Output {
+        let key = mutationKey(path: path, body: body)
+        try await Self.mutationLedger.begin(key)
+        var accepted = false
+        do {
+            let result = try await operation()
+            accepted = true
+            let checked = try await verify(result)
+            await Self.mutationLedger.finish(key, uncertain: false)
+            return checked
+        } catch {
+            let uncertain = accepted || Self.isAmbiguous(error)
             await Self.mutationLedger.finish(key, uncertain: uncertain)
             if uncertain { throw SharingLoanError.reconciliationRequired }
             throw error

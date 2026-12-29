@@ -317,65 +317,6 @@ private struct ShareMemberEditor: View {
     }
 }
 
-struct SharedNodeView: View {
-    let service: SharingService
-    let shareID: String
-    let nodeID: String
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var detail: NodeDetails?
-    @State private var children: [NodeListItem] = []
-    @State private var busy = false
-    @State private var failed = false
-    @State private var revision: UInt64 = 0
-
-    var body: some View {
-        List {
-            if busy { ProgressView() }
-            if failed { Button("Acesso indisponível. Tentar novamente") { Task { await load() } } }
-            if let detail {
-                Section {
-                    Text(detail.path.map(\.title).joined(separator: " · ")).foregroundStyle(.secondary)
-                    if let description = detail.node.description { Text(description) }
-                }
-                ForEach(children) { child in
-                    NavigationLink(child.title) {
-                        SharedNodeView(service: service, shareID: shareID, nodeID: child.id)
-                    }
-                }
-            }
-        }
-        .navigationTitle(detail?.node.title ?? CubbiLocalization.text("Item compartilhado"))
-        .task { await load() }
-        .refreshable { await load() }
-        .onChange(of: scenePhase) { phase in
-            if phase == .background { revision &+= 1; detail = nil; children = [] }
-            if phase == .active { Task { await load() } }
-        }
-    }
-
-    private func load() async {
-        revision &+= 1
-        let ticket = revision
-        detail = nil
-        children = []
-        busy = true
-        failed = false
-        defer { if ticket == revision { busy = false } }
-        do {
-            let fresh = try await service.sharedNodeDetails(shareId: shareID, nodeId: nodeID)
-            let items = try await service.sharedChildren(shareId: shareID, parent: fresh)
-            guard ticket == revision, !Task.isCancelled, scenePhase != .background else { return }
-            detail = fresh
-            children = items
-        } catch {
-            guard ticket == revision else { return }
-            detail = nil
-            children = []
-            if !Task.isCancelled { failed = true }
-        }
-    }
-}
-
 func shareDate(_ raw: String) -> String {
     let iso = ISO8601DateFormatter()
     iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

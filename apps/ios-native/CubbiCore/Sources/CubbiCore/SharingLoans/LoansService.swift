@@ -126,22 +126,33 @@ public enum LoanSchedule {
 public struct LoansService: Sendable {
     private let api: APIClient
     private let generation: UInt64
+    private let authorization: ScopedNodeAuthorization?
 
-    public init(api: APIClient, generation: UInt64) {
+    public init(api: APIClient, generation: UInt64, authorization: ScopedNodeAuthorization? = nil) {
         self.api = api
         self.generation = generation
+        self.authorization = authorization
     }
 
     public func loans() async throws -> LoanList {
-        try await api.request(.get, path: "/loans", expectedGeneration: generation)
+        guard authorization == nil else { throw SharingLoanError.forbidden }
+        return try await api.request(.get, path: "/loans", expectedGeneration: generation)
     }
 
     public func contacts() async throws -> [LoanPerson] {
-        try await api.request(.get, path: "/loans/contacts", expectedGeneration: generation)
+        if let authorization { try await authorization.validate(nodeID: authorization.nodeID, editing: true) }
+        let values: [LoanPerson] = try await api.request(.get, path: "/loans/contacts", expectedGeneration: generation)
+        if let authorization { try await authorization.validate(nodeID: authorization.nodeID, editing: true) }
+        return values
     }
 
     public func activeLoan(nodeId: String) async throws -> Loan? {
-        try await api.request(.get, path: nodePath(nodeId) + "/active", expectedGeneration: generation)
+        if let authorization { try await authorization.validate(nodeID: nodeId, editing: false) }
+        let value: Loan? = try await api.request(.get, path: nodePath(nodeId) + "/active", expectedGeneration: generation)
+        if let authorization { try await authorization.validate(nodeID: nodeId, editing: false) }
+        guard value?.node.id == nil || value?.node.id == nodeId else { throw SharingLoanError.invalidResponse }
+        if let value, let authorization { return Self.scoped(value, path: authorization.visiblePath) }
+        return value
     }
 
     public func lend(nodeId: String, input: CreateLoanInput) async throws -> Loan {
@@ -150,20 +161,41 @@ public struct LoansService: Sendable {
         if let id = input.borrowerUserId { _ = try SharingLoanPath.segment(id) }
         if let date = input.dueOn, LoanSchedule.parse(date) == nil { throw SharingLoanError.invalidInput }
         let body = CreateLoanInput(borrowerUserId: input.borrowerUserId, borrowerName: name, dueOn: input.dueOn)
+        if let authorization {
+            let payload = try Self.encoded(body)
+            return try await authorization.mutate(nodeID: nodeId, operationID: "lend", body: payload) {
+                let loan: Loan = try await api.request(.post, path: nodePath(nodeId), body: body, expectedGeneration: generation)
+                guard loan.node.id == nodeId else { throw SharingLoanError.invalidResponse }
+                return Self.scoped(loan, path: authorization.visiblePath)
+            }
+        }
         return try await api.request(.post, path: nodePath(nodeId), body: body, expectedGeneration: generation)
     }
 
     public func returnLoan(_ id: String) async throws -> Loan {
-        try await api.request(.post, path: "/loans/" + SharingLoanPath.segment(id) + "/return", expectedGeneration: generation)
+        let target = "/loans/" + (try SharingLoanPath.segment(id)) + "/return"
+        if let authorization {
+            guard let current = try await activeLoan(nodeId: authorization.nodeID), current.id == id,
+                  current.lentBy.userId == (await api.sessionContext()).userID else { throw SharingLoanError.forbidden }
+            return try await authorization.mutate(nodeID: authorization.nodeID, operationID: "return-" + id, body: nil) {
+                let result: Loan = try await api.request(.post, path: target, expectedGeneration: generation)
+                guard result.id == id, result.node.id == authorization.nodeID else { throw SharingLoanError.invalidResponse }
+                return Self.scoped(result, path: authorization.visiblePath)
+            }
+        }
+        return try await api.request(.post, path: target, expectedGeneration: generation)
     }
 
     public func deleteLoan(_ id: String) async throws {
+        guard authorization == nil else { throw SharingLoanError.forbidden }
         try await api.requestVoid(.delete, path: "/loans/" + SharingLoanPath.segment(id), expectedGeneration: generation)
     }
 
     public func reminderTime() async throws -> String {
         struct Preferences: Decodable, Sendable { let reminderTime: String }
+        if let authorization { try await authorization.validate(nodeID: authorization.nodeID, editing: true) }
         let preferences: Preferences = try await api.request(.get, path: "/me/reminder-preferences", expectedGeneration: generation)
+        if let authorization { try await authorization.validate(nodeID: authorization.nodeID, editing: true) }
         return preferences.reminderTime
     }
 
@@ -175,7 +207,27 @@ public struct LoansService: Sendable {
             let repeatDays: [Int]
         }
         let body = Input(scheduledAt: ISO8601DateFormatter().string(from: date), timezone: timeZone, kind: "return", repeatDays: [])
-        try await api.requestVoid(.post, path: "/nodes/" + SharingLoanPath.segment(nodeId) + "/reminders", body: body, expectedGeneration: generation)
+        let target = "/nodes/" + (try SharingLoanPath.segment(nodeId)) + "/reminders"
+        if let authorization {
+            return try await authorization.mutate(nodeID: nodeId, operationID: "return-reminder", body: Self.encoded(body)) {
+                try await api.requestVoid(.post, path: target, body: body, expectedGeneration: generation)
+            }
+        }
+        try await api.requestVoid(.post, path: target, body: body, expectedGeneration: generation)
+    }
+
+    private static func scoped(_ loan: Loan, path: [NodePathItem]) -> Loan {
+        let visible = Set(path.map(\.id))
+        let safe = loan.node.path.filter { visible.contains($0.id) }
+        return Loan(id: loan.id, node: .init(id: loan.node.id, title: loan.node.title, metadata: loan.node.metadata, path: safe),
+                    borrower: loan.borrower, lentBy: loan.lentBy, dueOn: loan.dueOn,
+                    returnedAt: loan.returnedAt, status: loan.status, createdAt: loan.createdAt)
+    }
+
+    private static func encoded(_ value: any Encodable & Sendable) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(value)
     }
 
     private func nodePath(_ id: String) throws -> String {

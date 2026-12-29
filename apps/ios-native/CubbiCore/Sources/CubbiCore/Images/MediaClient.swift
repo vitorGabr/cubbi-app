@@ -12,17 +12,20 @@ public struct MediaClient: Sendable {
     private let accountID: String
     private let expectedGeneration: UInt64
     private let signedTransport: any SignedMediaTransport
+    private let authorization: ScopedNodeAuthorization?
 
     public init(
         api: APIClient,
         accountID: String,
         expectedGeneration: UInt64,
-        signedTransport: any SignedMediaTransport = URLSessionSignedMediaTransport()
+        signedTransport: any SignedMediaTransport = URLSessionSignedMediaTransport(),
+        authorization: ScopedNodeAuthorization? = nil
     ) {
         self.api = api
         self.accountID = accountID
         self.expectedGeneration = expectedGeneration
         self.signedTransport = signedTransport
+        self.authorization = authorization
     }
 
     public func validateSession() async throws {
@@ -31,9 +34,15 @@ public struct MediaClient: Sendable {
         guard context.userID == accountID, context.generation == expectedGeneration else {
             throw MediaFailure.sessionChanged
         }
+        if let authorization { try await authorization.validate(nodeID: authorization.nodeID, editing: true) }
+    }
+
+    private func verifyScope(_ nodeID: String) throws {
+        if let authorization, authorization.nodeID != nodeID { throw MediaFailure.sessionChanged }
     }
 
     public func listImages(nodeID: String) async throws -> [NodeImage] {
+        try verifyScope(nodeID)
         try await validateSession()
         let images: [NodeImage] = try await api.request(
             .get, path: try Self.nodePath(nodeID) + "/images",
@@ -44,6 +53,7 @@ public struct MediaClient: Sendable {
     }
 
     public func deleteImage(nodeID: String, imageID: String) async throws {
+        try verifyScope(nodeID)
         try await validateSession()
         do {
             try await api.requestVoid(
@@ -59,6 +69,7 @@ public struct MediaClient: Sendable {
     }
 
     public func orderImages(nodeID: String, imageIDs: [String]) async throws -> [NodeImage] {
+        try verifyScope(nodeID)
         try await validateSession()
         guard Set(imageIDs).count == imageIDs.count else { throw MediaFailure.invalidResponse }
         for id in imageIDs { _ = try Self.identifier(id) }
@@ -79,6 +90,7 @@ public struct MediaClient: Sendable {
     ) async -> MediaImageAttempt {
         var state = checkpoint
         do {
+            try verifyScope(nodeID)
             try await validateSession()
             let path = try Self.nodePath(nodeID)
             if case .confirmationUncertain(let ticket) = state {
@@ -102,6 +114,7 @@ public struct MediaClient: Sendable {
                         expectedGeneration: expectedGeneration
                     )
                     state = .reserved(ticket)
+                    try await validateSession()
                 } catch {
                     if Self.isAmbiguous(error) {
                         return .init(checkpoint: .reservationUncertain, failure: .reservationUncertain)
@@ -150,6 +163,7 @@ public struct MediaClient: Sendable {
     ) async -> MediaScanAttempt {
         var state = checkpoint
         do {
+            try verifyScope(placeID)
             try await validateSession()
             let path = try Self.nodePath(placeID)
             switch state {
@@ -168,6 +182,7 @@ public struct MediaClient: Sendable {
                         expectedGeneration: expectedGeneration
                     )
                     state = .reserved(ticket)
+                    try await validateSession()
                 } catch {
                     if Self.isAmbiguous(error) {
                         return .init(checkpoint: .reservationUncertain, failure: .reservationUncertain)
@@ -205,6 +220,7 @@ public struct MediaClient: Sendable {
     }
 
     public func savePhotoItems(placeID: String, items: [PhotoCatalogItem]) async throws -> [Node] {
+        try verifyScope(placeID)
         try await validateSession()
         guard !items.isEmpty, items.count <= Self.maximumCatalogItems,
               items.allSatisfy({ !$0.title.isEmpty && $0.title.count <= 200 && (1...Self.maximumQuantity).contains($0.quantity) })
