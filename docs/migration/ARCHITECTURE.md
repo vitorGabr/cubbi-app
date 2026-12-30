@@ -2,7 +2,7 @@
 
 ## Monorepo
 
-- Raiz Expo: `src`, `assets`, `app.config.ts`, `package.json` e scripts existentes permanecem compatíveis com Android e a versão atual iOS. Não mover nesta fase.
+- Raiz: recursos de marca em `assets`, contratos em `packages/contracts` e documentação. Por decisão do autor em 29/12, a aplicação Expo e suas ferramentas foram removidas da branch de migração; a master original permanece intacta.
 - `apps/ios-native`: projeto iOS e recursos próprios, pacote Swift para domínio, transporte e armazenamento; UI nativa. `apps/android-native`: reservado, sem app falso ou projeto Android prematuro.
 - `docs/migration`: matriz de paridade, decisões, plano, performance e andamento. Futuramente contratos estáveis e fixtures API comuns em `packages/contracts` após conferência backend.
 
