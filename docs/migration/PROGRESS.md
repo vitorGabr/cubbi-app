@@ -99,5 +99,10 @@
 ## Limpeza do monorepo nativo — decisão do autor em 29/12/2026
 
 - Remover o app Expo, dependências, scripts e CI JavaScript da branch de migração; preservar master e histórico, assets de marca, contratos e auditoria histórica. Android nativo reservado; nenhuma versão Android é compilável nesta branch até sua implementação.
-- Ampliar testes sintéticos de CRUD (criar, editar, mover, excluir), propriedades tipadas, escopo de compartilhamento e retorno de empréstimos. Corrigir a navegação após exclusão confirmada sem enfraquecer a validação de sessão. A nova execução CI ainda é necessária; não contabilizar novos testes como aprovados antes do resultado.
+- O PR #24 combinou a limpeza com novos testes UI. CI 52659758034: 153 Core passaram, build e boot passaram, mas dois novos testes UI falharam (seletor/navegação incorreta no teste de propriedades e timeout de consulta no CRUD); o limite de execução interrompeu os testes restantes. Separar limpeza estrutural, mantendo o código Swift e os cinco testes previamente aprovados idênticos à base; regressões adicionais continuam em PR separado, sem esconder falhas nem alterar critérios de aceitação.
 - Nenhuma publicação, alteração de backend ou custo adicional autorizado.
+
+## Validação da limpeza e regressões adicionais — 30/12/2026
+
+- PR #25 integrado exclusivamente em `migration/swift-native` (`5e7cd2402f6179f58e2f3b1952d4700244470ece`). CI Quality/Secrets e [Native iOS 52669714624](https://github.com/vitorGabr/cubbi-app/actions/runs/52669714624) passaram: 153 Core e 5/5 UI, sem falhas. `src/`, package.json, scripts e configs Expo ausentes; `master` permanece intacta. A implementação nativa e assets eram idênticos à base do PR.
+- PR #24 [CI 52669852975](https://github.com/vitorGabr/cubbi-app/actions/runs/52669852975) runner ARM: 153 Core/0 falhas e 8/9 UI passaram. Propriedades tipadas, escopo de compartilhamento e devolução de empréstimo passaram; CRUD criou ambiente, editou item e moveu com sucesso; falhou na confirmação final porque o popover iOS 26.3 não expõe botão Cancelar. Seletor alterado para exigir o sheet `Excluir?` e seu botão destrutivo, mantendo verificação de exclusão e busca vazia. Novo CI necessário antes de integrar #24.

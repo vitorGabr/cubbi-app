@@ -156,8 +156,9 @@ final class InventoryFlowTests: XCTestCase {
         let delete = app.buttons["Excluir"]
         try waitFor(delete, timeout: 10)
         delete.tap()
-        try waitFor(app.buttons["Cancelar"], timeout: 10)
-        let confirmDelete = app.buttons["Excluir"]
+        let confirmation = app.sheets["Excluir?"]
+        try waitFor(confirmation, timeout: 10)
+        let confirmDelete = confirmation.buttons["Excluir"]
         try waitFor(confirmDelete, timeout: 10)
         confirmDelete.tap()
         let noLongerVisible = XCTNSPredicateExpectation(
