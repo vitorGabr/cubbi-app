@@ -28,8 +28,8 @@ concurrency:
 jobs:
   native:
     if: github.event.repository.private == false
-    runs-on: macos-15
-    timeout-minutes: 35
+    runs-on: macos-26-intel
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: apps/ios-native
@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
       - name: Toolchain
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
           swift --version
           xcrun simctl list devices available
@@ -88,7 +88,7 @@ jobs:
         run: |
           codesign -d --entitlements :- "$RUNNER_TEMP/cubbi-dd/Build/Products/Debug-iphonesimulator/Cubbi.app"
       - name: Boot simulator before XCTest
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           xcrun simctl boot '${{ steps.sim.outputs.udid }}' || true
           xcrun simctl bootstatus '${{ steps.sim.outputs.udid }}' -b
