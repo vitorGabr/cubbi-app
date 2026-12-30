@@ -107,6 +107,7 @@ struct PropertyEditorView: View {
                     } label: { Image(systemName: "plus.circle.fill").font(.title2) }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Aumentar")
+                        .accessibilityIdentifier("properties.quantity.increase")
                 }
                 Picker("Unidade", selection: $fields.quantityUnit) {
                     ForEach(quantityUnits, id: \.self) { unit in Text(PropertyPresentation.quantityUnit(unit, count: 2, locale: locale)).tag(unit) }

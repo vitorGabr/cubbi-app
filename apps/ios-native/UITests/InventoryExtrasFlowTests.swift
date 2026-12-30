@@ -1,3 +1,4 @@
+import CoreGraphics
 import XCTest
 
 final class InventoryExtrasFlowTests: XCTestCase {
@@ -14,14 +15,14 @@ final class InventoryExtrasFlowTests: XCTestCase {
 
         try signIn(app)
         try openItem(app)
-        let add = app.descendants(matching: .any).matching(identifier: "properties.add").firstMatch
+        let add = app.buttons["properties.add"]
         try reveal(add, in: app)
         add.tap()
         let quantity = app.staticTexts["Quantidade"].firstMatch
         try awaitElement(quantity, in: app)
         quantity.tap()
 
-        let increase = app.buttons["Aumentar"]
+        let increase = app.buttons["properties.quantity.increase"]
         try awaitElement(increase, in: app)
         increase.tap()
         increase.tap()
@@ -31,6 +32,7 @@ final class InventoryExtrasFlowTests: XCTestCase {
         save.tap()
 
         try revealQuantity("3 unidades", in: app).tap()
+        try awaitElement(app.navigationBars["Quantidade"], in: app)
         try awaitElement(increase, in: app)
         increase.tap()
         try reveal(save, in: app)
@@ -78,12 +80,12 @@ final class InventoryExtrasFlowTests: XCTestCase {
         let row = quantityButton(value, in: app)
         let text = app.staticTexts[value].firstMatch
         for _ in 0..<5 {
-            if row.waitForExistence(timeout: 2) && row.isHittable { return row }
-            if text.exists && text.isHittable { return text }
-            app.swipeUp()
+            if row.waitForExistence(timeout: 2) && visibleInContent(row, in: app) { return row }
+            if text.exists && visibleInContent(text, in: app) { return text }
+            scrollToward(row.exists ? row : text, in: app)
         }
-        if row.exists && row.isHittable { return row }
-        if text.exists && text.isHittable { return text }
+        if row.exists && visibleInContent(row, in: app) { return row }
+        if text.exists && visibleInContent(text, in: app) { return text }
         throw reportFailure(row, in: app)
     }
 
@@ -108,12 +110,12 @@ final class InventoryExtrasFlowTests: XCTestCase {
         try awaitElement(otp, in: app)
         otp.tap()
         otp.typeText("123456")
-        try awaitElement(app.descendants(matching: .any).matching(identifier: "inventory.root.ui-fixture-room").firstMatch, in: app, timeout: 25)
+        try awaitElement(app.buttons["inventory.root.ui-fixture-room"], in: app, timeout: 25)
     }
 
     @MainActor
     private func openItem(_ app: XCUIApplication) throws {
-        let room = app.descendants(matching: .any).matching(identifier: "inventory.root.ui-fixture-room").firstMatch
+        let room = app.buttons["inventory.root.ui-fixture-room"]
         try awaitElement(room, in: app)
         room.tap()
         let item = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Controle QA")).firstMatch
@@ -125,11 +127,29 @@ final class InventoryExtrasFlowTests: XCTestCase {
     @MainActor
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) throws {
         for _ in 0..<5 {
-            if element.waitForExistence(timeout: 2) && element.isHittable { return }
-            app.swipeUp()
+            if element.waitForExistence(timeout: 2) && visibleInContent(element, in: app) { return }
+            scrollToward(element, in: app)
         }
         try awaitElement(element, in: app)
-        guard element.isHittable else { throw reportFailure(element, in: app) }
+        guard visibleInContent(element, in: app) else { throw reportFailure(element, in: app) }
+    }
+
+    @MainActor
+    private func visibleInContent(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists && element.isHittable else { return false }
+        let screen = app.frame
+        let center = element.frame.midY
+        return center > screen.minY + screen.height * 0.18 && center < screen.minY + screen.height * 0.69
+    }
+
+    @MainActor
+    private func scrollToward(_ element: XCUIElement, in app: XCUIApplication) {
+        let screen = app.frame
+        let above = element.exists && element.frame.midY < screen.minY + screen.height * 0.18
+        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62))
+        if above { top.press(forDuration: 0.05, thenDragTo: bottom) }
+        else { bottom.press(forDuration: 0.05, thenDragTo: top) }
     }
 
     @MainActor

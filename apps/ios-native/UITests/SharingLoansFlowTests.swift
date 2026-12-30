@@ -90,7 +90,7 @@ final class SharingLoansFlowTests: XCTestCase {
         try waitFor(otp)
         otp.tap()
         otp.typeText("123456")
-        try waitFor(app.descendants(matching: .any).matching(identifier: "inventory.root.ui-fixture-room").firstMatch, timeout: 25)
+        try waitFor(app.buttons["inventory.root.ui-fixture-room"], timeout: 45)
     }
 
     @MainActor

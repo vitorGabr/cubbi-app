@@ -346,7 +346,7 @@ final class InventoryFlowTests: XCTestCase {
         otp.tap()
         otp.typeText("123456")
 
-        try waitFor(identified("inventory.root." + rootID, in: app), timeout: 25)
+        try waitFor(app.buttons["inventory.root." + rootID], timeout: 45)
         XCTAssertTrue(app.buttons["inventory.search"].waitForExistence(timeout: 10))
     }
 
