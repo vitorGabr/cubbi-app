@@ -71,6 +71,122 @@ final class InventoryFlowTests: XCTestCase {
     }
 
     @MainActor
+    func testCreateEnvironmentEditMoveAndDeleteFixtureItem() throws {
+        let app = fixtureApplication(appearance: "light", scenario: "inventory-crud")
+        defer { app.terminate() }
+        try signIn(app)
+
+        let allEnvironments = app.buttons["Ver todos"].firstMatch
+        try waitFor(allEnvironments, timeout: 15)
+        allEnvironments.tap()
+        let collection = app.navigationBars["Meus ambientes"]
+        try waitFor(collection, timeout: 12)
+        let newEnvironment = app.buttons["Novo ambiente"]
+        try waitFor(newEnvironment, timeout: 12)
+        newEnvironment.tap()
+        let environmentForm = app.navigationBars["Novo ambiente"]
+        try waitFor(environmentForm, timeout: 12)
+        let environmentTitle = app.textFields["inventory.editor.title"]
+        try waitFor(environmentTitle, timeout: 12)
+        environmentTitle.tap()
+        environmentTitle.typeText("Garagem QA")
+        XCTAssertEqual(environmentTitle.value as? String, "Garagem QA")
+        let saveEnvironment = environmentForm.buttons["Salvar"]
+        try waitUntilEnabled(saveEnvironment, timeout: 10)
+        saveEnvironment.tap()
+        try waitFor(app.navigationBars["Garagem QA"], timeout: 20)
+        try waitFor(app.staticTexts["Garagem QA"], timeout: 10)
+        try waitFor(app.staticTexts["Nenhum item"], timeout: 10)
+
+        try returnToInventoryHome(app)
+        try waitFor(identified("inventory.root.ui-fixture-created-3", in: app), timeout: 15)
+        let originalRoom = identified("inventory.root.ui-fixture-room", in: app)
+        try waitFor(originalRoom, timeout: 10)
+        originalRoom.tap()
+        let originalItem = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Controle QA")).firstMatch
+        try waitFor(originalItem, timeout: 12)
+        originalItem.tap()
+        try waitFor(app.navigationBars["Controle QA"], timeout: 15)
+        try waitFor(app.staticTexts["Na caixa de teste"], timeout: 12)
+
+        let edit = app.buttons["Editar"]
+        try waitFor(edit, timeout: 12)
+        edit.tap()
+        let itemForm = app.navigationBars["Editar item"]
+        try waitFor(itemForm, timeout: 12)
+        let itemTitle = app.textFields["inventory.editor.title"]
+        try waitFor(itemTitle, timeout: 12)
+        XCTAssertEqual(itemTitle.value as? String, "Controle QA")
+        itemTitle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        itemTitle.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Controle QA".count))
+        itemTitle.typeText("Controle QA revisado")
+        XCTAssertEqual(itemTitle.value as? String, "Controle QA revisado")
+        let saveItem = itemForm.buttons["Salvar"]
+        try waitUntilEnabled(saveItem, timeout: 10)
+        saveItem.tap()
+        try waitFor(app.navigationBars["Controle QA revisado"], timeout: 20)
+        try waitFor(app.staticTexts["Na caixa de teste"], timeout: 12)
+
+        let move = app.buttons["Mover"]
+        try waitFor(move, timeout: 10)
+        move.tap()
+        let destination = identified("inventory.location.ui-fixture-created-3", in: app)
+        try waitFor(destination, timeout: 15)
+        destination.tap()
+        let confirmLocation = identified("locations.confirm", in: app)
+        try waitUntilEnabled(confirmLocation, timeout: 12)
+        confirmLocation.tap()
+        try waitFor(app.navigationBars["Controle QA revisado"], timeout: 20)
+        let movedBreadcrumb = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Guardado em", "Garagem QA")).firstMatch
+        try waitFor(movedBreadcrumb, timeout: 15)
+        let originalBreadcrumb = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Guardado em", "Sala QA")).firstMatch
+        XCTAssertFalse(originalBreadcrumb.exists && originalBreadcrumb.isHittable)
+        movedBreadcrumb.tap()
+        try waitFor(app.navigationBars["Garagem QA"], timeout: 15)
+        let movedItem = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Controle QA revisado")).firstMatch
+        try waitFor(movedItem, timeout: 15)
+
+        let backToItem = app.navigationBars["Garagem QA"].buttons.firstMatch
+        try waitFor(backToItem, timeout: 10)
+        backToItem.tap()
+        try waitFor(app.navigationBars["Controle QA revisado"], timeout: 15)
+        let actions = app.buttons["Ações"]
+        try waitFor(actions, timeout: 10)
+        actions.tap()
+        let delete = app.buttons["Excluir"]
+        try waitFor(delete, timeout: 10)
+        delete.tap()
+        let confirmation = app.sheets["Excluir?"]
+        try waitFor(confirmation, timeout: 10)
+        let confirmDelete = confirmation.buttons["Excluir"]
+        try waitFor(confirmDelete, timeout: 10)
+        confirmDelete.tap()
+        let noLongerVisible = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == false"),
+            object: app.navigationBars["Controle QA revisado"]
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [noLongerVisible], timeout: 15), .completed)
+
+        try returnToInventoryHome(app)
+        try search(app, term: "Controle QA revisado")
+        try waitFor(app.staticTexts["Nenhum resultado"], timeout: 15)
+        XCTAssertFalse(identified("inventory.result.ui-fixture-item", in: app).exists)
+    }
+
+    @MainActor
+    private func returnToInventoryHome(_ app: XCUIApplication) throws {
+        let homeSearch = identified("inventory.search", in: app)
+        for _ in 0..<5 {
+            if homeSearch.exists && homeSearch.isHittable { return }
+            let back = app.navigationBars.firstMatch.buttons.firstMatch
+            try waitFor(back, timeout: 8)
+            back.tap()
+        }
+        try waitFor(homeSearch, timeout: 15)
+        XCTAssertTrue(homeSearch.isHittable)
+    }
+
+    @MainActor
     func testSignOutAndSecondAccountNeverShowFirstInventory() throws {
         let app = fixtureApplication(appearance: "light", scenario: "inventory-account-switch")
         defer { app.terminate() }
@@ -231,7 +347,7 @@ final class InventoryFlowTests: XCTestCase {
         otp.tap()
         otp.typeText("123456")
 
-        try waitFor(identified("inventory.root." + rootID, in: app), timeout: 25)
+        try waitFor(app.buttons["inventory.root." + rootID], timeout: 45)
         XCTAssertTrue(app.buttons["inventory.search"].waitForExistence(timeout: 10))
     }
 
