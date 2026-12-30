@@ -1,6 +1,6 @@
 # Cubbi iOS nativo
 
-Este app é independente da implementação Expo na raiz do monorepo. A branch `migration/swift-native` é de desenvolvimento e não deve ser publicada. O app Android continua com Expo até existir uma migração Android separada.
+Este app é a implementação iOS nativa do monorepo. A branch `migration/swift-native` é de desenvolvimento e não deve ser publicada. A implementação Expo legada permanece apenas na master original; Android nativo será desenvolvido em `apps/android-native`.
 
 ## Desenvolvimento
 

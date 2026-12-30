@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [migration/swift-native]
   workflow_dispatch:
 
 permissions:
@@ -24,34 +24,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: 1.4.2
-
-      - name: Install
-        id: install
-        run: bun install --frozen-lockfile
-
-      - name: Lint
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: bun run lint
-
-      - name: Format
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: bun run format:check
-
-      - name: Typecheck
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: bun run typecheck
-
-      - name: Test
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: bun run test
-
-      - name: Expo Doctor
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: bunx expo-doctor
+      - name: Verify native monorepo
+        run: |
+          python3 apps/ios-native/scripts/verify-localization.py
+          python3 -m json.tool packages/contracts/api-surface.json > /dev/null
+          python3 -m json.tool packages/contracts/swagger-expo-baseline.json > /dev/null
+          test -d assets
+          test -f apps/ios-native/project.yml
+          test -f apps/android-native/README.md
+          test ! -e src
+          test ! -e app.config.ts
+          test ! -e package.json
+          test ! -e bun.lock
 
   secrets:
     name: Secrets

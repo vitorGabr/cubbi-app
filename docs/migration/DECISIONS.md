@@ -1,5 +1,7 @@
 # Decisões e bloqueios
 
+> Escopo atualizado em 29/12/2026: o autor autorizou a remoção do React Native/Expo da branch de migração. A master original (commit `3a6026e422b35d63a68b721da835755f186a8402`) permanece intacta; referências a `src/` e ao Expo nestes documentos são históricas. Android nativo permanece reservado, não compilável nesta branch. Os assets e contratos compartilhados foram preservados.
+
 | ID  | Decisão                                                                                           | Justificativa / condição                                                                                                                       |
 | --- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | D01 | Monorepo, RN raiz preservada, iOS em apps/ios-native, Android nativo futuro                       | Compatibilidade e desenvolvimento independente.                                                                                                |
