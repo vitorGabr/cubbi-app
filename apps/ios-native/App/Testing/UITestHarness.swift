@@ -3,7 +3,7 @@ import CubbiCore
 import Foundation
 
 enum UITestHarness {
-    private static let scenarios: Set<String> = ["inventory-smoke", "inventory-account-switch", "inventory-revoke-node"]
+    private static let scenarios: Set<String> = ["inventory-smoke", "inventory-account-switch", "inventory-revoke-node", "inventory-crud", "inventory-typed-properties", "sharing-viewer", "loan-return"]
 
     static func isEnabled(config: APIConfiguration) -> Bool {
         let url = config.baseURL
@@ -98,6 +98,8 @@ private actor UITestInventoryTransport: HTTPTransport {
     private let scenario = ProcessInfo.processInfo.environment["CUBBI_UI_TEST_SCENARIO"]
     private var detailReads = 0
     private var revoked = false
+    private var fixtureQuantity: NodeProperty?
+    private var fixtureLoanReturned = false
     private static let rootID = "ui-fixture-room"
     private static let itemID = "ui-fixture-item"
     private static let seedDate = "2026-01-01T00:00:00.000Z"
@@ -193,6 +195,13 @@ private actor UITestInventoryTransport: HTTPTransport {
             return rejection(401, code: "unauthorized")
         }
 
+        if let response = try sharingAndLoanFixtureResponse(method: method, path: path) { return response }
+
+        if scenario == "inventory-typed-properties",
+           let response = try quantityPropertyRequest(method: method, path: path, request: request) {
+            return response
+        }
+
         if method == "GET" {
             switch path {
             case "/api/auth/get-session":
@@ -235,6 +244,11 @@ private actor UITestInventoryTransport: HTTPTransport {
             return try create(request: request)
         }
 
+        if scenario == "inventory-crud", path.hasPrefix("/nodes/"),
+           method == "PATCH" || method == "DELETE" {
+            return try crudMutation(method: method, path: path, request: request)
+        }
+
         if method == "POST" && path == "/api/auth/sign-out" {
             authenticated = false
             requestedEmail = nil
@@ -244,6 +258,80 @@ private actor UITestInventoryTransport: HTTPTransport {
         }
 
         return rejection(404, code: "fixture-route-not-found")
+    }
+
+    private func sharingAndLoanFixtureResponse(method: String, path: String) throws -> HTTPResponse? {
+        if scenario == "sharing-viewer" && method == "GET" {
+            let share = """
+                {"id":"ui-share-home","kind":"home","nodeId":"ui-share-root","title":"Casa compartilhada QA","metadata":{},"role":"viewer","owner":{"userId":"ui-share-owner","name":"Proprietária QA","email":"owner@cubbi.invalid"},"members":[{"id":"ui-share-member","userId":"ui-fixture-owner","name":"Conta de Teste","email":"inventory-test@cubbi.invalid","role":"viewer","nodeIds":["ui-share-room"],"joinedAt":"2026-01-01T00:00:00.000Z"}],"roomsCount":2,"itemsCount":2,"createdAt":"2026-01-01T00:00:00.000Z"}
+                """
+            switch path {
+            case "/shares":
+                return literal("{\"owned\":[],\"joined\":[\(share)]}")
+            case "/shares/ui-share-home":
+                return literal(share)
+            case "/shares/ui-share-home/rooms":
+                return literal(#"[{"nodeId":"ui-share-room","title":"Quarto permitido QA","metadata":{},"itemsCount":1,"shared":true,"memberIds":["ui-share-member"],"updatedAt":"2026-01-01T00:00:00.000Z"},{"nodeId":"ui-share-ungranted","title":"Quarto sem acesso QA","metadata":{},"itemsCount":1,"shared":true,"memberIds":["ui-other-member"],"updatedAt":"2026-01-01T00:00:00.000Z"}]"#)
+            case "/shares/ui-share-home/requests", "/shares/ui-share-home/activity":
+                return literal("[]")
+            case "/nodes/ui-share-room/details":
+                let room = sharedFixtureRoom()
+                return try json(NodeDetails(node: room, path: sharedFixtureRoomPath(), images: [], properties: [], reminders: [], history: []))
+            case "/nodes/ui-share-room/children":
+                let child = sharedFixtureItem()
+                return try json([NodeListItem(node: child, thumbnailUrl: nil, ancestors: sharedFixtureRoomPath())])
+            case "/nodes/ui-share-item/details":
+                let item = sharedFixtureItem()
+                return try json(NodeDetails(node: item, path: sharedFixtureRoomPath() + [.init(id: item.id, title: item.title)], images: [], properties: [], reminders: [], history: []))
+            case "/nodes/ui-share-item/children":
+                return literal("[]")
+            case "/nodes/ui-share-ungranted/details", "/nodes/ui-share-ungranted/children":
+                return rejection(403, code: "access-denied")
+            default:
+                return nil
+            }
+        }
+
+        if scenario == "loan-return" {
+            if method == "GET" && path == "/loans" {
+                return literal("{\"lent\":[\(fixtureLoanJSON())],\"borrowed\":[]}")
+            }
+            if method == "POST" && path == "/loans/ui-fixture-loan/return" {
+                guard !fixtureLoanReturned else { return rejection(409, code: "loan-already-returned") }
+                fixtureLoanReturned = true
+                return literal(fixtureLoanJSON())
+            }
+            if method == "GET" && path == "/nodes/ui-fixture-item/loans/active" {
+                return literal(fixtureLoanReturned ? "null" : fixtureLoanJSON())
+            }
+        }
+        return nil
+    }
+
+    private func sharedFixtureRoom() -> Node {
+        Node(id: "ui-share-room", parentId: "ui-share-root", title: "Quarto permitido QA",
+             description: nil, metadata: ["icon": .string("cama")], childrenCount: 1,
+             sortKey: "000001", createdAt: Self.seedDate, updatedAt: Self.seedDate)
+    }
+
+    private func sharedFixtureItem() -> Node {
+        Node(id: "ui-share-item", parentId: "ui-share-room", title: "Caneca compartilhada QA",
+             description: "Descrição compartilhada QA", metadata: ["icon": .string("caixa-aberta")],
+             childrenCount: 0, sortKey: "000001", createdAt: Self.seedDate, updatedAt: Self.seedDate)
+    }
+
+    private func sharedFixtureRoomPath() -> [NodePathItem] {
+        [.init(id: "ui-outside-root", title: "Raiz externa QA"),
+         .init(id: "ui-share-root", title: "Casa compartilhada QA"),
+         .init(id: "ui-share-room", title: "Quarto permitido QA")]
+    }
+
+    private func fixtureLoanJSON() -> String {
+        let status = fixtureLoanReturned ? "returned" : "out"
+        let returnedAt = fixtureLoanReturned ? "\"2026-01-02T00:00:00.000Z\"" : "null"
+        return #"""
+            {"id":"ui-fixture-loan","node":{"id":"ui-fixture-item","title":"Controle QA","metadata":{"icon":"controle-remoto"},"path":[{"id":"ui-fixture-room","title":"Sala QA"},{"id":"ui-fixture-item","title":"Controle QA"}]},"borrower":{"userId":null,"name":"Vizinha QA"},"lentBy":{"userId":"ui-fixture-owner","name":"Conta de Teste"},"dueOn":null,"returnedAt":\#(returnedAt),"status":"\#(status)","createdAt":"2026-01-01T00:00:00.000Z"}
+            """#
     }
 
     private func authorized(_ request: URLRequest) -> Bool {
@@ -344,6 +432,80 @@ private actor UITestInventoryTransport: HTTPTransport {
         return try json(node, status: 201)
     }
 
+    private struct CRUDUpdateBody: Decodable {
+        let title: String?
+        let description: String?
+        let metadata: [String: JSONValue]?
+    }
+
+    private struct CRUDMoveBody: Decodable {
+        let parentId: String?
+    }
+
+    private func crudMutation(method: String, path: String, request: URLRequest) throws -> HTTPResponse {
+        let parts = path.split(separator: "/").map(String.init)
+        guard parts.count >= 2, parts[0] == "nodes", let old = nodes[parts[1]] else {
+            return rejection(404, code: "node-not-found")
+        }
+        let timestamp = InventoryCalendar.isoInstant(.now)
+
+        if method == "DELETE", parts.count == 2 {
+            guard request.httpBody?.isEmpty != false else { return rejection(400, code: "validation-error") }
+            let removed = nodes.values.filter { pathTo($0).contains(where: { $0.id == old.id }) }.map(\.id)
+            for id in removed { nodes.removeValue(forKey: id) }
+            updateCRUDParentCount(old.parentId, timestamp: timestamp)
+            return literal("", status: 204)
+        }
+
+        guard method == "PATCH", let bytes = request.httpBody,
+              let fields = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any] else {
+            return rejection(400, code: "validation-error")
+        }
+
+        if parts.count == 2 {
+            guard Set(fields.keys).isSubset(of: ["title", "description", "metadata"]),
+                  let value = try? decode(CRUDUpdateBody.self, request: request),
+                  let title = value.title, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  title.utf16.count <= 200, (value.description?.utf16.count ?? 0) <= 2000,
+                  value.metadata?["icon"]?.stringValue?.isEmpty == false else {
+                return rejection(400, code: "validation-error")
+            }
+            let description = fields.keys.contains("description") ? value.description : old.description
+            let updated = Node(id: old.id, parentId: old.parentId, title: title,
+                               description: description, metadata: value.metadata ?? old.metadata,
+                               childrenCount: old.childrenCount, sortKey: old.sortKey,
+                               createdAt: old.createdAt, updatedAt: timestamp)
+            nodes[old.id] = updated
+            return try json(updated)
+        }
+
+        if parts.count == 3, parts[2] == "move" {
+            guard Set(fields.keys) == ["parentId"], let value = try? decode(CRUDMoveBody.self, request: request),
+                  let parentID = value.parentId, let destination = nodes[parentID],
+                  old.parentId != nil, !pathTo(destination).contains(where: { $0.id == old.id }) else {
+                return rejection(400, code: "validation-error")
+            }
+            let updated = Node(id: old.id, parentId: parentID, title: old.title,
+                               description: old.description, metadata: old.metadata,
+                               childrenCount: old.childrenCount, sortKey: old.sortKey,
+                               createdAt: old.createdAt, updatedAt: timestamp)
+            nodes[old.id] = updated
+            updateCRUDParentCount(old.parentId, timestamp: timestamp)
+            updateCRUDParentCount(parentID, timestamp: timestamp)
+            return try json(updated)
+        }
+
+        return rejection(404, code: "fixture-route-not-found")
+    }
+
+    private func updateCRUDParentCount(_ parentID: String?, timestamp: String) {
+        guard let parentID, let parent = nodes[parentID] else { return }
+        nodes[parentID] = Node(id: parent.id, parentId: parent.parentId, title: parent.title,
+                               description: parent.description, metadata: parent.metadata,
+                               childrenCount: nodes.values.filter { $0.parentId == parentID }.count,
+                               sortKey: parent.sortKey, createdAt: parent.createdAt, updatedAt: timestamp)
+    }
+
     private func nodeRequest(path: String) throws -> HTTPResponse {
         let parts = path.split(separator: "/").map(String.init)
         guard parts.count >= 3, parts[0] == "nodes" else {
@@ -370,7 +532,8 @@ private actor UITestInventoryTransport: HTTPTransport {
             return try json(list(parent: node.id))
         case "details" where parts.count == 3:
             return try json(NodeDetails(
-                node: node, path: pathTo(node), images: [], properties: [], reminders: [], history: []
+                node: node, path: pathTo(node), images: [],
+                properties: try quantityPropertiesJSON(nodeID: node.id), reminders: [], history: []
             ))
         case "images" where parts.count == 3,
              "properties" where parts.count == 3,
@@ -380,6 +543,62 @@ private actor UITestInventoryTransport: HTTPTransport {
             return literal("null")
         default:
             return rejection(404, code: "fixture-route-not-found")
+        }
+    }
+
+    private struct QuantityPatch: Decodable {
+        let label: String?
+        let value: PropertyValue
+    }
+
+    private func quantityPropertiesJSON(nodeID: String) throws -> [JSONValue] {
+        guard scenario == "inventory-typed-properties", nodeID == Self.itemID,
+              let fixtureQuantity else { return [] }
+        return try JSONDecoder().decode([JSONValue].self, from: JSONEncoder().encode([fixtureQuantity]))
+    }
+
+    private func quantityPropertyRequest(method: String, path: String,
+                                         request: URLRequest) throws -> HTTPResponse? {
+        let collection = "/nodes/" + Self.itemID + "/properties"
+        let propertyID = "ui-fixture-quantity"
+        let resource = collection + "/" + propertyID
+        guard path == collection || path == resource else { return nil }
+        guard nodes[Self.itemID] != nil else { return rejection(404, code: "node-not-found") }
+        switch (method, path) {
+        case ("GET", collection):
+            return try json(fixtureQuantity.map { [$0] } ?? [])
+        case ("POST", collection):
+            guard fixtureQuantity == nil else { return rejection(409, code: "fixture-duplicate-property") }
+            guard let draft = try? decode(PropertyDraft.self, request: request).validated(),
+                  draft.kind == .quantity, draft.value.type == .quantity, draft.label == nil else {
+                return rejection(400, code: "validation-error")
+            }
+            let timestamp = InventoryCalendar.isoInstant(.now)
+            let property = NodeProperty(
+                id: propertyID, nodeId: Self.itemID, kind: .quantity, label: nil,
+                value: draft.value, createdAt: timestamp, updatedAt: timestamp
+            )
+            fixtureQuantity = property
+            return try json(property, status: 201)
+        case ("PATCH", resource):
+            guard let current = fixtureQuantity else { return rejection(404, code: "property-not-found") }
+            guard let patch = try? decode(QuantityPatch.self, request: request),
+                  let draft = try? PropertyDraft(kind: current.kind, label: patch.label, value: patch.value).validated(),
+                  draft.value.type == current.value.type, draft.label == nil else {
+                return rejection(400, code: "validation-error")
+            }
+            let property = NodeProperty(
+                id: current.id, nodeId: current.nodeId, kind: current.kind, label: nil,
+                value: draft.value, createdAt: current.createdAt, updatedAt: InventoryCalendar.isoInstant(.now)
+            )
+            fixtureQuantity = property
+            return try json(property)
+        case ("DELETE", resource):
+            guard fixtureQuantity != nil else { return rejection(404, code: "property-not-found") }
+            fixtureQuantity = nil
+            return HTTPResponse(data: Data(), statusCode: 204)
+        default:
+            return rejection(405, code: "fixture-method-not-allowed")
         }
     }
 

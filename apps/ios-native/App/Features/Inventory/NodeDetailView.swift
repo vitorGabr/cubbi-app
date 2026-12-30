@@ -503,7 +503,8 @@ struct NodeDetailView: View {
         defer { pending = false }
         do {
             try await repository.delete(id: id)
-            guard !Task.isCancelled, epoch == session.revocationEpoch else { return }
+            try await session.api.validateSession(accountID: session.accountID, generation: session.generation)
+            guard !Task.isCancelled else { return }
             CubbiHaptics.success()
             dismiss()
         } catch {
