@@ -49,12 +49,12 @@ EXPLAIN QUERY PLAN verificou FTS dirigindo busca pelo rowid, chave de escopo/ant
 
 Mesma classe de runner Intel/macOS 26.7.3, Swift 6.3.3, Debug, 10.000 registros sintéticos em SQLite disco aquecido, 30 amostras/3 warmups, actor hop e decode. 151 testes Core passaram sem falhas. Ingestão 34.476,645 ms (otimização da sexta onda ainda não incluída).
 
-| Operação | p50 (ms) | p95 (ms) | min (ms) | max (ms) |
-| --- | ---: | ---: | ---: | ---: |
-| Busca global | 20,075 | 27,306 | 15,587 | 31,345 |
-| Busca em escopo | 16,012 | 21,202 | 12,236 | 21,861 |
-| Pasta 110 filhos | 14,320 | 19,707 | 9,019 | 19,964 |
-| Detalhe | 2,451 | 3,023 | 1,697 | 3,134 |
+| Operação         | p50 (ms) | p95 (ms) | min (ms) | max (ms) |
+| ---------------- | -------: | -------: | -------: | -------: |
+| Busca global     |   20,075 |   27,306 |   15,587 |   31,345 |
+| Busca em escopo  |   16,012 |   21,202 |   12,236 |   21,861 |
+| Pasta 110 filhos |   14,320 |   19,707 |    9,019 |   19,964 |
+| Detalhe          |    2,451 |    3,023 |    1,697 |    3,134 |
 
 [Run oficial](https://github.com/vitorGabr/cubbi-app/actions/runs/52629071563). Busca/pasta/detalhe atingiram metas p95 no host Debug, comparado p95 original 371,386 / 448,448 / 142,769 ms. Não confundir com iPhone: sem métricas físicas de lançamento/frame/memória; medição Release em aparelhos permanece exigida.
 
@@ -68,15 +68,28 @@ A correção foi reconstruída a partir da versão exata publicada após a reini
 
 Runner standard ARM64 macOS 15.8.3 (build 24H241), 3 CPUs lógicas/7 GB, Swift 6.2.4/Xcode 26.3, Debug. Mesmo fixture definido no benchmark: 10.000 nós sintéticos em SQLite aquecido em disco, 3 warmups e 30 amostras; actor hop + decode, exclui rede, ingestão, UI. Ingestão do fixture: 3.598,901 ms. 153 Core/0 falhas.
 
-| Operação | p50 (ms) | p95 (ms) | Mín (ms) | Máx (ms) |
-| --- | ---: | ---: | ---: | ---: |
-| Busca global, 20 resultados | 5,937 | 27,400 | 4,714 | 31,583 |
-| Busca em escopo, 19 resultados | 5,828 | 12,109 | 3,635 | 13,725 |
-| Pasta em cache, 110 filhos | 3,897 | 10,666 | 2,917 | 12,502 |
-| Detalhe em cache | 0,733 | 1,846 | 0,568 | 1,955 |
+| Operação                       | p50 (ms) | p95 (ms) | Mín (ms) | Máx (ms) |
+| ------------------------------ | -------: | -------: | -------: | -------: |
+| Busca global, 20 resultados    |    5,937 |   27,400 |    4,714 |   31,583 |
+| Busca em escopo, 19 resultados |    5,828 |   12,109 |    3,635 |   13,725 |
+| Pasta em cache, 110 filhos     |    3,897 |   10,666 |    2,917 |   12,502 |
+| Detalhe em cache               |    0,733 |    1,846 |    0,568 |    1,955 |
 
 [Log CI](https://github.com/vitorGabr/cubbi-app/actions/runs/52635880684). A ingestão ficou muito menor que o host Intel anterior, mas hardware/SO/toolchain também mudaram, portanto não atribuir a melhora inteira à otimização. A busca global variou entre p95 27,306 e 31,715 ms em duas execuções Intel da quinta onda e 27,400 ms nesta ARM; metas são de engenharia, não garantia física. UI: 3/5 passaram; duas regressões aguardam nova execução. Nenhuma medição em aparelho físico, FPS ou memória foi inferida.
 
 ### Repetição ARM — run 52642589573 tentativa 2
 
 153 Core/0, mesmo host ARM macOS 15.8.3 Debug/fixture 10k em disco: ingestão 2.637,814 ms; p50/p95 global 5,484/12,910 ms, scoped 4,243/9,747 ms, pasta 3,452/11,626 ms e detalhe 0,717/1,860 ms. UI 4/5, regressão de ciclo de vida do editor em correção. Não é medição de iPhone físico.
+
+### Verificação final Intel — run 52653702185
+
+Host macOS 26.7.3 Intel x86_64, 4 CPUs lógicas/15,03 GB, Swift 6.3.3 e Xcode 26.6, Debug; mesmo fixture sintético SQLite em disco aquecido, 10.000 nós, 3 aquecimentos/30 amostras; actor hop + consulta/decode, não rede/UI. Ingestão 6.282,707 ms; 153 Core e 5 UI sem falhas.
+
+| Operação         | p50 (ms) | p95 (ms) | mín (ms) | máx (ms) |
+| ---------------- | -------- | -------- | -------- | -------- |
+| Busca global     | 18,170   | 21,333   | 11,089   | 27,409   |
+| Busca em escopo  | 13,349   | 16,489   | 10,836   | 19,522   |
+| Pasta 110 filhos | 11,556   | 14,554   | 7,757    | 14,744   |
+| Detalhe          | 2,263    | 2,794    | 1,542    | 2,841    |
+
+[CI nativo verde](https://github.com/vitorGabr/cubbi-app/actions/runs/52653702185). Em comparação com o primeiro host Intel Debug, a ingestão medida passou de 23.971,475 ms para 6.282,707 ms (execuções distintas e hardware da mesma classe, não o mesmo aparelho). p95 de busca/pasta/detalhe neste host atende metas de leitura. Sem afirmar tempo de primeiro pixel, memória, FPS ou performance em iPhone físico.
