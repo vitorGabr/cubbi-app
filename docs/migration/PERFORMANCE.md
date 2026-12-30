@@ -63,3 +63,16 @@ Mesma classe de runner Intel/macOS 26.7.3, Swift 6.3.3, Debug, 10.000 registros 
 O benchmark isolado de investigação em SQLite 3.55/Linux, 10.000 registros sintéticos em disco e replay controlado de SQL + JSON, atribuiu a maior parte do custo a seis consultas de limpeza recursiva em cada um dos 101 escopos: carga inicial 6,985 s (6,415 s limpeza, 91,8%); atualização idêntica 13,432 s (12,674 s limpeza, 94,4%). A versão experimental com preflight em lotes, sem regravar associações/FTS idênticas e somente executando prune quando há omissão destrutiva, movimentação ou revogação, mediu 0,266 s inicial e 0,200 s repetida. O teste SQL de remoção verificou 10.000→9.000 nós e entradas FTS.
 
 A correção foi reconstruída a partir da versão exata publicada após a reinicialização do ambiente de nuvem; as medições acima referem-se à versão experimental anterior, não ao binário Swift reconstruído. Nova migração v7 aplica limpeza única para estabelecer a invariável; revisões, fetchedAt e barreiras de acesso continuam avançando mesmo com dados idênticos. Dois testes de regressão adicionais serão executados no CI. Repetir a medição Swift/Core e em iPhone real; não tratar números Linux como métricas finais.
+
+## Terceira medição Swift — sexta onda consolidada, CI 52635880684 (tentativa 2)
+
+Runner standard ARM64 macOS 15.8.3 (build 24H241), 3 CPUs lógicas/7 GB, Swift 6.2.4/Xcode 26.3, Debug. Mesmo fixture definido no benchmark: 10.000 nós sintéticos em SQLite aquecido em disco, 3 warmups e 30 amostras; actor hop + decode, exclui rede, ingestão, UI. Ingestão do fixture: 3.598,901 ms. 153 Core/0 falhas.
+
+| Operação | p50 (ms) | p95 (ms) | Mín (ms) | Máx (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Busca global, 20 resultados | 5,937 | 27,400 | 4,714 | 31,583 |
+| Busca em escopo, 19 resultados | 5,828 | 12,109 | 3,635 | 13,725 |
+| Pasta em cache, 110 filhos | 3,897 | 10,666 | 2,917 | 12,502 |
+| Detalhe em cache | 0,733 | 1,846 | 0,568 | 1,955 |
+
+[Log CI](https://github.com/vitorGabr/cubbi-app/actions/runs/52635880684). A ingestão ficou muito menor que o host Intel anterior, mas hardware/SO/toolchain também mudaram, portanto não atribuir a melhora inteira à otimização. A busca global variou entre p95 27,306 e 31,715 ms em duas execuções Intel da quinta onda e 27,400 ms nesta ARM; metas são de engenharia, não garantia física. UI: 3/5 passaram; duas regressões aguardam nova execução. Nenhuma medição em aparelho físico, FPS ou memória foi inferida.

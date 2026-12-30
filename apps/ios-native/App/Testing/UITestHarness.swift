@@ -352,6 +352,7 @@ private actor UITestInventoryTransport: HTTPTransport {
         if scenario == "inventory-revoke-node", parts[1] == Self.itemID {
             if parts.count == 3, parts[2] == "details" {
                 detailReads += 1
+                print("CUBBI_FIXTURE_REVOKE: detailReads=\(detailReads)")
                 // Background read-sync may warm this detail before navigation.
                 if detailReads > 2 {
                     revoked = true

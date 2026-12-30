@@ -112,6 +112,10 @@ struct NodeDetailView: View {
             ToolbarItem(placement: .primaryAction) {
                 if visibleEpoch == session.revocationEpoch, !session.revocationInProgress, model.details != nil {
                     Menu {
+                        Button { Task { await reload() } } label: {
+                            Label("Atualizar", systemImage: "arrow.clockwise")
+                        }
+                        .accessibilityIdentifier("inventory.detail.refresh")
                         Button { showEdit = true } label: { Label("Editar", systemImage: "pencil") }
                         Button { showCreate = true } label: { Label("Adicionar item", systemImage: "plus") }
                         Button { showCatalog = true } label: { Label("Catalogar por foto", systemImage: "camera") }
@@ -548,7 +552,12 @@ private final class NodeDetailModel: ObservableObject {
         detailsRequest = detailTicket
         childrenRequest = childTicket
         do {
-            guard try await repository.ownsLocalNode(id) else { return }
+            let owns = try await repository.ownsLocalNode(id)
+            guard !Task.isCancelled, detailTicket == detailsRequest, childTicket == childrenRequest else { return }
+            guard owns else {
+                revokeDisplay()
+                return
+            }
             let cached = try await repository.localDetails(for: id)
             let cachedChildren = try await repository.localChildren(of: id)
             let scope = try await repository.scopeStatus(parentId: id)

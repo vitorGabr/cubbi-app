@@ -22,7 +22,7 @@ final class InventoryFlowTests: XCTestCase {
         try signIn(app)
         attachPreview(app, appearance: "dark")
 
-        let add = app.buttons["inventory.addItem"]
+        let add = identified("inventory.addItem", in: app)
         try waitFor(add, timeout: 15)
         add.tap()
 
@@ -119,15 +119,18 @@ final class InventoryFlowTests: XCTestCase {
         try waitFor(note, timeout: 12)
         try waitFor(app.buttons["Ações"], timeout: 5)
 
-        let scroll = app.scrollViews.firstMatch
-        try waitFor(scroll, timeout: 5)
-        let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
-        let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        // Explicit refresh is a genuine, accessible detail action. Pull-to-refresh
+        // remains available, but a coordinate drag must not silently skip the test.
         let denied = app.staticTexts["Este item não está mais disponível."]
+        let actions = app.buttons["Ações"]
         for _ in 0..<3 {
             if denied.exists { break }
-            guard scroll.exists else { break }
-            start.press(forDuration: 0.1, thenDragTo: end)
+            guard actions.exists else { break }
+            actions.tap()
+            let stable = identified("inventory.detail.refresh", in: app)
+            let refresh = stable.waitForExistence(timeout: 3) ? stable : app.buttons["Atualizar"]
+            try waitFor(refresh, timeout: 8)
+            refresh.tap()
             if denied.waitForExistence(timeout: 4) { break }
         }
         try waitFor(denied, timeout: 12)
@@ -266,6 +269,14 @@ final class InventoryFlowTests: XCTestCase {
         line: UInt = #line
     ) throws {
         guard element.waitForExistence(timeout: timeout) else {
+            let app = XCUIApplication()
+            print("CUBBI_UI_DIAGNOSTIC: " + app.debugDescription)
+            if app.state == .runningForeground {
+                let screenshot = XCTAttachment(screenshot: app.screenshot())
+                screenshot.name = "cubbi-preview-ui-error"
+                screenshot.lifetime = .keepAlways
+                add(screenshot)
+            }
             XCTFail("Expected UI element: \(element)", file: file, line: line)
             throw InventoryFlowFailure.missingElement
         }

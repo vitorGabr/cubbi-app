@@ -45,7 +45,7 @@ struct CubbiNativeAddAccessory: View {
     var body: some View {
         HStack {
             if placement != .inline { Spacer(minLength: 0) }
-            CubbiAddItemButton(compact: placement == .inline, action: action)
+            CubbiAddItemButton(compact: placement == .inline, identifier: "inventory.addItem", action: action)
             if placement != .inline { Spacer(minLength: 0) }
         }
     }
