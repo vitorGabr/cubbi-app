@@ -1,5 +1,7 @@
 # Validação em staging, iPhone e preparação para release (sem publicação)
 
+> Escopo atualizado em 29/12/2026: o autor autorizou a remoção do React Native/Expo da branch de migração. A master original (commit `3a6026e422b35d63a68b721da835755f186a8402`) permanece intacta; referências a `src/` e ao Expo nestes documentos são históricas. Android nativo permanece reservado, não compilável nesta branch. Os assets e contratos compartilhados foram preservados.
+
 **Estado:** código consolidado em `migration/swift-native`, PR #21, merge `566b8a2b800d324d716c633ad882f3d459a5c904`. CI nativo verde no run 52653702185: 153 Core e 5 UI. Os testes usam fixtures sintéticas em DEBUG e loopback; nenhum dado/conta de produção. A build nativa 2.0.8 é provisória e não foi distribuída; a baseline Expo é 2.0.6 e a versão pública 2.0.7 ainda precisa de comparação do SHA exato.
 
 ## Dados necessários para os próximos gates

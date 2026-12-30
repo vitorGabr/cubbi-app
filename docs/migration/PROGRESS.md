@@ -95,3 +95,9 @@
 - PR #21 retargetado e integrado **somente** em `migration/swift-native` (merge `566b8a2b800d324d716c633ad882f3d459a5c904`). Histórico de #19/#20 preservado, marcados consolidados em #21. `master` permanece `3a6026e422b35d63a68b721da835755f186a8402`; React Native e Android intactos. CI canônico de push 52658119740 acompanha a integração.
 - 529 testes RN passaram; Expo Doctor é falha preexistente no lockfile Expo, não foi mascarada nem modificada. Corrigido o formato da documentação de desempenho. Nenhum custo adicional, envio à App Store/TestFlight, mutação em produção ou exposição de credenciais.
 - Código de 42/43 critérios com implementação inicial ou parcial; 5 cenários representativos de UI e 153 contratos Core sintéticos verificados. Não é certificação de paridade completa: F26 push permanece bloqueado/condicional, versão 2.0.7 de distribuição ainda não comparada, autenticação/assinaturas/APNs/câmera e performance física exigem staging/credenciais e iPhone. Ver [VALIDATION.md](VALIDATION.md) para a próxima etapa.
+
+## Limpeza do monorepo nativo — decisão do autor em 29/12/2026
+
+- Remover o app Expo, dependências, scripts e CI JavaScript da branch de migração; preservar master e histórico, assets de marca, contratos e auditoria histórica. Android nativo reservado; nenhuma versão Android é compilável nesta branch até sua implementação.
+- Ampliar testes sintéticos de CRUD (criar, editar, mover, excluir), propriedades tipadas, escopo de compartilhamento e retorno de empréstimos. Corrigir a navegação após exclusão confirmada sem enfraquecer a validação de sessão. A nova execução CI ainda é necessária; não contabilizar novos testes como aprovados antes do resultado.
+- Nenhuma publicação, alteração de backend ou custo adicional autorizado.

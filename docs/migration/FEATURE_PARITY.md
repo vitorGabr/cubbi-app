@@ -1,5 +1,7 @@
 # Feature parity audit — Cubbi migration
 
+> Escopo atualizado em 29/12/2026: o autor autorizou a remoção do React Native/Expo da branch de migração. A master original (commit `3a6026e422b35d63a68b721da835755f186a8402`) permanece intacta; referências a `src/` e ao Expo nestes documentos são históricas. Android nativo permanece reservado, não compilável nesta branch. Os assets e contratos compartilhados foram preservados.
+
 Baseline: Expo commit `3a6026e422b35d63a68b721da835755f186a8402`, app version 2.0.6; 44 Expo route files besides layouts/native intent (one is an action tab). All migration rows start **pending**; count as complete only after native implementation plus acceptance validation. Routes listed are relative to `src/app/`, feature implementation/tests relative to `src/features/`. No favorites feature found. No separate folder type; any non-root node may contain children.
 
 ## Functional parity checklist

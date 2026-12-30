@@ -1,6 +1,8 @@
 # Cubbi — migração iOS nativa
 
-Base de auditoria: `master` commit `3a6026e422b35d63a68b721da835755f186a8402`, versão Expo 2.0.6. Branch de integração `migration/swift-native`; nenhuma alteração na branch padrão. O repositório é um monorepo, com o aplicativo Expo ainda executável na raiz durante a transição, `apps/ios-native/` para iOS e `apps/android-native/` reservado para implementação Android futura. Contratos de API e regras de produto serão compartilhados por documentação/test fixtures, não por dependências de interface entre plataformas.
+> Escopo atualizado em 29/12/2026: o autor autorizou a remoção do React Native/Expo da branch de migração. A master original (commit `3a6026e422b35d63a68b721da835755f186a8402`) permanece intacta; referências a `src/` e ao Expo nestes documentos são históricas. Android nativo permanece reservado, não compilável nesta branch. Os assets e contratos compartilhados foram preservados.
+
+Base de auditoria: `master` commit `3a6026e422b35d63a68b721da835755f186a8402`, versão Expo 2.0.6. Branch de integração `migration/swift-native`; nenhuma alteração na branch padrão. O repositório é um monorepo, com recursos e contratos compartilhados na raiz, `apps/ios-native/` para iOS e `apps/android-native/` reservado para implementação Android futura. Contratos de API e regras de produto serão compartilhados por documentação/test fixtures, não por dependências de interface entre plataformas.
 
 ## Etapas e gates
 
@@ -17,7 +19,7 @@ Tech Lead mantém os contratos e integra; agentes de arquitetura, dados, design,
 
 ## Verificação
 
-Linux cloud não tem Xcode. Usar GitHub Actions macOS padrão apenas (repositório público), sem runners cobrados, secrets de produção, distribuição ou artefatos de dados pessoais. Testes simulador com fixtures de teste isoladas; nunca executar mutações em produção. Manter CI Expo e `bun run check`, não alterar seus arquivos. Verificar os runs e corrigir causas até verde. Acompanhar progresso em PROGRESS.md e a matriz em FEATURE_PARITY.md.
+Linux cloud não tem Xcode. Usar GitHub Actions macOS padrão apenas (repositório público), sem runners cobrados, secrets de produção, distribuição ou artefatos de dados pessoais. Testes simulador com fixtures de teste isoladas; nunca executar mutações em produção. O CI da branch de migração valida o monorepo nativo e o iOS; a validação Expo permanece histórica, na master intacta. Verificar os runs e corrigir causas até verde. Acompanhar progresso em PROGRESS.md e a matriz em FEATURE_PARITY.md.
 
 ## Paridade da versão distribuída
 
