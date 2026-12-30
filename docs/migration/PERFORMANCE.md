@@ -76,3 +76,7 @@ Runner standard ARM64 macOS 15.8.3 (build 24H241), 3 CPUs lógicas/7 GB, Swift 6
 | Detalhe em cache | 0,733 | 1,846 | 0,568 | 1,955 |
 
 [Log CI](https://github.com/vitorGabr/cubbi-app/actions/runs/52635880684). A ingestão ficou muito menor que o host Intel anterior, mas hardware/SO/toolchain também mudaram, portanto não atribuir a melhora inteira à otimização. A busca global variou entre p95 27,306 e 31,715 ms em duas execuções Intel da quinta onda e 27,400 ms nesta ARM; metas são de engenharia, não garantia física. UI: 3/5 passaram; duas regressões aguardam nova execução. Nenhuma medição em aparelho físico, FPS ou memória foi inferida.
+
+### Repetição ARM — run 52642589573 tentativa 2
+
+153 Core/0, mesmo host ARM macOS 15.8.3 Debug/fixture 10k em disco: ingestão 2.637,814 ms; p50/p95 global 5,484/12,910 ms, scoped 4,243/9,747 ms, pasta 3,452/11,626 ms e detalhe 0,717/1,860 ms. UI 4/5, regressão de ciclo de vida do editor em correção. Não é medição de iPhone físico.

@@ -97,7 +97,6 @@ struct NodeEditorView: View {
                 }
             }
             .background(CubbiColors.background)
-            .background(InventoryEditorLifetime { cancelAndClear() })
             .opacity(active && presentationEpoch == session.revocationEpoch && !session.revocationInProgress ? 1 : 0)
             .allowsHitTesting(active && presentationEpoch == session.revocationEpoch && !session.revocationInProgress)
             .accessibilityHidden(!active || presentationEpoch != session.revocationEpoch || session.revocationInProgress)
@@ -189,34 +188,37 @@ struct NodeEditorView: View {
                 Button("Continuar editando", role: .cancel) {}
             }
             .interactiveDismissDisabled(work.running || pending || draftPhotos.preparing || (saved == nil && hasChanges))
-            .onAppear {
-                if presentationEpoch == nil { presentationEpoch = session.revocationEpoch }
-            }
-            .onChange(of: session.revocationEpoch) { _ in
+
+        }
+        // Attach cleanup to the modal itself, not the conditional wizard/success content.
+        .background(InventoryEditorLifetime { cancelAndClear() })
+        .onAppear {
+            if presentationEpoch == nil { presentationEpoch = session.revocationEpoch }
+        }
+        .onChange(of: session.revocationEpoch) { _ in
+            cancelAndClear()
+            showLocation = false
+            showCamera = false
+            showExistingPhotos = false
+            showPaywall = false
+            dismiss()
+        }
+        .onDisappear {
+            if !showCamera && !showExistingPhotos && !showPaywall && !showLocation {
                 cancelAndClear()
-                showLocation = false
-                showCamera = false
-                showExistingPhotos = false
-                showPaywall = false
-                dismiss()
             }
-            .onDisappear {
-                if !showCamera && !showExistingPhotos && !showPaywall && !showLocation {
-                    cancelAndClear()
-                }
-            }
-            .task { if active && !session.revocationInProgress { await session.refreshPlan() } }
-            .task {
-                let epoch = session.revocationEpoch
-                if let parentID, parentTitle == nil {
-                    let local = try? await repository.localDetails(for: parentID)
-                    guard (try? await validateOperation(epoch: epoch)) != nil, self.parentID == parentID else { return }
-                    if let local { parentTitle = local.node.title }
-                    else if let remote = try? await repository.refreshDetails(for: parentID),
-                            (try? await validateOperation(epoch: epoch)) != nil,
-                            self.parentID == parentID {
-                        parentTitle = remote.node.title
-                    }
+        }
+        .task { if active && !session.revocationInProgress { await session.refreshPlan() } }
+        .task {
+            let epoch = session.revocationEpoch
+            if let parentID, parentTitle == nil {
+                let local = try? await repository.localDetails(for: parentID)
+                guard (try? await validateOperation(epoch: epoch)) != nil, self.parentID == parentID else { return }
+                if let local { parentTitle = local.node.title }
+                else if let remote = try? await repository.refreshDetails(for: parentID),
+                        (try? await validateOperation(epoch: epoch)) != nil,
+                        self.parentID == parentID {
+                    parentTitle = remote.node.title
                 }
             }
         }
