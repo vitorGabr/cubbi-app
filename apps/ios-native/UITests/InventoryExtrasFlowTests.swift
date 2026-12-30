@@ -60,7 +60,7 @@ final class InventoryExtrasFlowTests: XCTestCase {
         try awaitElement(confirm, in: app)
         confirm.tap()
         let emptyHint = app.staticTexts["Adicione quantidade, medidas, garantia e outros detalhes."]
-        try reveal(emptyHint, in: app)
+        try awaitElement(emptyHint, in: app)
         XCTAssertFalse(quantityExists("4 unidades", in: app))
         XCTAssertFalse(quantityExists("3 unidades", in: app))
     }
