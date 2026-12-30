@@ -84,3 +84,14 @@ Baseline: Expo commit `3a6026e422b35d63a68b721da835755f186a8402`, app version 2.
 ## Quarta onda — revisão
 
 Revisões independentes reforçaram F04–F06 (sessão/credencial), F08–F18 (contagem, criação, abertura, edição, busca e contexto), F19–F24 (mídia, reordenação draft, lembretes), F28–F34 (atividade, perguntas e empréstimos) e F42–F43 (revogação, local-first, acessibilidade). Limites reais: recent API oferece limit até 100 sem offset/cursor; atividade oferece limit até 50 sem cursor, logo a UI refaz prefixos autorizados. Abertura de nó compartilhado não cai no repositório pessoal. Os 43 critérios continuam pendentes de aceitação completa até execução end-to-end e integrações reais. O resultado de 87 testes Swift Core sem falhas é da segunda onda, não das alterações posteriores.
+
+## Evidência consolidada de CI (30/12/2026 UTC)
+
+O [run 52653702185](https://github.com/vitorGabr/cubbi-app/actions/runs/52653702185), integrado por #21 exclusivamente na branch de migração, passou em 153 testes Core e 5 testes UI:
+
+- F01–F03: lançamento/onboarding e OTP com fixture controlada; não valida SSO/OTP e identidade em servidor real.
+- F07, F10–F12, F16, F18: Home, wizard de cadastro sem foto, seleção de local, confirmação e busca do item recém-criado. Ainda testar edição, fotos, propriedades, paginação, cenários offline e gestos completos.
+- F13–F15, F27–F34 e F42: revogação durante visualização (título/dados/ações ficam indisponíveis) e troca de conta (dados da conta A não aparecem na conta B) em UI; contratos de compartilhamento e empréstimos no Core. Ainda testar com duas contas reais de staging.
+- F43: snapshots de Home claro/escuro capturados em simulador, identidade visual original e controles nativos; não substituem comparação de todas as telas, Dynamic Type/VoiceOver/Reduce Motion ou validação em aparelhos físicos.
+
+**42/43 critérios têm implementação inicial ou parcial (97,7% de cobertura de implementação inicial, não de funcionalidades prontas).** Cinco cenários representativos aprovados no simulador e 153 testes Core não equivalem a 43 fluxos inteiramente aceitos. A contagem estrita de critérios integralmente aceitos permanece 0/43 enquanto a evidência de todas as condições, integrações reais e versão distribuída estiver incompleta. F26 tem código condicional de compatibilidade, ainda desligado. Próximos gates em [VALIDATION.md](VALIDATION.md).
