@@ -72,7 +72,7 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
                 }
             }
             #endif
-            errorMessage = String(localized: "Não foi possível restaurar sua sessão.")
+            errorMessage = CubbiLocalization.text("Não foi possível restaurar sua sessão.")
             phase = .unavailable
         }
     }
@@ -137,7 +137,7 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
     func requestOTP(email input: String, resending: Bool = false) async {
         let address = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard Self.isEmail(address) else {
-            errorMessage = String(localized: "Informe um e-mail válido.")
+            errorMessage = CubbiLocalization.text("Informe um e-mail válido.")
             return
         }
         if resending, let date = resendAvailableAt, date > .now { return }
@@ -152,7 +152,7 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
             CubbiHaptics.success()
         } catch is CancellationError {
         } catch {
-            showFailure(String(localized: "Não foi possível enviar o código. Tente novamente."))
+            showFailure(CubbiLocalization.text("Não foi possível enviar o código. Tente novamente."))
         }
     }
 
@@ -165,7 +165,7 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
             CubbiHaptics.success()
         } catch is CancellationError {
         } catch {
-            showFailure(String(localized: "Código inválido, expirado ou conexão indisponível. Tente novamente."))
+            showFailure(CubbiLocalization.text("Código inválido, expirado ou conexão indisponível. Tente novamente."))
         }
     }
 
@@ -181,7 +181,7 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
     func updateName(_ input: String) async {
         let name = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard name.count >= 2 else {
-            errorMessage = String(localized: "Informe seu nome.")
+            errorMessage = CubbiLocalization.text("Informe seu nome.")
             return
         }
         guard let operation = begin() else { return }
@@ -191,7 +191,7 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
             CubbiHaptics.success()
         } catch is CancellationError {
         } catch {
-            showFailure(String(localized: "Não foi possível salvar o nome. Tente novamente."))
+            showFailure(CubbiLocalization.text("Não foi possível salvar o nome. Tente novamente."))
         }
     }
 
@@ -204,9 +204,9 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
         } catch {
             if await service.session() == nil {
                 apply(nil)
-                showFailure(String(localized: "Sua sessão foi encerrada neste aparelho; não foi possível confirmar o encerramento no servidor."))
+                showFailure(CubbiLocalization.text("Sua sessão foi encerrada neste aparelho; não foi possível confirmar o encerramento no servidor."))
             } else {
-                showFailure(String(localized: "Não foi possível sair. Tente novamente."))
+                showFailure(CubbiLocalization.text("Não foi possível sair. Tente novamente."))
             }
         }
     }
@@ -224,7 +224,7 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
         switch result {
         case .failure(let error):
             if (error as? ASAuthorizationError)?.code != .canceled {
-                showFailure(String(localized: "Não foi possível entrar com Apple."))
+                showFailure(CubbiLocalization.text("Não foi possível entrar com Apple."))
             }
         case .success(let authorization):
             guard let nonce,
@@ -234,7 +234,7 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
                   let codeData = credential.authorizationCode,
                   let code = String(data: codeData, encoding: .utf8),
                   let operation = begin() else {
-                showFailure(String(localized: "A Apple não retornou os dados da autenticação."))
+                showFailure(CubbiLocalization.text("A Apple não retornou os dados da autenticação."))
                 return
             }
             defer { finish(operation) }
@@ -250,7 +250,7 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
                 CubbiHaptics.success()
             } catch is CancellationError {
             } catch {
-                showFailure(String(localized: "Não foi possível entrar com Apple."))
+                showFailure(CubbiLocalization.text("Não foi possível entrar com Apple."))
             }
         }
     }
@@ -276,12 +276,12 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
                             self.apply(session)
                             CubbiHaptics.success()
                         } catch {
-                            self.showFailure(String(localized: "Não foi possível entrar com Google."))
+                            self.showFailure(CubbiLocalization.text("Não foi possível entrar com Google."))
                         }
                     } else {
                         await self.service.cancelSignIn(generation: request.generation)
                         if (error as? ASWebAuthenticationSessionError)?.code != .canceledLogin {
-                            self.showFailure(String(localized: "Não foi possível entrar com Google."))
+                            self.showFailure(CubbiLocalization.text("Não foi possível entrar com Google."))
                         }
                     }
                 }
@@ -291,11 +291,11 @@ final class AuthViewModel: NSObject, ObservableObject, ASWebAuthenticationPresen
                 googleSession = nil
                 await service.cancelSignIn(generation: request.generation)
                 finish(operation)
-                showFailure(String(localized: "Não foi possível abrir a autenticação."))
+                showFailure(CubbiLocalization.text("Não foi possível abrir a autenticação."))
             }
         } catch {
             finish(operation)
-            showFailure(String(localized: "Não foi possível entrar com Google."))
+            showFailure(CubbiLocalization.text("Não foi possível entrar com Google."))
         }
     }
 

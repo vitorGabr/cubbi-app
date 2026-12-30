@@ -1,5 +1,7 @@
 import CubbiCore
+import PhotosUI
 import SwiftUI
+import UIKit
 
 struct NodeEditorView: View {
     enum Kind: Equatable {
@@ -10,7 +12,23 @@ struct NodeEditorView: View {
     let repository: NodeRepository
     let kind: Kind
     let existing: Node?
+    let onEnvironmentCreated: (Node) -> Void
+    private let originalTitle: String
+    private let originalParentID: String?
+    private let originalIcon: String
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var session: NativeSessionFeatures
+    @StateObject private var draftPhotos = InventoryDraftPhotos()
+    @StateObject private var work = MediaScreenWork()
+    @State private var active = true
+    @State private var presentationEpoch: UInt64?
+    @State private var propertyDrafts: [PropertyDraft] = []
+    @State private var unconfirmedProperties: [PropertyDraft] = []
+    @State private var pickedPhotos: [PhotosPickerItem] = []
+    @State private var showCamera = false
+    @State private var showExistingPhotos = false
+    @State private var paywallReason: SubscriptionView.Reason = .items
+    @State private var showPaywall = false
     @State private var title: String
     @State private var note: String
     @State private var icon: String
@@ -31,14 +49,21 @@ struct NodeEditorView: View {
         existing: Node? = nil,
         initialParentID: String? = nil,
         initialParentTitle: String? = nil,
-        initialTitle: String = ""
+        initialTitle: String = "",
+        onEnvironmentCreated: @escaping (Node) -> Void = { _ in }
     ) {
         self.repository = repository
         self.kind = kind
         self.existing = existing
+        self.onEnvironmentCreated = onEnvironmentCreated
+        let initialIcon = existing?.metadata["icon"]?.stringValue ?? "caixa-aberta"
+        let safeIcon = kind == .environment && !InventoryIcons.environments.contains(initialIcon) ? "caixa-aberta" : initialIcon
+        self.originalTitle = existing?.title ?? initialTitle
+        self.originalParentID = existing?.parentId ?? initialParentID
+        self.originalIcon = safeIcon
         _title = State(initialValue: existing?.title ?? initialTitle)
         _note = State(initialValue: existing?.description ?? "")
-        _icon = State(initialValue: existing?.metadata["icon"]?.stringValue ?? "caixa-aberta")
+        _icon = State(initialValue: safeIcon)
         _parentID = State(initialValue: existing?.parentId ?? initialParentID)
         _parentTitle = State(initialValue: initialParentTitle)
         _savedParentID = State(initialValue: existing?.parentId)
@@ -47,14 +72,17 @@ struct NodeEditorView: View {
     private var isWizard: Bool { existing == nil && kind == .item }
     private var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var trimmedNote: String { note.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var titleValid: Bool { !trimmedTitle.isEmpty && trimmedTitle.count <= 200 }
+    private var titleValid: Bool { !trimmedTitle.isEmpty && trimmedTitle.utf16.count <= 200 }
     private var hasChanges: Bool {
-        title != (existing?.title ?? "") || note != (existing?.description ?? "") ||
-            icon != (existing?.metadata["icon"]?.stringValue ?? "caixa-aberta") || parentID != existing?.parentId
+        title != originalTitle || note != (existing?.description ?? "") ||
+            icon != originalIcon || parentID != originalParentID ||
+            !propertyDrafts.isEmpty || draftPhotos.hasPhotos
     }
 
     private var canSave: Bool {
-        titleValid && trimmedNote.count <= 2000 && (kind == .environment || parentID != nil)
+        titleValid && trimmedNote.utf16.count <= 2000 &&
+            (kind == .environment ? InventoryIcons.environments.contains(icon) : parentID != nil) &&
+            (existing == nil || hasChanges)
     }
 
     var body: some View {
@@ -69,6 +97,9 @@ struct NodeEditorView: View {
                 }
             }
             .background(CubbiColors.background)
+            .opacity(active && presentationEpoch == session.revocationEpoch && !session.revocationInProgress ? 1 : 0)
+            .allowsHitTesting(active && presentationEpoch == session.revocationEpoch && !session.revocationInProgress)
+            .accessibilityHidden(!active || presentationEpoch != session.revocationEpoch || session.revocationInProgress)
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -77,19 +108,19 @@ struct NodeEditorView: View {
                         Button(stage > 0 && isWizard ? "Voltar" : "Fechar") {
                             if stage > 0 && isWizard { stage -= 1 } else { close() }
                         }
-                        .disabled(pending)
+                        .disabled(pending || draftPhotos.preparing || work.running)
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if saved == nil && isWizard && stage == 3 {
                         Button("Pular") {
                             note = ""
-                            Task { await submit() }
+                            work.start { await submit() }
                         }
-                        .disabled(pending || ambiguousCreate || !canSave)
+                        .disabled(pending || ambiguousCreate || !canSave || draftPhotos.preparing || work.running)
                     } else if !isWizard {
-                        Button("Salvar") { Task { await submit() } }
-                            .disabled(!canSave || pending || ambiguousCreate)
+                        Button("Salvar") { work.start { await submit() } }
+                            .disabled(!canSave || pending || ambiguousCreate || work.running)
                     }
                 }
             }
@@ -101,18 +132,93 @@ struct NodeEditorView: View {
                     CubbiHaptics.selection()
                 }
             }
+            .fullScreenCover(isPresented: $showCamera) {
+                CubbiCameraCaptureView(maxCount: draftPhotos.remaining(limit: session.planAccess.imagesPerNode),
+                                       hint: CubbiLocalization.text("Fotografe o que você guardou.")) { urls in
+                    let epoch = session.revocationEpoch
+                    if !active || session.revocationInProgress || !work.start({
+                        await draftPhotos.add(urls, limit: session.planAccess.imagesPerNode,
+                                              validate: { try await validateOperation(epoch: epoch) })
+                    }) {
+                        for url in urls { CubbiMediaFiles.remove(url) }
+                    }
+                }
+            }
+            .fullScreenCover(isPresented: $showExistingPhotos) {
+                if let existing {
+                    InventoryMediaPaywallHost(reason: .photos) { paywall in
+                        NodePhotoManagerView(nodeID: existing.id, title: existing.title, media: session.media,
+                                             imagesPerNode: session.planAccess.imagesPerNode,
+                                             isPremium: session.planAccess.isPremium,
+                                             onChanged: {
+                                                 let epoch = session.revocationEpoch
+                                                 Task {
+                                                     guard (try? await validateOperation(epoch: epoch)) != nil else { return }
+                                                     try? await repository.invalidateInventoryExtras(nodeID: existing.id)
+                                                     guard (try? await validateOperation(epoch: epoch)) != nil else { return }
+                                                     await session.refreshPlan()
+                                                 }
+                                             },
+                                             onPaywall: { paywall.wrappedValue = true })
+                    }
+                }
+            }
+            .sheet(isPresented: $showPaywall, onDismiss: {
+                let epoch = session.revocationEpoch
+                Task {
+                    guard (try? await validateOperation(epoch: epoch)) != nil else { return }
+                    await session.refreshPlan()
+                }
+            }) {
+                InventoryPaywallSheet(reason: paywallReason)
+            }
+            .onChange(of: pickedPhotos) { items in
+                guard !items.isEmpty else { return }
+                let limit = session.planAccess.imagesPerNode
+                pickedPhotos = []
+                let epoch = session.revocationEpoch
+                guard active, !session.revocationInProgress else { return }
+                work.start {
+                    await draftPhotos.importPicked(items, limit: limit,
+                                                   validate: { try await validateOperation(epoch: epoch) })
+                }
+            }
             .confirmationDialog("Descartar alterações?", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Descartar", role: .destructive) { dismiss() }
+                Button("Descartar", role: .destructive) { cancelAndClear(); dismiss() }
                 Button("Continuar editando", role: .cancel) {}
             }
-            .interactiveDismissDisabled(pending || (saved == nil && hasChanges))
-            .task {
-                if let parentID, parentTitle == nil {
-                    let local = try? await repository.localDetails(for: parentID)
-                    if let local { parentTitle = local.node.title }
-                    else if let remote = try? await repository.refreshDetails(for: parentID), !Task.isCancelled {
-                        parentTitle = remote.node.title
-                    }
+            .interactiveDismissDisabled(work.running || pending || draftPhotos.preparing || (saved == nil && hasChanges))
+
+        }
+        // Attach cleanup to the modal itself, not the conditional wizard/success content.
+        .background(InventoryEditorLifetime { cancelAndClear() })
+        .onAppear {
+            if presentationEpoch == nil { presentationEpoch = session.revocationEpoch }
+        }
+        .onChange(of: session.revocationEpoch) { _ in
+            cancelAndClear()
+            showLocation = false
+            showCamera = false
+            showExistingPhotos = false
+            showPaywall = false
+            dismiss()
+        }
+        .onDisappear {
+            if !showCamera && !showExistingPhotos && !showPaywall && !showLocation {
+                cancelAndClear()
+            }
+        }
+        .task { if active && !session.revocationInProgress { await session.refreshPlan() } }
+        .task {
+            let epoch = session.revocationEpoch
+            if let parentID, parentTitle == nil {
+                let local = try? await repository.localDetails(for: parentID)
+                guard (try? await validateOperation(epoch: epoch)) != nil, self.parentID == parentID else { return }
+                if let local { parentTitle = local.node.title }
+                else if let remote = try? await repository.refreshDetails(for: parentID),
+                        (try? await validateOperation(epoch: epoch)) != nil,
+                        self.parentID == parentID {
+                    parentTitle = remote.node.title
                 }
             }
         }
@@ -137,6 +243,7 @@ struct NodeEditorView: View {
                     case 0:
                         Text("Escolha um ícone").font(.largeTitle.weight(.heavy))
                         Text("Como seu item vai aparecer?").foregroundStyle(CubbiColors.secondaryForeground)
+                        draftPhotoPicker
                         iconPicker
                     case 1:
                         Cubbi3DIcon(name: icon, size: 90).frame(maxWidth: .infinity)
@@ -148,6 +255,7 @@ struct NodeEditorView: View {
                     default:
                         Text("Algum detalhe?").font(.largeTitle.weight(.heavy))
                         noteField
+                        PropertyDraftsView(drafts: $propertyDrafts)
                     }
                     if let errorMessage { inlineError(errorMessage) }
                 }
@@ -155,12 +263,12 @@ struct NodeEditorView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             CubbiPrimaryButton(
-                title: stage == 3 ? String(localized: "Guardar item") : String(localized: "Próximo"),
+                title: stage == 3 ? CubbiLocalization.text("Guardar item") : CubbiLocalization.text("Próximo"),
                 isLoading: pending
             ) {
-                if stage < 3 { advance() } else { Task { await submit() } }
+                if stage < 3 { advance() } else { work.start { await submit() } }
             }
-            .disabled(!canAdvance || pending || ambiguousCreate)
+            .disabled(!canAdvance || pending || ambiguousCreate || draftPhotos.preparing || work.running)
             .padding(20)
         }
     }
@@ -172,14 +280,19 @@ struct NodeEditorView: View {
                 Text("Escolha um ícone").font(.headline)
                 iconPicker
                 if kind == .item {
+                    if existing != nil {
+                        Button { showExistingPhotos = true } label: {
+                            Label("Gerenciar fotos", systemImage: "photo.on.rectangle")
+                        }.buttonStyle(.bordered)
+                    }
                     locationField
                     noteField
                 }
                 if let errorMessage { inlineError(errorMessage) }
-                CubbiPrimaryButton(title: String(localized: "Salvar"), isLoading: pending) {
-                    Task { await submit() }
+                CubbiPrimaryButton(title: CubbiLocalization.text("Salvar"), isLoading: pending) {
+                    work.start { await submit() }
                 }
-                .disabled(!canSave || pending || ambiguousCreate)
+                .disabled(!canSave || pending || ambiguousCreate || work.running)
             }
             .padding(20)
         }
@@ -197,7 +310,7 @@ struct NodeEditorView: View {
                 .background(CubbiColors.inset, in: RoundedRectangle(cornerRadius: 14))
                 .accessibilityIdentifier("inventory.editor.title")
                 .onChange(of: title) { value in
-                    if value.count > 200 { title = String(value.prefix(200)) }
+                    if value.utf16.count > 200 { title = Self.limitUTF16(value, to: 200) }
                 }
         }
     }
@@ -211,7 +324,7 @@ struct NodeEditorView: View {
                 .background(CubbiColors.inset, in: RoundedRectangle(cornerRadius: 14))
                 .accessibilityIdentifier("inventory.editor.note")
                 .onChange(of: note) { value in
-                    if value.count > 2000 { note = String(value.prefix(2000)) }
+                    if value.utf16.count > 2000 { note = Self.limitUTF16(value, to: 2000) }
                 }
         }
     }
@@ -225,7 +338,7 @@ struct NodeEditorView: View {
                     Cubbi3DIcon(name: "localizacao", size: 44)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Local").font(.caption).foregroundStyle(CubbiColors.secondaryForeground)
-                        Text(parentTitle ?? (parentID == nil ? String(localized: "Escolher local") : String(localized: "Local selecionado")))
+                        Text(parentTitle ?? (parentID == nil ? CubbiLocalization.text("Escolher local") : CubbiLocalization.text("Local selecionado")))
                             .font(.headline)
                             .foregroundStyle(CubbiColors.foreground)
                     }
@@ -267,37 +380,131 @@ struct NodeEditorView: View {
         }
     }
 
-    private func savedView(_ node: Node) -> some View {
-        VStack(spacing: 20) {
-            Spacer()
-            Cubbi3DIcon(name: "confirmacao", size: 112)
-            Text("Item guardado!").font(.largeTitle.weight(.heavy))
-            Text("Agora você sabe onde encontrar.").foregroundStyle(CubbiColors.secondaryForeground)
-            CubbiCard {
-                HStack {
-                    Cubbi3DIcon(name: icon, size: 48)
-                    VStack(alignment: .leading) {
-                        Text(node.title).font(.headline)
-                        if let parentTitle { Text(parentTitle).font(.caption) }
+    private var draftPhotoPicker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Fotos").font(.headline)
+            let remaining = draftPhotos.remaining(limit: session.planAccess.imagesPerNode)
+            if !draftPhotos.batch.drafts.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(draftPhotos.batch.drafts, id: \.id) { draft in
+                            if case .local(let file, _) = draft.source {
+                                VStack(spacing: 4) {
+                                    InventoryDraftThumbnail(url: file.url)
+                                        .contextMenu {
+                                            Button("Mover foto para a esquerda") { draftPhotos.move(draft, offset: -1) }
+                                                .disabled(!draftPhotos.canMove(draft, offset: -1))
+                                            Button("Mover foto para a direita") { draftPhotos.move(draft, offset: 1) }
+                                                .disabled(!draftPhotos.canMove(draft, offset: 1))
+                                        }
+                                        .accessibilityAction(named: Text("Mover foto para a esquerda")) { draftPhotos.move(draft, offset: -1) }
+                                        .accessibilityAction(named: Text("Mover foto para a direita")) { draftPhotos.move(draft, offset: 1) }
+                                    if draft.id == draftPhotos.batch.drafts.first?.id {
+                                        Text("Capa").font(.caption)
+                                    }
+                                    HStack {
+                                        Button {
+                                            draftPhotos.makeCover(draft)
+                                        } label: {
+                                            Image(systemName: "star")
+                                                .frame(width: 34, height: 44)
+                                        }.accessibilityLabel("Definir capa")
+                                        Button(role: .destructive) {
+                                            draftPhotos.remove(draft)
+                                        } label: {
+                                            Image(systemName: "xmark")
+                                                .frame(width: 34, height: 44)
+                                        }.accessibilityLabel("Remover foto")
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
                     }
                 }
             }
-            Spacer()
-            CubbiPrimaryButton(title: String(localized: "Adicionar outro")) {
-                saved = nil
-                title = ""
-                note = ""
-                icon = "caixa-aberta"
-                stage = 0
-                errorMessage = nil
-                ambiguousCreate = false
+            if remaining > 0 {
+                HStack {
+                    Button { showCamera = true } label: { Label("Câmera", systemImage: "camera") }
+                        .buttonStyle(.bordered)
+                    PhotosPicker(selection: $pickedPhotos, maxSelectionCount: max(1, remaining), matching: .images) {
+                        Label("Galeria", systemImage: "photo.on.rectangle")
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .disabled(draftPhotos.preparing || work.running)
+            } else if !session.planAccess.isPremium {
+                Button {
+                    paywallReason = .photos
+                    showPaywall = true
+                } label: { Label("Adicionar mais fotos", systemImage: "plus.circle") }
+                    .buttonStyle(.bordered)
+            } else {
+                Text("Limite de fotos atingido.").font(.footnote)
+                    .foregroundStyle(CubbiColors.secondaryForeground)
             }
-            Button("Concluir") { dismiss() }
-                .buttonStyle(.bordered)
-                .frame(maxWidth: .infinity)
+            if draftPhotos.preparing { ProgressView("Preparando fotos…") }
+            if let error = draftPhotos.error { inlineError(error) }
         }
-        .multilineTextAlignment(.center)
-        .padding(20)
+    }
+
+    private func savedView(_ node: Node) -> some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                Cubbi3DIcon(name: "confirmacao", size: 112)
+                Text("Item guardado!").font(.largeTitle.weight(.heavy))
+                Text(pending ? "Concluindo detalhes e fotos…" : "Agora você sabe onde encontrar.")
+                    .foregroundStyle(CubbiColors.secondaryForeground)
+                CubbiCard {
+                    HStack {
+                        if let photo = draftPhotos.batch.acknowledgedImages.first,
+                           let expires = InventoryCalendar.instant(photo.urlExpiresAt), expires > .now,
+                           let url = URL(string: photo.url) {
+                            CubbiRemoteImage(url: url, maxPixelSize: 160, expiresAt: photo.urlExpiresAt)
+                                .frame(width: 52, height: 52)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        } else {
+                            Cubbi3DIcon(name: icon, size: 48)
+                        }
+                        VStack(alignment: .leading) {
+                            Text(node.title).font(.headline)
+                            if let parentTitle { Text(parentTitle).font(.caption) }
+                        }
+                    }
+                }
+                if pending {
+                    ProgressView("Salvando…")
+                } else {
+                    if !unconfirmedProperties.isEmpty {
+                        CubbiOfflineBanner(message: CubbiLocalization.text("O item foi guardado, mas alguns detalhes não foram confirmados. Confira no inventário antes de adicioná-los novamente: ") +
+                            unconfirmedProperties.map { PropertyPresentation.label($0) }.joined(separator: ", "))
+                    }
+                    if !draftPhotos.failures.isEmpty {
+                        CubbiOfflineBanner(message: CubbiLocalization.text("O item foi guardado, mas nem todas as fotos ou sua ordem foram confirmadas."))
+                        Button("Tentar concluir fotos") {
+                            work.start { await completePhotos(nodeID: node.id) }
+                        }.buttonStyle(.bordered)
+                    }
+                    CubbiPrimaryButton(title: CubbiLocalization.text("Adicionar outro")) {
+                        draftPhotos.reset()
+                        propertyDrafts = []
+                        unconfirmedProperties = []
+                        saved = nil
+                        title = ""
+                        note = ""
+                        icon = "caixa-aberta"
+                        stage = 0
+                        errorMessage = nil
+                        ambiguousCreate = false
+                    }
+                    Button("Concluir") { cancelAndClear(); dismiss() }
+                        .buttonStyle(.bordered)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .multilineTextAlignment(.center)
+            .padding(20)
+        }
     }
 
     private func inlineError(_ message: String) -> some View {
@@ -326,23 +533,63 @@ struct NodeEditorView: View {
         if hasChanges {
             confirmDiscard = true
         } else {
+            cancelAndClear()
             dismiss()
         }
     }
 
+    private static func limitUTF16(_ text: String, to maxLength: Int) -> String {
+        var count = 0
+        return String(text.prefix(while: { character in
+            count += String(character).utf16.count
+            return count <= maxLength
+        }))
+    }
+
+    private func validateOperation(epoch: UInt64) async throws {
+        try Task.checkCancellation()
+        guard active, !session.revocationInProgress, session.revocationEpoch == epoch,
+              presentationEpoch == nil || presentationEpoch == epoch else { throw CancellationError() }
+        try await session.api.validateSession(accountID: session.accountID, generation: session.generation)
+        try Task.checkCancellation()
+        guard active, !session.revocationInProgress, session.revocationEpoch == epoch,
+              presentationEpoch == nil || presentationEpoch == epoch else { throw CancellationError() }
+    }
+
+    private func cancelAndClear() {
+        guard active else { return }
+        active = false
+        work.cancel()
+        pickedPhotos = []
+        draftPhotos.reset()
+        propertyDrafts = []
+        unconfirmedProperties = []
+        title = ""
+        note = ""
+        parentTitle = nil
+        saved = nil
+        errorMessage = nil
+    }
+
     private func submit() async {
-        guard canSave && !pending && !ambiguousCreate else { return }
+        guard active && !session.revocationInProgress && canSave && !pending && !ambiguousCreate && !draftPhotos.preparing && saved == nil else { return }
+        let epoch = session.revocationEpoch
         pending = true
         errorMessage = nil
         defer { pending = false }
         var metadata = existing?.metadata ?? [:]
         metadata["icon"] = .string(icon)
+        var moved = false
         do {
+            try await validateOperation(epoch: epoch)
             if let existing {
                 if kind == .item && parentID != savedParentID {
                     _ = try await repository.move(id: existing.id, input: MoveNodeInput(parentId: parentID))
+                    try await validateOperation(epoch: epoch)
                     savedParentID = parentID
+                    moved = true
                 }
+                try await validateOperation(epoch: epoch)
                 _ = try await repository.update(
                     id: existing.id,
                     input: UpdateNodeInput(
@@ -352,6 +599,7 @@ struct NodeEditorView: View {
                         clearDescription: kind == .item && trimmedNote.isEmpty
                     )
                 )
+                try await validateOperation(epoch: epoch)
                 CubbiHaptics.success()
                 dismiss()
             } else {
@@ -361,22 +609,110 @@ struct NodeEditorView: View {
                     description: trimmedNote.isEmpty ? nil : trimmedNote,
                     metadata: metadata
                 ))
+                try await validateOperation(epoch: epoch)
                 CubbiHaptics.success()
-                if isWizard { saved = created } else { dismiss() }
+                if isWizard {
+                    saved = created
+                    await commitDraftProperties(nodeID: created.id, epoch: epoch)
+                    try await validateOperation(epoch: epoch)
+                    await draftPhotos.commit(nodeID: created.id, media: session.media,
+                                            validate: { try await validateOperation(epoch: epoch) })
+                    try await validateOperation(epoch: epoch)
+                    try? await repository.invalidateInventoryExtras(nodeID: created.id)
+                    if draftPhotos.failures.contains(where: { $0.failure.planLimitReached }) {
+                        paywallReason = .photos
+                        showPaywall = true
+                    }
+                    _ = try? await repository.refreshDetails(for: created.id)
+                } else {
+                    onEnvironmentCreated(created)
+                    dismiss()
+                }
+                if (try? await validateOperation(epoch: epoch)) != nil { await session.refreshSummary() }
             }
         } catch {
+            guard active, !Task.isCancelled, session.revocationEpoch == epoch, !session.revocationInProgress else { return }
+            if ExtrasAccessFailure.isDenied(error) {
+                cancelAndClear()
+                dismiss()
+                return
+            }
             CubbiHaptics.error()
             if existing == nil {
-                if let apiError = error as? APIError, (400..<500).contains(apiError.statusCode), apiError.statusCode != 408 {
-                    errorMessage = String(localized: "O servidor recusou a criação. Confira os campos ou sua assinatura.")
+                if let apiError = error as? APIError, apiError.code == "plan-limit-exceeded" {
+                    paywallReason = .items
+                    showPaywall = true
+                    errorMessage = CubbiLocalization.text("Você atingiu o limite de itens do seu plano.")
+                } else if let apiError = error as? APIError, (400..<500).contains(apiError.statusCode), apiError.statusCode != 408 {
+                    errorMessage = CubbiLocalization.text("O servidor recusou a criação. Confira os campos ou sua assinatura.")
                 } else {
                     ambiguousCreate = true
-                    errorMessage = String(localized: "Não foi possível confirmar se o item foi criado. Feche e confira o inventário antes de tentar novamente.")
+                    errorMessage = CubbiLocalization.text("Não foi possível confirmar se o item foi criado. Feche e confira o inventário antes de tentar novamente.")
                 }
             } else {
-                errorMessage = String(localized: "Não foi possível salvar todas as alterações. Confira a conexão.")
+                errorMessage = moved
+                    ? CubbiLocalization.text("O item foi movido, mas não foi possível confirmar as outras alterações. Confira o item antes de continuar.")
+                    : CubbiLocalization.text("Não foi possível salvar todas as alterações. Confira a conexão.")
             }
         }
+    }
+    private func commitDraftProperties(nodeID: String, epoch: UInt64) async {
+        let queued = propertyDrafts
+        propertyDrafts = []
+        unconfirmedProperties = []
+        for draft in queued {
+            do {
+                try await validateOperation(epoch: epoch)
+                _ = try await session.extras.createProperty(nodeID: nodeID, draft: draft)
+                try await validateOperation(epoch: epoch)
+            } catch {
+                guard active, !Task.isCancelled, session.revocationEpoch == epoch, !session.revocationInProgress else { return }
+                unconfirmedProperties.append(draft)
+            }
+        }
+    }
+
+    private func completePhotos(nodeID: String) async {
+        guard active, !session.revocationInProgress, !pending, saved?.id == nodeID else { return }
+        let epoch = session.revocationEpoch
+        pending = true
+        defer { pending = false }
+        await draftPhotos.commit(nodeID: nodeID, media: session.media,
+                                validate: { try await validateOperation(epoch: epoch) })
+        guard (try? await validateOperation(epoch: epoch)) != nil else { return }
+        try? await repository.invalidateInventoryExtras(nodeID: nodeID)
+        if draftPhotos.failures.contains(where: { $0.failure.planLimitReached }) {
+            paywallReason = .photos
+            showPaywall = true
+        }
+        _ = try? await repository.refreshDetails(for: nodeID)
+        guard (try? await validateOperation(epoch: epoch)) != nil else { return }
+        await session.refreshPlan()
+    }
+}
+
+@MainActor
+private struct InventoryEditorLifetime: UIViewRepresentable {
+    let onUnmount: @MainActor () -> Void
+
+    @MainActor final class Coordinator {
+        var onUnmount: @MainActor () -> Void
+        init(_ onUnmount: @escaping @MainActor () -> Void) { self.onUnmount = onUnmount }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(onUnmount) }
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView(frame: .zero)
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        return view
+    }
+    func updateUIView(_ uiView: UIView, context: Context) {
+        context.coordinator.onUnmount = onUnmount
+    }
+    static func dismantleUIView(_ uiView: UIView, coordinator: Coordinator) {
+        let cleanup = coordinator.onUnmount
+        Task { @MainActor in cleanup() }
     }
 }
 
@@ -386,34 +722,34 @@ enum InventoryIcons {
 
     static func label(_ icon: String) -> String {
         switch icon {
-        case "cama": return String(localized: "Cama")
-        case "panela": return String(localized: "Panela")
-        case "cabide": return String(localized: "Cabide")
-        case "chave-de-boca": return String(localized: "Ferramenta")
-        case "sofa": return String(localized: "Sofá")
-        case "carro": return String(localized: "Carro")
-        case "mala-de-viagem": return String(localized: "Mala")
-        case "caixa-de-ferramentas": return String(localized: "Ferramentas")
-        case "banheiro": return String(localized: "Banheiro")
-        case "livro": return String(localized: "Livro")
-        case "caixa-aberta": return String(localized: "Caixa")
-        case "chave": return String(localized: "Chave")
-        case "fone-de-ouvido": return String(localized: "Fone")
-        case "mochila": return String(localized: "Mochila")
-        case "pilhas": return String(localized: "Pilhas")
-        case "controle-remoto": return String(localized: "Controle")
-        case "carregador": return String(localized: "Carregador")
-        case "camera": return String(localized: "Câmera")
-        case "lanterna": return String(localized: "Lanterna")
-        case "tesoura": return String(localized: "Tesoura")
-        case "kit-de-costura": return String(localized: "Costura")
-        case "guarda-chuva": return String(localized: "Guarda-chuva")
-        case "tenis": return String(localized: "Tênis")
-        case "oculos": return String(localized: "Óculos")
-        case "documentos": return String(localized: "Documentos")
-        case "remedios": return String(localized: "Remédios")
-        case "bloco-de-notas": return String(localized: "Notas")
-        case "lapis": return String(localized: "Lápis")
+        case "cama": return CubbiLocalization.text("Cama")
+        case "panela": return CubbiLocalization.text("Panela")
+        case "cabide": return CubbiLocalization.text("Cabide")
+        case "chave-de-boca": return CubbiLocalization.text("Ferramenta")
+        case "sofa": return CubbiLocalization.text("Sofá")
+        case "carro": return CubbiLocalization.text("Carro")
+        case "mala-de-viagem": return CubbiLocalization.text("Mala")
+        case "caixa-de-ferramentas": return CubbiLocalization.text("Ferramentas")
+        case "banheiro": return CubbiLocalization.text("Banheiro")
+        case "livro": return CubbiLocalization.text("Livro")
+        case "caixa-aberta": return CubbiLocalization.text("Caixa")
+        case "chave": return CubbiLocalization.text("Chave")
+        case "fone-de-ouvido": return CubbiLocalization.text("Fone")
+        case "mochila": return CubbiLocalization.text("Mochila")
+        case "pilhas": return CubbiLocalization.text("Pilhas")
+        case "controle-remoto": return CubbiLocalization.text("Controle")
+        case "carregador": return CubbiLocalization.text("Carregador")
+        case "camera": return CubbiLocalization.text("Câmera")
+        case "lanterna": return CubbiLocalization.text("Lanterna")
+        case "tesoura": return CubbiLocalization.text("Tesoura")
+        case "kit-de-costura": return CubbiLocalization.text("Costura")
+        case "guarda-chuva": return CubbiLocalization.text("Guarda-chuva")
+        case "tenis": return CubbiLocalization.text("Tênis")
+        case "oculos": return CubbiLocalization.text("Óculos")
+        case "documentos": return CubbiLocalization.text("Documentos")
+        case "remedios": return CubbiLocalization.text("Remédios")
+        case "bloco-de-notas": return CubbiLocalization.text("Notas")
+        case "lapis": return CubbiLocalization.text("Lápis")
         default: return icon
         }
     }

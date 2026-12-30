@@ -1,1 +1,3 @@
+#include "PushCompatibility.defaults.xcconfig"
+#include "LegacyMigration.defaults.xcconfig"
 #include? "Local.xcconfig"

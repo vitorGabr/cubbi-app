@@ -1,3 +1,4 @@
+import CubbiCore
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -14,36 +15,54 @@ enum CubbiMediaError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidImage: NSLocalizedString("media.invalidImage", tableName: "DesignSystem", value: "Não foi possível abrir a imagem.", comment: "")
-        case .imageTooLarge: NSLocalizedString("media.imageTooLarge", tableName: "DesignSystem", value: "A imagem ultrapassa o limite de tamanho.", comment: "")
-        case .invalidRemoteResponse: NSLocalizedString("media.invalidRemoteResponse", tableName: "DesignSystem", value: "Não foi possível carregar a imagem.", comment: "")
-        case .cameraUnavailable: NSLocalizedString("media.cameraUnavailable", tableName: "DesignSystem", value: "A câmera não está disponível.", comment: "")
-        case .cameraPermissionDenied: NSLocalizedString("media.cameraPermissionDenied", tableName: "DesignSystem", value: "Permita o acesso à câmera nos Ajustes.", comment: "")
-        case .cameraNotReady: NSLocalizedString("media.cameraNotReady", tableName: "DesignSystem", value: "A câmera ainda não está pronta.", comment: "")
-        case .captureInProgress: NSLocalizedString("media.captureInProgress", tableName: "DesignSystem", value: "Aguarde a captura atual.", comment: "")
-        case .photoUnavailable: NSLocalizedString("media.photoUnavailable", tableName: "DesignSystem", value: "Não foi possível obter a foto.", comment: "")
+        case .invalidImage: CubbiLocalization.table("media.invalidImage", table: "DesignSystem", fallback: "Não foi possível abrir a imagem.")
+        case .imageTooLarge: CubbiLocalization.table("media.imageTooLarge", table: "DesignSystem", fallback: "A imagem ultrapassa o limite de tamanho.")
+        case .invalidRemoteResponse: CubbiLocalization.table("media.invalidRemoteResponse", table: "DesignSystem", fallback: "Não foi possível carregar a imagem.")
+        case .cameraUnavailable: CubbiLocalization.table("media.cameraUnavailable", table: "DesignSystem", fallback: "A câmera não está disponível.")
+        case .cameraPermissionDenied: CubbiLocalization.table("media.cameraPermissionDenied", table: "DesignSystem", fallback: "Permita o acesso à câmera nos Ajustes.")
+        case .cameraNotReady: CubbiLocalization.table("media.cameraNotReady", table: "DesignSystem", fallback: "A câmera ainda não está pronta.")
+        case .captureInProgress: CubbiLocalization.table("media.captureInProgress", table: "DesignSystem", fallback: "Aguarde a captura atual.")
+        case .photoUnavailable: CubbiLocalization.table("media.photoUnavailable", table: "DesignSystem", fallback: "Não foi possível obter a foto.")
         }
     }
 }
 
 enum CubbiMediaFiles {
+    private final class WorkspaceState: @unchecked Sendable {
+        private let lock = NSLock()
+        private let processID = UUID()
+        private var workspace: MediaTemporaryWorkspace?
+
+        func resolve() throws -> MediaTemporaryWorkspace {
+            try lock.withLock {
+                if let workspace { return workspace }
+                let parent = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("cubbi-media", isDirectory: true)
+                let created = try MediaTemporaryWorkspace(parent: parent, processID: processID)
+                try CubbiMediaFiles.protect(parent)
+                try CubbiMediaFiles.protect(created.directory)
+                workspace = created
+                return created
+            }
+        }
+    }
+
+    private static let workspaceState = WorkspaceState()
+
+    static func purgeOrphansAtStartup() async {
+        let worker = Task.detached(priority: .utility) {
+            _ = try? workspaceState.resolve()
+        }
+        await worker.value
+    }
+
     static func temporaryURL(fileExtension: String) throws -> URL {
-        let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("cubbi-media", isDirectory: true)
-        try FileManager.default.createDirectory(
-            at: directory,
-            withIntermediateDirectories: true,
-            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
-        )
-        let cleanExtension = fileExtension.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
-        return directory
-            .appendingPathComponent(UUID().uuidString)
-            .appendingPathExtension(cleanExtension.isEmpty ? "img" : cleanExtension)
+        try workspaceState.resolve().fileURL(fileExtension: fileExtension)
     }
 
     static func protect(_ url: URL) throws {
         try FileManager.default.setAttributes(
-            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+            [.protectionKey: FileProtectionType.complete],
             ofItemAtPath: url.path
         )
     }

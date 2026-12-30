@@ -80,6 +80,9 @@ def main():
         for source in sorted((assets / 'nav' / size).glob('*.webp')):
             image_set(f'nav-{source.stem}-{size}', source)
     image_set('brand-mark', assets / 'images' / 'app-icon-mark-light-512.webp')
+    for size in ['128', '512']:
+        image_set(f'brand-mark-green-{size}', assets / 'images' / f'app-icon-mark-{size}.webp')
+        image_set(f'brand-mark-light-{size}', assets / 'images' / f'app-icon-mark-light-{size}.webp')
     app_icon()
     fonts()
     print(f'Generated {len(list(CATALOG.glob("*.imageset")))} image sets and original brand fonts.')

@@ -1,25 +1,72 @@
 import SwiftUI
 
+enum CubbiCardStyle {
+    case standard, elevated, outlined, filled, accent
+
+    var color: Color {
+        switch self {
+        case .standard, .elevated, .outlined: CubbiColors.card
+        case .filled: CubbiColors.inset
+        case .accent: CubbiColors.accent
+        }
+    }
+
+    var radius: CGFloat {
+        switch self {
+        case .standard: CubbiSpacing.panelRadius
+        case .elevated, .outlined: 18
+        case .filled: 16
+        case .accent: 20
+        }
+    }
+
+    var border: Color {
+        switch self {
+        case .standard, .elevated: CubbiColors.borderSoft
+        case .outlined: CubbiColors.border
+        case .filled, .accent: .clear
+        }
+    }
+
+    var shadow: Color {
+        if case .elevated = self { return CubbiColors.cardShadow }
+        return .clear
+    }
+}
+
 struct CubbiCard<Content: View>: View {
     private let content: Content
+    private let style: CubbiCardStyle
+    private let padding: CGFloat
 
-    init(@ViewBuilder content: () -> Content) {
+    init(style: CubbiCardStyle = .standard, padding: CGFloat = CubbiSpacing.regular, @ViewBuilder content: () -> Content) {
         self.content = content()
+        self.style = style
+        self.padding = padding
     }
 
     var body: some View {
         content
-            .padding(CubbiSpacing.regular)
+            .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                CubbiColors.card,
-                in: RoundedRectangle(cornerRadius: CubbiSpacing.panelRadius)
-            )
+            .background(style.color, in: RoundedRectangle(cornerRadius: style.radius))
             .overlay {
-                RoundedRectangle(cornerRadius: CubbiSpacing.panelRadius)
-                    .strokeBorder(CubbiColors.borderSoft)
+                RoundedRectangle(cornerRadius: style.radius)
+                    .strokeBorder(style.border)
                     .allowsHitTesting(false)
             }
+            .shadow(color: style.shadow, radius: 6, x: 0, y: 2)
+    }
+}
+
+struct CubbiCardPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.99 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
@@ -46,7 +93,7 @@ struct CubbiPrimaryButton: View {
             HStack(spacing: CubbiSpacing.compact) {
                 if isLoading {
                     ProgressView()
-                        .tint(CubbiColors.primaryForeground)
+                        .tint(CubbiColors.secondaryForeground)
                         .accessibilityHidden(true)
                 } else if let systemImage {
                     Image(systemName: systemImage)
@@ -73,10 +120,9 @@ private struct CubbiPrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(CubbiColors.primaryForeground)
+            .foregroundStyle(isEnabled ? CubbiColors.primaryForeground : CubbiColors.secondaryForeground)
             .background(
-                (configuration.isPressed ? CubbiColors.primaryStrong : CubbiColors.primary)
-                    .opacity(isEnabled ? 1 : 0.55),
+                isEnabled ? (configuration.isPressed ? CubbiColors.primaryStrong : CubbiColors.primary) : CubbiColors.secondary,
                 in: RoundedRectangle(cornerRadius: 14)
             )
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
@@ -87,19 +133,23 @@ private struct CubbiPrimaryButtonStyle: ButtonStyle {
 struct CubbiGlassSurface<Content: View>: View {
     private let content: Content
     private let cornerRadius: CGFloat
+    private let interactive: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(cornerRadius: CGFloat = CubbiSpacing.sheetRadius, @ViewBuilder content: () -> Content) {
+    init(cornerRadius: CGFloat = CubbiSpacing.sheetRadius, interactive: Bool = false, @ViewBuilder content: () -> Content) {
         self.cornerRadius = cornerRadius
+        self.interactive = interactive
         self.content = content()
     }
 
     var body: some View {
         #if compiler(>=6.2)
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, *), !reduceTransparency {
             content
                 .padding(CubbiSpacing.regular)
                 .glassEffect(
-                    .regular.tint(CubbiColors.surfaceUsage.opacity(0.7)).interactive(),
+                    .regular.tint(CubbiColors.surfaceUsage.opacity(0.7)).interactive(interactive && !reduceMotion),
                     in: RoundedRectangle(cornerRadius: cornerRadius)
                 )
         } else {
@@ -131,31 +181,39 @@ struct CubbiEmptyState: View {
     let systemImage: String
     let actionTitle: String?
     let action: (() -> Void)?
+    let icon3D: String?
 
     init(
         title: String,
         message: String,
         systemImage: String,
+        icon3D: String? = nil,
         actionTitle: String? = nil,
         action: (() -> Void)? = nil
     ) {
         self.title = title
         self.message = message
         self.systemImage = systemImage
+        self.icon3D = icon3D
         self.actionTitle = actionTitle
         self.action = action
     }
 
     var body: some View {
         VStack(spacing: CubbiSpacing.regular) {
-            Image(systemName: systemImage)
-                .font(.system(size: 40, weight: .light))
-                .foregroundStyle(CubbiColors.primary)
-                .accessibilityHidden(true)
-                .padding(.bottom, 4)
+            if let icon3D {
+                Cubbi3DIcon(name: icon3D, size: 148)
+                    .accessibilityHidden(true)
+            } else {
+                Image(systemName: systemImage)
+                    .font(.system(size: 40, weight: .light))
+                    .foregroundStyle(CubbiColors.primary)
+                    .accessibilityHidden(true)
+                    .padding(.bottom, 4)
+            }
 
             Text(title)
-                .font(CubbiTypography.heading)
+                .font(icon3D == nil ? CubbiTypography.heading : CubbiTypography.title)
                 .foregroundStyle(CubbiColors.foreground)
                 .accessibilityAddTraits(.isHeader)
 
@@ -241,8 +299,8 @@ struct CubbiOfflineBanner: View {
 }
 
 enum CubbiDesignStrings {
-    static var loading: String { NSLocalizedString("design.loading", tableName: "DesignSystem", value: "Carregando", comment: "") }
-    static var offline: String { NSLocalizedString("design.offline", tableName: "DesignSystem", value: "Sem conexão. Exibindo dados salvos.", comment: "") }
-    static var error: String { NSLocalizedString("design.error", tableName: "DesignSystem", value: "Algo deu errado", comment: "") }
-    static var retry: String { NSLocalizedString("design.retry", tableName: "DesignSystem", value: "Tentar novamente", comment: "") }
+    static var loading: String { CubbiLocalization.table("design.loading", table: "DesignSystem", fallback: "Carregando") }
+    static var offline: String { CubbiLocalization.table("design.offline", table: "DesignSystem", fallback: "Sem conexão. Exibindo dados salvos.") }
+    static var error: String { CubbiLocalization.table("design.error", table: "DesignSystem", fallback: "Algo deu errado") }
+    static var retry: String { CubbiLocalization.table("design.retry", table: "DesignSystem", fallback: "Tentar novamente") }
 }

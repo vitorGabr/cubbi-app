@@ -9,15 +9,21 @@ enum CubbiColors {
     static var card: Color { adaptive(0xFFFFFF, 0x161D1B) }
     static var inset: Color { adaptive(0xF7F8F8, 0x0B0F0E) }
     static var primary: Color { adaptive(0x0A4A44, 0x2F9E8F) }
-    static var primaryForeground: Color { Color.white }
+    static var primaryForeground: Color { adaptive(0xFFFFFF, 0x0D1211) }
     static var primaryStrong: Color { adaptive(0x063831, 0x3CB8A5) }
     static var brand: Color { adaptive(0x062E2A, 0xD6E9E4) }
     static var accent: Color { adaptive(0xE8F2EF, 0x12302B) }
     static var accentForeground: Color { adaptive(0x0A4A44, 0x4FC4B1) }
     static var secondary: Color { adaptive(0xF2F4F5, 0x1F2725) }
     static var surfaceUsage: Color { adaptive(0xF5F7F5, 0x1B2320) }
-    static var border: Color { adaptive(0xE3E8E6, 0x253029) }
-    static var borderSoft: Color { adaptive(0xEEF0F2, 0x1E2624) }
+    static var border: Color { adaptive(0xE3E8E6, 0x253029, highContrast: (0x71867F, 0x829B8D)) }
+    static var borderSoft: Color { adaptive(0xEEF0F2, 0x1E2624, highContrast: (0x71867F, 0x829B8D)) }
+    static var cardShadow: Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark || traits.accessibilityContrast == .high
+                ? .clear : rgb(0x111827).withAlphaComponent(0.05)
+        })
+    }
     static var destructive: Color { adaptive(0xC22F20, 0xFF9D91) }
     static var destructiveSoft: Color { adaptive(0xFFEDEA, 0x3B1E1A) }
     static var warning: Color { adaptive(0x8F5A13, 0xE6B264) }
@@ -44,9 +50,14 @@ enum CubbiColors {
         }
     }
 
-    private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
+    private static func adaptive(_ light: UInt32, _ dark: UInt32,
+                                 highContrast: (light: UInt32, dark: UInt32)? = nil) -> Color {
         Color(uiColor: UIColor { traits in
-            rgb(traits.userInterfaceStyle == .dark ? dark : light)
+            let isDark = traits.userInterfaceStyle == .dark
+            if traits.accessibilityContrast == .high, let highContrast {
+                return rgb(isDark ? highContrast.dark : highContrast.light)
+            }
+            return rgb(isDark ? dark : light)
         })
     }
 

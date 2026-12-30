@@ -53,7 +53,7 @@ public actor AuthService {
         }
     }
 
-    public func updateName(_ name: String) async throws -> AuthSession {
+    public func updateName(_ name: String, accountID: String? = nil, expectedGeneration: UInt64? = nil) async throws -> AuthSession {
         let value = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard value.count >= 2 else {
             throw APIError(statusCode: 400, code: "validation-error", message: "Enter at least two characters")
@@ -61,9 +61,13 @@ public actor AuthService {
         let context = await api.sessionContext()
         guard let user = context.userID else { throw APIError.noSession }
         let generation = context.generation
+        guard accountID.map({ $0 == user }) ?? true,
+              expectedGeneration.map({ $0 == generation }) ?? true else {
+            throw APIError.sessionChanged
+        }
         _ = try await api.sendAuth(.post, path: "/api/auth/update-user",
                                    body: UpdateName(name: value), generation: generation)
-        guard let result = try await api.refreshSession(), result.user.id == user else {
+        guard let result = await api.currentSession(), result.user.id == user else {
             throw APIError.sessionChanged
         }
         try await api.ensureGeneration(generation)
@@ -75,8 +79,14 @@ public actor AuthService {
         try await api.signOut()
     }
 
-    public func deleteAccount(confirmation: String) async throws {
-        let generation = await api.sessionGeneration
+    public func deleteAccount(confirmation: String, accountID: String? = nil, expectedGeneration: UInt64? = nil) async throws {
+        let context = await api.sessionContext()
+        guard let user = context.userID else { throw APIError.noSession }
+        let generation = context.generation
+        guard accountID.map({ $0 == user }) ?? true,
+              expectedGeneration.map({ $0 == generation }) ?? true else {
+            throw APIError.sessionChanged
+        }
         try await api.requestVoid(.delete, path: "/me", body: DeleteAccount(confirmation: confirmation),
                                   expectedGeneration: generation)
         try await api.clearSession(ifGeneration: generation)
