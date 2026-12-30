@@ -93,3 +93,16 @@ Host macOS 26.7.3 Intel x86_64, 4 CPUs lógicas/15,03 GB, Swift 6.3.3 e Xcode 26
 | Detalhe          | 2,263    | 2,794    | 1,542    | 2,841    |
 
 [CI nativo verde](https://github.com/vitorGabr/cubbi-app/actions/runs/52653702185). Em comparação com o primeiro host Intel Debug, a ingestão medida passou de 23.971,475 ms para 6.282,707 ms (execuções distintas e hardware da mesma classe, não o mesmo aparelho). p95 de busca/pasta/detalhe neste host atende metas de leitura. Sem afirmar tempo de primeiro pixel, memória, FPS ou performance em iPhone físico.
+
+### Revalidação Intel — run 52701604455
+
+Host macOS 26.7.3 Intel x86_64, 4 CPUs lógicas/15.03 GB, Swift 6.3.3/Xcode 26.6, Debug; 10.000 nós sintéticos, SQLite em disco aquecido, 3 aquecimentos/30 amostras, actor hop + consulta/decode. Ingestão 15.277,791 ms, variabilidade entre execuções de host. 153 Core sem falha, UI nove casos únicos aprovados após repetição.
+
+| Operação | p50 (ms) | p95 (ms) | mín (ms) | máx (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Busca global | 16,570 | 29,464 | 11,662 | 77,661 |
+| Busca em escopo | 11,578 | 21,543 | 8,658 | 27,360 |
+| Pasta 110 filhos | 9,829 | 23,619 | 7,569 | 30,143 |
+| Detalhe | 1,687 | 3,179 | 1,444 | 3,544 |
+
+[Run 52701604455](https://github.com/vitorGabr/cubbi-app/actions/runs/52701604455). Metas p95 de leitura atendidas neste host, não certificação em dispositivo físico. O pico de busca foi 77,661 ms e a ingestão variou; medir Release em iPhone, memória, scroll e inicialização permanece obrigatório.

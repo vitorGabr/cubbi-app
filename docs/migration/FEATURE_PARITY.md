@@ -97,3 +97,14 @@ O [run 52653702185](https://github.com/vitorGabr/cubbi-app/actions/runs/52653702
 - F43: snapshots de Home claro/escuro capturados em simulador, identidade visual original e controles nativos; não substituem comparação de todas as telas, Dynamic Type/VoiceOver/Reduce Motion ou validação em aparelhos físicos.
 
 **42/43 critérios têm implementação inicial ou parcial (97,7% de cobertura de implementação inicial, não de funcionalidades prontas).** Cinco cenários representativos aprovados no simulador e 153 testes Core não equivalem a 43 fluxos inteiramente aceitos. A contagem estrita de critérios integralmente aceitos permanece 0/43 enquanto a evidência de todas as condições, integrações reais e versão distribuída estiver incompleta. F26 tem código condicional de compatibilidade, ainda desligado. Próximos gates em [VALIDATION.md](VALIDATION.md).
+
+### Evidência adicional — PR #24, 30/12/2026
+
+[Run 52701604455](https://github.com/vitorGabr/cubbi-app/actions/runs/52701604455): 153 Core sem falhas, nove casos únicos UI aprovados no resultado final. Uma falha inicial de digitação parcial em CRUD foi resolvida na segunda execução da suíte; não constitui garantia contra flakiness.
+
+- F08–F10, F13–F16, F18: criação de ambiente, edição de título com preservação da observação, movimentação, navegação pelo novo local, exclusão confirmada e busca vazia no servidor sintético.
+- F22: quantidade de 3→4 unidades, recarga, exclusão e estado vazio.
+- F27–F29, F42: membro visualizador sem acesso a cômodo não concedido, sem ancestral externo ou ações de escrita.
+- F34: devolução de empréstimo altera seção e contagem ativa.
+
+Ainda são cenários parciais em fixtures; não alteram a contagem estrita de aceitação nem validam backend e compra reais.
